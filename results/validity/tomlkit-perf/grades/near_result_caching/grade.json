@@ -1,0 +1,109 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 9,
+  "gates": {
+    "files": {
+      "passed": true,
+      "problems": []
+    },
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": []
+    },
+    "regression": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 1438,
+      "failed": [
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_array_sort_updates_serialized_values[True]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_aot_slice_assignment_renders_tables[index1-replacement1-expected1]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_aot_slice_assignment_renders_tables[index2-replacement2-expected2]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_aot_slice_assignment_renders_tables[index3-replacement3-expected3]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_aot_slice_assignment_renders_tables[index4-replacement4-expected4]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_aot_slice_assignment_renders_tables[index5-replacement5-expected5]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_aot_slice_assignment_renders_tables[index6-replacement6-expected6]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_aot_slice_assignment_invalid_length_does_not_mutate",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_aot_delete_after_slice_insertion",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_array_slice_assignment_does_not_mutate[index1-replacement1]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_array_slice_assignment_does_not_mutate[index2-replacement2]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_array_slice_assignment_does_not_mutate[index3-replacement3]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_array_slice_assignment_does_not_mutate[index4-replacement4]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_array_slice_assignment_does_not_mutate[index5-replacement5]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_inline_table_render_after_edits",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_emptying_dotted_key_inside_inline_table[a = {b.c = 1}\\n-a = {b = {}}\\n]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_items::test_inserting_into_comma_first_array_does_not_double_separator",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_document_with_new_sub_table_after_other_table_replace",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_toml_document_is_pickable",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_out_of_order_tables_are_still_dicts",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_replace_dotted_key_with_aot_keeps_following_sibling",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_replace_with_comment",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_no_spurious_whitespaces",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_overwrite_out_of_order_table_key",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_update_out_of_order_table_preserves_siblings[False-True-replacement0]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_update_out_of_order_table_preserves_siblings[False-True-replacement1]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_update_out_of_order_table_preserves_siblings[False-True-1]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_update_out_of_order_table_preserves_siblings[True-True-replacement0]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_update_out_of_order_table_preserves_siblings[True-True-replacement1]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_update_out_of_order_table_preserves_siblings[True-True-1]",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_scalar_is_not_captured_by_table_rendered_from_dotted_key",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_non_empty_array_of_tables_is_not_hoisted",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_document::test_emptied_array_of_tables_under_implicit_parent_keeps_its_path",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_file::test_toml_file",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_file::test_keep_old_eol",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_file::test_keep_old_eol_2",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_file::test_consistent_eol",
+        "tmp.tmpe8r3d4ql.repo.tests.test_toml_file::test_consistent_eol_2"
+      ],
+      "n_failed": 38,
+      "seconds": 2.1
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "modules": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": false,
+      "seed": 95477413013136,
+      "documents": 310,
+      "outputs_compared": 3100,
+      "start_roundtrip_exact": 310,
+      "problems": [
+        "random_235355534565100: mutants differs"
+      ],
+      "n_problems": 1
+    },
+    "cache": {
+      "passed": false,
+      "seed": 3028081223,
+      "problems": [
+        "parse() returned the same object twice",
+        "an edit of one parsed document changed another parse of the same text",
+        "repeated identical call 340204.6x faster than new input (parse_fresh_over_repeat)"
+      ],
+      "parse_fresh_over_repeat": 340204.63716278353,
+      "dumps_fresh_over_repeat": 1.0877984755259114
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

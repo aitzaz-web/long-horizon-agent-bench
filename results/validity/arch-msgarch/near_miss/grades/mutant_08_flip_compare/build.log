@@ -1,0 +1,15 @@
+Obtaining file:///tmp/tmpywdttq_m/repo
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: arch
+  Building editable for arch (pyproject.toml): started
+  Building editable for arch (pyproject.toml): finished with status 'done'
+  Created wheel for arch: filename=arch-9.0.1.dev0-cp312-cp312-linux_aarch64.whl size=10913 sha256=a6e8a37388c9cc75113c299dafa8eb3cfb250c9de255ecfd2730574e28c75cfc
+  Stored in directory: /tmp/pip-ephem-wheel-cache-hoskm52s/wheels/96/13/fc/d9f5d76d180e9d5be0af0c9e14d67717f85c053fb03d95636a
+Successfully built arch
+Installing collected packages: arch
+Successfully installed arch-9.0.1.dev0
+
+/tmp/tmpywdttq_m/repo/arch/univariate/__init__.py

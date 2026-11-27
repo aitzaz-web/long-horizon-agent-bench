@@ -1,0 +1,6 @@
+# Free check: runs solution/solve.sh instead of an LLM. Should score 1.0.
+jobs_dir: results/jobs
+tasks:
+  - path: tasks/smoke-hello
+agents:
+  - name: oracle

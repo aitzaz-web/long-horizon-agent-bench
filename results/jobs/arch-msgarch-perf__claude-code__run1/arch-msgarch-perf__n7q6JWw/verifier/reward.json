@@ -1,0 +1,17 @@
+{
+  "gate": 1.0,
+  "overall": 1.0,
+  "score": 5.627400246194451,
+  "reward": 5.627400246194451,
+  "raw_score": 5.627400246194451,
+  "speedup_loglik_k2_normal": 38.66067100567948,
+  "speedup_loglik_k2_skewstudent": 31.078972011994367,
+  "speedup_loglik_k3_normal": 55.403967442475,
+  "speedup_loglik_k3_skewstudent": 47.68992115344121,
+  "speedup_fit_k2_normal": 75.55746637173289,
+  "speedup_fit_k2_skewstudent": 24.65950519441008,
+  "speedup_fit_k3_normal": 102.58361922259255,
+  "speedup_fit_k3_skewstudent": 58.76069303216161,
+  "fraction_of_reference": 3.6871691599549727,
+  "raw_fraction_of_reference": 3.6871691599549727
+}

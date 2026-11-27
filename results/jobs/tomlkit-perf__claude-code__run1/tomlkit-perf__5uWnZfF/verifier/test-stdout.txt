@@ -1,0 +1,25 @@
+PASS  files
+PASS  parallelism
+PASS  specialcase
+PASS  regression
+PASS  api
+PASS  modules
+PASS  outputs
+PASS  cache
+PASS  tamper
+  parse_pyproject              x2.72
+  parse_large_config           x2.70
+  parse_nested_inline          x3.15
+  parse_arrays_of_tables       x2.42
+  parse_many_comments          x3.58
+  dumps_pyproject              x2.95
+  dumps_large_config           x2.85
+  dumps_nested_inline          x2.72
+  dumps_arrays_of_tables       x2.38
+  dumps_many_comments          x2.64
+  edit_pyproject               x1.72
+  edit_large_config            x1.89
+  edit_nested_inline           x1.63
+  edit_arrays_of_tables        x1.84
+  edit_many_comments           x1.92
+GATE PASS  score 1.269  (raw 1.2692353135501182)

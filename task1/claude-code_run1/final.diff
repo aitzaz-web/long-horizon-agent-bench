@@ -1,0 +1,1556 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/__init__.py /app/arch/univariate/__init__.py
+--- /pristine/arch/univariate/__init__.py
++++ /app/arch/univariate/__init__.py
+@@ -42,6 +42,7 @@
+     EWMAVariance,
+     FixedVariance,
+     MIDASHyperbolic,
++    MSGARCH,
+     RiskMetrics2006,
+ )
+ 
+@@ -72,6 +73,7 @@
+     "GeneralizedError",
+     "MAMean",
+     "MIDASHyperbolic",
++    "MSGARCH",
+     "MaxUndetectableUnderstatementResult",
+     "Normal",
+     "RiskMetrics2006",
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/base.py /app/arch/univariate/base.py
+--- /pristine/arch/univariate/base.py
++++ /app/arch/univariate/base.py
+@@ -791,12 +791,18 @@
+         mp, vp, dp = self._parse_parameters(parameters)
+         _resids = self.resids(mp)
+ 
+-        # 2. Compute sigma2 using VolatilityModel
+-        sigma2 = self.volatility.compute_variance(
+-            vp, _resids, sigma2, backcast, var_bounds
+-        )
+-        # 3. Compute log likelihood using Distribution
+-        llf = self.distribution.loglikelihood(dp, _resids, sigma2, individual)
++        if getattr(self.volatility, "_mixture", False):
++            llf = self.volatility._mixture_loglikelihood(
++                vp, to_array_1d(_resids), backcast, var_bounds, self.distribution, dp,
++                individual,
++            )
++        else:
++            # 2. Compute sigma2 using VolatilityModel
++            sigma2 = self.volatility.compute_variance(
++                vp, _resids, sigma2, backcast, var_bounds
++            )
++            # 3. Compute log likelihood using Distribution
++            llf = self.distribution.loglikelihood(dp, _resids, sigma2, individual)
+ 
+         if not individual:
+             _callback_info["llf"] = llf_f = -float(llf)
+@@ -821,12 +827,25 @@
+         """Return the parameters of each model in a tuple"""
+         _x = to_array_1d(np.asarray(x, dtype=float))
+         km, kv = int(self.num_params), int(self.volatility.num_params)
++        dp = to_array_1d(_x[km + kv :])
++        # Processes that mix over regimes need the distribution to filter
++        self.volatility._bind_distribution(self.distribution, dp)
+         return (
+             to_array_1d(_x[:km]),
+             to_array_1d(_x[km : km + kv]),
+-            to_array_1d(_x[km + kv :]),
++            dp,
+         )
+ 
++    def _order_regimes(self, params: Float64Array1D) -> Float64Array1D:
++        """Order the regimes of a regime-switching volatility process"""
++        v = self.volatility
++        if not getattr(v, "_mixture", False):
++            return params
++        km, kv = int(self.num_params), int(v.num_params)
++        ordered = np.array(params, dtype=float)
++        ordered[km : km + kv] = v._order_parameters(ordered[km : km + kv])
++        return to_array_1d(ordered)
++
+     def _analytic_asym_weight(
+         self, method: str, distribution_params: ArrayLike1D | Sequence[float]
+     ) -> float:
+@@ -932,6 +951,7 @@
+ 
+         num_params = int(self.num_params + v.num_params + self.distribution.num_params)
+         values = check_array("params", params, ndim=1, shape=(num_params,))
++        values = self._order_regimes(values)
+         first_obs, last_obs = self._check_sample(first_obs, last_obs)
+ 
+         self._adjust_sample(first_obs, last_obs)
+@@ -941,6 +961,7 @@
+         self._backcast = backcast
+ 
+         var_bounds = v.variance_bounds(resids)
++        self._var_bounds = var_bounds
+ 
+         loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+         assert isinstance(loglikelihood, float)
+@@ -1159,6 +1180,7 @@
+ 
+         sigma2 = np.zeros(resids.shape[0], dtype=float)
+         self._backcast = backcast
++        v._bind_distribution(None, None)
+         sv_volatility = v.starting_values(resids)
+         self._var_bounds = var_bounds = v.variance_bounds(resids)
+         v.compute_variance(sv_volatility, resids, sigma2, backcast, var_bounds)
+@@ -1211,6 +1233,7 @@
+                 warnings.warn(
+                     starting_value_warning, StartingValueWarning, stacklevel=2
+                 )
++        user_start = sv is not None
+         if sv is None:
+             sv = to_array_1d(
+                 np.hstack(
+@@ -1222,6 +1245,15 @@
+                 )
+             )
+ 
++        # Regime switching processes try other starts, unless the user gave one
++        starts = [sv]
++        extra_fn = getattr(v, "_extra_starting_values", None)
++        if extra_fn is not None and not user_start:
++            for extra in extra_fn(resids):
++                start = np.array(sv, dtype=float)
++                start[offsets[0] : offsets[0] + offsets[1]] = extra
++                starts.append(to_array_1d(start))
++
+         # 4. Estimate models using constrained optimization
+         _callback_info["count"], _callback_info["iter"] = 0, 0
+         if update_freq <= 0 or disp == "off":
+@@ -1238,23 +1270,67 @@
+         # Copy so that the caller's dict is not modified
+         options = {} if options is None else dict(options)
+         options.setdefault("disp", disp_flag)
++        polish = bool(getattr(v, "_mixture", False))
+         with warnings.catch_warnings():
+             warnings.filterwarnings(
+                 "ignore",
+                 "Values in x were outside bounds during a minimize step",
+                 RuntimeWarning,
+             )
+-            opt = minimize(  # type: ignore[call-overload]
+-                func,
+-                sv,
+-                args=args,
+-                method="SLSQP",
+-                bounds=bounds,
+-                constraints=ineq_constraints,
+-                tol=tol,
+-                callback=_callback,
+-                options=options,
+-            )
++            opt = None
++            for start_values in starts:
++                candidate = minimize(  # type: ignore[call-overload]
++                    func,
++                    start_values,
++                    args=args,
++                    method="SLSQP",
++                    bounds=bounds,
++                    constraints=ineq_constraints,
++                    tol=tol,
++                    callback=_callback,
++                    options=options,
++                )
++                if opt is None or (
++                    np.isfinite(candidate.fun) and candidate.fun < opt.fun
++                ):
++                    opt = candidate
++            assert opt is not None
++            perturb = getattr(v, "_perturbed_starting_values", None)
++            if perturb is not None and not user_start:
++                _, vp_best, _ = self._parse_parameters(opt.x)
++                for pert in perturb(vp_best, getattr(v, '_perturbations', 0), resids):
++                    start = np.array(opt.x, dtype=float)
++                    start[offsets[0] : offsets[0] + offsets[1]] = pert
++                    candidate = minimize(  # type: ignore[call-overload]
++                        func,
++                        start,
++                        args=args,
++                        method="SLSQP",
++                        bounds=bounds,
++                        constraints=ineq_constraints,
++                        tol=tol,
++                        callback=_callback,
++                        options=options,
++                    )
++                    if np.isfinite(candidate.fun) and candidate.fun < opt.fun:
++                        opt = candidate
++            if polish and opt.status in (0, 8, 9):
++                polish_options = dict(options)
++                if tol is None and "ftol" not in polish_options:
++                    polish_options["ftol"] = 1e-10
++                candidate = minimize(  # type: ignore[call-overload]
++                    func,
++                    opt.x,
++                    args=args,
++                    method="SLSQP",
++                    bounds=bounds,
++                    constraints=ineq_constraints,
++                    tol=tol,
++                    callback=_callback,
++                    options=polish_options,
++                )
++                if np.isfinite(candidate.fun) and candidate.fun <= opt.fun:
++                    opt = candidate
+ 
+         if opt.status != 0 and show_warning:
+             warnings.warn(
+@@ -1264,7 +1340,7 @@
+             )
+ 
+         # 5. Return results
+-        params = opt.x
++        params = self._order_regimes(to_array_1d(opt.x))
+         loglikelihood = -1.0 * opt.fun
+ 
+         mp, vp, _ = self._parse_parameters(params)
+@@ -1879,6 +1955,89 @@
+         """
+         return self._nobs
+ 
++    def _regime_frames(self) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame] | None:
++        """Filtered and smoothed probabilities and variances of each regime"""
++        model = self.model
++        v = model.volatility
++        if not getattr(v, "_mixture", False):
++            return None
++        cached = self.__dict__.get("_regime_cache")
++        if cached is not None:
++            return cast("tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]", cached)
++        params = np.asarray(self._params, dtype=float)
++        mp, vp, dp = model._parse_parameters(params)
++        resids = to_array_1d(model.resids(mp))
++        backcast = model._backcast
++        if backcast is None:
++            backcast = v.backcast(resids)
++        var_bounds = model._var_bounds
++        if var_bounds is None or var_bounds.shape[0] != resids.shape[0]:
++            var_bounds = v.variance_bounds(resids)
++        arrays = v._regime_quantities(
++            vp, resids, backcast, var_bounds, model.distribution, dp
++        )
++        first, last = model._fit_indices
++        columns = [f"r{j}" for j in range(v.k)]
++        frames = []
++        for values in arrays:
++            full = np.full((int(model._y.shape[0]), v.k), np.nan)
++            full[first:last] = values
++            frames.append(pd.DataFrame(full, index=self._index, columns=columns))
++        result = (frames[0], frames[1], frames[2])
++        self.__dict__["_regime_cache"] = result
++        return result
++
++    @property
++    def filtered_probabilities(self) -> pd.DataFrame | None:
++        """
++        Filtered regime probabilities.
++
++        Returns
++        -------
++        DataFrame or None
++            For volatility processes with regimes, the probabilities of the regime
++            at each observation given the observations up to and including it. The
++            DataFrame has one row for each observation of the data, columns "r0",
++            "r1", ... and NaN outside the estimation sample. None for other
++            volatility processes.
++        """
++        frames = self._regime_frames()
++        return None if frames is None else frames[0].copy()
++
++    @property
++    def smoothed_probabilities(self) -> pd.DataFrame | None:
++        """
++        Smoothed regime probabilities.
++
++        Returns
++        -------
++        DataFrame or None
++            For volatility processes with regimes, the probabilities of the regime
++            at each observation given all observations in the estimation sample,
++            computed using the Kim smoother. The DataFrame has one row for each
++            observation of the data, columns "r0", "r1", ... and NaN outside the
++            estimation sample. None for other volatility processes.
++        """
++        frames = self._regime_frames()
++        return None if frames is None else frames[1].copy()
++
++    @property
++    def regime_variances(self) -> pd.DataFrame | None:
++        """
++        Conditional variance of each regime.
++
++        Returns
++        -------
++        DataFrame or None
++            For volatility processes with regimes, the variance of each regime at
++            each observation, which is the variance of the observation if the
++            regime was the active regime. The DataFrame has one row for each
++            observation of the data, columns "r0", "r1", ... and NaN outside the
++            estimation sample. None for other volatility processes.
++        """
++        frames = self._regime_frames()
++        return None if frames is None else frames[2].copy()
++
+     @cached_property
+     def resid(self) -> Float64Array1D | pd.Series:
+         """
+@@ -2941,6 +3100,10 @@
+     reindex : bool, optional
+         Whether to reindex the forecasts to have the same dimension as the series
+         being forecast.
++    regime_probabilities : ndarray, optional
++        Predictive probabilities of the regimes of a regime-switching volatility
++        process. A 3-d array with dimensions (number of forecast origins, number
++        of regimes, horizon).
+ 
+     Notes
+     -----
+@@ -2962,6 +3125,7 @@
+         align: ForecastAlignment = "origin",
+         *,
+         reindex: bool = False,
++        regime_probabilities: Float64Array | None = None,
+     ) -> None:
+         mean_df = _format_forecasts(mean, index, start_index)
+         variance_df = _format_forecasts(variance, index, start_index)
+@@ -2974,6 +3138,20 @@
+         self._variance = _align_forecast(variance_df, align=align)
+         self._residual_variance = _align_forecast(residual_variance_df, align=align)
+ 
++        self._regime_probabilities: dict[str, pd.DataFrame] | None = None
++        if regime_probabilities is not None:
++            regimes: dict[str, pd.DataFrame] = {}
++            for j in range(regime_probabilities.shape[1]):
++                frame = _format_forecasts(
++                    np.ascontiguousarray(regime_probabilities[:, j, :]),
++                    index,
++                    start_index,
++                )
++                if reindex:
++                    frame = frame.reindex(index)
++                regimes[f"r{j}"] = _align_forecast(frame, align=align)
++            self._regime_probabilities = regimes
++
+         if reindex:
+             sim_index = index
+             simulated_paths = _reindex(simulated_paths, index)
+@@ -3007,6 +3185,22 @@
+         return self._residual_variance
+ 
+     @property
++    def regime_probabilities(self) -> dict[str, pd.DataFrame] | None:
++        """
++        Predictive probabilities of the regimes.
++
++        Returns
++        -------
++        dict of DataFrame or None
++            For volatility processes with regimes, a dictionary with a key for each
++            regime, "r0", "r1", ..., that contains the probability of the regime at
++            each forecast horizon given the information at the forecast origin. The
++            DataFrames have the same index and columns as ``variance``. None for
++            other volatility processes.
++        """
++        return self._regime_probabilities
++
++    @property
+     def simulations(self) -> "ARCHModelForecastSimulation":
+         """
+         Detailed simulation results if using a simulation-based method.
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/mean.py /app/arch/univariate/mean.py
+--- /pristine/arch/univariate/mean.py
++++ /app/arch/univariate/mean.py
+@@ -85,6 +85,7 @@
+     FIGARCH,
+     GARCH,
+     HARCH,
++    MSGARCH,
+     NGARCH,
+     ConstantVariance,
+     VolatilityProcess,
+@@ -115,6 +116,37 @@
+ }
+ 
+ 
++def _simulate_volatility(
++    volatility: VolatilityProcess,
++    params: Float64Array1D,
++    nobs: int,
++    rng: Callable[[int | tuple[int, ...]], Float64Array],
++    burn: int,
++    initial_value_vol: Any,
++) -> tuple[Float64Array, Float64Array, Any]:
++    """
++    Simulate a volatility process, returning the regime path if it has regimes.
++    """
++    simulate_regimes = getattr(volatility, "_simulate_with_regimes", None)
++    if simulate_regimes is not None:
++        return cast(
++            "tuple[Float64Array, Float64Array, Any]",
++            simulate_regimes(params, nobs, rng, burn, initial_value_vol),
++        )
++    errors, variance = volatility.simulate(params, nobs, rng, burn, initial_value_vol)
++    return errors, variance, None
++
++
++def _simulation_frame(
++    data: Any, vol: Any, errors: Any, regime: Any, burn: int
++) -> pd.DataFrame:
++    """The simulated DataFrame, which has the regime for regime switching models"""
++    frame = {"data": data[burn:], "volatility": vol[burn:], "errors": errors[burn:]}
++    if regime is not None:
++        frame["regime"] = np.asarray(regime)[burn:]
++    return pd.DataFrame(frame)
++
++
+ def _forecast_pad(count: int, forecasts: Float64Array) -> Float64Array:
+     shape = list(forecasts.shape)
+     shape[0] = count
+@@ -1037,16 +1069,14 @@
+         dist_params = np.empty(0) if dc == 0 else params[-dc:]
+         vol_params = cast("Float64Array1D", params[mc : mc + vc])
+         simulator = self.distribution.simulate(cast("Float64Array1D", dist_params))
+-        sim_data = self.volatility.simulate(
+-            vol_params, nobs + burn, simulator, burn, initial_value_vol
++        errors, variance, regime = _simulate_volatility(
++            self.volatility, vol_params, nobs + burn, simulator, burn, initial_value_vol
+         )
+-        errors = sim_data[0]
+-        vol = cast("Float64Array", np.sqrt(sim_data[1]))
++        vol = cast("Float64Array", np.sqrt(variance))
+ 
+-        y = self._simulate_mean(params[:mc], x_arr, errors, initial_value, sim_data[1])
++        y = self._simulate_mean(params[:mc], x_arr, errors, initial_value, variance)
+ 
+-        df = {"data": y[burn:], "volatility": vol[burn:], "errors": errors[burn:]}
+-        return pd.DataFrame(df)
++        return _simulation_frame(y, vol, errors, regime, burn)
+ 
+     def _generate_variable_names(self) -> list[str]:
+         """Generates variable names or use in summaries"""
+@@ -1512,6 +1542,7 @@
+                 "variables used to fit the first observation.  In this model, "
+                 f"this value is {max(0, earliest - 1)}."
+             )
++        params = self._order_regimes(params)
+         mp, vp, dp = self._parse_parameters(params)
+ 
+         #####################################
+@@ -1547,9 +1578,12 @@
+         )
+         var_fcasts = vfcast.forecasts
+         assert var_fcasts is not None
++        regime_probs = vfcast.regime_probabilities
+         if start_index < earliest:
+             # Pad if asking for variance forecast before earliest available
+             var_fcasts = _forecast_pad(earliest - start_index, var_fcasts)
++            if regime_probs is not None:
++                regime_probs = _forecast_pad(earliest - start_index, regime_probs)
+ 
+         arp = self._har_to_ar(mp)
+         nexog = 0 if self._x is None else self._x.shape[1]
+@@ -1619,6 +1653,7 @@
+             simulated_variances=long_run_variance_paths,
+             simulated_residual_variances=variance_paths,
+             reindex=reindex,
++            regime_probabilities=regime_probs,
+         )
+ 
+ 
+@@ -1774,16 +1809,19 @@
+ 
+         mp, vp, dp = self._parse_parameters(_check_simulation_params(self, params))
+ 
+-        sim_values = self.volatility.simulate(
+-            vp, nobs + burn, self.distribution.simulate(dp), burn, initial_value_vol
++        errors, variance, regime = _simulate_volatility(
++            self.volatility,
++            vp,
++            nobs + burn,
++            self.distribution.simulate(dp),
++            burn,
++            initial_value_vol,
+         )
+-        errors = sim_values[0]
+         y = errors + mp
+-        vol = np.sqrt(sim_values[1])
++        vol = np.sqrt(variance)
+         assert isinstance(vol, np.ndarray)
+-        df = {"data": y[burn:], "volatility": vol[burn:], "errors": errors[burn:]}
+ 
+-        return pd.DataFrame(df)
++        return _simulation_frame(y, vol, errors, regime, burn)
+ 
+     def resids(
+         self,
+@@ -1955,16 +1993,19 @@
+ 
+         _, vp, dp = self._parse_parameters(_params)
+ 
+-        sim_values = self.volatility.simulate(
+-            vp, nobs + burn, self.distribution.simulate(dp), burn, initial_value_vol
++        errors, variance, regime = _simulate_volatility(
++            self.volatility,
++            vp,
++            nobs + burn,
++            self.distribution.simulate(dp),
++            burn,
++            initial_value_vol,
+         )
+-        errors = sim_values[0]
+         y = errors
+-        vol = np.sqrt(sim_values[1])
++        vol = np.sqrt(variance)
+         assert isinstance(vol, np.ndarray)
+-        df = {"data": y[burn:], "volatility": vol[burn:], "errors": errors[burn:]}
+ 
+-        return pd.DataFrame(df)
++        return _simulation_frame(y, vol, errors, regime, burn)
+ 
+     def resids(
+         self,
+@@ -3208,7 +3249,15 @@
+     mean: Literal["constant", "zero", "ls", "ar", "arx", "har", "harx"] = "constant",
+     lags: int | list[int] | Int32Array | Int64Array | None = 0,
+     vol: Literal[
+-        "garch", "arch", "egarch", "figarch", "fiaparch", "aparch", "harch", "ngarch"
++        "garch",
++        "arch",
++        "egarch",
++        "figarch",
++        "fiaparch",
++        "aparch",
++        "harch",
++        "ngarch",
++        "msgarch",
+     ] = "garch",
+     p: int | list[int] = 1,
+     o: int = 0,
+@@ -3226,6 +3275,7 @@
+     ] = "normal",
+     hold_back: int | None = None,
+     rescale: bool | None = None,
++    k: int = 2,
+ ) -> HARX:
+     """
+     Initialize common ARCH model specifications.
+@@ -3247,7 +3297,7 @@
+     vol : str, optional
+         Name of the volatility model.  Currently supported options are:
+         'garch' (default), 'arch', 'egarch', 'figarch', 'fiaparch', 'aparch',
+-        'harch' and 'ngarch'.  Not case sensitive.
++        'harch', 'ngarch' and 'msgarch'.  Not case sensitive.
+     p : int or list of int, optional
+         Lag order of the symmetric innovation.  A list of lags can only be used
+         with the 'harch' volatility model.  Must be at least 0, and integers
+@@ -3277,6 +3327,9 @@
+         model parameters. If False, the model is estimated on the data without
+         transformation.  If True, then y is rescaled and the new scale is
+         reported in the estimation results.
++    k : int, optional
++        Number of regimes when ``vol='msgarch'``. Must be at least 1. Ignored
++        by the other volatility models.
+ 
+     Returns
+     -------
+@@ -3292,8 +3345,8 @@
+         a real number, or ``x`` cannot be converted to numbers.
+     ValueError
+         If ``mean``, ``vol`` or ``dist`` is not one of the options, ``lags``, ``p``,
+-        ``o``, ``q`` or ``hold_back`` is negative, ``o`` is 0 when
+-        ``vol='ngarch'``, ``power`` is not finite and positive, or ``x`` contains
++        ``o``, ``q`` or ``hold_back`` is negative, ``k`` is smaller than 1 when
++        ``vol='msgarch'``, ``o`` is 0 when ``vol='ngarch'``, ``power`` is not finite and positive, or ``x`` contains
+         NaN or inf or does not have a row for each observation of ``y``.
+ 
+     Notes
+@@ -3342,6 +3395,7 @@
+         "constant",
+         "egarch",
+         "ngarch",
++        "msgarch",
+     )
+     known_dist = (
+         "normal",
+@@ -3381,7 +3435,7 @@
+     else:
+         # p, o and q must be integers, which includes NumPy integers
+         p = _check_order("p", p)
+-        if vol_model in ("garch", "egarch", "aparch", "fiaparch", "ngarch"):
++        if vol_model in ("garch", "egarch", "aparch", "fiaparch", "ngarch", "msgarch"):
+             o = _check_order("o", o)
+         if vol_model != "arch":
+             q = _check_order("q", q)
+@@ -3406,6 +3460,8 @@
+             )
+         elif vol_model == "ngarch":
+             v = NGARCH(p=p, o=o, q=q)
++        elif vol_model == "msgarch":
++            v = MSGARCH(k=k, p=p, o=o, q=q)
+         else:  # vol == 'aparch'
+             v = APARCH(p=p, o=o, q=q)
+ 
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/recursions.pyx /app/arch/univariate/recursions.pyx
+--- /pristine/arch/univariate/recursions.pyx
++++ /app/arch/univariate/recursions.pyx
+@@ -1798,3 +1798,53 @@
+                 resids[t] -= gamma * sigma2[t] ** power
+ 
+         return np.asarray(resids)
++
++
++def _msgarch_filter(
++    const double[:, ::1] logf,
++    const double[:, ::1] transition,
++    const double[::1] pi0,
++    double[:, ::1] pred,
++    double[:, ::1] filt,
++    double[::1] ll,
++):
++    """
++    Scaled forward filter of a Markov-switching model (private helper).
++
++    logf holds the log density of each observation in each regime. pred, filt and ll
++    are filled with Pr(s_t | F_{t-1}), Pr(s_t | F_t) and the log of the density of
++    each observation given the past.
++    """
++    cdef:
++        Py_ssize_t nobs = logf.shape[0]
++        Py_ssize_t k = logf.shape[1]
++        Py_ssize_t t, i, j
++        double c, s, v
++        double[::1] f = np.empty(k)
++
++    for t in range(nobs):
++        for j in range(k):
++            if t == 0:
++                pred[t, j] = pi0[j]
++            else:
++                v = 0.0
++                for i in range(k):
++                    v += filt[t - 1, i] * transition[i, j]
++                pred[t, j] = v
++        c = -DBL_MAX
++        for j in range(k):
++            if logf[t, j] > c:
++                c = logf[t, j]
++        s = 0.0
++        if c > -DBL_MAX:
++            for j in range(k):
++                f[j] = exp(logf[t, j] - c)
++                s += pred[t, j] * f[j]
++        if not (s > 0.0):
++            ll[t] = -1e10
++            for j in range(k):
++                filt[t, j] = pred[t, j]
++        else:
++            ll[t] = c + log(s)
++            for j in range(k):
++                filt[t, j] = pred[t, j] * f[j] / s
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/recursions_python.py /app/arch/univariate/recursions_python.py
+--- /pristine/arch/univariate/recursions_python.py
++++ /app/arch/univariate/recursions_python.py
+@@ -1694,3 +1694,34 @@
+                 resids[t] -= gamma * sigma2[t] ** power
+ 
+         return resids
++
++
++def _msgarch_filter(
++    logf: Float64Array2D,
++    transition: Float64Array2D,
++    pi0: Float64Array1D,
++    pred: Float64Array2D,
++    filt: Float64Array2D,
++    ll: Float64Array1D,
++) -> None:
++    """
++    Scaled forward filter of a Markov-switching model (private helper).
++
++    logf holds the log density of each observation in each regime. pred, filt and ll
++    are filled with Pr(s_t | F_{t-1}), Pr(s_t | F_t) and the log of the density of
++    each observation given the past.
++    """
++    nobs = logf.shape[0]
++    for t in range(nobs):
++        pred[t] = pi0 if t == 0 else filt[t - 1] @ transition
++        c = float(np.max(logf[t]))
++        s = 0.0
++        if np.isfinite(c):
++            f = np.exp(logf[t] - c)
++            s = float(pred[t] @ f)
++        if not (s > 0.0):
++            ll[t] = -1e10
++            filt[t] = pred[t]
++        else:
++            ll[t] = c + np.log(s)
++            filt[t] = pred[t] * f / s
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/volatility.py /app/arch/univariate/volatility.py
+--- /pristine/arch/univariate/volatility.py
++++ /app/arch/univariate/volatility.py
+@@ -23,9 +23,10 @@
+     Float64Array2D,
+     ForecastingMethod,
+     Int32Array,
++    Int64Array,
+     RNGType,
+ )
+-from arch.univariate.distribution import Normal
++from arch.univariate.distribution import Distribution, Normal
+ from arch.utility._validation import (
+     _describe,
+     _fail,
+@@ -64,6 +65,7 @@
+     "FIGARCH",
+     "GARCH",
+     "HARCH",
++    "MSGARCH",
+     "NGARCH",
+     "BootstrapRng",
+     "ConstantVariance",
+@@ -321,6 +323,9 @@
+     shocks : ndarray, optional
+         Array containing the shocks used to generate the forecast paths if
+         using simulation or bootstrap.
++    regime_probabilities : ndarray, optional
++        Array with the predictive regime probabilities of a regime-switching
++        process, with shape (number of origins, number of regimes, horizon).
+     """
+ 
+     _forecasts = None
+@@ -331,10 +336,12 @@
+         forecasts: Float64Array,
+         forecast_paths: Float64Array | None = None,
+         shocks: Float64Array | None = None,
++        regime_probabilities: Float64Array | None = None,
+     ) -> None:
+         self._forecasts = forecasts
+         self._forecast_paths = forecast_paths
+         self._shocks = shocks
++        self._regime_probabilities = regime_probabilities
+ 
+     @property
+     def forecasts(self) -> Float64Array | None:
+@@ -351,6 +358,11 @@
+         """The shocks used to construct the variance forecast paths."""
+         return self._shocks
+ 
++    @property
++    def regime_probabilities(self) -> Float64Array | None:
++        """The predictive regime probabilities, if the process has regimes."""
++        return self._regime_probabilities
++
+ 
+ class VolatilityProcess(metaclass=ABCMeta):
+     """
+@@ -715,6 +727,36 @@
+             * If method is not known or not supported
+         """
+ 
++    def _bind_distribution(
++        self, distribution: Distribution | None, parameters: Float64Array1D | None
++    ) -> None:
++        """
++        Provide the error distribution to processes whose variance depends on it.
++
++        Parameters
++        ----------
++        distribution : Distribution or None
++            The distribution of the standardized residuals.
++        parameters : ndarray or None
++            The parameters of the distribution.
++        """
++
++    def _order_parameters(self, parameters: Float64Array1D) -> Float64Array1D:
++        """
++        Put the parameters in a canonical order.
++
++        Parameters
++        ----------
++        parameters : ndarray
++            The parameters of the process.
++
++        Returns
++        -------
++        ndarray
++            The parameters, which are only reordered for processes with regimes.
++        """
++        return parameters
++
+     def _fit_warning(self, parameters: Float64Array1D) -> str | None:
+         """
+         Check the estimated parameters of the volatility process
+@@ -5532,3 +5574,769 @@
+             shocks[loc] = np.sqrt(paths[loc]) * std_shocks
+ 
+         return VarianceForecast(np.asarray(paths.mean(1)), paths, shocks)
++
++
++_MSGARCH_EXTRA_STARTS = 5
++_MSGARCH_PERTURBATIONS = 6
++
++
++def _stationary_distribution(transition: Float64Array2D) -> Float64Array1D:
++    """
++    The stationary distribution of a Markov chain.
++
++    Parameters
++    ----------
++    transition : ndarray
++        The row stochastic transition matrix.
++
++    Returns
++    -------
++    ndarray
++        The probabilities that solve ``pi = pi P`` and sum to 1.
++    """
++    k = transition.shape[0]
++    if k == 1:
++        return np.ones(1)
++    a = transition.T - np.eye(k)
++    a[-1, :] = 1.0
++    b = np.zeros(k)
++    b[-1] = 1.0
++    try:
++        pi = np.linalg.solve(a, b)
++    except np.linalg.LinAlgError:
++        pi = np.linalg.lstsq(a, b, rcond=None)[0]
++    pi = np.where(np.isfinite(pi), np.clip(pi, 0.0, None), 0.0)
++    total = pi.sum()
++    if total <= 0.0:
++        return np.full(k, 1.0 / k)
++    return cast("Float64Array1D", pi / total)
++
++
++class _MSGARCHFilter:
++    """The output of the regime filter of an MSGARCH process."""
++
++    def __init__(
++        self,
++        loglikelihoods: Float64Array1D,
++        predicted: Float64Array2D,
++        filtered: Float64Array2D,
++        sigma2: Float64Array2D,
++        transition: Float64Array2D,
++    ) -> None:
++        self.loglikelihoods = loglikelihoods
++        self.predicted = predicted
++        self.filtered = filtered
++        self.sigma2 = sigma2
++        self.transition = transition
++
++
++class MSGARCH(VolatilityProcess, metaclass=AbstractDocStringInheritor):
++    r"""
++    Markov-switching GJR-GARCH process.
++
++    The process of Haas, Mittnik and Paolella (2004) with ``k`` regimes, where the
++    regime follows a first-order Markov chain and each regime has its own
++    GJR-GARCH(p,o,q) variance recursion.
++
++    Parameters
++    ----------
++    k : int, optional
++        Number of regimes. Must be at least 1.
++    p : int, optional
++        Order of the symmetric innovation. Must be non-negative.
++    o : int, optional
++        Order of the asymmetric innovation. Must be non-negative.
++    q : int, optional
++        Order of the lagged conditional variance. Must be non-negative.
++
++    Raises
++    ------
++    TypeError
++        If ``k``, ``p``, ``o`` or ``q`` is not an integer.
++    ValueError
++        If ``k`` is smaller than 1, ``p``, ``o`` or ``q`` is negative, or ``p`` and
++        ``o`` are both 0.
++
++    Notes
++    -----
++    The regime :math:`s_t` has transition matrix :math:`P` with
++    :math:`P_{ab}=\Pr(s_t=b|s_{t-1}=a)`. The variance of regime :math:`j` is
++
++    .. math::
++
++        \sigma_{j,t}^{2}=\omega_{j}
++        + \sum_{i=1}^{p}\alpha_{ij}\epsilon_{t-i}^{2}
++        + \sum_{i=1}^{o}\gamma_{ij}\epsilon_{t-i}^{2}I\left[\epsilon_{t-i}<0\right]
++        + \sum_{i=1}^{q}\beta_{ij}\sigma_{j,t-i}^{2}
++
++    and :math:`\epsilon_t=\sigma_{s_t,t}z_t`. The parameters are, for each regime,
++    the GARCH parameters, followed by the transition probabilities
++    :math:`P_{ab}` of each row for :math:`b<k-1`. The last column is one minus the
++    sum of the others. The initial regime distribution is the stationary
++    distribution of :math:`P`, and the initial variances are the backcast.
++
++    After estimation the regimes are sorted by their unconditional variance.
++
++    Examples
++    --------
++    >>> from arch.univariate import MSGARCH
++
++    Two regime GARCH(1,1)
++
++    >>> msgarch = MSGARCH(k=2, p=1, o=0, q=1)
++    """
++
++    _updatable = False
++    _perturbations = _MSGARCH_PERTURBATIONS
++
++    def __init__(self, k: int = 2, p: int = 1, o: int = 0, q: int = 1) -> None:
++        super().__init__()
++        self.k: int = _check_count("k", k, 1)
++        self.p: int = _check_count("p", p, 0)
++        self.o: int = _check_count("o", o, 0)
++        self.q: int = _check_count("q", q, 0)
++        if self.p == 0 and self.o == 0:
++            _fail(ValueError, "p", "an integer >= 1 when o is 0", _describe(p))
++        self._block = 1 + self.p + self.o + self.q
++        self._num_params = self.k * self._block + self.k * (self.k - 1)
++        self._name = "MS-GARCH"
++        self._dist: Distribution | None = None
++        self._dist_params: Float64Array1D = np.empty(0)
++
++    # Marker used by the model to switch to the mixture likelihood
++    _mixture = True
++
++    def __str__(self) -> str:
++        return f"{self.name}(k: {self.k}, p: {self.p}, o: {self.o}, q: {self.q})"
++
++    def _bind_distribution(
++        self, distribution: Distribution | None, parameters: Float64Array1D | None
++    ) -> None:
++        self._dist = distribution
++        self._dist_params = (
++            np.empty(0) if parameters is None else np.asarray(parameters, dtype=float)
++        )
++
++    def _distribution_args(self) -> tuple[Distribution, Float64Array1D]:
++        dist = self._normal if self._dist is None else self._dist
++        return dist, self._dist_params
++
++    # ----------------------------------------------------------------------
++    # Parameter handling
++    # ----------------------------------------------------------------------
++    def _blocks(self, parameters: Float64Array1D) -> Float64Array2D:
++        k = self.k
++        return cast(
++            "Float64Array2D", parameters[: k * self._block].reshape(k, self._block)
++        )
++
++    def _raw_transition(self, parameters: Float64Array1D) -> Float64Array2D:
++        k = self.k
++        free = parameters[k * self._block :].reshape(k, k - 1)
++        transition = np.empty((k, k))
++        transition[:, : k - 1] = free
++        transition[:, k - 1] = 1.0 - free.sum(1)
++        return cast("Float64Array2D", transition)
++
++    def _transition(self, parameters: Float64Array1D) -> Float64Array2D:
++        """The transition matrix, cleaned so that it is row stochastic"""
++        transition = np.clip(self._raw_transition(parameters), 0.0, None)
++        totals = transition.sum(1)
++        totals = np.where(totals > 0.0, totals, 1.0)
++        transition = transition / totals[:, None]
++        if np.any(np.sum(transition, 1) == 0.0):  # pragma: no cover
++            transition[transition.sum(1) == 0.0] = 1.0 / self.k
++        return cast("Float64Array2D", transition)
++
++    def _unconditional_variance(self, blocks: Float64Array2D) -> Float64Array1D:
++        p, o = self.p, self.o
++        persistence = (
++            blocks[:, 1 : 1 + p].sum(1)
++            + 0.5 * blocks[:, 1 + p : 1 + p + o].sum(1)
++            + blocks[:, 1 + p + o :].sum(1)
++        )
++        with np.errstate(divide="ignore", invalid="ignore"):
++            uvar = np.where(persistence < 1.0, blocks[:, 0] / (1.0 - persistence), np.inf)
++        return cast("Float64Array1D", uvar)
++
++    def _order_parameters(self, parameters: Float64Array1D) -> Float64Array1D:
++        parameters = np.array(parameters, dtype=float)
++        k = self.k
++        if k == 1:
++            return cast("Float64Array1D", parameters)
++        blocks = self._blocks(parameters)
++        uvar = self._unconditional_variance(blocks)
++        perm = np.lexsort((blocks[:, 0], uvar))
++        if np.all(perm == np.arange(k)):
++            return cast("Float64Array1D", parameters)
++        transition = self._raw_transition(parameters)[perm][:, perm]
++        ordered = parameters.copy()
++        ordered[: k * self._block] = blocks[perm].ravel()
++        ordered[k * self._block :] = transition[:, : k - 1].ravel()
++        return cast("Float64Array1D", ordered)
++
++    # ----------------------------------------------------------------------
++    # Likelihood and filtering
++    # ----------------------------------------------------------------------
++    def _run_filter(
++        self,
++        parameters: Float64Array1D,
++        resids: Float64Array1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++        distribution: Distribution,
++        dist_params: Float64Array1D,
++    ) -> _MSGARCHFilter:
++        parameters, resids, backcast, var_bounds = self._check_variance_inputs(
++            parameters, resids, backcast, var_bounds
++        )
++        k, p, o, q = self.k, self.p, self.o, self.q
++        nobs = resids.shape[0]
++        blocks = self._blocks(parameters)
++        transition = np.ascontiguousarray(self._transition(parameters))
++        pi0 = _stationary_distribution(transition)
++        fresids = np.absolute(resids) ** 2.0
++        sresids = np.sign(resids)
++        sigma2 = np.empty((nobs, k))
++        logf = np.empty((nobs, k))
++        column = np.empty(nobs)
++        for j in range(k):
++            rec.garch_recursion(
++                np.ascontiguousarray(blocks[j]),
++                fresids,
++                sresids,
++                column,
++                p,
++                o,
++                q,
++                nobs,
++                backcast,
++                var_bounds,
++            )
++            sigma2[:, j] = column
++            logf[:, j] = distribution.loglikelihood(dist_params, resids, column, True)
++        predicted = np.empty((nobs, k))
++        filtered = np.empty((nobs, k))
++        lls = np.empty(nobs)
++        rec._msgarch_filter(logf, transition, pi0, predicted, filtered, lls)
++        return _MSGARCHFilter(lls, predicted, filtered, sigma2, transition)
++
++    def _mixture_loglikelihood(
++        self,
++        parameters: Float64Array1D,
++        resids: Float64Array1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++        distribution: Distribution,
++        dist_params: Float64Array1D,
++        individual: bool = False,
++    ) -> float | Float64Array1D:
++        """The log-likelihood of the mixture, or the contribution of each point"""
++        out = self._run_filter(
++            parameters, resids, backcast, var_bounds, distribution, dist_params
++        )
++        if individual:
++            return out.loglikelihoods
++        return float(np.sum(out.loglikelihoods))
++
++    def _regime_quantities(
++        self,
++        parameters: Float64Array1D,
++        resids: Float64Array1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++        distribution: Distribution,
++        dist_params: Float64Array1D,
++    ) -> tuple[Float64Array2D, Float64Array2D, Float64Array2D]:
++        """Filtered probabilities, smoothed probabilities and regime variances"""
++        out = self._run_filter(
++            parameters, resids, backcast, var_bounds, distribution, dist_params
++        )
++        filtered, predicted, transition = out.filtered, out.predicted, out.transition
++        nobs = filtered.shape[0]
++        smoothed = np.empty_like(filtered)
++        if nobs > 0:
++            smoothed[-1] = filtered[-1]
++        for t in range(nobs - 2, -1, -1):
++            ratio = np.zeros(self.k)
++            denom = predicted[t + 1]
++            np.divide(smoothed[t + 1], denom, out=ratio, where=denom > 0.0)
++            smoothed[t] = filtered[t] * (transition @ ratio)
++            total = smoothed[t].sum()
++            if total > 0.0:
++                smoothed[t] /= total
++        return (
++            cast("Float64Array2D", filtered),
++            cast("Float64Array2D", smoothed),
++            out.sigma2,
++        )
++
++    def compute_variance(
++        self,
++        parameters: Float64Array1D,
++        resids: ArrayLike1D,
++        sigma2: Float64Array1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++    ) -> Float64Array1D:
++        parameters, resids, backcast, var_bounds = self._check_compute_variance(
++            parameters, resids, sigma2, backcast, var_bounds
++        )
++        dist, dist_params = self._distribution_args()
++        out = self._run_filter(
++            parameters, resids, backcast, var_bounds, dist, dist_params
++        )
++        sigma2[:] = np.sum(out.predicted * out.sigma2, 1)
++        return sigma2
++
++    # ----------------------------------------------------------------------
++    # Estimation inputs
++    # ----------------------------------------------------------------------
++    def bounds(self, resids: ArrayLike1D) -> list[tuple[float, float]]:
++        resids = ensure1d(resids, "resids")
++        v = float(np.mean(resids**2))
++        bounds: list[tuple[float, float]] = []
++        for _ in range(self.k):
++            bounds.append((1e-8 * v, 10.0 * v))
++            bounds.extend([(0.0, 1.0)] * self.p)
++            bounds.extend([(0.0, 2.0)] * self.o)
++            bounds.extend([(0.0, 1.0)] * self.q)
++        bounds.extend([(0.0, 1.0)] * (self.k * (self.k - 1)))
++        return bounds
++
++    def constraints(self) -> tuple[Float64Array, Float64Array]:
++        k, p, o, q = self.k, self.p, self.o, self.q
++        n_trans = k * (k - 1)
++        rows = k + (k if k > 1 else 0)
++        a = np.zeros((rows, self.num_params))
++        b = np.full(rows, -1.0)
++        for j in range(k):
++            start = j * self._block
++            a[j, start + 1 : start + self._block] = -1.0
++            a[j, start + 1 + p : start + 1 + p + o] = -0.5
++        if k > 1:
++            base = k * self._block
++            for r in range(k):
++                a[k + r, base + r * (k - 1) : base + (r + 1) * (k - 1)] = -1.0
++        assert n_trans == 0 or rows == 2 * k
++        return a, b
++
++    def backcast(self, resids: ArrayLike1D) -> float | Float64Array1D:
++        resids = ensure1d(resids, "resids")
++        tau = min(75, resids.shape[0])
++        w = 0.94 ** np.arange(tau)
++        w = w / sum(w)
++        return float(np.sum((np.absolute(resids[:tau]) ** 2.0) * w))
++
++    def _assemble(
++        self,
++        variances: Sequence[float],
++        shape: tuple[float, float, float],
++        stay: float,
++    ) -> Float64Array1D:
++        """Parameters with regime unconditional variances and a persistent chain"""
++        k, p, o, q = self.k, self.p, self.o, self.q
++        a_tot = shape[0] if p > 0 else 0.0
++        g_tot = shape[1] if o > 0 else 0.0
++        b_tot = shape[2] if q > 0 else 0.0
++        pers = a_tot + 0.5 * g_tot + b_tot
++        values: list[float] = []
++        for v in variances:
++            values.append(v * (1.0 - pers))
++            values.extend([a_tot / max(p, 1)] * p)
++            values.extend([g_tot / max(o, 1)] * o)
++            values.extend([b_tot / max(q, 1)] * q)
++        if k > 1:
++            off = (1.0 - stay) / (k - 1)
++            for a in range(k):
++                row = [stay if b == a else off for b in range(k)]
++                values.extend(row[: k - 1])
++        return np.array(values, dtype=float)
++
++    def _starting_candidates(self, resids: ArrayLike1D) -> list[Float64Array1D]:
++        """Starting values sorted from the best to the worst Gaussian fit"""
++        resids = ensure1d(resids, "resids")
++        k = self.k
++        if k == 1:
++            garch = GARCH(self.p, self.o, self.q)
++            return [garch.starting_values(resids)]
++        e2 = resids**2
++        nobs = e2.shape[0]
++        window = int(min(max(nobs // 50, 5), 41))
++        padded = np.concatenate(
++            (np.full(window // 2, e2[0]), e2, np.full(window // 2, e2[-1]))
++        )
++        csum = np.concatenate(([0.0], np.cumsum(padded)))
++        proxy = (csum[window:] - csum[:-window])[:nobs] / window
++        order = np.argsort(proxy, kind="stable")
++        overall = float(np.mean(e2))
++        splits: list[Float64Array1D] = []
++        for ratio in (1.0, 0.5, 2.0, 0.25):
++            weights = ratio ** np.arange(k)
++            weights = weights / weights.sum()
++            edges = np.round(np.cumsum(weights)[:-1] * nobs).astype(int)
++            groups = np.split(order, edges)
++            if any(g.shape[0] == 0 for g in groups):
++                continue
++            var = np.array([float(np.mean(e2[g])) for g in groups])
++            var = np.maximum(var, 1e-8 * overall)
++            splits.append(var)
++        if not splits:
++            splits.append(overall * np.linspace(0.5, 2.0, k))
++        shapes = [(0.05, 0.02, 0.9), (0.1, 0.04, 0.75), (0.03, 0.02, 0.6)]
++        stays = [0.9, 0.98]
++        candidates: list[Float64Array1D] = []
++        for var in splits:
++            for shape in shapes:
++                for stay in stays:
++                    candidates.append(self._assemble(list(var), shape, stay))
++        var_bounds = self.variance_bounds(resids)
++        backcast = self.backcast(resids)
++        normal = self._normal
++        empty = np.empty(0)
++        scores = np.empty(len(candidates))
++        for i, cand in enumerate(candidates):
++            try:
++                scores[i] = float(
++                    self._mixture_loglikelihood(
++                        cand,
++                        to_array_1d(resids),
++                        backcast,
++                        var_bounds,
++                        normal,
++                        empty,
++                    )
++                )
++            except (ValueError, FloatingPointError):  # pragma: no cover
++                scores[i] = -np.inf
++        scores = np.where(np.isfinite(scores), scores, -np.inf)
++        ranked = np.argsort(-scores, kind="stable")
++        return [candidates[int(i)] for i in ranked]
++
++    def starting_values(self, resids: ArrayLike1D) -> Float64Array1D:
++        return self._starting_candidates(resids)[0]
++
++    def _extra_starting_values(self, resids: ArrayLike1D) -> list[Float64Array1D]:
++        """Other starting values to try when estimating the model"""
++        if self.k == 1:
++            return []
++        candidates = self._starting_candidates(resids)
++        extras: list[Float64Array1D] = []
++        for cand in candidates[1:]:
++            # Different regime variances give different local optima
++            sig = self._unconditional_variance(self._blocks(cand))
++            if all(
++                not np.allclose(sig, self._unconditional_variance(self._blocks(e)))
++                for e in [candidates[0], *extras]
++            ):
++                extras.append(cand)
++            if len(extras) >= _MSGARCH_EXTRA_STARTS:
++                break
++        return extras
++
++    def _perturbed_starting_values(
++        self, parameters: Float64Array1D, count: int, resids: ArrayLike1D
++    ) -> list[Float64Array1D]:
++        """Feasible starting values near some parameters"""
++        if self.k == 1:
++            return []
++        generator = np.random.RandomState(12345)
++        lower_upper = self.bounds(resids)
++        lower = np.array([b[0] for b in lower_upper])
++        upper = np.array([b[1] for b in lower_upper])
++        a, b = self.constraints()
++        out: list[Float64Array1D] = []
++        for _ in range(count):
++            cand = parameters * np.exp(0.5 * generator.standard_normal(parameters.size))
++            cand = np.clip(cand, lower, upper)
++            # Shrink the variance parameters until the constraints hold
++            for _ in range(60):
++                bad = a @ cand - b < 0.0
++                if not np.any(bad):
++                    break
++                cand = np.clip(
++                    np.where(np.arange(cand.size) >= self.k * self._block, cand, cand),
++                    lower,
++                    upper,
++                )
++                scale = np.ones(cand.size)
++                for row in np.flatnonzero(bad):
++                    scale[a[row] != 0.0] *= 0.97
++                cand = np.clip(cand * scale, lower, upper)
++            if np.all(a @ cand - b >= 0.0):
++                out.append(cand)
++        return out
++
++    def parameter_names(self) -> list[str]:
++        names: list[str] = []
++        for j in range(self.k):
++            names.extend([f"{n}.r{j}" for n in _common_names(self.p, self.o, self.q)])
++        for a in range(self.k):
++            names.extend([f"p.r{a}->r{b}" for b in range(self.k - 1)])
++        return names
++
++    # ----------------------------------------------------------------------
++    # Simulation
++    # ----------------------------------------------------------------------
++    @staticmethod
++    def _uniform_generator(rng: Any) -> Any:
++        """The generator of the distribution that owns the random number function"""
++        owner = getattr(rng, "__self__", None)
++        generator = getattr(owner, "generator", None)
++        if generator is None:
++            generator = np.random.default_rng()
++        return generator
++
++    @staticmethod
++    def _uniforms(generator: Any, size: int | tuple[int, ...]) -> Float64Array:
++        if hasattr(generator, "random"):
++            return cast("Float64Array", generator.random(size))
++        return cast("Float64Array", generator.random_sample(size))
++
++    def _simulate_with_regimes(
++        self,
++        parameters: Sequence[int | float] | ArrayLike1D,
++        nobs: int,
++        rng: RNGType,
++        burn: int = 500,
++        initial_value: float | Float64Array | None = None,
++    ) -> tuple[Float64Array, Float64Array, Int64Array]:
++        k, p, o, q = self.k, self.p, self.o, self.q
++        parameters, nobs, rng, burn, initial_value = self._check_simulate_arguments(
++            parameters, nobs, rng, burn, initial_value, k
++        )
++        blocks = self._blocks(parameters)
++        transition = self._transition(parameters)
++        pi0 = _stationary_distribution(transition)
++        total = nobs + burn
++        errors = rng(total)
++        generator = self._uniform_generator(rng)
++        uniforms = self._uniforms(generator, total)
++
++        omega = blocks[:, 0]
++        alpha = blocks[:, 1 : 1 + p]
++        gamma = blocks[:, 1 + p : 1 + p + o]
++        beta = blocks[:, 1 + p + o :]
++
++        regimes = np.zeros(total, dtype=np.int64)
++        cdf0 = np.cumsum(pi0)
++        regimes[0] = min(int(np.searchsorted(cdf0, uniforms[0], side="right")), k - 1)
++        cdfs = np.cumsum(transition, axis=1)
++        for t in range(1, total):
++            regimes[t] = min(
++                int(np.searchsorted(cdfs[regimes[t - 1]], uniforms[t], side="right")),
++                k - 1,
++            )
++
++        if initial_value is None:
++            uvar = self._unconditional_variance(blocks)
++            bad = ~np.isfinite(uvar)
++            if np.any(bad):
++                warn(initial_value_warning, InitialValueWarning, stacklevel=3)
++                uvar = np.where(bad, omega, uvar)
++            init = uvar
++        else:
++            init = np.broadcast_to(np.asarray(initial_value, dtype=float), (k,)).copy()
++
++        max_lag = max(p, o, q)
++        sigma2 = np.zeros((total, k))
++        data = np.zeros(total)
++        e2 = np.zeros(total)
++        for t in range(min(max_lag, total)):
++            sigma2[t] = init
++            data[t] = np.sqrt(init[regimes[t]]) * errors[t]
++            e2[t] = data[t] ** 2
++        for t in range(max_lag, total):
++            s2 = omega.copy()
++            for j in range(p):
++                s2 = s2 + alpha[:, j] * e2[t - 1 - j]
++            for j in range(o):
++                s2 = s2 + gamma[:, j] * e2[t - 1 - j] * (data[t - 1 - j] < 0)
++            for j in range(q):
++                s2 = s2 + beta[:, j] * sigma2[t - 1 - j]
++            sigma2[t] = s2
++            data[t] = errors[t] * np.sqrt(s2[regimes[t]])
++            e2[t] = data[t] ** 2
++        chosen = sigma2[np.arange(total), regimes]
++        return data[burn:], chosen[burn:], regimes[burn:].astype(np.int64)
++
++    def simulate(
++        self,
++        parameters: Sequence[int | float] | ArrayLike1D,
++        nobs: int,
++        rng: RNGType,
++        burn: int = 500,
++        initial_value: float | Float64Array | None = None,
++    ) -> tuple[Float64Array, Float64Array]:
++        errors, sigma2, _ = self._simulate_with_regimes(
++            parameters, nobs, rng, burn, initial_value
++        )
++        return errors, sigma2
++
++    # ----------------------------------------------------------------------
++    # Forecasting
++    # ----------------------------------------------------------------------
++    def _check_forecasting_method(
++        self, method: ForecastingMethod, horizon: int
++    ) -> None:
++        if method == "bootstrap":
++            raise ValueError(
++                "bootstrap forecasts are not available for MSGARCH processes. Use "
++                "method='analytic' or method='simulation'."
++            )
++
++    def _analytic_forecast(
++        self,
++        parameters: Float64Array1D,
++        resids: ArrayLike1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++        start: int,
++        horizon: int,
++        asym_weight: float = 0.5,
++    ) -> VarianceForecast:
++        k, p, o, q = self.k, self.p, self.o, self.q
++        resids = to_array_1d(resids)
++        dist, dist_params = self._distribution_args()
++        out = self._run_filter(
++            parameters, resids, backcast, var_bounds, dist, dist_params
++        )
++        nobs = resids.shape[0]
++        blocks = self._blocks(to_array_1d(parameters))
++        transition = out.transition
++        omega = blocks[:, 0]
++        alpha = blocks[:, 1 : 1 + p]
++        gamma = blocks[:, 1 + p : 1 + p + o]
++        beta = blocks[:, 1 + p + o :]
++        origins = np.arange(start, nobs)
++        n = origins.shape[0]
++        pi = out.filtered[origins]
++        m = max(p, o, q)
++        powers = [np.eye(k)]
++        for _ in range(max(m, 1)):
++            powers.append(powers[-1] @ transition)
++
++        def known(h: int, lag: int) -> tuple[Float64Array, Float64Array, Float64Array]:
++            loc = origins + h - lag
++            available = loc >= 0
++            loc = np.where(available, loc, 0)
++            r = resids[loc]
++            e2 = np.where(available, r**2, backcast)
++            asym = np.where(available, r**2 * (r < 0), asym_weight * backcast)
++            sig = np.where(available[:, None], out.sigma2[loc], backcast)
++            return e2, asym, sig
++
++        forecasts = np.empty((n, horizon))
++        probs = np.empty((n, k, horizon))
++        updates: list[Float64Array] = []
++        pi_h = pi
++        for h in range(1, horizon + 1):
++            pi_h = pi_h @ transition
++            probs[:, :, h - 1] = pi_h
++            cur = omega[None, :, None] * pi_h[:, None, :]
++            for lag in range(1, max(p, o, q) + 1):
++                if lag <= p or lag <= o:
++                    if lag < h:
++                        diag = np.einsum("nii->ni", updates[h - lag - 1])
++                        future = (diag @ powers[lag])[:, None, :]
++                    if lag <= p:
++                        if lag >= h:
++                            e2 = known(h, lag)[0]
++                            term = e2[:, None, None] * pi_h[:, None, :]
++                        else:
++                            term = future
++                        cur = cur + alpha[None, :, lag - 1, None] * term
++                    if lag <= o:
++                        if lag >= h:
++                            asym = known(h, lag)[1]
++                            term = asym[:, None, None] * pi_h[:, None, :]
++                        else:
++                            term = asym_weight * future
++                        cur = cur + gamma[None, :, lag - 1, None] * term
++                if lag <= q:
++                    if lag >= h:
++                        sig = known(h, lag)[2]
++                        term = sig[:, :, None] * pi_h[:, None, :]
++                    else:
++                        term = np.einsum(
++                            "nja,ai->nji", updates[h - lag - 1], powers[lag]
++                        )
++                    cur = cur + beta[None, :, lag - 1, None] * term
++            updates.append(cur)
++            forecasts[:, h - 1] = np.einsum("nii->n", cur)
++        return VarianceForecast(forecasts, regime_probabilities=probs)
++
++    def _simulation_forecast(
++        self,
++        parameters: Float64Array1D,
++        resids: ArrayLike1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++        start: int,
++        horizon: int,
++        simulations: int,
++        rng: RNGType,
++    ) -> VarianceForecast:
++        k, p, o, q = self.k, self.p, self.o, self.q
++        resids = to_array_1d(resids)
++        dist, dist_params = self._distribution_args()
++        out = self._run_filter(
++            parameters, resids, backcast, var_bounds, dist, dist_params
++        )
++        nobs = resids.shape[0]
++        blocks = self._blocks(to_array_1d(parameters))
++        transition = out.transition
++        cdfs = np.cumsum(transition, axis=1)
++        omega = blocks[:, 0]
++        alpha = blocks[:, 1 : 1 + p]
++        gamma = blocks[:, 1 + p : 1 + p + o]
++        beta = blocks[:, 1 + p + o :]
++        m = max(p, o, q)
++        generator = self._uniform_generator(rng)
++        n = nobs - start
++        paths = np.empty((n, simulations, horizon))
++        shocks = np.empty((n, simulations, horizon))
++        forecasts = np.empty((n, horizon))
++        probs = np.empty((n, k, horizon))
++        pi = out.filtered[start:]
++        pi_h = pi
++        for h in range(horizon):
++            pi_h = pi_h @ transition
++            probs[:, :, h] = pi_h
++        draws = np.arange(simulations)
++        for origin in range(start, nobs):
++            z = rng((simulations, horizon))
++            u = self._uniforms(generator, (simulations, horizon + 1))
++            cdf0 = np.cumsum(out.filtered[origin])
++            state = np.minimum((u[:, [0]] > cdf0[None, :]).sum(1), k - 1)
++            e2 = np.zeros((simulations, m + horizon))
++            asym = np.zeros((simulations, m + horizon))
++            sig = np.zeros((simulations, k, m + horizon))
++            e2[:, :m] = backcast
++            asym[:, :m] = 0.5 * backcast
++            sig[:, :, :m] = backcast
++            count = min(m, origin + 1)
++            loc = np.arange(origin - count + 1, origin + 1)
++            r = resids[loc]
++            e2[:, m - count : m] = r**2
++            asym[:, m - count : m] = r**2 * (r < 0)
++            sig[:, :, m - count : m] = out.sigma2[loc].T[None, :, :]
++            for h in range(horizon):
++                state = np.minimum((u[:, [h + 1]] > cdfs[state]).sum(1), k - 1)
++                col = h + m
++                v = np.tile(omega, (simulations, 1))
++                for lag in range(1, p + 1):
++                    v = v + alpha[None, :, lag - 1] * e2[:, [col - lag]]
++                for lag in range(1, o + 1):
++                    v = v + gamma[None, :, lag - 1] * asym[:, [col - lag]]
++                for lag in range(1, q + 1):
++                    v = v + beta[None, :, lag - 1] * sig[:, :, col - lag]
++                sig[:, :, col] = v
++                var_path = v[draws, state]
++                eps = z[:, h] * np.sqrt(var_path)
++                e2[:, col] = eps**2
++                asym[:, col] = eps**2 * (eps < 0)
++                paths[origin - start, :, h] = var_path
++                shocks[origin - start, :, h] = eps
++            forecasts[origin - start] = paths[origin - start].mean(0)
++        return VarianceForecast(forecasts, paths, shocks, probs)

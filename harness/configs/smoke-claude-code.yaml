@@ -1,0 +1,10 @@
+# Smoke job: one trial of tasks/smoke-hello with claude-code.
+jobs_dir: results/jobs
+n_attempts: 1
+n_concurrent_trials: 1
+tasks:
+  - path: tasks/smoke-hello
+agents:
+  - name: claude-code
+    model_name: openrouter/anthropic/claude-sonnet-5.5
+    max_timeout_sec: 3600   # hard ceiling: 60 min

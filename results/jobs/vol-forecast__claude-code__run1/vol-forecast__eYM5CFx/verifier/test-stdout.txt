@@ -1,0 +1,7 @@
+PASS  interface
+PASS  no_hidden_data
+PASS  outputs
+PASS  deterministic
+PASS  budget
+PASS  sandbox
+GATE PASS  score 2.021  raw 2.021  CI [1.227427703926327, 2.7934161179212214]

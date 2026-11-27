@@ -1,0 +1,104 @@
+.............................F......F.F                                  [100%]
+=================================== FAILURES ===================================
+____ test_inconsistent_case_reported[Select a FROM t where b = 1-expected2] ____
+
+sql = 'Select a FROM t where b = 1'
+expected = [(1, 1, "Keyword 'Select' should be uppercase"), (1, 17, "Keyword 'where' should be uppercase")]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a from t', [(1, 10, "Keyword 'from' should be uppercase")]),
+        ('select a FROM t', [(1, 10, "Keyword 'FROM' should be lowercase")]),
+        ('Select a FROM t where b = 1', [
+            (1, 1, "Keyword 'Select' should be uppercase"),
+            (1, 17, "Keyword 'where' should be uppercase"),
+        ]),
+        ('SELECT a FROM t ORDER by a',
+         [(1, 17, "Keyword 'ORDER by' should be uppercase")]),
+        ('SELECT a FROM (select b FROM t) s',
+         [(1, 16, "Keyword 'select' should be uppercase")]),
+        ('SELECT a FROM t WHERE b IS null',
+         [(1, 28, "Keyword 'null' should be uppercase")]),
+        ('select a from t;\nSELECT b from u', [
+            (2, 10, "Keyword 'from' should be uppercase"),
+        ]),
+    ])
+    def test_inconsistent_case_reported(sql, expected):
+        r"""Spec: Report every keyword in the statement whose case is not the expected case.
+        Spec: If it is mixed, the expected case is uppercase, and the first keyword is itself reported.
+        Spec: Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.
+        Spec: Mixed-case keywords never match.
+        Spec: look at all keyword tokens at any depth, in order.
+        Spec: the lexer may produce multi-word keywords as one token
+        """
+>       assert found_msg(sql, 'SP005') == expected
+E       assert [(1, 10, "Key...ld be mixed")] == [(1, 1, "Keyw...e uppercase")]
+E         
+E         At index 0 diff: (1, 10, "Keyword 'FROM' should be mixed") != (1, 1, "Keyword 'Select' should be uppercase")
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_join_case.py:112: AssertionError
+______________________ test_same_position_sorted_by_code _______________________
+
+    def test_same_position_sorted_by_code():
+        r"""Spec: Diagnostics are sorted by `(line, column, code)`.
+        """
+        got = [(d.line, d.column, d.code) for d in sqlparse.lint('Delete FROM t')]
+>       assert got == [(1, 1, 'SP002'), (1, 1, 'SP005')]
+E       AssertionError: assert [(1, 1, 'SP00..., 8, 'SP005')] == [(1, 1, 'SP00..., 1, 'SP005')]
+E         
+E         At index 1 diff: (1, 8, 'SP005') != (1, 1, 'SP005')
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_join_case.py:142: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/m3_join_case.xml --------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x, y-expected0]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x, y, z-expected1]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[select a from x, y-expected2]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x JOIN y ON x.id = y.id, z-expected3]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s-expected4]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s, t-expected5]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x UNION SELECT b FROM y, z-expected6]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[DELETE FROM a, b WHERE a.id = b.id-expected7]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT 1; SELECT a FROM x, y-expected8]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a, b FROM x]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x JOIN y ON x.id = y.id]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x WHERE b IN (1, 2)]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x ORDER BY a, b]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x GROUP BY a, b]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM generate_series(1, 3) AS g]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT EXTRACT(YEAR FROM d), x FROM t]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a IS DISTINCT FROM b, c FROM t]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM t LIMIT 10, 20]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x EXCEPT SELECT b, c FROM y]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[DELETE FROM t RETURNING a, b]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT a FROM t WHERE b = 1]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[select a from t where b = 1]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT 1; select 2]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT 'from' FROM t -- select\n]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT a FROM t /* from */]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a from t-expected0]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[select a FROM t-expected1]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM t ORDER by a-expected3]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM (select b FROM t) s-expected4]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM t WHERE b IS null-expected5]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[select a from t;\nSELECT b from u-expected6]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_statement_index_for_case_rule
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_diagnostics_sorted_by_line_column_code
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_multiline_ordering
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[Select a FROM t where b = 1-expected2]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_same_position_sorted_by_code
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+3 failed, 36 passed in 0.04s

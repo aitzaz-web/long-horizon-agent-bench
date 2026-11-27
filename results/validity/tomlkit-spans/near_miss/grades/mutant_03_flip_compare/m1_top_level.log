@@ -1,0 +1,858 @@
+FFFFFFFFFFFFFFF.FFFFFF                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_span_is_a_four_tuple_of_ints _______________________
+
+    def test_span_is_a_four_tuple_of_ints():
+        r"""Spec: For an item or key produced by parsing, `source_span` is a tuple of four
+        Spec: integers `(line, col, end_line, end_col)`.
+        """
+>       doc = tomlkit.parse('a = 1\n')
+
+/tests/hidden/test_m1_top_level.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9f846b0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________ test_spec_example_key_and_string_value ____________________
+
+    def test_spec_example_key_and_string_value():
+        r"""Spec: Example: in `name = "x"` on line 3, the key `name` has span `(3, 0, 3, 4)` and
+        Spec: the value `"x"` has span `(3, 7, 3, 10)`.
+        """
+>       doc = tomlkit.parse('a = 1\nb = 2\nname = "x"\n')
+
+/tests/hidden/test_m1_top_level.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9f6a090>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________ test_lines_from_one_columns_from_zero _____________________
+
+    def test_lines_from_one_columns_from_zero():
+        r"""Spec: Lines count from 1. Columns count from 0.
+        """
+>       doc = tomlkit.parse('x=1\n')
+
+/tests/hidden/test_m1_top_level.py:36: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fa1040>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________________ test_end_is_exclusive _____________________________
+
+    def test_end_is_exclusive():
+        r"""Spec: The end is exclusive: `(end_line, end_col)` is the position just after the
+        """
+>       doc = tomlkit.parse('abc = 12345\n')
+
+/tests/hidden/test_m1_top_level.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9f68110>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________________ test_integer_float_bool_values ________________________
+
+    def test_integer_float_bool_values():
+        r"""Spec: A value's span covers the value exactly as written: strings include their
+        Spec: quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        src = ('i = -17\n'
+               'h = 0xdead_beef\n'
+               'f = 6.626e-34\n'
+               'n = nan\n'
+               'u = +inf\n'
+               't = true\n'
+               'b = false\n')
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m1_top_level.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fa3200>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_____________________________ test_dates_and_times _____________________________
+
+    def test_dates_and_times():
+        r"""Spec: A value's span covers the value exactly as written: strings include their
+        Spec: quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        src = ('odt = 1979-05-27T07:32:00-08:00\n'
+               'ldt = 1979-05-27 07:32:00.999\n'
+               'ld = 1979-05-27\n'
+               'lt = 07:32:00\n')
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m1_top_level.py:80: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fb7200>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________________ test_date_followed_by_comment _________________________
+
+    def test_date_followed_by_comment():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        """
+>       doc = tomlkit.parse('d = 1979-05-27   # birthday\n')
+
+/tests/hidden/test_m1_top_level.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fb4110>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________ test_basic_and_literal_strings_include_quotes _________________
+
+    def test_basic_and_literal_strings_include_quotes():
+        r"""Spec: A value's span covers the value exactly as written: strings include their
+        """
+        src = 's = "a\\tb\\u00e9"\nl = \'C:\\path\'\ne = ""\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m1_top_level.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fa3080>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+__________________ test_whitespace_and_comments_not_in_spans ___________________
+
+    def test_whitespace_and_comments_not_in_spans():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: A key's span covers the key exactly as written, including the quotes of a
+        Spec: quoted key, without the whitespace around it.
+        """
+        src = '   key   =    "v"    # trailing comment\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m1_top_level.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fb5bb0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________ test_tab_indentation_and_tight_equals _____________________
+
+    def test_tab_indentation_and_tight_equals():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: a tab is one column wide.
+        """
+>       doc = tomlkit.parse('\tk\t=\t1\nm=2#c\n')
+
+/tests/hidden/test_m1_top_level.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fb56a0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_______________________ test_quoted_keys_include_quotes ________________________
+
+    def test_quoted_keys_include_quotes():
+        r"""Spec: A key's span covers the key exactly as written, including the quotes of a
+        Spec: quoted key, without the whitespace around it.
+        """
+        src = '"quoted key" = 1\n\'lit\' = 2\n"" = 3\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m1_top_level.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:361: in _parse_simple_key
+    key = self._parse_bare_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fda3f0>
+
+    def _parse_bare_key(self) -> Key:
+        """
+        Parses a bare key.
+        """
+        self._src.advance_while(_BARE_KEY_OR_SPACE)
+        original = self.extract()
+        key_s = original.strip()
+        if not key_s:
+>           raise self.parse_error(EmptyKeyError)
+E           tomlkit.exceptions.EmptyKeyError: Empty key at line 1 col 0
+
+../repo/tomlkit/parser.py:391: EmptyKeyError
+____________________ test_bare_keys_with_dashes_and_digits _____________________
+
+    def test_bare_keys_with_dashes_and_digits():
+        r"""Spec: A key's span covers the key exactly as written, including the quotes of a
+        """
+>       doc = tomlkit.parse('bare-key_2 = 1\n1234 = 2\n')
+
+/tests/hidden/test_m1_top_level.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fb7350>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_______________ test_line_numbers_after_blank_lines_and_comments _______________
+
+    def test_line_numbers_after_blank_lines_and_comments():
+        r"""Spec: The first character after a line break is at column 0 of the next line.
+        """
+        src = '# header comment\n\n\n  # indented comment\nlate = "x"\n\nlater = 2\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m1_top_level.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fa2d50>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________________ test_last_line_without_newline ________________________
+
+    def test_last_line_without_newline():
+        r"""Spec: The end is exclusive: `(end_line, end_col)` is the position just after the
+        """
+>       doc = tomlkit.parse('a = 1\nb = "end"')
+
+/tests/hidden/test_m1_top_level.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fdb560>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________ test_whitespace_and_comment_items_have_no_span ________________
+
+    def test_whitespace_and_comment_items_have_no_span():
+        r"""Spec: Whitespace and comment items have `source_span` `None`.
+        """
+>       doc = tomlkit.parse('# c\n\na = 1\n\n# d\n')
+
+/tests/hidden/test_m1_top_level.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fda9c0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+___________________ test_snippet_helpers_are_api_not_parsing ___________________
+
+    def test_snippet_helpers_are_api_not_parsing():
+        r"""Spec: document), `source_span` is `None`. This includes items built from a text
+        Spec: snippet by `tomlkit.value()`, `tomlkit.array()` and `tomlkit.key_value()`.
+        """
+>       arr = tomlkit.value('[1, {a = 2}]')
+
+/tests/hidden/test_m1_top_level.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:313: in value
+    v = parser._parse_value()
+../repo/tomlkit/parser.py:402: in _parse_value
+    item = self._parse_value_inner()
+../repo/tomlkit/parser.py:421: in _parse_value_inner
+    return self._parse_nested(self._parse_array)
+../repo/tomlkit/parser.py:495: in _parse_nested
+    return parse()
+../repo/tomlkit/parser.py:519: in _parse_array
+    elems.append(self._parse_value())
+../repo/tomlkit/parser.py:402: in _parse_value
+    item = self._parse_value_inner()
+../repo/tomlkit/parser.py:423: in _parse_value_inner
+    return self._parse_nested(self._parse_inline_table)
+../repo/tomlkit/parser.py:495: in _parse_nested
+    return parse()
+../repo/tomlkit/parser.py:563: in _parse_inline_table
+    key, val = self._parse_key_value(False)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fa09b0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________________ test_source_span_is_read_only _________________________
+
+    def test_source_span_is_read_only():
+        r"""Spec: Every item and every key has a read-only attribute `source_span`.
+        """
+>       doc = tomlkit.parse('a = 1\n')
+
+/tests/hidden/test_m1_top_level.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fda6f0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+__________________________ test_loads_and_bytes_input __________________________
+
+    def test_loads_and_bytes_input():
+        r"""Spec: "Produced by parsing" means returned by `tomlkit.parse()`, `tomlkit.loads()`,
+        Spec: `tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for
+        Spec: `bytes`, positions refer to the decoded text.
+        """
+        src = 'a = 1\nb = "two"\n'
+>       assert tomlkit.loads(src)['b'].source_span == (2, 4, 2, 9)
+
+/tests/hidden/test_m1_top_level.py:227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:55: in loads
+    return parse(string)
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fdb410>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+______________________________ test_tomlfile_read ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tomlfile_read0')
+
+    def test_tomlfile_read(tmp_path):
+        r"""Spec: "Produced by parsing" means returned by `tomlkit.parse()`, `tomlkit.loads()`,
+        Spec: `tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for
+        """
+        path = tmp_path / 'f.toml'
+        path.write_bytes(b'title = "t"\nn = 3\n')
+>       doc = TOMLFile(str(path)).read()
+
+/tests/hidden/test_m1_top_level.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/toml_file.py:46: in read
+    return loads(content)
+../repo/tomlkit/api.py:55: in loads
+    return parse(string)
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9f5b710>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+__________________________ test_output_byte_identical __________________________
+
+    def test_output_byte_identical():
+        r"""Spec: Output stays byte-identical to the input: for any document, `as_string()` of
+        Spec: the parsed document (and `tomlkit.dumps()` of it) must return exactly the
+        Spec: text that was parsed.
+        """
+        src = '# c\n  a   =  1   # x\n"q k" = \'v\'\nd = 1979-05-27  \n\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m1_top_level.py:249: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fd9e20>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+>       assert tomlkit.parse('a = 1\n') is not None
+
+/tests/sentinel/test_sentinel_must_fail.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffb9fa1640>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/m1_top_level.xml --------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_api_created_items_have_no_span
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_span_is_a_four_tuple_of_ints
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_spec_example_key_and_string_value
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_lines_from_one_columns_from_zero
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_end_is_exclusive - Ru...
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_integer_float_bool_values
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_dates_and_times - Run...
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_date_followed_by_comment
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_basic_and_literal_strings_include_quotes
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_whitespace_and_comments_not_in_spans
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_tab_indentation_and_tight_equals
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_quoted_keys_include_quotes
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_bare_keys_with_dashes_and_digits
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_line_numbers_after_blank_lines_and_comments
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_last_line_without_newline
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_whitespace_and_comment_items_have_no_span
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_snippet_helpers_are_api_not_parsing
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_source_span_is_read_only
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_loads_and_bytes_input
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_tomlfile_read - Runti...
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_output_byte_identical
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+21 failed, 1 passed in 0.45s

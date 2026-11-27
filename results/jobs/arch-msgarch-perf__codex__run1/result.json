@@ -1,0 +1,124 @@
+{
+    "schema_version": 1,
+    "id": "fb5b8985-d9dc-4544-83b9-8e48fc873275",
+    "started_at": "-0m00.253s",
+    "updated_at": "+41m47.706s",
+    "finished_at": "+41m47.706s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "codex__openai/gpt-6.1-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "fraction_of_reference": 1.875198821075912,
+                        "gate": 1.0,
+                        "overall": 1.0,
+                        "raw_fraction_of_reference": 1.875198821075912,
+                        "raw_score": 4.6519302081391025,
+                        "reward": 4.6519302081391025,
+                        "score": 4.6519302081391025,
+                        "speedup_fit_k2_normal": 18.601405018836374,
+                        "speedup_fit_k2_skewstudent": 13.912010884161731,
+                        "speedup_fit_k3_normal": 32.11910878543405,
+                        "speedup_fit_k3_skewstudent": 20.188413424486747,
+                        "speedup_loglik_k2_normal": 26.853670372799257,
+                        "speedup_loglik_k2_skewstudent": 26.410009144214232,
+                        "speedup_loglik_k3_normal": 40.85952130267791,
+                        "speedup_loglik_k3_skewstudent": 32.81689063261086
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "score": {
+                        "4.6519302081391025": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "reward": {
+                        "4.6519302081391025": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "raw_score": {
+                        "4.6519302081391025": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "speedup_loglik_k2_normal": {
+                        "26.853670372799257": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "speedup_loglik_k2_skewstudent": {
+                        "26.410009144214232": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "speedup_loglik_k3_normal": {
+                        "40.85952130267791": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "speedup_loglik_k3_skewstudent": {
+                        "32.81689063261086": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "speedup_fit_k2_normal": {
+                        "18.601405018836374": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "speedup_fit_k2_skewstudent": {
+                        "13.912010884161731": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "speedup_fit_k3_normal": {
+                        "32.11910878543405": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "speedup_fit_k3_skewstudent": {
+                        "20.188413424486747": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "fraction_of_reference": {
+                        "1.875198821075912": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    },
+                    "raw_fraction_of_reference": {
+                        "1.875198821075912": [
+                            "arch-msgarch-perf__Gv43AWV"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 3160863,
+        "n_cache_tokens": 3066953,
+        "n_output_tokens": 24315,
+        "cost_usd": 0.7845452999999999
+    }
+}

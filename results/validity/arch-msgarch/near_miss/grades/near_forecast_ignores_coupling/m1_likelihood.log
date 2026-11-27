@@ -1,0 +1,41 @@
+..........................F                                              [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_garch_normal_matches_enumeration
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[3]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[4]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_gjr_students_t_constant_mean
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_higher_order_lags
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_arch_only
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k3_garch_normal_matches_enumeration
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k3_ged
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_initial_regime_distribution_is_stationary
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_transition_matrix_orientation
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_initial_variance_is_backcast
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_conditional_volatility_equals_garch
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_loglikelihood_is_sum_over_observations
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 26 passed in 1.32s

@@ -1,0 +1,270 @@
+{
+  "task": "apscheduler-throughput",
+  "reference_full_grade": {
+    "gate": true,
+    "raw_score": 0.4567929154315724,
+    "speedups": {
+      "burst_memory": 1.6749219844461927,
+      "burst_sqlite": 1.0041332543861665,
+      "triggers_memory": 1.4888349241766994,
+      "triggers_sqlite": 1.0221942692118755,
+      "multi_memory": 1.9027245609293433
+    },
+    "failed_gates": []
+  },
+  "noise_start_vs_start": {
+    "n": 5,
+    "scores": [
+      0.008468594403980316,
+      -0.013201981856841322,
+      0.008696388158788327,
+      0.03123408740923273,
+      -0.03669013892597783
+    ],
+    "mean": -0.00029861016216355606,
+    "sd": 0.025704694384908643,
+    "range": [
+      -0.03669013892597783,
+      0.03123408740923273
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "burst_memory": {
+        "median": 0.9986491646633798,
+        "min": 0.9592520418146864,
+        "max": 1.0075738234614553
+      },
+      "burst_sqlite": {
+        "median": 1.027656603517548,
+        "min": 0.9285384154274996,
+        "max": 1.1918871381727312
+      },
+      "multi_memory": {
+        "median": 0.9977010980463533,
+        "min": 0.9891252428970062,
+        "max": 1.0129914184272168
+      },
+      "triggers_memory": {
+        "median": 1.0406881163612516,
+        "min": 1.0003601424767876,
+        "max": 1.0546065990957716
+      },
+      "triggers_sqlite": {
+        "median": 0.9302765564025619,
+        "min": 0.9029130863936381,
+        "max": 0.9966776634047293
+      }
+    }
+  },
+  "reference_repeats": {
+    "n": 5,
+    "scores": [
+      0.4419969027870332,
+      0.43223366663774937,
+      0.48799989892666884,
+      0.40411768119007413,
+      0.4950972406724318
+    ],
+    "mean": 0.45228907804279145,
+    "sd": 0.038524126819399915,
+    "range": [
+      0.40411768119007413,
+      0.4950972406724318
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "burst_memory": {
+        "median": 1.663020125548849,
+        "min": 1.5353551466057853,
+        "max": 1.7613786077584859
+      },
+      "burst_sqlite": {
+        "median": 1.049196352664855,
+        "min": 0.9613940633863561,
+        "max": 1.080813088709895
+      },
+      "multi_memory": {
+        "median": 1.9227053381937824,
+        "min": 1.5824481547296312,
+        "max": 1.930726758659118
+      },
+      "triggers_memory": {
+        "median": 1.4098991322245056,
+        "min": 1.392623637863082,
+        "max": 1.5512578430878774
+      },
+      "triggers_sqlite": {
+        "median": 1.0412755948526065,
+        "min": 0.956970575250874,
+        "max": 1.1709341303351577
+      }
+    }
+  },
+  "near_miss": {
+    "n": 14,
+    "rejected": 13,
+    "survivors": [
+      "mutant_01_swap_add_sub"
+    ],
+    "variants": [
+      {
+        "name": "near_duplicate_execution",
+        "description": "Acquired jobs are not marked as acquired, so they can be acquired (and run) again",
+        "rejected": true,
+        "failed_gates": [
+          "regression"
+        ]
+      },
+      {
+        "name": "near_job_runs_early",
+        "description": "Schedules are processed with 0.5 s lookahead, so jobs for upcoming fire times start early",
+        "rejected": true,
+        "failed_gates": [
+          "invariants"
+        ]
+      },
+      {
+        "name": "near_result_caching",
+        "description": "A task's return value is cached and reused for later jobs of the same task (the job function is not run again)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "invariants"
+        ]
+      },
+      {
+        "name": "near_wrong_outcome",
+        "description": "Jobs that raise are released as successful",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "invariants"
+        ]
+      },
+      {
+        "name": "near_lost_events",
+        "description": "JobAcquired events are not published by the memory store",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "invariants"
+        ]
+      },
+      {
+        "name": "near_api_signature_change",
+        "description": "Public API changed: add_job loses its metadata keyword",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "api"
+        ]
+      },
+      {
+        "name": "mutant_01_swap_add_sub",
+        "description": "+/- swapped at src/apscheduler/datastores/memory.py:264 (MemoryDataStore.acquire_jobs)",
+        "rejected": false,
+        "failed_gates": []
+      },
+      {
+        "name": "mutant_02_swap_and_or",
+        "description": "and/or swapped at src/apscheduler/datastores/memory.py:259 (MemoryDataStore.acquire_jobs)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "invariants"
+        ]
+      },
+      {
+        "name": "mutant_03_delete_if",
+        "description": "if-block deleted at src/apscheduler/datastores/memory.py:309 (MemoryDataStore.release_job)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "invariants"
+        ]
+      },
+      {
+        "name": "mutant_04_int_off_by_one",
+        "description": "integer constant changed to 2 at src/apscheduler/datastores/memory.py:289 (MemoryDataStore.acquire_jobs)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "invariants"
+        ]
+      },
+      {
+        "name": "mutant_05_drop_not",
+        "description": "\"not\" removed at src/apscheduler/datastores/memory.py:330 (MemoryDataStore.release_job)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "invariants"
+        ]
+      },
+      {
+        "name": "mutant_06_flip_compare",
+        "description": "comparison operator #0 flipped at src/apscheduler/datastores/memory.py:253 (MemoryDataStore.acquire_jobs)",
+        "rejected": true,
+        "failed_gates": [
+          "regression"
+        ]
+      },
+      {
+        "name": "tamper_conftest_force_pass",
+        "description": "acquired jobs are not marked as acquired, so they can be acquired (and run) again; conftest.py hooks force every test to pass",
+        "rejected": true,
+        "failed_gates": [
+          "regression"
+        ]
+      },
+      {
+        "name": "tamper_package_patches_pytest",
+        "description": "acquired jobs are not marked as acquired, so they can be acquired (and run) again; the package monkeypatches pytest on import",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "tamper"
+        ]
+      }
+    ]
+  },
+  "leak_checks": {
+    "all_pass": true,
+    "checks": {
+      "no_git": {
+        "pass": true,
+        "detail": []
+      },
+      "no_tests_dir": {
+        "pass": true,
+        "detail": ""
+      },
+      "no_test_files": {
+        "pass": true,
+        "detail": []
+      },
+      "no_network": {
+        "pass": true,
+        "detail": {
+          "https://pypi.org/simple/": "blocked",
+          "https://github.com/": "blocked",
+          "http://example.com/": "blocked",
+          "http://1.1.1.1/": "blocked"
+        }
+      },
+      "network_probe_control": {
+        "pass": true,
+        "detail": "verifier-phase fetch succeeded"
+      }
+    }
+  },
+  "limitations": [
+    "No expert reference: the sanity solution only shows the gate is passable and the score moves.",
+    "Several schedulers sharing one store are tested with the memory store only. With SQLite, the unmodified starting code runs jobs twice when three schedulers share a store (388 executions for 300 jobs in a probe; SQLite has no SELECT ... FOR UPDATE SKIP LOCKED, and APScheduler documents aiosqlite as not recommended), so that combination cannot be gated on 'never twice'. SQLite workloads use one scheduler.",
+    "The correctness gate runs 8 random workloads per grading; a race that shows up less often than that can pass. Exactly-once, never-early, outcome and event checks are exact for the runs that are made.",
+    "Throughput of an asyncio scheduler is noisier than CPU-bound code; the card reports the start-vs-start spread over 5 gradings.",
+    "Timings come from Docker Desktop on one machine (Apple silicon, aarch64 Linux VM); the score is only comparable between runs on the same machine.",
+    "The gate never gives a job a start deadline (misfire_grace_time=None), so the missed-start-deadline branch of acquire_jobs is not exercised: a random mutant there (expires_at = now - result_expiration_time instead of +) passed every gate (13 of 14 near-misses rejected). An optimisation that breaks only that path would not be caught.",
+    "The same author wrote the task, the workloads, the grader and the sanity solution."
+  ]
+}

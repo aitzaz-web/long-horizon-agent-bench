@@ -1,0 +1,273 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/__init__.py /app/arch/univariate/__init__.py
+--- /pristine/arch/univariate/__init__.py
++++ /app/arch/univariate/__init__.py
+@@ -1,3 +1,4 @@
++from arch.univariate.msgarch import MSGARCH
+ import types
+ 
+ from arch.univariate import recursions_python
+@@ -52,6 +53,7 @@
+     recursions = recursions_python
+ 
+ __all__ = [
++    "MSGARCH",
+     "APARCH",
+     "ARCH",
+     "ARX",
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/base.py /app/arch/univariate/base.py
+--- /pristine/arch/univariate/base.py
++++ /app/arch/univariate/base.py
+@@ -636,10 +636,13 @@
+         Models where the residuals depend on the conditional variance must
+         override this method so that both are computed jointly.
+         """
+-        mp, vp, _ = self._parse_parameters(params)
++        mp, vp, dp = self._parse_parameters(params)
+         resids = to_array_1d(self.resids(mp))
+         variance = np.zeros(resids.shape[0], dtype=float)
+-        self.volatility.compute_variance(vp, resids, variance, backcast, var_bounds)
++        if hasattr(self.volatility, "filter"):
++            self.volatility.filter(vp, resids, variance, backcast, var_bounds, self.distribution, dp)
++        else:
++            self.volatility.compute_variance(vp, resids, variance, backcast, var_bounds)
+         return resids, variance
+ 
+     @abstractmethod
+@@ -791,6 +794,13 @@
+         mp, vp, dp = self._parse_parameters(parameters)
+         _resids = self.resids(mp)
+ 
++        if hasattr(self.volatility, "filter"):
++            ll = self.volatility.filter(vp, _resids, sigma2, backcast, var_bounds, self.distribution, dp)
++            if individual:
++                return -ll
++            _callback_info["llf"] = -float(ll.sum())
++            return -float(ll.sum())
++
+         # 2. Compute sigma2 using VolatilityModel
+         sigma2 = self.volatility.compute_variance(
+             vp, _resids, sigma2, backcast, var_bounds
+@@ -932,6 +942,10 @@
+ 
+         num_params = int(self.num_params + v.num_params + self.distribution.num_params)
+         values = check_array("params", params, ndim=1, shape=(num_params,))
++        if hasattr(v, "ordered"):
++            values = values.copy()
++            m = self.num_params
++            values[m:m+v.num_params] = v.ordered(values[m:m+v.num_params])
+         first_obs, last_obs = self._check_sample(first_obs, last_obs)
+ 
+         self._adjust_sample(first_obs, last_obs)
+@@ -941,6 +955,7 @@
+         self._backcast = backcast
+ 
+         var_bounds = v.variance_bounds(resids)
++        self._var_bounds = var_bounds
+ 
+         loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+         assert isinstance(loglikelihood, float)
+@@ -1265,6 +1280,9 @@
+ 
+         # 5. Return results
+         params = opt.x
++        if hasattr(v, "ordered"):
++            m = self.num_params
++            params[m:m+v.num_params] = v.ordered(params[m:m+v.num_params])
+         loglikelihood = -1.0 * opt.fun
+ 
+         mp, vp, _ = self._parse_parameters(params)
+@@ -1714,6 +1732,42 @@
+         self._index = dep_var.index
+         self._volatility = volatility
+ 
++    @property
++    def filtered_probabilities(self):
++        """Regime information aligned with the original data sample."""
++        v = self.model.volatility
++        if not hasattr(v, "filter"):
++            return None
++        self.model._fitted_resids_variance(np.asarray(self.params), self.model._backcast, self.model._var_bounds)
++        values = np.full((len(self._index), v.k), np.nan)
++        first, last = self.model._fit_indices
++        values[first:last] = v._filtered
++        return pd.DataFrame(values, index=self._index, columns=[f"r{j}" for j in range(v.k)])
++
++    @property
++    def smoothed_probabilities(self):
++        """Regime information aligned with the original data sample."""
++        v = self.model.volatility
++        if not hasattr(v, "filter"):
++            return None
++        self.model._fitted_resids_variance(np.asarray(self.params), self.model._backcast, self.model._var_bounds)
++        values = np.full((len(self._index), v.k), np.nan)
++        first, last = self.model._fit_indices
++        values[first:last] = v._smoothed
++        return pd.DataFrame(values, index=self._index, columns=[f"r{j}" for j in range(v.k)])
++
++    @property
++    def regime_variances(self):
++        """Regime information aligned with the original data sample."""
++        v = self.model.volatility
++        if not hasattr(v, "filter"):
++            return None
++        self.model._fitted_resids_variance(np.asarray(self.params), self.model._backcast, self.model._var_bounds)
++        values = np.full((len(self._index), v.k), np.nan)
++        first, last = self.model._fit_indices
++        values[first:last] = v._regime_variances
++        return pd.DataFrame(values, index=self._index, columns=[f"r{j}" for j in range(v.k)])
++
+     def summary(self) -> Summary:
+         """
+         Construct a summary of the results from a fit model.
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/mean.py /app/arch/univariate/mean.py
+--- /pristine/arch/univariate/mean.py
++++ /app/arch/univariate/mean.py
+@@ -1,3 +1,4 @@
++from arch.univariate.msgarch import MSGARCH
+ """
+ Mean models to use with ARCH processes.
+ 
+@@ -3226,6 +3227,7 @@
+     ] = "normal",
+     hold_back: int | None = None,
+     rescale: bool | None = None,
++    k: int = 2,
+ ) -> HARX:
+     """
+     Initialize common ARCH model specifications.
+@@ -3333,6 +3335,7 @@
+ 
+     known_mean = ("zero", "constant", "harx", "har", "ar", "arx", "ls")
+     known_vol = (
++        "msgarch",
+         "arch",
+         "figarch",
+         "fiaparch",
+@@ -3372,7 +3375,9 @@
+     else:  # mean == "zero"
+         am = ZeroMean(y, hold_back=hold_back, rescale=rescale)
+ 
+-    if vol_model == "constant":
++    if vol_model == "msgarch":
++        v = MSGARCH(k=k, p=p, o=o, q=q)
++    elif vol_model == "constant":
+         v: VolatilityProcess = ConstantVariance()
+     elif vol_model == "harch":
+         # An integer, or a list of lags
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/msgarch.py /app/arch/univariate/msgarch.py
+--- /pristine/arch/univariate/msgarch.py
++++ /app/arch/univariate/msgarch.py
+@@ -0,0 +1,113 @@
++"""Markov switching parallel GARCH processes."""
++import numpy as np
++from scipy.special import logsumexp
++from arch.univariate.volatility import GARCH
++
++
++class MSGARCH(GARCH):
++    """Haas Markov-switching GJR-GARCH volatility.
++
++    Parameters
++    ----------
++    k : int
++        Number of regimes.
++    p : int
++        Number of innovation lags.
++    o : int
++        Number of asymmetric innovation lags.
++    q : int
++        Number of variance lags.
++    """
++    def __init__(self, k=2, p=1, o=0, q=1):
++        if isinstance(k, bool) or not isinstance(k, (int, np.integer)):
++            raise TypeError('k must be an integer')
++        if k < 1:
++            raise ValueError('k must be at least 1')
++        super().__init__(p, o, q)
++        self._garch = GARCH(p, o, q)
++        self.k = k
++        self._block = 1+p+o+q
++        self._num_params = k*self._block+k*(k-1)
++        self._name = 'MSGARCH'
++
++    def parameter_names(self):
++        return [n+f'.r{j}' for j in range(self.k) for n in super(MSGARCH,self).parameter_names()]+[f'p.r{a}->r{b}' for a in range(self.k) for b in range(self.k-1)]
++
++    def transition(self, parameters):
++        """Return the row-stochastic transition matrix."""
++        P = np.ones((self.k,self.k))
++        if self.k > 1:
++            P[:,:-1] = np.asarray(parameters)[self.k*self._block:].reshape(self.k,self.k-1)
++            P[:,-1] = 1-P[:,:-1].sum(1)
++        return P
++
++    def stationary(self, P):
++        """Return stationary regime weights."""
++        a = np.vstack((P.T-np.eye(self.k),np.ones(self.k)))
++        x = np.linalg.lstsq(a,np.r_[np.zeros(self.k),1.],rcond=None)[0]
++        x = np.maximum(x,0)
++        return x/x.sum()
++
++    def bounds(self, resids):
++        b = super().bounds(resids)
++        b = [(max(0,l),u) for l,u in b]
++        return b*self.k+[(0.,1.)]*(self.k*(self.k-1))
++
++    def constraints(self):
++        n = self.num_params
++        a = np.eye(n).tolist(); b = [0.]*n
++        for j in range(self.k):
++            row = np.zeros(n); s=j*self._block
++            row[s+1:s+self._block]=-1
++            row[s+1+self.p:s+1+self.p+self.o]=-.5
++            a.append(row); b.append(-1.)
++            if self.k>1:
++                row=np.zeros(n); s=self.k*self._block+j*(self.k-1)
++                row[s:s+self.k-1]=-1
++                a.append(row); b.append(-1.)
++        return np.asarray(a),np.asarray(b)
++
++    def starting_values(self,resids):
++        base=self._garch.starting_values(resids)
++        blocks=[]
++        for scale in np.linspace(.25,1.75,self.k) if self.k>1 else [1.]:
++            v=base.copy(); v[0]*=scale; blocks.extend(v)
++        P=.95*np.eye(self.k)+.05*np.ones((self.k,self.k))/self.k
++        return np.r_[blocks,P[:,:-1].ravel()]
++
++    def compute_variance(self,parameters,resids,sigma2,backcast,var_bounds):
++        v=np.empty((len(resids),self.k))
++        for j in range(self.k):
++            v[:,j] = self._garch.compute_variance(parameters[j*self._block:(j+1)*self._block],resids, np.ascontiguousarray(v[:,j]),backcast,var_bounds)
++        self._regime_variances=v
++        sigma2[:]=v@self.stationary(self.transition(parameters))
++        return sigma2
++
++    def filter(self,parameters,resids,sigma2,backcast,var_bounds,distribution,dp):
++        """Evaluate stable forward probabilities and mixture likelihoods."""
++        self.compute_variance(parameters,resids,sigma2,backcast,var_bounds)
++        v=self._regime_variances
++        logs=np.column_stack([distribution.loglikelihood(dp,resids,v[:,j],True) for j in range(self.k)])
++        P=self.transition(parameters); prior=self.stationary(P)
++        filtered=np.empty_like(v); predicted=np.empty_like(v); ll=np.empty(len(v))
++        for t in range(len(v)):
++            predicted[t]=prior
++            z=np.log(np.maximum(prior,1e-300))+logs[t]
++            ll[t]=logsumexp(z); filtered[t]=np.exp(z-ll[t])
++            prior=filtered[t]@P
++        sigma2[:]=(predicted*v).sum(1)
++        smooth=filtered.copy()
++        for t in range(len(v)-2,-1,-1):
++            smooth[t]=filtered[t]*(P@(smooth[t+1]/np.maximum(predicted[t+1],1e-300)))
++            smooth[t]/=smooth[t].sum()
++        self._filtered=filtered; self._smoothed=smooth
++        return ll
++
++    def ordered(self,parameters):
++        """Canonicalize regime labels by unconditional variance."""
++        blocks=np.asarray(parameters[:self.k*self._block]).reshape(self.k,self._block)
++        weights=np.ones(self._block-1); weights[self.p:self.p+self.o]=.5
++        den=1-blocks[:,1:]@weights
++        unc=np.divide(blocks[:,0],den,out=np.full(self.k,np.inf),where=den>0)
++        order=np.lexsort((blocks[:,0],unc)); P=self.transition(parameters)[order][:,order]
++        return np.r_[blocks[order].ravel(),P[:,:-1].ravel()]

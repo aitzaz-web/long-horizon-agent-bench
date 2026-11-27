@@ -1,0 +1,23 @@
+Inference credentials: 1 mappings across 1 trials
+terminus-2 / openrouter (1 trials): OPENROUTER_API_KEY → OPENROUTER_API_KEY; base URL=https://openrouter.ai/api/v1 (best guess; not injected); API format=Agent/SDK default (unknown)
+Skipping image OS validation for hb__dec88d29d7b1d7afeb1004714dd35819: docker inspect returned 1
+Installing: tmux
+Detected system: {'os': 'debian-based', 'package_manager': 'apt-get', 'update_command': None}
+Installing tools using apt-get: DEBIAN_FRONTEND=noninteractive apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y tmux
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Failed to retrieve model info for 'openrouter/google/gemini-4-carbon': This model isn't mapped yet. model=openrouter/google/gemini-4-carbon, custom_llm_provider=openrouter. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.. Using fallback context limit: 1000000
+Sending keys: ['ls -la /app\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['python3 --version\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Failed to retrieve model info for 'openrouter/google/gemini-4-carbon': This model isn't mapped yet. model=openrouter/google/gemini-4-carbon, custom_llm_provider=openrouter. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.. Using fallback context limit: 1000000
+Sending keys: ['cat <<\'EOF\' > /app/greet.py\ndef greet(name: str) -> str:\n    if name == "":\n        return "Hello, world!"\n    return f"Hello, {name}!"\nEOF\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['cat /app/greet.py\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Sending keys: ['python3 -c \'from greet import greet; assert greet("Ada") == "Hello, Ada!"; assert greet("") == "Hello, world!"; print("Tests passed!")\'\n'] min_timeout_sec: 0.2 max_timeout_sec: 180.0
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Failed to retrieve model info for 'openrouter/google/gemini-4-carbon': This model isn't mapped yet. model=openrouter/google/gemini-4-carbon, custom_llm_provider=openrouter. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.. Using fallback context limit: 1000000
+Sending keys: ['rm -rf /app/__pycache__ && ls -la /app\n'] min_timeout_sec: 0.1 max_timeout_sec: 180.0
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Failed to retrieve model info for 'openrouter/google/gemini-4-carbon': This model isn't mapped yet. model=openrouter/google/gemini-4-carbon, custom_llm_provider=openrouter. Add it here - https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json.. Using fallback context limit: 1000000
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Collecting main service artifacts

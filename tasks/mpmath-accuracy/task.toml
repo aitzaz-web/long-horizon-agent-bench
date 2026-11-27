@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+# The agent's /app is collected after the agent phase and uploaded into the
+# separate verifier container (which never shares a filesystem with the agent).
+artifacts = [
+  { source = "/app", exclude = ["__pycache__", "*.pyc", ".pytest_cache", "*.egg-info", ".venv", ".hypothesis"] },
+]
+
+[task]
+name = "lhb/mpmath-accuracy"
+version = "1.0.0"
+description = "Make four of mpmath's float64 (fp) special functions more accurate without slowing them down (continuous score: mean log10 relative-error reduction on hidden points)."
+keywords = ["numerical-accuracy", "continuous-score", "python", "mpmath", "special-functions"]
+
+[metadata]
+repo = "https://github.com/mpmath/mpmath"
+commit = "0738cf59a3ff2a503c391256cbadab98c1872d24"
+scoring = "continuous"
+functions = ["hyp1f1", "besselk", "struveh", "besselj"]
+# Pinned in environment/Dockerfile; harness/run.py passes these to Harbor.
+# Gemini (Terminus 2) runs Harbor's own Terminus 2 loop (harbor 0.26.0).
+agent_versions = { claude-code = "2.1.327", codex = "0.169.1" }
+
+[verifier]
+timeout_sec = 3600.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 7200.0          # 2-hour cap
+network_mode = "no-network"   # Harbor auto-allows only the model API host
+
+[environment]
+network_mode = "public"       # baseline: Harbor's setup phase
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096

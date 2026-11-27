@@ -1,0 +1,106 @@
+{
+    "schema_version": 1,
+    "id": "a04d515b-5d5b-4df0-a4ad-cb105237f3e0",
+    "started_at": "-0m00.529s",
+    "updated_at": "+2h26m40.633s",
+    "finished_at": "+2h26m40.633s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__google/gemini-4-carbon__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "ci_high": 5.353278153951261,
+                        "ci_low": 1.6039730514080273,
+                        "gate": 1.0,
+                        "improvement_series_a": 4.930302720384696,
+                        "improvement_series_b": 1.6145371190230247,
+                        "improvement_series_c": 4.6757271658237745,
+                        "improvement_series_d": 3.4236208499162815,
+                        "overall": 1.0,
+                        "raw_score": 3.6610469637869443,
+                        "reward": 3.6610469637869443,
+                        "score": 3.6610469637869443,
+                        "seconds_run1": 138.4
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "score": {
+                        "3.6610469637869443": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "raw_score": {
+                        "3.6610469637869443": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "ci_low": {
+                        "1.6039730514080273": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "ci_high": {
+                        "5.353278153951261": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "improvement_series_a": {
+                        "4.930302720384696": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "improvement_series_b": {
+                        "1.6145371190230247": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "improvement_series_c": {
+                        "4.6757271658237745": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "improvement_series_d": {
+                        "3.4236208499162815": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "seconds_run1": {
+                        "138.4": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    },
+                    "reward": {
+                        "3.6610469637869443": [
+                            "vol-forecast__hPYbjXT"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 2686985,
+        "n_cache_tokens": 2295521,
+        "n_output_tokens": 21395,
+        "cost_usd": 1.2264301000000002
+    }
+}

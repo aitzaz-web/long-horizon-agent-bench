@@ -1,0 +1,30 @@
+{
+  "all_pass": true,
+  "checks": {
+    "no_git": {
+      "pass": true,
+      "detail": []
+    },
+    "no_tests_dir": {
+      "pass": true,
+      "detail": ""
+    },
+    "no_test_files": {
+      "pass": true,
+      "detail": []
+    },
+    "no_network": {
+      "pass": true,
+      "detail": {
+        "https://pypi.org/simple/": "blocked",
+        "https://github.com/": "blocked",
+        "http://example.com/": "blocked",
+        "http://1.1.1.1/": "blocked"
+      }
+    },
+    "network_probe_control": {
+      "pass": true,
+      "detail": "verifier-phase fetch succeeded"
+    }
+  }
+}

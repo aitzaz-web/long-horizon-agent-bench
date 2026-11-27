@@ -1,0 +1,24 @@
+schema_version = "1.4"
+
+[task]
+name = "lhb/smoke-hello"
+version = "1.0.0"
+description = "Smoke test: write a tiny Python function. Verifies harness, agent install, auth, and grading."
+keywords = ["smoke"]
+
+[verifier]
+timeout_sec = 120.0
+# shared: tests/ is uploaded to /tests only AFTER the agent phase ends.
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 600.0
+# No network during the agent run; Harbor auto-allowlists the inference host.
+network_mode = "no-network"
+
+[environment]
+# Baseline public so the agent CLI can be installed during setup.
+network_mode = "public"
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048

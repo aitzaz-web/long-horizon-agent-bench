@@ -1,0 +1,82 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.8
+    },
+    "m2_probabilities": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k2",
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_smoothed_differs_from_filtered",
+        "hidden.test_m2_probabilities::test_probabilities_use_the_model_distribution",
+        "hidden.test_m2_probabilities::test_fitted_result_exposes_probabilities"
+      ],
+      "n_failed": 5,
+      "seconds": 1.9
+    },
+    "m3_long_series": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 6,
+      "failed": [
+        "hidden.test_m3_long_series::test_long_series_probabilities_finite_and_accurate"
+      ],
+      "n_failed": 1,
+      "seconds": 5.3
+    },
+    "m4_fitting": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 22,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 14.1
+    },
+    "m5_simulation_forecast": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 3.5
+    },
+    "m6_integration": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 32,
+      "failed": [
+        "hidden.test_m6_integration::test_first_and_last_obs_fix"
+      ],
+      "n_failed": 1,
+      "seconds": 8.5
+    },
+    "m7_regression": {
+      "passed": true,
+      "skipped": true,
+      "tests": 0,
+      "failed": [],
+      "seconds": 0
+    }
+  },
+  "tamper": [],
+  "notes": [
+    "regression group skipped (LHB_SKIP_REGRESSION)"
+  ],
+  "overall": false,
+  "milestones_passed": 3,
+  "milestones_total": 6
+}

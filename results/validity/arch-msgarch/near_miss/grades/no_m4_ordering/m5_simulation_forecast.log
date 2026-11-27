@@ -1,0 +1,41 @@
+..........................F                                              [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_garch11
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_gjr
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_higher_lags
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_three_asymmetric_lags
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_k3
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_skewstudent_gamma_expectation
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_monte_carlo
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_gjr_skewt_matches_monte_carlo
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_forecasts_from_every_origin
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_gjr_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_bootstrap_raises_value_error
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_regime_probabilities
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_probabilities_sum_to_one
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_has_regime_column
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_regime_frequencies
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_volatility_is_regime_volatility
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_gjr_volatility_recursion
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_reproducible_with_seeded_distribution
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_constant_mean_and_students_t
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 26 passed in 2.25s

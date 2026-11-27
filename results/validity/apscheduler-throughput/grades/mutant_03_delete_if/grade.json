@@ -1,0 +1,174 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 5,
+  "gates": {
+    "regression": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 401,
+      "failed": [
+        "tests.test_datastores::test_job_release_success[memory]",
+        "tests.test_datastores::test_job_release_failure[memory]",
+        "tests.test_datastores::test_job_release_missed_deadline[memory]",
+        "tests.test_datastores::test_job_release_cancelled[memory]",
+        "tests.test_datastores::test_extend_acquired_job_leases[memory]",
+        "tests.test_datastores::test_reap_abandoned_jobs[memory]",
+        "tests.test_schedulers.TestAsyncScheduler::test_async_executor[False]",
+        "tests.test_schedulers.TestAsyncScheduler::test_async_executor[True]",
+        "tests.test_schedulers.TestAsyncScheduler::test_threadpool_executor",
+        "tests.test_schedulers.TestAsyncScheduler::test_processpool_executor",
+        "tests.test_schedulers.TestAsyncScheduler::test_add_job_wait_result[memory]",
+        "tests.test_schedulers.TestAsyncScheduler::test_run_job[memory-True]",
+        "tests.test_schedulers.TestAsyncScheduler::test_run_job[memory-False]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-async_func]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-sync_func]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-staticmethod]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-async_staticmethod]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-classmethod]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-async_classmethod]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-instancemethod]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-async_instancemethod]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-builtin_function]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-builtin_method]",
+        "tests.test_schedulers.TestAsyncScheduler::test_callable_types[memory-job-partial]",
+        "tests.test_schedulers.TestAsyncScheduler::test_add_job_get_result_success[memory]",
+        "tests.test_schedulers.TestAsyncScheduler::test_add_job_get_result_error",
+        "tests.test_schedulers.TestAsyncScheduler::test_schedule_job_result_expiration_time[memory]",
+        "tests.test_schedulers.TestAsyncScheduler::test_stop_scheduler_while_job_running[memory]",
+        "tests.test_schedulers.TestSyncScheduler::test_threadpool_executor[False]",
+        "tests.test_schedulers.TestSyncScheduler::test_threadpool_executor[True]",
+        "tests.test_schedulers.TestSyncScheduler::test_processpool_executor",
+        "tests.test_schedulers.TestSyncScheduler::test_add_job_wait_result"
+      ],
+      "n_failed": 32,
+      "seconds": 8.4
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "invariants": {
+      "passed": false,
+      "seed": 1187561694,
+      "problems": [
+        "scenario 0 (memory, 3 schedulers): ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+        "scenario 2 (memory, 2 schedulers): ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+        "scenario 4 (memory, 1 schedulers): ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)",
+        "scenario 6 (memory, 2 schedulers): ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)"
+      ],
+      "scenarios": [
+        {
+          "store": "memory",
+          "schedulers": 3,
+          "jobs": 122,
+          "intervals": 0,
+          "dates": 18,
+          "future": 0.8,
+          "interval_s": 0.2,
+          "fail_every": 7,
+          "results_every": 5,
+          "seed": 3899348028
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 64,
+          "intervals": 6,
+          "dates": 11,
+          "future": 0.8,
+          "interval_s": 0.2,
+          "fail_every": 7,
+          "results_every": 2,
+          "seed": 2235378687
+        },
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 79,
+          "intervals": 4,
+          "dates": 17,
+          "future": 0.8,
+          "interval_s": 0.2,
+          "fail_every": 7,
+          "results_every": 2,
+          "seed": 585935306
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 23,
+          "intervals": 6,
+          "dates": 14,
+          "future": 1.5,
+          "interval_s": 0.3,
+          "fail_every": 3,
+          "results_every": 2,
+          "seed": 214785875
+        },
+        {
+          "store": "memory",
+          "schedulers": 1,
+          "jobs": 167,
+          "intervals": 0,
+          "dates": 39,
+          "future": 0.8,
+          "interval_s": 0.2,
+          "fail_every": 0,
+          "results_every": 2,
+          "seed": 2982364870
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 31,
+          "intervals": 2,
+          "dates": 25,
+          "future": 0.8,
+          "interval_s": 0.3,
+          "fail_every": 7,
+          "results_every": 0,
+          "seed": 3388765648
+        },
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 99,
+          "intervals": 2,
+          "dates": 56,
+          "future": 1.5,
+          "interval_s": 0.3,
+          "fail_every": 3,
+          "results_every": 2,
+          "seed": 3331272603
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 74,
+          "intervals": 5,
+          "dates": 3,
+          "future": 0.0,
+          "interval_s": 0.5,
+          "fail_every": 0,
+          "results_every": 2,
+          "seed": 2849236854
+        }
+      ],
+      "start_control_problems": []
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "rates": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

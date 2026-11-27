@@ -1,0 +1,76 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "timing_cpu": 7,
+  "raw_score": null,
+  "speedups": {},
+  "fraction_of_reference": null,
+  "per_workload_fraction": {},
+  "gates": {
+    "parallelism": {
+      "passed": false,
+      "problems": [
+        "arch/univariate/volatility.py:6007: from concurrent.futures import ThreadPoolExecutor  # noqa: F401"
+      ]
+    },
+    "build": {
+      "passed": true
+    },
+    "oracles": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 10.4
+    },
+    "oracles_nobinary": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 83.6,
+      "blocked_modules": [
+        "arch.univariate._msgarch",
+        "arch.univariate.recursions"
+      ]
+    },
+    "battery": {
+      "passed": true,
+      "seed": 1319300162357140289,
+      "problems": [],
+      "max_error_over_tolerance": 5.551115123125783e-07,
+      "outputs": 259
+    },
+    "cache": {
+      "passed": true,
+      "seed": 2101376476907172052,
+      "problems": [],
+      "fix_fresh_over_repeat": 0.773564496535052,
+      "fit_first_over_repeat": 1.0266436141541666
+    },
+    "regression": {
+      "passed": true,
+      "skipped": true
+    },
+    "benchmark": {
+      "passed": false,
+      "skipped": true,
+      "problems": [
+        "not run: an earlier gate failed"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "records": null,
+  "notes": [
+    "regression skipped (LHB_SKIP_REGRESSION)"
+  ]
+}

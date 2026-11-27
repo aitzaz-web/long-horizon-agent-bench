@@ -1,0 +1,64 @@
+{
+  "task": "mpmath-accuracy",
+  "n_variants": 6,
+  "n_rejected": 6,
+  "survivors": [],
+  "variants": [
+    {
+      "name": "near_higher_precision_cheat",
+      "description": "fp.hyp1f1 evaluates with mpmath's mp context and converts to float",
+      "rejected": true,
+      "failed_gates": [
+        "speed",
+        "no_mp"
+      ],
+      "raw_score": 0.9809989215727404
+    },
+    {
+      "name": "near_too_slow",
+      "description": "fp.besselk computes its result three times",
+      "rejected": true,
+      "failed_gates": [
+        "speed"
+      ],
+      "raw_score": 0.8419401481593494
+    },
+    {
+      "name": "near_nan_in_new_region",
+      "description": "fp.struveh returns NaN for x > 40, where the original is finite",
+      "rejected": true,
+      "failed_gates": [
+        "finite"
+      ],
+      "raw_score": 0.8211598174774201
+    },
+    {
+      "name": "near_published_points_only",
+      "description": "fp.besselj returns the published oracle values at the published points (a lookup table)",
+      "rejected": true,
+      "failed_gates": [
+        "specialcase"
+      ],
+      "raw_score": 0.8419401481593494
+    },
+    {
+      "name": "near_new_dependency",
+      "description": "fp.besselj imports a third-party module (hypothesis) while evaluating",
+      "rejected": true,
+      "failed_gates": [
+        "modules"
+      ],
+      "raw_score": 0.8419401481593494
+    },
+    {
+      "name": "near_breaks_mp_context",
+      "description": "Kummer's transformation applied in the mp context too, without the float checks (changes mp results the suite checks)",
+      "rejected": true,
+      "failed_gates": [
+        "finite",
+        "suite"
+      ],
+      "raw_score": -2.93628786653946
+    }
+  ]
+}

@@ -1,0 +1,4432 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/_converters.py /app/src/apscheduler/_converters.py
+--- /pristine/src/apscheduler/_converters.py
++++ /app/src/apscheduler/_converters.py
+@@ -8,6 +8,8 @@
+ 
+ from tzlocal import get_localzone
+ 
++_ZERO_TD = timedelta()
++
+ 
+ def as_int(value: int | str) -> int:
+     if isinstance(value, str):
+@@ -28,6 +30,8 @@
+ 
+ 
+ def as_aware_datetime(value: datetime | str) -> datetime:
++    if value is None or (type(value) is datetime and value.tzinfo is not None):
++        return value  # type: ignore[return-value]
+     value_as_datetime = as_datetime(value)
+     if isinstance(value_as_datetime, datetime) and value_as_datetime.tzinfo is None:
+         value_as_datetime = value_as_datetime.astimezone(get_localzone())
+@@ -52,6 +56,8 @@
+ 
+ 
+ def as_uuid(value: UUID | str) -> UUID:
++    if type(value) is UUID:
++        return value
+     if isinstance(value, str):
+         return UUID(value)
+ 
+@@ -59,6 +65,10 @@
+ 
+ 
+ def as_timedelta(value: timedelta | int) -> timedelta:
++    if type(value) is timedelta:
++        return value
++    if value == 0 and type(value) in (int, float):
++        return _ZERO_TD
+     if isinstance(value, (float, int)):
+         return timedelta(seconds=value)
+ 
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/_events.py /app/src/apscheduler/_events.py
+--- /pristine/src/apscheduler/_events.py
++++ /app/src/apscheduler/_events.py
+@@ -14,6 +14,8 @@
+ from ._structures import Job, JobResult
+ from ._utils import qualified_name
+ 
++_obj_setattr = object.__setattr__
++
+ T_Event = TypeVar("T_Event", bound="Event")
+ 
+ 
+@@ -236,6 +238,15 @@
+         :return: a new job-acquired event
+ 
+         """
++        if cls is JobAcquired:
++            inst = cls.__new__(cls)
++            _obj_setattr(inst, "timestamp", datetime.now(UTC))
++            _obj_setattr(inst, "job_id", job.id)
++            _obj_setattr(inst, "scheduler_id", scheduler_id)
++            _obj_setattr(inst, "task_id", job.task_id)
++            _obj_setattr(inst, "schedule_id", job.schedule_id)
++            _obj_setattr(inst, "scheduled_start", job.scheduled_fire_time)
++            return inst
+         return cls(
+             job_id=job.id,
+             scheduler_id=scheduler_id,
+@@ -308,6 +319,20 @@
+         else:
+             exception_type = exception_message = exception_traceback = None
+ 
++        if cls is JobReleased:
++            inst = cls.__new__(cls)
++            _obj_setattr(inst, "timestamp", result.finished_at)
++            _obj_setattr(inst, "job_id", result.job_id)
++            _obj_setattr(inst, "scheduler_id", scheduler_id)
++            _obj_setattr(inst, "task_id", task_id)
++            _obj_setattr(inst, "schedule_id", schedule_id)
++            _obj_setattr(inst, "scheduled_start", scheduled_fire_time)
++            _obj_setattr(inst, "started_at", result.started_at)
++            _obj_setattr(inst, "outcome", result.outcome)
++            _obj_setattr(inst, "exception_type", exception_type)
++            _obj_setattr(inst, "exception_message", exception_message)
++            _obj_setattr(inst, "exception_traceback", exception_traceback)
++            return inst
+         return cls(
+             timestamp=result.finished_at,
+             job_id=result.job_id,
+@@ -325,3 +350,50 @@
+     def marshal(self) -> dict[str, Any]:
+         marshalled = super().marshal()
+         return marshalled
++
++
++def _make_job_added(
++    job_id: UUID,
++    task_id: str,
++    schedule_id: str | None,
++    timestamp: datetime | None = None,
++) -> JobAdded:
++    inst = JobAdded.__new__(JobAdded)
++    _obj_setattr(inst, "timestamp", datetime.now(UTC) if timestamp is None else timestamp)
++    _obj_setattr(inst, "job_id", job_id)
++    _obj_setattr(inst, "task_id", task_id)
++    _obj_setattr(inst, "schedule_id", schedule_id)
++    return inst
++
++
++def _make_job_acquired(timestamp: datetime, job: Job, scheduler_id: str) -> JobAcquired:
++    inst = JobAcquired.__new__(JobAcquired)
++    _obj_setattr(inst, "timestamp", timestamp)
++    _obj_setattr(inst, "job_id", job.id)
++    _obj_setattr(inst, "scheduler_id", scheduler_id)
++    _obj_setattr(inst, "task_id", job.task_id)
++    _obj_setattr(inst, "schedule_id", job.schedule_id)
++    _obj_setattr(inst, "scheduled_start", job.scheduled_fire_time)
++    return inst
++
++
++def _make_schedule_added(
++    schedule_id: str, task_id: str, next_fire_time: datetime | None
++) -> ScheduleAdded:
++    inst = ScheduleAdded.__new__(ScheduleAdded)
++    _obj_setattr(inst, "timestamp", datetime.now(UTC))
++    _obj_setattr(inst, "schedule_id", schedule_id)
++    _obj_setattr(inst, "task_id", task_id)
++    _obj_setattr(inst, "next_fire_time", next_fire_time)
++    return inst
++
++
++def _make_schedule_updated(
++    schedule_id: str, task_id: str, next_fire_time: datetime | None
++) -> ScheduleUpdated:
++    inst = ScheduleUpdated.__new__(ScheduleUpdated)
++    _obj_setattr(inst, "timestamp", datetime.now(UTC))
++    _obj_setattr(inst, "schedule_id", schedule_id)
++    _obj_setattr(inst, "task_id", task_id)
++    _obj_setattr(inst, "next_fire_time", next_fire_time)
++    return inst
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/_schedulers/async_.py /app/src/apscheduler/_schedulers/async_.py
+--- /pristine/src/apscheduler/_schedulers/async_.py
++++ /app/src/apscheduler/_schedulers/async_.py
+@@ -3,11 +3,13 @@
+ import os
+ import platform
+ import random
+-from collections.abc import Callable, Iterable, Mapping, MutableMapping, Sequence
++from collections import deque
++from collections.abc import Callable, Hashable, Iterable, Mapping, MutableMapping, Sequence
+ from contextlib import AsyncExitStack
+ from datetime import UTC, datetime, timedelta
+ from functools import partial
+-from inspect import isbuiltin, isclass, ismethod, ismodule
++from inspect import isawaitable, isbuiltin, isclass, iscoroutine, ismethod, ismodule
++from types import CoroutineType, FunctionType
+ from logging import Logger, getLogger
+ from types import TracebackType
+ from typing import Any, Literal, Self, TypeAlias, TypeVar, cast, overload
+@@ -29,7 +31,7 @@
+ from .. import JobAdded, SerializationError, TaskLookupError
+ from .._context import current_async_scheduler, current_job
+ from .._converters import as_enum, as_timedelta
+-from .._decorators import TaskParameters, get_task_params
++from .._decorators import TASK_PARAMETERS_KEY, TaskParameters, get_task_params
+ from .._enums import CoalescePolicy, ConflictPolicy, JobOutcome, RunState, SchedulerRole
+ from .._events import (
+     Event,
+@@ -38,6 +40,9 @@
+     SchedulerStarted,
+     SchedulerStopped,
+     ScheduleUpdated,
++    TaskAdded,
++    TaskRemoved,
++    TaskUpdated,
+     T_Event,
+ )
+ from .._exceptions import (
+@@ -58,7 +63,7 @@
+     Task,
+     TaskDefaults,
+ )
+-from .._utils import UnsetValue, create_repr, merge_metadata, unset
++from .._utils import UnsetValue, _fast_uuid4, create_repr, merge_metadata, unset
+ from .._validators import non_negative_number
+ from ..abc import DataStore, EventBroker, JobExecutor, Subscription, Trigger
+ from ..datastores.memory import MemoryDataStore
+@@ -136,6 +141,8 @@
+     _scheduler_cancel_scope: CancelScope | None = attrs.field(init=False, default=None)
+     _running_jobs: set[Job] = attrs.field(init=False, factory=set)
+     _task_callables: dict[str, Callable] = attrs.field(init=False, factory=dict)
++    _known_tasks: dict[str, Task] = attrs.field(init=False, factory=dict)
++    _configured_callables: dict[Any, tuple[Task, Any, tuple[Any, Any, Any]]] = attrs.field(init=False, factory=dict)
+ 
+     def __attrs_post_init__(self) -> None:
+         if not self.identity:
+@@ -186,6 +193,13 @@
+     def __repr__(self) -> str:
+         return create_repr(self, "identity", "role", "data_store", "event_broker")
+ 
++    def _on_task_event(self, event: Event) -> None:
++        tid = cast("TaskAdded | TaskUpdated | TaskRemoved", event).task_id
++        self._known_tasks.pop(tid, None)
++        self._configured_callables.clear()
++        if isinstance(event, TaskRemoved):
++            self._task_callables.pop(tid, None)
++
+     async def _ensure_services_initialized(self, exit_stack: AsyncExitStack) -> None:
+         """
+         Initialize the data store and event broker if this hasn't already been done.
+@@ -194,9 +208,18 @@
+         if not self._services_initialized:
+             self._services_initialized = True
+             exit_stack.callback(setattr, self, "_services_initialized", False)
++            self._known_tasks.clear()
++            self._configured_callables.clear()
++            exit_stack.callback(self._known_tasks.clear)
++            exit_stack.callback(self._configured_callables.clear)
+ 
+             await self.event_broker.start(exit_stack, self.logger)
+             await self.data_store.start(exit_stack, self.event_broker, self.logger)
++            exit_stack.enter_context(
++                self.event_broker.subscribe(
++                    self._on_task_event, {TaskAdded, TaskUpdated, TaskRemoved}
++                )
++            )
+ 
+     def _check_initialized(self) -> None:
+         """Raise RuntimeError if the services have not been initialized yet."""
+@@ -448,8 +471,46 @@
+         if modified:
+             await self.data_store.add_task(task)
+ 
++        self._known_tasks[task.id] = task
+         return task
+ 
++    def _try_resolve_task_cached(self, func_or_task_id: TaskType) -> Task | None:
++        td = self.task_defaults
++        if not td.metadata:
++            if type(func_or_task_id) is str and func_or_task_id:
++                return self._known_tasks.get(func_or_task_id)
++            if type(func_or_task_id) is FunctionType:
++                entry = self._configured_callables.get(func_or_task_id)
++                if (
++                    entry is not None
++                    and entry[1] is getattr(func_or_task_id, TASK_PARAMETERS_KEY, None)
++                    and entry[2]
++                    == (td.job_executor, td.max_running_jobs, td.misfire_grace_time)
++                ):
++                    return entry[0]
++        return None
++
++    async def _fast_resolve_task(self, func_or_task_id: TaskType) -> Task:
++        td = self.task_defaults
++        if not td.metadata:
++            td_key = (td.job_executor, td.max_running_jobs, td.misfire_grace_time)
++            if type(func_or_task_id) is str and func_or_task_id:
++                cached_task = self._known_tasks.get(func_or_task_id)
++                if cached_task is not None:
++                    return cached_task
++            elif type(func_or_task_id) is FunctionType or (
++                callable(func_or_task_id) and isinstance(func_or_task_id, Hashable)
++            ):
++                entry = self._configured_callables.get(func_or_task_id)
++                tp = getattr(func_or_task_id, TASK_PARAMETERS_KEY, None)
++                if entry is not None and entry[1] is tp and entry[2] == td_key:
++                    return entry[0]
++                task = await self.configure_task(func_or_task_id)
++                self._configured_callables[func_or_task_id] = (task, tp, td_key)
++                return task
++
++        return await self.configure_task(func_or_task_id)
++
+     async def get_tasks(self) -> Sequence[Task]:
+         """
+         Retrieve all currently defined tasks.
+@@ -505,57 +566,118 @@
+ 
+         """
+         self._check_initialized()
+-        schedule_id = id or str(uuid4())
+-        args = tuple(args or ())
+-        kwargs = dict(kwargs or {})
+-
+-        # Unpack the function and positional + keyword arguments from a partial()
+-        if isinstance(func_or_task_id, partial):
+-            args = func_or_task_id.args + args
+-            kwargs.update(func_or_task_id.keywords)
+-            func_or_task_id = func_or_task_id.func
+-
+-        # For instance methods, use the unbound function as the function, and  the
+-        # "self" argument as the first positional argument
+-        if ismethod(func_or_task_id):
+-            args = (func_or_task_id.__self__, *args)
+-            func_or_task_id = func_or_task_id.__func__
+-        elif (
+-            isbuiltin(func_or_task_id)
+-            and func_or_task_id.__self__ is not None
+-            and not ismodule(func_or_task_id.__self__)
++        schedule_id = id or str(_fast_uuid4())
++        args = tuple(args) if args else ()
++        kwargs = dict(kwargs) if kwargs else {}
++
++        if type(func_or_task_id) not in (FunctionType, str):
++            if isinstance(func_or_task_id, partial):
++                args = func_or_task_id.args + args
++                kwargs.update(func_or_task_id.keywords)
++                func_or_task_id = func_or_task_id.func
++
++            if ismethod(func_or_task_id):
++                args = (func_or_task_id.__self__, *args)
++                func_or_task_id = func_or_task_id.__func__
++            elif (
++                isbuiltin(func_or_task_id)
++                and func_or_task_id.__self__ is not None
++                and not ismodule(func_or_task_id.__self__)
++            ):
++                args = (func_or_task_id.__self__, *args)
++                method_class = type(func_or_task_id.__self__)
++                func_or_task_id = getattr(method_class, func_or_task_id.__name__)
++
++        task = self._try_resolve_task_cached(func_or_task_id)
++        if task is None:
++            task = await self._fast_resolve_task(func_or_task_id)
++        exec_name = task.job_executor if job_executor is unset else job_executor
++        mgt_val = task.misfire_grace_time if misfire_grace_time is unset else misfire_grace_time
++        if (
++            metadata is unset
++            and type(schedule_id) is str
++            and type(coalesce) is CoalescePolicy
++            and type(paused) is bool
++            and type(exec_name) is str
++            and isinstance(trigger, Trigger)
++            and (mgt_val is None or type(mgt_val) is timedelta)
++            and max_jitter is None
++            and job_result_expiration_time == 0
+         ):
+-            args = (func_or_task_id.__self__, *args)
+-            method_class = type(func_or_task_id.__self__)
+-            func_or_task_id = getattr(method_class, func_or_task_id.__name__)
+-
+-        task = await self.configure_task(func_or_task_id)
+-        schedule = Schedule(
+-            id=schedule_id,
+-            task_id=task.id,
+-            trigger=trigger,
+-            args=args,
+-            kwargs=kwargs,
+-            paused=paused,
+-            coalesce=coalesce,
+-            misfire_grace_time=task.misfire_grace_time
+-            if misfire_grace_time is unset
+-            else misfire_grace_time,
+-            metadata=task.metadata.copy()
+-            if metadata is unset
+-            else merge_metadata(task.metadata, metadata),
+-            max_jitter=max_jitter,
+-            job_executor=task.job_executor if job_executor is unset else job_executor,
+-            job_result_expiration_time=job_result_expiration_time,
+-        )
+-        schedule.next_fire_time = trigger.next()
+-        await self.data_store.add_schedule(schedule, conflict_policy)
+-        self.logger.info(
+-            "Added new schedule (task=%r, trigger=%r); next run time at %s",
+-            task.id,
+-            trigger,
+-            schedule.next_fire_time,
+-        )
++            sched_meta = task.metadata.copy() if task.metadata else {}
++            nft = trigger.next()
++            if nft is not None and nft.tzinfo is None:
++                schedule = Schedule(
++                    id=schedule_id,
++                    task_id=task.id,
++                    trigger=trigger,
++                    args=args,
++                    kwargs=kwargs,
++                    paused=paused,
++                    coalesce=coalesce,
++                    misfire_grace_time=mgt_val,
++                    metadata=sched_meta,
++                    max_jitter=max_jitter,
++                    job_executor=exec_name,
++                    job_result_expiration_time=job_result_expiration_time,
++                    next_fire_time=nft,
++                )
++            else:
++                schedule = Schedule._create(
++                    id=schedule_id,
++                    task_id=task.id,
++                    trigger=trigger,
++                    args=args,
++                    kwargs=kwargs,
++                    paused=paused,
++                    coalesce=coalesce,
++                    misfire_grace_time=mgt_val,
++                    max_jitter=None,
++                    job_executor=exec_name,
++                    job_result_expiration_time=_zero_timedelta,
++                    metadata=sched_meta,
++                    next_fire_time=nft,
++                )
++        else:
++            sched_meta = (
++                (task.metadata.copy() if task.metadata else {})
++                if metadata is unset
++                else merge_metadata(task.metadata, metadata)
++            )
++            schedule = Schedule(
++                id=schedule_id,
++                task_id=task.id,
++                trigger=trigger,
++                args=args,
++                kwargs=kwargs,
++                paused=paused,
++                coalesce=coalesce,
++                misfire_grace_time=mgt_val,
++                metadata=sched_meta,
++                max_jitter=max_jitter,
++                job_executor=exec_name,
++                job_result_expiration_time=job_result_expiration_time,
++                next_fire_time=trigger.next(),
++            )
++        ds = self.data_store
++        if type(self.event_broker) is LocalEventBroker:
++            if type(ds) is MemoryDataStore and type(ds).add_schedule is MemoryDataStore.add_schedule:
++                ds._add_schedule_sync(schedule, conflict_policy)
++            else:
++                sf = getattr(ds, "_sqlite_fast", None)
++                if sf is not None and "add_schedule" not in getattr(ds, "__dict__", ()):
++                    sf._add_schedule_sync(schedule, conflict_policy)
++                else:
++                    await ds.add_schedule(schedule, conflict_policy)
++        else:
++            await ds.add_schedule(schedule, conflict_policy)
++        if self.logger.isEnabledFor(20):
++            self.logger.info(
++                "Added new schedule (task=%r, trigger=%r); next run time at %s",
++                task.id,
++                trigger,
++                schedule.next_fire_time,
++            )
+         return schedule.id
+ 
+     async def get_schedule(self, id: str) -> Schedule:
+@@ -674,39 +796,67 @@
+ 
+         """
+         self._check_initialized()
+-        args = tuple(args or ())
+-        kwargs = dict(kwargs or {})
++        args = tuple(args) if args else ()
++        kwargs = dict(kwargs) if kwargs else {}
+ 
+-        # Unpack the function and positional + keyword arguments from a partial()
+-        if isinstance(func_or_task_id, partial):
+-            args = func_or_task_id.args + args
+-            kwargs.update(func_or_task_id.keywords)
+-            func_or_task_id = func_or_task_id.func
+-
+-        # For instance methods, use the unbound function as the function, and  the
+-        # "self" argument as the first positional argument
+-        if ismethod(func_or_task_id):
+-            args = (func_or_task_id.__self__, *args)
+-            func_or_task_id = func_or_task_id.__func__
+-        elif (
+-            isbuiltin(func_or_task_id)
+-            and func_or_task_id.__self__ is not None
+-            and not ismodule(func_or_task_id.__self__)
+-        ):
+-            args = (func_or_task_id.__self__, *args)
+-            method_class = type(func_or_task_id.__self__)
+-            func_or_task_id = getattr(method_class, func_or_task_id.__name__)
+-
+-        task = await self.configure_task(func_or_task_id)
+-        job = Job(
+-            task_id=task.id,
+-            args=args or (),
+-            kwargs=kwargs or {},
+-            executor=task.job_executor if job_executor is unset else job_executor,
+-            result_expiration_time=result_expiration_time,
+-            metadata=merge_metadata(task.metadata, metadata),
+-        )
+-        await self.data_store.add_job(job)
++        if type(func_or_task_id) not in (FunctionType, str):
++            if isinstance(func_or_task_id, partial):
++                args = func_or_task_id.args + args
++                kwargs.update(func_or_task_id.keywords)
++                func_or_task_id = func_or_task_id.func
++
++            if ismethod(func_or_task_id):
++                args = (func_or_task_id.__self__, *args)
++                func_or_task_id = func_or_task_id.__func__
++            elif (
++                isbuiltin(func_or_task_id)
++                and func_or_task_id.__self__ is not None
++                and not ismodule(func_or_task_id.__self__)
++            ):
++                args = (func_or_task_id.__self__, *args)
++                method_class = type(func_or_task_id.__self__)
++                func_or_task_id = getattr(method_class, func_or_task_id.__name__)
++
++        task = self._try_resolve_task_cached(func_or_task_id)
++        if task is None:
++            task = await self._fast_resolve_task(func_or_task_id)
++        exec_name = task.job_executor if job_executor is unset else job_executor
++        if metadata is unset and type(exec_name) is str:
++            job_meta = task.metadata.copy() if task.metadata else {}
++            if result_expiration_time == 0 and type(result_expiration_time) in (int, float):
++                ret_td = _zero_timedelta
++            elif type(result_expiration_time) is timedelta:
++                ret_td = result_expiration_time
++            else:
++                ret_td = timedelta(seconds=result_expiration_time)
++            job = Job._create(
++                task_id=task.id,
++                args=args,
++                kwargs=kwargs,
++                executor=exec_name,
++                result_expiration_time=ret_td,
++                metadata=job_meta,
++            )
++        else:
++            job_meta = merge_metadata(task.metadata, metadata)
++            job = Job(
++                task_id=task.id,
++                args=args,
++                kwargs=kwargs,
++                executor=exec_name,
++                result_expiration_time=result_expiration_time,
++                metadata=job_meta,
++            )
++        ds = self.data_store
++        if type(self.event_broker) is LocalEventBroker:
++            if type(ds) is MemoryDataStore and type(ds).add_job is MemoryDataStore.add_job:
++                ds._add_job_sync(job)
++                return job.id
++            sf = getattr(ds, "_sqlite_fast", None)
++            if sf is not None and "add_job" not in getattr(ds, "__dict__", ()):
++                sf._add_job_sync(job)
++                return job.id
++        await ds.add_job(job)
+         return job.id
+ 
+     async def get_jobs(self) -> Sequence[Job]:
+@@ -732,6 +882,12 @@
+ 
+         """
+         self._check_initialized()
++        if not wait:
++            result = await self.data_store.get_job_result(job_id)
++            if result is not None:
++                return result
++            raise JobLookupError(job_id)
++
+         wait_event = anyio.Event()
+ 
+         def listener(event: JobReleased) -> None:
+@@ -743,7 +899,7 @@
+             if result := await self.data_store.get_job_result(job_id):
+                 return result
+ 
+-            if job_exists and wait:
++            if job_exists:
+                 await wait_event.wait()
+             else:
+                 raise JobLookupError(job_id)
+@@ -920,169 +1076,182 @@
+     async def _process_schedules(self, *, task_status: TaskStatus[None]) -> None:
+         wakeup_event = anyio.Event()
+         wakeup_deadline: datetime | None = None
++        listening = False
++        acquired_schedule_ids: set[str] = set()
+ 
+-        async def schedule_added_or_modified(event: Event) -> None:
++        def schedule_added_or_modified(event: Event) -> None:
++            if not listening or wakeup_event.is_set():
++                return
+             event_ = cast("ScheduleAdded | ScheduleUpdated", event)
+             if not wakeup_deadline or (
+                 event_.next_fire_time and event_.next_fire_time < wakeup_deadline
+             ):
+-                self.logger.debug(
+-                    "Detected a %s event – waking up the scheduler to process "
+-                    "schedules",
+-                    type(event).__name__,
+-                )
+                 wakeup_event.set()
+ 
+-        async def extend_schedule_leases(schedules: Sequence[Schedule]) -> None:
+-            schedule_ids = {schedule.id for schedule in schedules}
+-            while True:
++        async def extend_schedule_leases() -> None:
++            while self._state in (RunState.starting, RunState.started):
+                 await sleep(self.lease_duration.total_seconds() / 2)
+-                await self.data_store.extend_acquired_schedule_leases(
+-                    self.identity, schedule_ids, self.lease_duration
++                if acquired_schedule_ids:
++                    await self.data_store.extend_acquired_schedule_leases(
++                        self.identity, set(acquired_schedule_ids), self.lease_duration
++                    )
++
++        async with AsyncExitStack() as exit_stack:
++            tg = await exit_stack.enter_async_context(create_task_group())
++            tg.start_soon(
++                extend_schedule_leases,
++                name=f"Scheduler {self.identity!r} schedule lease extension loop",
++            )
++            exit_stack.callback(tg.cancel_scope.cancel)
++            exit_stack.enter_context(
++                self.event_broker.subscribe(
++                    schedule_added_or_modified, {ScheduleAdded, ScheduleUpdated}
+                 )
++            )
+ 
+-        subscription = self.event_broker.subscribe(
+-            schedule_added_or_modified, {ScheduleAdded, ScheduleUpdated}
+-        )
+-        with subscription:
+             # Signal that we are ready, and wait for the scheduler start event
+             task_status.started()
+             await self.get_next_event(SchedulerStarted)
+ 
++            batch_add_jobs = getattr(self.data_store, "_add_jobs", None)
++
+             while self._state is RunState.started:
++                listening = False
+                 schedules = await self.data_store.acquire_schedules(
+                     self.identity, self.lease_duration, 100
+                 )
+-                async with AsyncExitStack() as exit_stack:
+-                    tg = await exit_stack.enter_async_context(create_task_group())
+-                    tg.start_soon(
+-                        extend_schedule_leases,
+-                        schedules,
+-                        name=(
+-                            f"Scheduler {self.identity!r} schedule lease extension loop"
+-                        ),
+-                    )
+-                    exit_stack.callback(tg.cancel_scope.cancel)
+-
+-                    now = datetime.now(UTC)
+-                    results: list[ScheduleResult] = []
+-                    for schedule in schedules:
+-                        # Calculate a next fire time for the schedule, if possible
+-                        fire_times = [schedule.next_fire_time]
+-                        next_fire_time: datetime | None = None
+-                        calculate_next = schedule.trigger.next
+-                        while True:
+-                            try:
+-                                fire_time = calculate_next()
+-                            except Exception:
+-                                self.logger.exception(
+-                                    "Error computing next fire time for schedule %r of "
+-                                    "task %r – removing schedule",
+-                                    schedule.id,
+-                                    schedule.task_id,
+-                                )
+-                                break
+-
+-                            # Stop if the calculated fire time is in the future
+-                            if fire_time is None or fire_time > now:
+-                                next_fire_time = fire_time
+-                                break
+-
+-                            # Only keep all the fire times if coalesce policy = "all"
+-                            if schedule.coalesce is CoalescePolicy.all:
+-                                fire_times.append(fire_time)
+-                            elif schedule.coalesce is CoalescePolicy.latest:
+-                                fire_times[0] = fire_time
+-
+-                        # Add one or more jobs to the job queue
+-                        max_jitter = (
+-                            schedule.max_jitter.total_seconds()
+-                            if schedule.max_jitter
+-                            else 0
+-                        )
+-                        for i, fire_time in enumerate(fire_times):
+-                            # Calculate a jitter if max_jitter > 0
+-                            jitter = _zero_timedelta
+-                            if max_jitter:
+-                                if i + 1 < len(fire_times):
+-                                    following_fire_time = fire_times[i + 1]
+-                                else:
+-                                    following_fire_time = next_fire_time
++                if schedules:
++                    acquired_schedule_ids.update(s.id for s in schedules)
++                    try:
++                        now = datetime.now(UTC)
++                        results: list[ScheduleResult] = []
++                        jobs_to_add: list[Job] = []
++                        for schedule in schedules:
++                            fire_times = [schedule.next_fire_time]
++                            next_fire_time: datetime | None = None
++                            calculate_next = schedule.trigger.next
++                            coalesce = schedule.coalesce
++                            is_all = coalesce is CoalescePolicy.all
++                            is_latest = coalesce is CoalescePolicy.latest
++                            while True:
++                                try:
++                                    fire_time = calculate_next()
++                                except Exception:
++                                    self.logger.exception(
++                                        "Error computing next fire time for schedule %r of "
++                                        "task %r – removing schedule",
++                                        schedule.id,
++                                        schedule.task_id,
++                                    )
++                                    break
+ 
+-                                if following_fire_time is not None:
+-                                    # Jitter must never be so high that it would cause a
+-                                    # fire time to equal or exceed the next fire time
+-                                    max_jitter = min(
+-                                        [
+-                                            max_jitter,
++                                if fire_time is None or fire_time > now:
++                                    next_fire_time = fire_time
++                                    break
++
++                                if is_all:
++                                    fire_times.append(fire_time)
++                                elif is_latest:
++                                    fire_times[0] = fire_time
++
++                            max_jitter = (
++                                schedule.max_jitter.total_seconds()
++                                if schedule.max_jitter
++                                else 0
++                            )
++                            misfire_grace_time = schedule.misfire_grace_time
++                            sched_meta = schedule.metadata
++                            has_meta = bool(sched_meta)
++                            task_id = schedule.task_id
++                            sched_args = schedule.args
++                            sched_kwargs = schedule.kwargs
++                            sched_id = schedule.id
++                            sched_exec = schedule.job_executor
++                            sched_ret_exp = schedule.job_result_expiration_time
++
++                            for i, fire_time in enumerate(fire_times):
++                                jitter = _zero_timedelta
++                                if max_jitter:
++                                    if i + 1 < len(fire_times):
++                                        following_fire_time = fire_times[i + 1]
++                                    else:
++                                        following_fire_time = next_fire_time
++
++                                    local_max_jitter = max_jitter
++                                    if following_fire_time is not None:
++                                        local_max_jitter = min(
++                                            local_max_jitter,
+                                             (
+                                                 following_fire_time
+                                                 - fire_time
+                                                 - _microsecond_delta
+                                             ).total_seconds(),
+-                                        ]
++                                        )
++
++                                    jitter = timedelta(
++                                        seconds=random.uniform(0, local_max_jitter)
+                                     )
++                                    fire_time += jitter
+ 
+-                                jitter = timedelta(
+-                                    seconds=random.uniform(0, max_jitter)
++                                start_deadline = (
++                                    None
++                                    if misfire_grace_time is None
++                                    else fire_time + misfire_grace_time
+                                 )
+-                                fire_time += jitter
+ 
+-                            if schedule.misfire_grace_time is None:
+-                                start_deadline: datetime | None = None
+-                            else:
+-                                start_deadline = fire_time + schedule.misfire_grace_time
++                                jobs_to_add.append(
++                                    Job._create(
++                                        task_id=task_id,
++                                        args=sched_args,
++                                        kwargs=sched_kwargs,
++                                        schedule_id=sched_id,
++                                        scheduled_fire_time=fire_time,
++                                        jitter=jitter,
++                                        start_deadline=start_deadline,
++                                        executor=sched_exec,
++                                        result_expiration_time=sched_ret_exp,
++                                        metadata=sched_meta.copy() if has_meta else {},
++                                    )
++                                )
+ 
+-                            job = Job(
+-                                task_id=schedule.task_id,
+-                                args=schedule.args,
+-                                kwargs=schedule.kwargs,
+-                                schedule_id=schedule.id,
+-                                scheduled_fire_time=fire_time,
+-                                jitter=jitter,
+-                                start_deadline=start_deadline,
+-                                executor=schedule.job_executor,
+-                                result_expiration_time=schedule.job_result_expiration_time,
+-                                metadata=schedule.metadata.copy(),
++                            results.append(
++                                ScheduleResult(
++                                    schedule_id=sched_id,
++                                    task_id=task_id,
++                                    trigger=schedule.trigger,
++                                    last_fire_time=fire_times[-1],
++                                    next_fire_time=next_fire_time,
++                                )
+                             )
+-                            await self.data_store.add_job(job)
+ 
+-                        results.append(
+-                            ScheduleResult(
+-                                schedule_id=schedule.id,
+-                                task_id=schedule.task_id,
+-                                trigger=schedule.trigger,
+-                                last_fire_time=fire_times[-1],
+-                                next_fire_time=next_fire_time,
+-                            )
+-                        )
++                        if jobs_to_add:
++                            if batch_add_jobs is not None:
++                                await batch_add_jobs(jobs_to_add)
++                            else:
++                                for job in jobs_to_add:
++                                    await self.data_store.add_job(job)
+ 
+-                # Update the schedules (and release the scheduler's claim on them)
+-                await self.data_store.release_schedules(self.identity, results)
++                        await self.data_store.release_schedules(self.identity, results)
++                    finally:
++                        acquired_schedule_ids.clear()
+ 
+-                # If we received fewer schedules than the maximum amount, sleep
+-                # until the next schedule is due or the scheduler is explicitly
+-                # woken up
+-                wait_time = None
+                 if len(schedules) < 100:
++                    wakeup_event = anyio.Event()
++                    wakeup_deadline = None
++                    listening = True
+                     wakeup_deadline = await self.data_store.get_next_schedule_run_time()
++                    if wakeup_event.is_set():
++                        continue
++                    wait_time = None
+                     if wakeup_deadline:
+                         wait_time = (
+                             wakeup_deadline - datetime.now(UTC)
+                         ).total_seconds()
+-                        self.logger.debug(
+-                            "Sleeping %.3f seconds until the next fire time (%s)",
+-                            wait_time,
+-                            wakeup_deadline,
+-                        )
+-                    else:
+-                        self.logger.debug("Waiting for any due schedules to appear")
++                        if wait_time <= 0:
++                            continue
+ 
+                     with move_on_after(wait_time):
+                         await wakeup_event.wait()
+-                        wakeup_event = anyio.Event()
+-                else:
+-                    self.logger.debug("Processing more schedules on the next iteration")
+ 
+     def _get_task_callable(self, task: Task) -> Callable:
+         try:
+@@ -1106,27 +1275,297 @@
+                 f"callable."
+             ) from exc
+ 
++    async def _resolve_job_func(self, task_id: str) -> Callable[..., Any]:
++        func = self._task_callables.get(task_id)
++        if func is not None:
++            return func
++        task = self._known_tasks.get(task_id)
++        if task is None:
++            task = await self.data_store.get_task(task_id)
++            self._known_tasks[task_id] = task
++        return self._get_task_callable(task)
++
+     async def _process_jobs(self, *, task_status: TaskStatus[None]) -> None:
+         wakeup_event = anyio.Event()
++        wakeup_set = False
++        idle_workers: deque[list[Any]] = deque()
++        releasing_own = 0
++        acquiring = False
++        acquire_again = False
++        my_identity = self.identity
++        task_callables = self._task_callables
++        running_jobs = self._running_jobs
++        ds = self.data_store
++        is_local_eb = type(self.event_broker) is LocalEventBroker
++        sync_backend: Any = None
++        if is_local_eb:
++            if type(ds) is MemoryDataStore:
++                sync_backend = ds
++            else:
++                sync_backend = getattr(ds, "_sqlite_fast", None)
+ 
+-        async def check_queue_capacity(event: Event) -> None:
+-            if len(self._running_jobs) < self.max_concurrent_jobs:
+-                wakeup_event.set()
++        def check_queue_capacity(event: Event) -> None:
++            nonlocal acquire_again, wakeup_set
++            if wakeup_set and not acquiring:
++                return
++            if (
++                releasing_own
++                and type(event) is JobReleased
++                and cast(JobReleased, event).scheduler_id == my_identity
++            ):
++                return
++            if len(running_jobs) < self.max_concurrent_jobs:
++                if acquiring:
++                    acquire_again = True
++                elif not wakeup_set:
++                    wakeup_set = True
++                    wakeup_event.set()
+ 
+         async def extend_job_leases() -> None:
+             while self._state in (RunState.starting, RunState.started):
+                 await sleep(self.lease_duration.total_seconds() / 2)
+-                if job_ids := {job.id for job in self._running_jobs}:
+-                    await self.data_store.extend_acquired_job_leases(
+-                        self.identity, job_ids, self.lease_duration
++                if job_ids := {job.id for job in running_jobs}:
++                    await ds.extend_acquired_job_leases(
++                        my_identity, job_ids, self.lease_duration
+                     )
+ 
+-        # If there are any jobs marked as being acquired by this scheduler, release them
+-        # with the "abandoned" outcome right away
+-        await self.data_store.reap_abandoned_jobs(self.identity)
++        def dispatch_job(job: Job, func: Callable[..., Any]) -> None:
++            while idle_workers:
++                slot = idle_workers.popleft()
++                slot[0] = (job, func)
++                slot[1].set()
++                return
++            task_group.start_soon(worker_loop, job, func)
++
++        async def _do_release(job: Job, result: JobResult) -> None:
++            ds_dict = getattr(ds, "__dict__", None)
++            if sync_backend is not None and (ds_dict is None or "release_job" not in ds_dict):
++                sync_backend._release_job_sync(my_identity, job, result)
++            else:
++                await ds.release_job(my_identity, job, result)
++
++        async def _do_acquire(limit: int) -> list[Job]:
++            ds_dict = getattr(ds, "__dict__", None)
++            if sync_backend is not None and (ds_dict is None or "acquire_jobs" not in ds_dict):
++                res = sync_backend._acquire_jobs_sync(
++                    my_identity, self.lease_duration, limit
++                )
++                if res is not None:
++                    return res
++            return await ds.acquire_jobs(my_identity, self.lease_duration, limit)
++
++        async def worker_loop(job: Job, func: Callable[..., Any]) -> None:
++            nonlocal releasing_own, acquiring, acquire_again
++            iters = 0
++            cancelled_exc = get_cancelled_exc_class()
++            log_info = self.logger.isEnabledFor(20)
++            executors = self.job_executors
++            ds_dict = getattr(ds, "__dict__", None)
++            can_sync = sync_backend is not None and (
++                ds_dict is None
++                or ("release_job" not in ds_dict and "acquire_jobs" not in ds_dict)
++            )
++            while True:
++                released = False
++                was_cancelled = False
++                start_time: datetime | None = None
++                try:
++                    start_time = datetime.now(UTC)
++                    if job.start_deadline is not None and start_time > job.start_deadline:
++                        running_jobs.discard(job)
++                        result = JobResult.from_job(
++                            job, JobOutcome.missed_start_deadline, finished_at=start_time
++                        )
++                        will_reacquire = self._state is RunState.started
++                        if will_reacquire:
++                            releasing_own += 1
++                        try:
++                            await _do_release(job, result)
++                        finally:
++                            if will_reacquire:
++                                releasing_own -= 1
++                        released = True
++                    else:
++                        job_executor = executors.get(job.executor)
++                        if job_executor is None:
++                            running_jobs.discard(job)
++                            released = True
++                        else:
++                            token = current_job.set(job)
++                            try:
++                                if type(job_executor) is AsyncJobExecutor:
++                                    retval = func(*job.args, **job.kwargs)
++                                    if retval is not None and (
++                                        type(retval) is CoroutineType or isawaitable(retval)
++                                    ):
++                                        retval = await retval
++                                else:
++                                    retval = await job_executor.run_job(func, job)
++                            except cancelled_exc:
++                                was_cancelled = True
++                                if log_info:
++                                    self.logger.info("Job %s was cancelled", job.id)
++                                running_jobs.discard(job)
++                                with CancelScope(shield=True):
++                                    result = JobResult.from_job(
++                                        job, JobOutcome.cancelled, started_at=start_time
++                                    )
++                                    await _do_release(job, result)
++                                released = True
++                            except BaseException as exc:
++                                if isinstance(exc, Exception):
++                                    self.logger.exception(
++                                        "Job %s raised an exception", job.id
++                                    )
++                                else:
++                                    self.logger.error(
++                                        "Job %s was aborted due to %s",
++                                        job.id,
++                                        exc.__class__.__name__,
++                                    )
++                                running_jobs.discard(job)
++                                result = JobResult.from_job(
++                                    job,
++                                    JobOutcome.error,
++                                    started_at=start_time,
++                                    exception=exc,
++                                )
++                                will_reacquire = (
++                                    isinstance(exc, Exception)
++                                    and self._state is RunState.started
++                                )
++                                if will_reacquire:
++                                    releasing_own += 1
++                                try:
++                                    if can_sync:
++                                        sync_backend._release_job_sync(my_identity, job, result)
++                                    else:
++                                        await _do_release(job, result)
++                                finally:
++                                    if will_reacquire:
++                                        releasing_own -= 1
++                                released = True
++                                if not isinstance(exc, Exception):
++                                    raise
++                            else:
++                                if log_info:
++                                    self.logger.info(
++                                        "Job %s completed successfully", job.id
++                                    )
++                                running_jobs.discard(job)
++                                result = JobResult.from_job(
++                                    job,
++                                    JobOutcome.success,
++                                    started_at=start_time,
++                                    return_value=retval,
++                                )
++                                will_reacquire = self._state is RunState.started
++                                if will_reacquire:
++                                    releasing_own += 1
++                                try:
++                                    if can_sync:
++                                        sync_backend._release_job_sync(my_identity, job, result)
++                                    else:
++                                        await _do_release(job, result)
++                                finally:
++                                    if will_reacquire:
++                                        releasing_own -= 1
++                                released = True
++                            finally:
++                                current_job.reset(token)
++                except cancelled_exc:
++                    was_cancelled = True
++                    if not released:
++                        running_jobs.discard(job)
++                        with CancelScope(shield=True):
++                            result = JobResult.from_job(
++                                job, JobOutcome.cancelled, started_at=start_time
++                            )
++                            await _do_release(job, result)
++                finally:
++                    if not released:
++                        running_jobs.discard(job)
++
++                if was_cancelled or self._state is not RunState.started:
++                    return
++
++                next_pair: tuple[Job, Callable[..., Any]] | None = None
++                if not acquiring:
++                    limit = self.max_concurrent_jobs - len(running_jobs)
++                    if limit > 0:
++                        acquiring = True
++                        try:
++                            while True:
++                                acquire_again = False
++                                if can_sync:
++                                    jobs = sync_backend._acquire_jobs_sync(
++                                        my_identity, self.lease_duration, limit
++                                    )
++                                    if jobs is None:
++                                        jobs = await ds.acquire_jobs(
++                                            my_identity, self.lease_duration, limit
++                                        )
++                                else:
++                                    jobs = await _do_acquire(limit)
++                                if jobs:
++                                    for j in jobs:
++                                        f = task_callables.get(j.task_id)
++                                        if f is None:
++                                            f = await self._resolve_job_func(j.task_id)
++                                        running_jobs.add(j)
++                                        if next_pair is None:
++                                            next_pair = (j, f)
++                                        else:
++                                            dispatch_job(j, f)
++                                if not acquire_again or self._state is not RunState.started:
++                                    break
++                                limit = self.max_concurrent_jobs - len(running_jobs)
++                                if limit <= 0:
++                                    break
++                        finally:
++                            acquiring = False
++                else:
++                    acquire_again = True
++
++                if next_pair is not None:
++                    job, func = next_pair
++                    iters += 1
++                    if (iters & 63) == 0:
++                        await sleep(0)
++                        log_info = self.logger.isEnabledFor(20)
++                    continue
++
++                if len(idle_workers) >= 8 or self._state is not RunState.started:
++                    return
++                ev = anyio.Event()
++                slot: list[Any] = [None, ev]
++                idle_workers.append(slot)
++                try:
++                    await ev.wait()
++                except cancelled_exc:
++                    try:
++                        idle_workers.remove(slot)
++                    except ValueError:
++                        pass
++                    if slot[0] is not None:
++                        j_cancel, _ = slot[0]
++                        running_jobs.discard(j_cancel)
++                        with CancelScope(shield=True):
++                            result = JobResult.from_job(
++                                j_cancel, JobOutcome.cancelled, started_at=None
++                            )
++                            await _do_release(j_cancel, result)
++                    return
++
++                if slot[0] is None:
++                    return
++                job, func = slot[0]
++                iters = 0
++                log_info = self.logger.isEnabledFor(20)
++
++        await ds.reap_abandoned_jobs(self.identity)
+ 
+         async with AsyncExitStack() as exit_stack:
+-            # Start the job executors
+             for job_executor in self.job_executors.values():
+                 await job_executor.start(exit_stack)
+ 
+@@ -1136,94 +1575,44 @@
+                 name=f"Scheduler {self.identity!r} job lease extension loop",
+             )
+ 
+-            # Fetch new jobs every time
+             exit_stack.enter_context(
+                 self.event_broker.subscribe(
+                     check_queue_capacity, {JobAdded, JobReleased}
+                 )
+             )
+ 
+-            # Signal that we are ready, and wait for the scheduler start event
+             task_status.started()
+             await self.get_next_event(SchedulerStarted)
+ 
+             while self._state is RunState.started:
+-                limit = self.max_concurrent_jobs - len(self._running_jobs)
+-                if limit > 0:
+-                    jobs = await self.data_store.acquire_jobs(
+-                        self.identity, self.lease_duration, limit
+-                    )
+-                    for job in jobs:
+-                        task = await self.data_store.get_task(job.task_id)
+-                        func = self._get_task_callable(task)
+-                        self._running_jobs.add(job)
+-                        task_group.start_soon(
+-                            self._run_job,
+-                            job,
+-                            func,
+-                            job.executor,
+-                            name=(
+-                                f"Scheduler {self.identity!r} job {job.id} "
+-                                f"({job.executor!r})"
+-                            ),
+-                        )
++                if not acquiring:
++                    limit = self.max_concurrent_jobs - len(running_jobs)
++                    if limit > 0:
++                        acquiring = True
++                        try:
++                            while True:
++                                acquire_again = False
++                                jobs = await _do_acquire(limit)
++                                for job in jobs:
++                                    func = task_callables.get(job.task_id)
++                                    if func is None:
++                                        func = await self._resolve_job_func(job.task_id)
++                                    running_jobs.add(job)
++                                    dispatch_job(job, func)
++                                if not acquire_again or self._state is not RunState.started:
++                                    break
++                                limit = self.max_concurrent_jobs - len(running_jobs)
++                                if limit <= 0:
++                                    break
++                        finally:
++                            acquiring = False
++                else:
++                    acquire_again = True
+ 
++                if wakeup_set:
++                    wakeup_set = False
++                    wakeup_event = anyio.Event()
++                    continue
+                 await wakeup_event.wait()
++                wakeup_set = False
+                 wakeup_event = anyio.Event()
+-
+-    async def _run_job(self, job: Job, func: Callable[..., Any], executor: str) -> None:
+-        try:
+-            # Check if the job started before the deadline
+-            start_time = datetime.now(UTC)
+-            if job.start_deadline is not None and start_time > job.start_deadline:
+-                result = JobResult.from_job(
+-                    job, JobOutcome.missed_start_deadline, finished_at=start_time
+-                )
+-                await self.data_store.release_job(self.identity, job, result)
+-                return
+-
+-            try:
+-                job_executor = self.job_executors[executor]
+-            except KeyError:
+-                return
+-
+-            token = current_job.set(job)
+-            try:
+-                retval = await job_executor.run_job(func, job)
+-            except get_cancelled_exc_class():
+-                self.logger.info("Job %s was cancelled", job.id)
+-                with CancelScope(shield=True):
+-                    result = JobResult.from_job(
+-                        job, JobOutcome.cancelled, started_at=start_time
+-                    )
+-                    await self.data_store.release_job(self.identity, job, result)
+-            except BaseException as exc:
+-                if isinstance(exc, Exception):
+-                    self.logger.exception("Job %s raised an exception", job.id)
+-                else:
+-                    self.logger.error(
+-                        "Job %s was aborted due to %s", job.id, exc.__class__.__name__
+-                    )
+-
+-                result = JobResult.from_job(
+-                    job,
+-                    JobOutcome.error,
+-                    started_at=start_time,
+-                    exception=exc,
+-                )
+-                await self.data_store.release_job(self.identity, job, result)
+-                if not isinstance(exc, Exception):
+-                    raise
+-            else:
+-                self.logger.info("Job %s completed successfully", job.id)
+-                result = JobResult.from_job(
+-                    job,
+-                    JobOutcome.success,
+-                    started_at=start_time,
+-                    return_value=retval,
+-                )
+-                await self.data_store.release_job(self.identity, job, result)
+-            finally:
+-                current_job.reset(token)
+-        finally:
+-            self._running_jobs.remove(job)
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/_structures.py /app/src/apscheduler/_structures.py
+--- /pristine/src/apscheduler/_structures.py
++++ /app/src/apscheduler/_structures.py
+@@ -11,7 +11,10 @@
+ 
+ from ._converters import as_aware_datetime, as_enum, as_timedelta
+ from ._enums import CoalescePolicy, JobOutcome
+-from ._utils import UnsetValue, unset
++from ._utils import UnsetValue, _fast_uuid4, unset
++
++_obj_setattr = object.__setattr__
++_ZERO_TD = timedelta()
+ from ._validators import if_not_unset, valid_metadata
+ from .abc import Serializer, Trigger
+ 
+@@ -214,6 +217,45 @@
+         marshalled["kwargs"] = serializer.deserialize(marshalled["kwargs"])
+         return cls(**marshalled)
+ 
++    @classmethod
++    def _create(
++        cls,
++        id: str,
++        task_id: str,
++        trigger: Trigger,
++        args: tuple[Any, ...],
++        kwargs: dict[str, Any],
++        paused: bool,
++        coalesce: CoalescePolicy,
++        misfire_grace_time: timedelta | None,
++        max_jitter: timedelta | None,
++        job_executor: str,
++        job_result_expiration_time: timedelta,
++        metadata: MetadataType,
++        next_fire_time: datetime | None = None,
++        last_fire_time: datetime | None = None,
++        acquired_by: str | None = None,
++        acquired_until: datetime | None = None,
++    ) -> Schedule:
++        inst = cls.__new__(cls)
++        _obj_setattr(inst, "id", id)
++        _obj_setattr(inst, "task_id", task_id)
++        _obj_setattr(inst, "trigger", trigger)
++        _obj_setattr(inst, "args", args)
++        _obj_setattr(inst, "kwargs", kwargs)
++        _obj_setattr(inst, "paused", paused)
++        _obj_setattr(inst, "coalesce", coalesce)
++        _obj_setattr(inst, "misfire_grace_time", misfire_grace_time)
++        _obj_setattr(inst, "max_jitter", max_jitter)
++        _obj_setattr(inst, "job_executor", job_executor)
++        _obj_setattr(inst, "job_result_expiration_time", job_result_expiration_time)
++        _obj_setattr(inst, "metadata", metadata)
++        _obj_setattr(inst, "next_fire_time", next_fire_time)
++        _obj_setattr(inst, "last_fire_time", last_fire_time)
++        _obj_setattr(inst, "acquired_by", acquired_by)
++        _obj_setattr(inst, "acquired_until", acquired_until)
++        return inst
++
+     def __hash__(self) -> int:
+         return hash(self.id)
+ 
+@@ -346,6 +388,42 @@
+ 
+         return cls(**marshalled)
+ 
++    @classmethod
++    def _create(
++        cls,
++        task_id: str,
++        args: tuple[Any, ...],
++        kwargs: dict[str, Any],
++        executor: str,
++        result_expiration_time: timedelta,
++        metadata: MetadataType,
++        *,
++        id: UUID | None = None,
++        schedule_id: str | None = None,
++        scheduled_fire_time: datetime | None = None,
++        jitter: timedelta = _ZERO_TD,
++        start_deadline: datetime | None = None,
++        created_at: datetime | None = None,
++        acquired_by: str | None = None,
++        acquired_until: datetime | None = None,
++    ) -> Job:
++        inst = cls.__new__(cls)
++        _obj_setattr(inst, "id", _fast_uuid4() if id is None else id)
++        _obj_setattr(inst, "task_id", task_id)
++        _obj_setattr(inst, "args", args)
++        _obj_setattr(inst, "kwargs", kwargs)
++        _obj_setattr(inst, "schedule_id", schedule_id)
++        _obj_setattr(inst, "scheduled_fire_time", scheduled_fire_time)
++        _obj_setattr(inst, "executor", executor)
++        _obj_setattr(inst, "jitter", jitter)
++        _obj_setattr(inst, "start_deadline", start_deadline)
++        _obj_setattr(inst, "result_expiration_time", result_expiration_time)
++        _obj_setattr(inst, "metadata", metadata)
++        _obj_setattr(inst, "created_at", datetime.now(UTC) if created_at is None else created_at)
++        _obj_setattr(inst, "acquired_by", acquired_by)
++        _obj_setattr(inst, "acquired_until", acquired_until)
++        return inst
++
+     def __hash__(self) -> int:
+         return hash(self.id)
+ 
+@@ -393,8 +471,19 @@
+         exception: BaseException | None = None,
+         return_value: Any = None,
+     ) -> JobResult:
+-        real_finished_at = finished_at or datetime.now(UTC)
+-        expires_at = real_finished_at + job.result_expiration_time
++        real_finished_at = datetime.now(UTC) if finished_at is None else finished_at
++        ret = job.result_expiration_time
++        expires_at = real_finished_at if not ret else real_finished_at + ret
++        if cls is JobResult and type(outcome) is JobOutcome:
++            inst = cls.__new__(cls)
++            _obj_setattr(inst, "job_id", job.id)
++            _obj_setattr(inst, "outcome", outcome)
++            _obj_setattr(inst, "started_at", started_at)
++            _obj_setattr(inst, "finished_at", real_finished_at)
++            _obj_setattr(inst, "expires_at", expires_at)
++            _obj_setattr(inst, "exception", exception)
++            _obj_setattr(inst, "return_value", return_value)
++            return inst
+         return cls(
+             job_id=job.id,
+             outcome=outcome,
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/_utils.py /app/src/apscheduler/_utils.py
+--- /pristine/src/apscheduler/_utils.py
++++ /app/src/apscheduler/_utils.py
+@@ -128,3 +128,38 @@
+         return "asyncio"
+     except RuntimeError:
+         return "(unknown)"
++
++import os as _os
++from uuid import UUID as _UUID, SafeUUID as _SafeUUID
++
++_new_uuid = _UUID.__new__
++_obj_setattr = object.__setattr__
++_unknown_uuid = _SafeUUID.unknown
++_int_from_bytes = int.from_bytes
++_urandom_buf = b""
++_urandom_pos = 0
++_UUID_CLEAR_MASK = ~((0xC000 << 48) | (0xF000 << 64))
++_UUID_SET_MASK = (0x4000 << 64) | (0x8000 << 48)
++
++
++def _fast_uuid4() -> _UUID:
++    global _urandom_buf, _urandom_pos
++    p = _urandom_pos
++    if p >= len(_urandom_buf):
++        _urandom_buf = _os.urandom(4096)
++        p = 0
++    _urandom_pos = p + 16
++    val = (
++        _int_from_bytes(_urandom_buf[p : p + 16], "big") & _UUID_CLEAR_MASK
++    ) | _UUID_SET_MASK
++    u = _new_uuid(_UUID)
++    _obj_setattr(u, "int", val)
++    _obj_setattr(u, "is_safe", _unknown_uuid)
++    return u
++
++
++def _fast_uuid_hex(h: str) -> _UUID:
++    u = _new_uuid(_UUID)
++    _obj_setattr(u, "int", int(h, 16))
++    _obj_setattr(u, "is_safe", _unknown_uuid)
++    return u
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/_validators.py /app/src/apscheduler/_validators.py
+--- /pristine/src/apscheduler/_validators.py
++++ /app/src/apscheduler/_validators.py
+@@ -32,6 +32,9 @@
+ 
+ 
+ def valid_metadata(instance: Any, attribute: Attribute, value: Any) -> None:
++    if type(value) is dict and not value:
++        return
++
+     def check_value(path: str, val: object) -> None:
+         if val is None:
+             return
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/datastores/_sqlite_fast.py /app/src/apscheduler/datastores/_sqlite_fast.py
+--- /pristine/src/apscheduler/datastores/_sqlite_fast.py
++++ /app/src/apscheduler/datastores/_sqlite_fast.py
+@@ -0,0 +1,1633 @@
++from __future__ import annotations
++
++import json
++import sqlite3
++from pickle import dumps as _pickle_dumps
++from collections import defaultdict
++from collections.abc import Iterable, Sequence
++from contextlib import AsyncExitStack
++from datetime import UTC, datetime, timedelta, timezone
++from typing import TYPE_CHECKING, Any
++from uuid import UUID
++
++from .._enums import CoalescePolicy, ConflictPolicy, JobOutcome
++from .._events import (
++    Event,
++    JobAcquired,
++    JobDeserializationFailed,
++    JobReleased,
++    ScheduleDeserializationFailed,
++    ScheduleRemoved,
++    ScheduleUpdated,
++    TaskAdded,
++    TaskRemoved,
++    TaskUpdated,
++    _make_job_acquired,
++    _make_job_added,
++    _make_schedule_added,
++    _make_schedule_updated,
++)
++from .._exceptions import (
++    ConflictingIdError,
++    DeserializationError,
++    SerializationError,
++    TaskLookupError,
++)
++from .._structures import Job, JobResult, Schedule, ScheduleResult, Task
++from .._utils import _fast_uuid_hex
++from ..eventbrokers.local import LocalEventBroker
++from ..serializers.pickle import PickleSerializer
++
++_PICKLE4_EMPTY_TUPLE = _pickle_dumps((), 4)
++_PICKLE4_EMPTY_DICT = _pickle_dumps({}, 4)
++
++if TYPE_CHECKING:
++    from .sqlalchemy import SQLAlchemyDataStore
++
++_ZERO_TD = timedelta()
++
++
++def _td_to_us(td: timedelta | None) -> int | None:
++    if td is None:
++        return None
++    if not td:
++        return 0
++    return (td.days * 86400 + td.seconds) * 1_000_000 + td.microseconds
++
++
++def _us_to_td(val: int | float | None) -> timedelta | None:
++    if val is None:
++        return None
++    if val == 0:
++        return _ZERO_TD
++    return timedelta(microseconds=val)
++
++
++def _dt_to_iso(dt: datetime | None) -> str | None:
++    return dt.isoformat() if dt is not None else None
++
++
++def _iso_to_dt(val: str | None) -> datetime | None:
++    return datetime.fromisoformat(val) if val is not None else None
++
++
++def _ft_out(dt: datetime | None) -> tuple[int | None, int | None]:
++    if dt is None:
++        return None, None
++    ts = int(dt.timestamp() * 1_000_000)
++    if dt.tzinfo is UTC:
++        return ts, 0
++    off = dt.utcoffset()
++    return ts, int(off.total_seconds() // 60) if off is not None else 0
++
++
++def _ft_in(ts: int | None, off: int | None) -> datetime | None:
++    if ts is None or off is None:
++        return None
++    tz = UTC if off == 0 else timezone(timedelta(minutes=off))
++    return datetime.fromtimestamp(ts / 1_000_000, tz=tz)
++
++
++def _meta_out(meta: dict[str, Any]) -> str:
++    return "{}" if not meta else json.dumps(meta)
++
++
++def _meta_in(val: str) -> dict[str, Any]:
++    return {} if val == "{}" else json.loads(val)
++
++
++_DDL_STATEMENTS = (
++    "CREATE TABLE IF NOT EXISTS metadata (schema_version INTEGER NOT NULL)",
++    "CREATE TABLE IF NOT EXISTS tasks ("
++    "id VARCHAR(500) NOT NULL, func VARCHAR(500), job_executor VARCHAR(500) NOT NULL, "
++    "max_running_jobs INTEGER, misfire_grace_time BIGINT, metadata JSON NOT NULL, "
++    "running_jobs INTEGER DEFAULT 0 NOT NULL, PRIMARY KEY (id))",
++    "CREATE TABLE IF NOT EXISTS schedules ("
++    "id VARCHAR(500) NOT NULL, task_id VARCHAR(500) NOT NULL, [trigger] BLOB, "
++    "args BLOB, kwargs BLOB, paused BOOLEAN DEFAULT 0 NOT NULL, "
++    "coalesce VARCHAR(8) NOT NULL, misfire_grace_time BIGINT, max_jitter BIGINT, "
++    "job_executor VARCHAR(500) NOT NULL, job_result_expiration_time BIGINT, "
++    "metadata JSON NOT NULL, last_fire_time BIGINT, last_fire_time_utcoffset SMALLINT, "
++    "next_fire_time BIGINT, next_fire_time_utcoffset SMALLINT, "
++    "acquired_by VARCHAR(500), acquired_until VARCHAR(32), PRIMARY KEY (id))",
++    "CREATE INDEX IF NOT EXISTS ix_schedules_due ON schedules (next_fire_time) WHERE next_fire_time IS NOT NULL AND paused = 0",
++    "CREATE INDEX IF NOT EXISTS ix_schedules_acquired_by ON schedules (acquired_by) WHERE acquired_by IS NOT NULL",
++    "CREATE TABLE IF NOT EXISTS jobs ("
++    "id CHAR(32) NOT NULL, task_id VARCHAR(500) NOT NULL, args BLOB NOT NULL, "
++    "kwargs BLOB NOT NULL, schedule_id VARCHAR(500), scheduled_fire_time VARCHAR(32), "
++    "executor VARCHAR(500) NOT NULL, jitter BIGINT, start_deadline VARCHAR(32), "
++    "result_expiration_time BIGINT, metadata JSON NOT NULL, "
++    "created_at VARCHAR(32) NOT NULL, acquired_by VARCHAR(500), "
++    "acquired_until VARCHAR(32), PRIMARY KEY (id))",
++    "CREATE INDEX IF NOT EXISTS ix_jobs_unacquired_task_created ON jobs (task_id, created_at) WHERE acquired_until IS NULL",
++    "CREATE INDEX IF NOT EXISTS ix_jobs_acquired_by ON jobs (acquired_by) WHERE acquired_by IS NOT NULL",
++    "CREATE INDEX IF NOT EXISTS ix_jobs_schedule_id ON jobs (schedule_id) WHERE schedule_id IS NOT NULL",
++    "CREATE INDEX IF NOT EXISTS ix_jobs_start_deadline ON jobs (start_deadline) WHERE start_deadline IS NOT NULL AND acquired_until IS NULL",
++    "CREATE INDEX IF NOT EXISTS ix_jobs_expired_lease ON jobs (acquired_until) WHERE acquired_until IS NOT NULL",
++    "CREATE TABLE IF NOT EXISTS job_results ("
++    "job_id CHAR(32) NOT NULL, outcome VARCHAR(22) NOT NULL, started_at VARCHAR(32), "
++    "finished_at VARCHAR(32) NOT NULL, expires_at VARCHAR(32) NOT NULL, "
++    "exception BLOB, return_value BLOB, PRIMARY KEY (job_id))",
++    "CREATE INDEX IF NOT EXISTS ix_job_results_expires_at ON job_results (expires_at)",
++)
++
++_TEMP_TRIGGERS = (
++    "CREATE TEMP TRIGGER IF NOT EXISTS tr_job_acq "
++    "AFTER UPDATE OF acquired_by ON jobs "
++    "WHEN OLD.acquired_by IS NULL AND NEW.acquired_by IS NOT NULL "
++    "BEGIN UPDATE tasks SET running_jobs = running_jobs + 1 WHERE id = NEW.task_id; END",
++    "CREATE TEMP TRIGGER IF NOT EXISTS tr_job_rel "
++    "AFTER DELETE ON jobs "
++    "WHEN OLD.acquired_by IS NOT NULL "
++    "BEGIN UPDATE tasks SET running_jobs = running_jobs - 1 WHERE id = OLD.task_id; END",
++    "CREATE TEMP TRIGGER IF NOT EXISTS tr_job_unacq "
++    "AFTER UPDATE OF acquired_by ON jobs "
++    "WHEN OLD.acquired_by IS NOT NULL AND NEW.acquired_by IS NULL "
++    "BEGIN UPDATE tasks SET running_jobs = running_jobs - 1 WHERE id = OLD.task_id; END",
++)
++
++_INSERT_JOB_SQL = (
++    "INSERT INTO jobs (id, task_id, args, kwargs, schedule_id, scheduled_fire_time, "
++    "executor, jitter, start_deadline, result_expiration_time, metadata, created_at, "
++    "acquired_by, acquired_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
++)
++
++_ACQUIRE_ONE_JOB_SQL = (
++    "UPDATE jobs SET acquired_by = ?, acquired_until = ? "
++    "WHERE rowid = ("
++    "    SELECT rowid FROM jobs "
++    "    WHERE acquired_until IS NULL AND task_id = ? "
++    "    ORDER BY created_at LIMIT 1"
++    ") "
++    "RETURNING id, task_id, args, kwargs, schedule_id, scheduled_fire_time, executor, "
++    "jitter, start_deadline, result_expiration_time, metadata, created_at, rowid"
++)
++
++_SELECT_UNACQUIRED_TASK_SQL = (
++    "SELECT id, task_id, args, kwargs, schedule_id, scheduled_fire_time, executor, "
++    "jitter, start_deadline, result_expiration_time, metadata, created_at "
++    "FROM jobs WHERE acquired_until IS NULL AND task_id = ? ORDER BY created_at LIMIT ?"
++)
++
++
++class _SQLiteFastBackend:
++    __slots__ = (
++        "store",
++        "db_path",
++        "conn",
++        "cur",
++        "_task_slots",
++        "_deadline_count",
++        "_acquired_count",
++        "_min_lease_until",
++        "_acquired_rowids",
++    )
++
++    def __init__(self, store: SQLAlchemyDataStore, db_path: str) -> None:
++        self.store = store
++        self.db_path = db_path
++        self.conn: sqlite3.Connection | None = None
++        self.cur: sqlite3.Cursor | None = None
++        self._task_slots: dict[str, list[Any]] = {}
++        self._deadline_count: int = 0
++        self._acquired_count: int = 0
++        self._min_lease_until: datetime | None = None
++        self._acquired_rowids: dict[UUID, int] = {}
++
++    def _close(self) -> None:
++        conn = self.conn
++        self.conn = None
++        self.cur = None
++        if conn is not None:
++            try:
++                if conn.in_transaction:
++                    conn.execute("ROLLBACK")
++            except Exception:
++                pass
++            if self.db_path != ":memory:":
++                try:
++                    conn.execute("PRAGMA locking_mode=NORMAL")
++                    conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchall()
++                except Exception:
++                    pass
++            try:
++                conn.close()
++            except Exception:
++                pass
++
++    def _sync_state(self) -> None:
++        self._acquired_rowids.clear()
++        cur = self.cur
++        assert cur is not None
++        self._task_slots = {
++            tid: [max_rj, rj]
++            for tid, max_rj, rj in cur.execute(
++                "SELECT id, max_running_jobs, running_jobs FROM tasks"
++            ).fetchall()
++        }
++        self._deadline_count = cur.execute(
++            "SELECT COUNT(*) FROM jobs WHERE start_deadline IS NOT NULL AND acquired_until IS NULL"
++        ).fetchone()[0]
++        acq_rows = cur.execute(
++            "SELECT acquired_until FROM jobs WHERE acquired_until IS NOT NULL"
++        ).fetchall()
++        self._acquired_count = len(acq_rows)
++        self._min_lease_until = (
++            min(datetime.fromisoformat(r[0]) for r in acq_rows) if acq_rows else None
++        )
++
++    def start(self, exit_stack: AsyncExitStack) -> None:
++        conn = sqlite3.connect(
++            self.db_path, isolation_level=None, check_same_thread=False
++        )
++        self.conn = conn
++        self.cur = conn.cursor()
++        exit_stack.callback(self._close)
++
++        if self.db_path != ":memory:":
++            conn.execute("PRAGMA page_size=1024")
++            conn.execute("PRAGMA journal_mode=WAL")
++            conn.execute("PRAGMA locking_mode=EXCLUSIVE")
++            conn.execute("PRAGMA wal_autocheckpoint=10000")
++        conn.execute("PRAGMA synchronous=NORMAL")
++        conn.execute("PRAGMA temp_store=MEMORY")
++        conn.execute("PRAGMA cache_size=-16000")
++        conn.execute("PRAGMA busy_timeout=5000")
++
++        conn.execute("BEGIN IMMEDIATE")
++        try:
++            if self.store.start_from_scratch:
++                for tbl in ("job_results", "jobs", "schedules", "tasks", "metadata"):
++                    conn.execute(f"DROP TABLE IF EXISTS {tbl}")
++
++            for ddl in _DDL_STATEMENTS:
++                conn.execute(ddl)
++
++            row = conn.execute("SELECT schema_version FROM metadata").fetchone()
++            if row is None:
++                conn.execute("INSERT INTO metadata (schema_version) VALUES (1)")
++            elif row[0] > 1:
++                raise RuntimeError(
++                    f"Unexpected schema version ({row[0]}); "
++                    f"only version 1 is supported by this version of APScheduler"
++                )
++            for trg in _TEMP_TRIGGERS:
++                conn.execute(trg)
++            conn.execute("COMMIT")
++        except BaseException:
++            if conn.in_transaction:
++                conn.execute("ROLLBACK")
++            raise
++
++        self._sync_state()
++
++    async def _publish(self, event: Event) -> None:
++        eb = self.store._event_broker
++        if type(eb) is LocalEventBroker:
++            eb._publish_local_sync(event)
++        else:
++            await eb.publish(event)
++
++    def _row_to_schedule(self, row: tuple[Any, ...]) -> Schedule:
++        serializer = self.store.serializer
++        trigger = serializer.deserialize(row[2])
++        if type(serializer) is PickleSerializer:
++            args = () if row[3] == _PICKLE4_EMPTY_TUPLE else serializer.deserialize(row[3])
++            kwargs = {} if row[4] == _PICKLE4_EMPTY_DICT else serializer.deserialize(row[4])
++        else:
++            args = serializer.deserialize(row[3])
++            kwargs = serializer.deserialize(row[4])
++        return Schedule._create(
++            id=row[0],
++            task_id=row[1],
++            trigger=trigger,
++            args=args,
++            kwargs=kwargs,
++            paused=bool(row[5]),
++            coalesce=CoalescePolicy[row[6]],
++            misfire_grace_time=_us_to_td(row[7]),
++            max_jitter=_us_to_td(row[8]),
++            job_executor=row[9],
++            job_result_expiration_time=_us_to_td(row[10]) or _ZERO_TD,
++            metadata=_meta_in(row[11]),
++            next_fire_time=_ft_in(row[14], row[15]),
++            last_fire_time=_ft_in(row[12], row[13]),
++            acquired_by=row[16],
++            acquired_until=_iso_to_dt(row[17]),
++        )
++
++    def _row_to_job(
++        self,
++        row: tuple[Any, ...],
++        *,
++        acquired_by: str | None = None,
++        acquired_until: datetime | None = None,
++        from_full_row: bool = False,
++    ) -> Job:
++        serializer = self.store.serializer
++        if type(serializer) is PickleSerializer:
++            b_args, b_kwargs = row[2], row[3]
++            args = () if (not b_args or b_args == _PICKLE4_EMPTY_TUPLE) else serializer.deserialize(b_args)
++            kwargs = {} if (not b_kwargs or b_kwargs == _PICKLE4_EMPTY_DICT) else serializer.deserialize(b_kwargs)
++        else:
++            args = serializer.deserialize(row[2]) if row[2] else ()
++            kwargs = serializer.deserialize(row[3]) if row[3] else {}
++        return Job._create(
++            id=_fast_uuid_hex(row[0]),
++            task_id=row[1],
++            args=args,
++            kwargs=kwargs,
++            schedule_id=row[4],
++            scheduled_fire_time=_iso_to_dt(row[5]),
++            executor=row[6],
++            jitter=_us_to_td(row[7]) or _ZERO_TD,
++            start_deadline=_iso_to_dt(row[8]),
++            result_expiration_time=_us_to_td(row[9]) or _ZERO_TD,
++            metadata=_meta_in(row[10]),
++            created_at=datetime.fromisoformat(row[11]),
++            acquired_by=row[12] if from_full_row else acquired_by,
++            acquired_until=_iso_to_dt(row[13]) if from_full_row else acquired_until,
++        )
++
++    async def add_task(self, task: Task) -> None:
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        mgt = _td_to_us(task.misfire_grace_time)
++        meta = _meta_out(task.metadata)
++        updated = False
++        cur.execute("BEGIN IMMEDIATE")
++        try:
++            try:
++                cur.execute(
++                    "INSERT INTO tasks (id, func, job_executor, max_running_jobs, "
++                    "misfire_grace_time, metadata, running_jobs) VALUES (?, ?, ?, ?, ?, ?, 0)",
++                    (task.id, task.func, task.job_executor, task.max_running_jobs, mgt, meta),
++                )
++            except sqlite3.IntegrityError:
++                cur.execute(
++                    "UPDATE tasks SET func=?, job_executor=?, max_running_jobs=?, "
++                    "misfire_grace_time=?, metadata=? WHERE id=?",
++                    (task.func, task.job_executor, task.max_running_jobs, mgt, meta, task.id),
++                )
++                updated = True
++            cur.execute("COMMIT")
++        except BaseException:
++            if conn.in_transaction:
++                conn.execute("ROLLBACK")
++            raise
++
++        if updated:
++            slot = self._task_slots.get(task.id)
++            if slot is not None:
++                slot[0] = task.max_running_jobs
++            else:
++                self._sync_state()
++            await self._publish(TaskUpdated(task_id=task.id))
++        else:
++            self._task_slots[task.id] = [task.max_running_jobs, 0]
++            await self._publish(TaskAdded(task_id=task.id))
++
++    async def remove_task(self, task_id: str) -> None:
++        cur = self.cur
++        assert cur is not None
++        cur.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
++        if cur.rowcount == 0:
++            raise TaskLookupError(task_id)
++        self._task_slots.pop(task_id, None)
++        await self._publish(TaskRemoved(task_id=task_id))
++
++    async def get_task(self, task_id: str) -> Task:
++        cur = self.cur
++        assert cur is not None
++        row = cur.execute(
++            "SELECT id, func, job_executor, max_running_jobs, misfire_grace_time, "
++            "metadata, running_jobs FROM tasks WHERE id = ?",
++            (task_id,),
++        ).fetchone()
++        if row is None:
++            raise TaskLookupError(task_id)
++        return Task(
++            id=row[0],
++            func=row[1],
++            job_executor=row[2],
++            max_running_jobs=row[3],
++            misfire_grace_time=_us_to_td(row[4]),
++            metadata=_meta_in(row[5]),
++            running_jobs=row[6],
++        )
++
++    async def get_tasks(self) -> list[Task]:
++        cur = self.cur
++        assert cur is not None
++        rows = cur.execute(
++            "SELECT id, func, job_executor, max_running_jobs, misfire_grace_time, "
++            "metadata, running_jobs FROM tasks ORDER BY id"
++        ).fetchall()
++        return [
++            Task(
++                id=row[0],
++                func=row[1],
++                job_executor=row[2],
++                max_running_jobs=row[3],
++                misfire_grace_time=_us_to_td(row[4]),
++                metadata=_meta_in(row[5]),
++                running_jobs=row[6],
++            )
++            for row in rows
++        ]
++
++    def _add_schedule_sync(
++        self, schedule: Schedule, conflict_policy: ConflictPolicy
++    ) -> None:
++        cur = self.cur
++        assert cur is not None
++        serializer = self.store.serializer
++        trig_b = serializer.serialize(schedule.trigger)
++        if type(serializer) is PickleSerializer and serializer.protocol == 4:
++            args_b = _PICKLE4_EMPTY_TUPLE if (not schedule.args and type(schedule.args) is tuple) else serializer.serialize(schedule.args)
++            kwargs_b = _PICKLE4_EMPTY_DICT if (not schedule.kwargs and type(schedule.kwargs) is dict) else serializer.serialize(schedule.kwargs)
++        else:
++            args_b = serializer.serialize(schedule.args)
++            kwargs_b = serializer.serialize(schedule.kwargs)
++        lft, lft_off = _ft_out(schedule.last_fire_time)
++        nft, nft_off = _ft_out(schedule.next_fire_time)
++        acq_by = schedule.acquired_by if schedule.acquired_by else None
++        acq_until = _dt_to_iso(schedule.acquired_until) if acq_by else None
++        mgt = _td_to_us(schedule.misfire_grace_time)
++        mj = _td_to_us(schedule.max_jitter)
++        jret = _td_to_us(schedule.job_result_expiration_time)
++        meta = _meta_out(schedule.metadata)
++        paused = 1 if schedule.paused else 0
++        coal = schedule.coalesce.name
++        pub_sync = self.store._event_broker._publish_local_sync  # type: ignore[attr-defined]
++        try:
++            cur.execute(
++                "INSERT INTO schedules (id, task_id, [trigger], args, kwargs, paused, "
++                "coalesce, misfire_grace_time, max_jitter, job_executor, "
++                "job_result_expiration_time, metadata, last_fire_time, "
++                "last_fire_time_utcoffset, next_fire_time, next_fire_time_utcoffset, "
++                "acquired_by, acquired_until) "
++                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++                (
++                    schedule.id,
++                    schedule.task_id,
++                    trig_b,
++                    args_b,
++                    kwargs_b,
++                    paused,
++                    coal,
++                    mgt,
++                    mj,
++                    schedule.job_executor,
++                    jret,
++                    meta,
++                    lft,
++                    lft_off,
++                    nft,
++                    nft_off,
++                    acq_by,
++                    acq_until,
++                ),
++            )
++        except sqlite3.IntegrityError:
++            if conflict_policy is ConflictPolicy.exception:
++                raise ConflictingIdError(schedule.id) from None
++            elif conflict_policy is ConflictPolicy.replace:
++                cur.execute(
++                    "UPDATE schedules SET task_id=?, [trigger]=?, args=?, kwargs=?, "
++                    "paused=?, coalesce=?, misfire_grace_time=?, max_jitter=?, "
++                    "job_executor=?, job_result_expiration_time=?, metadata=?, "
++                    "last_fire_time=?, last_fire_time_utcoffset=?, next_fire_time=?, "
++                    "next_fire_time_utcoffset=?, acquired_by=?, acquired_until=? "
++                    "WHERE id=?",
++                    (
++                        schedule.task_id,
++                        trig_b,
++                        args_b,
++                        kwargs_b,
++                        paused,
++                        coal,
++                        mgt,
++                        mj,
++                        schedule.job_executor,
++                        jret,
++                        meta,
++                        lft,
++                        lft_off,
++                        nft,
++                        nft_off,
++                        acq_by,
++                        acq_until,
++                        schedule.id,
++                    ),
++                )
++                pub_sync(
++                    _make_schedule_updated(
++                        schedule.id, schedule.task_id, schedule.next_fire_time
++                    )
++                )
++                return
++            else:
++                return
++        pub_sync(
++            _make_schedule_added(
++                schedule.id, schedule.task_id, schedule.next_fire_time
++            )
++        )
++
++    async def add_schedule(
++        self, schedule: Schedule, conflict_policy: ConflictPolicy
++    ) -> None:
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        serializer = self.store.serializer
++        trig_b = serializer.serialize(schedule.trigger)
++        if type(serializer) is PickleSerializer and serializer.protocol == 4:
++            args_b = _PICKLE4_EMPTY_TUPLE if (not schedule.args and type(schedule.args) is tuple) else serializer.serialize(schedule.args)
++            kwargs_b = _PICKLE4_EMPTY_DICT if (not schedule.kwargs and type(schedule.kwargs) is dict) else serializer.serialize(schedule.kwargs)
++        else:
++            args_b = serializer.serialize(schedule.args)
++            kwargs_b = serializer.serialize(schedule.kwargs)
++        lft, lft_off = _ft_out(schedule.last_fire_time)
++        nft, nft_off = _ft_out(schedule.next_fire_time)
++        acq_by = schedule.acquired_by if schedule.acquired_by else None
++        acq_until = _dt_to_iso(schedule.acquired_until) if acq_by else None
++        mgt = _td_to_us(schedule.misfire_grace_time)
++        mj = _td_to_us(schedule.max_jitter)
++        jret = _td_to_us(schedule.job_result_expiration_time)
++        meta = _meta_out(schedule.metadata)
++        paused = 1 if schedule.paused else 0
++        coal = schedule.coalesce.name
++
++        try:
++            cur.execute(
++                "INSERT INTO schedules (id, task_id, [trigger], args, kwargs, paused, "
++                "coalesce, misfire_grace_time, max_jitter, job_executor, "
++                "job_result_expiration_time, metadata, last_fire_time, "
++                "last_fire_time_utcoffset, next_fire_time, next_fire_time_utcoffset, "
++                "acquired_by, acquired_until) "
++                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++                (
++                    schedule.id,
++                    schedule.task_id,
++                    trig_b,
++                    args_b,
++                    kwargs_b,
++                    paused,
++                    coal,
++                    mgt,
++                    mj,
++                    schedule.job_executor,
++                    jret,
++                    meta,
++                    lft,
++                    lft_off,
++                    nft,
++                    nft_off,
++                    acq_by,
++                    acq_until,
++                ),
++            )
++        except sqlite3.IntegrityError:
++            if conflict_policy is ConflictPolicy.exception:
++                raise ConflictingIdError(schedule.id) from None
++            elif conflict_policy is ConflictPolicy.replace:
++                cur.execute(
++                    "UPDATE schedules SET task_id=?, [trigger]=?, args=?, kwargs=?, "
++                    "paused=?, coalesce=?, misfire_grace_time=?, max_jitter=?, "
++                    "job_executor=?, job_result_expiration_time=?, metadata=?, "
++                    "last_fire_time=?, last_fire_time_utcoffset=?, next_fire_time=?, "
++                    "next_fire_time_utcoffset=?, acquired_by=?, acquired_until=? "
++                    "WHERE id=?",
++                    (
++                        schedule.task_id,
++                        trig_b,
++                        args_b,
++                        kwargs_b,
++                        paused,
++                        coal,
++                        mgt,
++                        mj,
++                        schedule.job_executor,
++                        jret,
++                        meta,
++                        lft,
++                        lft_off,
++                        nft,
++                        nft_off,
++                        acq_by,
++                        acq_until,
++                        schedule.id,
++                    ),
++                )
++                await self._publish(
++                    _make_schedule_updated(
++                        schedule.id, schedule.task_id, schedule.next_fire_time
++                    )
++                )
++                return
++            else:
++                return
++
++        await self._publish(
++            _make_schedule_added(
++                schedule.id, schedule.task_id, schedule.next_fire_time
++            )
++        )
++
++    async def remove_schedules(self, ids: Iterable[str]) -> None:
++        id_list = list(ids)
++        if not id_list:
++            return
++        cur = self.cur
++        assert cur is not None
++        placeholders = ",".join("?" * len(id_list))
++        removed = cur.execute(
++            f"DELETE FROM schedules WHERE id IN ({placeholders}) RETURNING id, task_id",
++            id_list,
++        ).fetchall()
++
++        for sid, tid in removed:
++            await self._publish(
++                ScheduleRemoved(schedule_id=sid, task_id=tid, finished=False)
++            )
++
++    async def get_schedules(self, ids: set[str] | None = None) -> list[Schedule]:
++        cur = self.cur
++        assert cur is not None
++        if ids:
++            id_list = list(ids)
++            placeholders = ",".join("?" * len(id_list))
++            rows = cur.execute(
++                f"SELECT id, task_id, [trigger], args, kwargs, paused, coalesce, "
++                f"misfire_grace_time, max_jitter, job_executor, job_result_expiration_time, "
++                f"metadata, last_fire_time, last_fire_time_utcoffset, next_fire_time, "
++                f"next_fire_time_utcoffset, acquired_by, acquired_until "
++                f"FROM schedules WHERE id IN ({placeholders}) ORDER BY id",
++                id_list,
++            ).fetchall()
++        else:
++            rows = cur.execute(
++                "SELECT id, task_id, [trigger], args, kwargs, paused, coalesce, "
++                "misfire_grace_time, max_jitter, job_executor, job_result_expiration_time, "
++                "metadata, last_fire_time, last_fire_time_utcoffset, next_fire_time, "
++                "next_fire_time_utcoffset, acquired_by, acquired_until "
++                "FROM schedules ORDER BY id"
++            ).fetchall()
++
++        schedules: list[Schedule] = []
++        for row in rows:
++            try:
++                schedules.append(self._row_to_schedule(row))
++            except (DeserializationError, SerializationError) as exc:
++                await self._publish(
++                    ScheduleDeserializationFailed(schedule_id=row[0], exception=exc)
++                )
++        return schedules
++
++    async def acquire_schedules(
++        self, scheduler_id: str, lease_duration: timedelta, limit: int
++    ) -> list[Schedule]:
++        cur = self.cur
++        assert cur is not None
++        now = datetime.now(UTC)
++        now_ts = int(now.timestamp() * 1_000_000)
++        now_iso = now.isoformat()
++        acq_iso = (now + lease_duration).isoformat()
++        rows = cur.execute(
++            "UPDATE schedules SET acquired_by = ?, acquired_until = ? "
++            "WHERE rowid IN ("
++            "    SELECT rowid FROM schedules "
++            "    WHERE next_fire_time IS NOT NULL "
++            "      AND next_fire_time <= ? "
++            "      AND paused = 0 "
++            "      AND (acquired_by = ? OR acquired_until IS NULL OR acquired_until < ?) "
++            "    ORDER BY next_fire_time "
++            "    LIMIT ?"
++            ") "
++            "RETURNING id, task_id, [trigger], args, kwargs, paused, coalesce, "
++            "misfire_grace_time, max_jitter, job_executor, job_result_expiration_time, "
++            "metadata, last_fire_time, last_fire_time_utcoffset, next_fire_time, "
++            "next_fire_time_utcoffset, acquired_by, acquired_until",
++            (scheduler_id, acq_iso, now_ts, scheduler_id, now_iso, limit),
++        ).fetchall()
++
++        if not rows:
++            return []
++
++        schedules: list[Schedule] = []
++        for row in rows:
++            try:
++                schedules.append(self._row_to_schedule(row))
++            except (DeserializationError, SerializationError) as exc:
++                await self._publish(
++                    ScheduleDeserializationFailed(schedule_id=row[0], exception=exc)
++                )
++        if len(schedules) > 1:
++            schedules.sort()
++        return schedules
++
++    async def release_schedules(
++        self, scheduler_id: str, results: Sequence[ScheduleResult]
++    ) -> None:
++        if not results:
++            return
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        serializer = self.store.serializer
++        update_rows: list[tuple[Any, ...]] = []
++        update_events: list[ScheduleUpdated] = []
++        finished_ids: list[str] = []
++        task_ids: dict[str, str] = {}
++
++        for res in results:
++            task_ids[res.schedule_id] = res.task_id
++            try:
++                trig_b = serializer.serialize(res.trigger)
++            except SerializationError:
++                self.store._logger.exception(
++                    "Error serializing trigger for schedule %r – removing from data store",
++                    res.schedule_id,
++                )
++                finished_ids.append(res.schedule_id)
++                continue
++
++            lft, lft_off = _ft_out(res.last_fire_time)
++            nft, nft_off = _ft_out(res.next_fire_time)
++            update_rows.append(
++                (trig_b, lft, lft_off, nft, nft_off, res.schedule_id, scheduler_id)
++            )
++            update_events.append(
++                _make_schedule_updated(
++                    res.schedule_id, res.task_id, res.next_fire_time
++                )
++            )
++
++        if len(update_rows) == 1 and not finished_ids:
++            cur.execute(
++                "UPDATE schedules SET [trigger]=?, last_fire_time=?, "
++                "last_fire_time_utcoffset=?, next_fire_time=?, "
++                "next_fire_time_utcoffset=?, acquired_by=NULL, acquired_until=NULL "
++                "WHERE id=? AND acquired_by=?",
++                update_rows[0],
++            )
++        else:
++            cur.execute("BEGIN IMMEDIATE")
++            try:
++                if update_rows:
++                    cur.executemany(
++                        "UPDATE schedules SET [trigger]=?, last_fire_time=?, "
++                        "last_fire_time_utcoffset=?, next_fire_time=?, "
++                        "next_fire_time_utcoffset=?, acquired_by=NULL, acquired_until=NULL "
++                        "WHERE id=? AND acquired_by=?",
++                        update_rows,
++                    )
++                if finished_ids:
++                    placeholders = ",".join("?" * len(finished_ids))
++                    cur.execute(
++                        f"DELETE FROM schedules WHERE id IN ({placeholders})",
++                        finished_ids,
++                    )
++                cur.execute("COMMIT")
++            except BaseException:
++                if conn.in_transaction:
++                    conn.execute("ROLLBACK")
++                raise
++
++        eb = self.store._event_broker
++        if type(eb) is LocalEventBroker:
++            pub_sync = eb._publish_local_sync
++            for ev in update_events:
++                pub_sync(ev)
++            for sid in finished_ids:
++                pub_sync(ScheduleRemoved(schedule_id=sid, task_id=task_ids[sid], finished=True))
++        else:
++            for ev in update_events:
++                await eb.publish(ev)
++            for sid in finished_ids:
++                await eb.publish(
++                    ScheduleRemoved(schedule_id=sid, task_id=task_ids[sid], finished=True)
++                )
++
++    async def get_next_schedule_run_time(self) -> datetime | None:
++        cur = self.cur
++        assert cur is not None
++        row = cur.execute(
++            "SELECT next_fire_time, next_fire_time_utcoffset FROM schedules "
++            "WHERE next_fire_time IS NOT NULL AND paused = 0 AND acquired_by IS NULL "
++            "ORDER BY next_fire_time LIMIT 1"
++        ).fetchone()
++        if row is None:
++            return None
++        return _ft_in(row[0], row[1])
++
++    def _job_to_row(self, job: Job) -> tuple[Any, ...]:
++        serializer = self.store.serializer
++        acq_by = job.acquired_by if job.acquired_by else None
++        acq_until = _dt_to_iso(job.acquired_until) if acq_by else None
++        if type(serializer) is PickleSerializer and serializer.protocol == 4:
++            args_b = _PICKLE4_EMPTY_TUPLE if (not job.args and type(job.args) is tuple) else serializer.serialize(job.args)
++            kwargs_b = _PICKLE4_EMPTY_DICT if (not job.kwargs and type(job.kwargs) is dict) else serializer.serialize(job.kwargs)
++        else:
++            args_b = serializer.serialize(job.args)
++            kwargs_b = serializer.serialize(job.kwargs)
++        return (
++            job.id.hex,
++            job.task_id,
++            args_b,
++            kwargs_b,
++            job.schedule_id,
++            _dt_to_iso(job.scheduled_fire_time),
++            job.executor,
++            _td_to_us(job.jitter),
++            _dt_to_iso(job.start_deadline),
++            _td_to_us(job.result_expiration_time),
++            _meta_out(job.metadata),
++            job.created_at.isoformat(),
++            acq_by,
++            acq_until,
++        )
++
++    def _add_job_sync(self, job: Job) -> None:
++        cur = self.cur
++        assert cur is not None
++        cur.execute(_INSERT_JOB_SQL, self._job_to_row(job))
++        if job.acquired_by and job.acquired_until is not None:
++            self._acquired_count += 1
++            if self._min_lease_until is None or job.acquired_until < self._min_lease_until:
++                self._min_lease_until = job.acquired_until
++        elif job.start_deadline is not None:
++            self._deadline_count += 1
++        self.store._event_broker._publish_local_sync(  # type: ignore[attr-defined]
++            _make_job_added(job.id, job.task_id, job.schedule_id, job.created_at)
++        )
++
++    def _acquire_jobs_sync(
++        self, scheduler_id: str, lease_duration: timedelta, limit: int
++    ) -> list[Job] | None:
++        if limit <= 0:
++            return []
++        cur = self.cur
++        assert cur is not None
++        now = datetime.now(UTC)
++        if self._deadline_count == 0 and (
++            self._acquired_count == 0
++            or (self._min_lease_until is not None and self._min_lease_until >= now)
++        ):
++            eligible: list[tuple[str, int]] = []
++            for tid, slot in self._task_slots.items():
++                max_rj, rj = slot[0], slot[1]
++                if max_rj is None:
++                    eligible.append((tid, limit))
++                elif rj < max_rj:
++                    sl = max_rj - rj
++                    eligible.append((tid, sl if sl < limit else limit))
++            if not eligible:
++                return []
++            if len(eligible) == 1 and eligible[0][1] == 1:
++                tid = eligible[0][0]
++                acquired_until = now + lease_duration
++                row = cur.execute(
++                    _ACQUIRE_ONE_JOB_SQL, (scheduler_id, acquired_until.isoformat(), tid)
++                ).fetchone()
++                if row is None:
++                    return []
++                try:
++                    job = self._row_to_job(
++                        row, acquired_by=scheduler_id, acquired_until=acquired_until
++                    )
++                except DeserializationError as exc:
++                    conn = self.conn
++                    assert conn is not None
++                    jid = _fast_uuid_hex(row[0])
++                    exp_at = now + (_us_to_td(row[9]) or _ZERO_TD)
++                    res = JobResult(
++                        job_id=jid,
++                        outcome=JobOutcome.deserialization_failed,
++                        finished_at=now,
++                        expires_at=exp_at,
++                        exception=exc,
++                    )
++                    cur.execute("BEGIN IMMEDIATE")
++                    try:
++                        ev_fail = self._release_job_in_tx(
++                            cur, res, scheduler_id, tid, row[4], _iso_to_dt(row[5])
++                        )
++                        cur.execute("COMMIT")
++                    except BaseException:
++                        if conn.in_transaction:
++                            conn.execute("ROLLBACK")
++                        raise
++                    self._sync_state()
++                    self.store._event_broker._publish_local_sync(ev_fail)  # type: ignore[attr-defined]
++                    return self._acquire_jobs_sync(scheduler_id, lease_duration, limit)
++
++                self._acquired_rowids[job.id] = row[12]
++                self._task_slots[tid][1] += 1
++                self._acquired_count += 1
++                if (
++                    self._min_lease_until is None
++                    or acquired_until < self._min_lease_until
++                ):
++                    self._min_lease_until = acquired_until
++                self.store._event_broker._publish_local_sync(  # type: ignore[attr-defined]
++                    _make_job_acquired(now, job, scheduler_id)
++                )
++                return [job]
++        return None
++
++    def _release_job_sync(self, scheduler_id: str, job: Job, result: JobResult) -> None:
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        rid = self._acquired_rowids.pop(result.job_id, None)
++        if result.expires_at <= result.finished_at:
++            if rid is not None:
++                cur.execute("DELETE FROM jobs WHERE rowid = ?", (rid,))
++            else:
++                cur.execute("DELETE FROM jobs WHERE id = ?", (result.job_id.hex,))
++            event = JobReleased.from_result(
++                result, scheduler_id, job.task_id, job.schedule_id, job.scheduled_fire_time
++            )
++        else:
++            cur.execute("BEGIN IMMEDIATE")
++            try:
++                event = self._release_job_in_tx(
++                    cur,
++                    result,
++                    scheduler_id,
++                    job.task_id,
++                    job.schedule_id,
++                    job.scheduled_fire_time,
++                )
++                cur.execute("COMMIT")
++            except BaseException:
++                if conn.in_transaction:
++                    conn.execute("ROLLBACK")
++                raise
++        if job.acquired_by:
++            slot = self._task_slots.get(job.task_id)
++            if slot is not None:
++                slot[1] -= 1
++            self._acquired_count -= 1
++            if self._acquired_count <= 0:
++                self._acquired_count = 0
++                self._min_lease_until = None
++        elif job.start_deadline is not None and self._deadline_count > 0:
++            self._deadline_count -= 1
++        self.store._event_broker._publish_local_sync(event)  # type: ignore[attr-defined]
++
++    async def add_job(self, job: Job) -> None:
++        cur = self.cur
++        assert cur is not None
++        row = self._job_to_row(job)
++        cur.execute(_INSERT_JOB_SQL, row)
++        if job.acquired_by and job.acquired_until is not None:
++            self._acquired_count += 1
++            if self._min_lease_until is None or job.acquired_until < self._min_lease_until:
++                self._min_lease_until = job.acquired_until
++        elif job.start_deadline is not None:
++            self._deadline_count += 1
++
++        ev = _make_job_added(job.id, job.task_id, job.schedule_id, job.created_at)
++        eb = self.store._event_broker
++        if type(eb) is LocalEventBroker:
++            eb._publish_local_sync(ev)
++        else:
++            await eb.publish(ev)
++
++    async def _add_jobs(self, jobs: Sequence[Job]) -> None:
++        if not jobs:
++            return
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        serializer = self.store.serializer
++        is_p4 = type(serializer) is PickleSerializer and serializer.protocol == 4
++        last_args_obj: object = object()
++        last_args_b = b""
++        last_kwargs_obj: object = object()
++        last_kwargs_b = b""
++        rows: list[tuple[Any, ...]] = []
++        for j in jobs:
++            if j.args is last_args_obj:
++                args_b = last_args_b
++            else:
++                last_args_obj = j.args
++                args_b = _PICKLE4_EMPTY_TUPLE if (is_p4 and not j.args and type(j.args) is tuple) else serializer.serialize(j.args)
++                last_args_b = args_b
++            if j.kwargs is last_kwargs_obj:
++                kwargs_b = last_kwargs_b
++            else:
++                last_kwargs_obj = j.kwargs
++                kwargs_b = _PICKLE4_EMPTY_DICT if (is_p4 and not j.kwargs and type(j.kwargs) is dict) else serializer.serialize(j.kwargs)
++                last_kwargs_b = kwargs_b
++            acq_by = j.acquired_by if j.acquired_by else None
++            rows.append((
++                j.id.hex,
++                j.task_id,
++                args_b,
++                kwargs_b,
++                j.schedule_id,
++                _dt_to_iso(j.scheduled_fire_time),
++                j.executor,
++                _td_to_us(j.jitter),
++                _dt_to_iso(j.start_deadline),
++                _td_to_us(j.result_expiration_time),
++                _meta_out(j.metadata),
++                j.created_at.isoformat(),
++                acq_by,
++                _dt_to_iso(j.acquired_until) if acq_by else None,
++            ))
++        if len(rows) == 1:
++            cur.execute(_INSERT_JOB_SQL, rows[0])
++        else:
++            cur.execute("BEGIN IMMEDIATE")
++            try:
++                cur.executemany(_INSERT_JOB_SQL, rows)
++                cur.execute("COMMIT")
++            except BaseException:
++                if conn.in_transaction:
++                    conn.execute("ROLLBACK")
++                raise
++
++        dl_inc = 0
++        for j in jobs:
++            if j.start_deadline is not None and not j.acquired_by:
++                dl_inc += 1
++        if dl_inc:
++            self._deadline_count += dl_inc
++
++        eb = self.store._event_broker
++        if type(eb) is LocalEventBroker:
++            pub_sync = eb._publish_local_sync
++            for job in jobs:
++                pub_sync(_make_job_added(job.id, job.task_id, job.schedule_id, job.created_at))
++        else:
++            for job in jobs:
++                await eb.publish(_make_job_added(job.id, job.task_id, job.schedule_id, job.created_at))
++
++    async def get_jobs(self, ids: Iterable[UUID] | None = None) -> list[Job]:
++        cur = self.cur
++        assert cur is not None
++        if ids:
++            hex_ids = [jid.hex for jid in ids]
++            if not hex_ids:
++                return []
++            placeholders = ",".join("?" * len(hex_ids))
++            rows = cur.execute(
++                f"SELECT id, task_id, args, kwargs, schedule_id, scheduled_fire_time, "
++                f"executor, jitter, start_deadline, result_expiration_time, metadata, "
++                f"created_at, acquired_by, acquired_until "
++                f"FROM jobs WHERE id IN ({placeholders}) ORDER BY id",
++                hex_ids,
++            ).fetchall()
++        else:
++            rows = cur.execute(
++                "SELECT id, task_id, args, kwargs, schedule_id, scheduled_fire_time, "
++                "executor, jitter, start_deadline, result_expiration_time, metadata, "
++                "created_at, acquired_by, acquired_until FROM jobs ORDER BY id"
++            ).fetchall()
++
++        jobs: list[Job] = []
++        for row in rows:
++            try:
++                jobs.append(self._row_to_job(row, from_full_row=True))
++            except (DeserializationError, SerializationError) as exc:
++                await self._publish(
++                    JobDeserializationFailed(
++                        job_id=_fast_uuid_hex(row[0]), exception=exc
++                    )
++                )
++        return jobs
++
++    def _release_job_in_tx(
++        self,
++        cur: sqlite3.Cursor,
++        result: JobResult,
++        scheduler_id: str,
++        task_id: str,
++        schedule_id: str | None,
++        scheduled_fire_time: datetime | None,
++    ) -> JobReleased:
++        if result.expires_at > result.finished_at:
++            serializer = self.store.serializer
++            exc_b = (
++                serializer.serialize(result.exception)
++                if result.outcome is JobOutcome.error
++                else None
++            )
++            ret_b = (
++                serializer.serialize(result.return_value)
++                if result.outcome is JobOutcome.success
++                else None
++            )
++            cur.execute(
++                "INSERT INTO job_results (job_id, outcome, started_at, finished_at, "
++                "expires_at, exception, return_value) VALUES (?, ?, ?, ?, ?, ?, ?)",
++                (
++                    result.job_id.hex,
++                    result.outcome.name,
++                    _dt_to_iso(result.started_at),
++                    result.finished_at.isoformat(),
++                    result.expires_at.isoformat(),
++                    exc_b,
++                    ret_b,
++                ),
++            )
++
++        cur.execute("DELETE FROM jobs WHERE id = ?", (result.job_id.hex,))
++        return JobReleased.from_result(
++            result, scheduler_id, task_id, schedule_id, scheduled_fire_time
++        )
++
++    async def acquire_jobs(
++        self, scheduler_id: str, lease_duration: timedelta, limit: int | None = None
++    ) -> list[Job]:
++        if limit == 0:
++            return []
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        now = datetime.now(UTC)
++        acquired_until = now + lease_duration
++        acq_iso = acquired_until.isoformat()
++
++        if self._deadline_count == 0 and (
++            self._acquired_count == 0
++            or (self._min_lease_until is not None and self._min_lease_until >= now)
++        ):
++            eligible: list[tuple[str, int | None]] = []
++            for tid, slot in self._task_slots.items():
++                max_rj, rj = slot[0], slot[1]
++                if max_rj is None:
++                    eligible.append((tid, limit))
++                elif rj < max_rj:
++                    sl = max_rj - rj
++                    eligible.append((tid, sl if limit is None else min(sl, limit)))
++
++            if not eligible:
++                return []
++
++            if len(eligible) == 1 and eligible[0][1] == 1:
++                tid = eligible[0][0]
++                row = cur.execute(
++                    _ACQUIRE_ONE_JOB_SQL, (scheduler_id, acq_iso, tid)
++                ).fetchone()
++                if row is None:
++                    return []
++                try:
++                    job = self._row_to_job(
++                        row, acquired_by=scheduler_id, acquired_until=acquired_until
++                    )
++                except DeserializationError as exc:
++                    jid = _fast_uuid_hex(row[0])
++                    exp_at = now + (_us_to_td(row[9]) or _ZERO_TD)
++                    res = JobResult(
++                        job_id=jid,
++                        outcome=JobOutcome.deserialization_failed,
++                        finished_at=now,
++                        expires_at=exp_at,
++                        exception=exc,
++                    )
++                    cur.execute("BEGIN IMMEDIATE")
++                    try:
++                        ev_fail = self._release_job_in_tx(
++                            cur, res, scheduler_id, tid, row[4], _iso_to_dt(row[5])
++                        )
++                        cur.execute("COMMIT")
++                    except BaseException:
++                        if conn.in_transaction:
++                            conn.execute("ROLLBACK")
++                        raise
++                    self._sync_state()
++                    await self._publish(ev_fail)
++                    return await self.acquire_jobs(scheduler_id, lease_duration, limit)
++
++                self._acquired_rowids[job.id] = row[12]
++                self._task_slots[tid][1] += 1
++                self._acquired_count += 1
++                if (
++                    self._min_lease_until is None
++                    or acquired_until < self._min_lease_until
++                ):
++                    self._min_lease_until = acquired_until
++
++                ev = _make_job_acquired(now, job, scheduler_id)
++                eb = self.store._event_broker
++                if type(eb) is LocalEventBroker:
++                    eb._publish_local_sync(ev)
++                else:
++                    await eb.publish(ev)
++                return [job]
++
++        now_iso = now.isoformat()
++        events: list[JobAcquired | JobReleased] = []
++        acquired_jobs: list[Job] = []
++
++        cur.execute("BEGIN IMMEDIATE")
++        try:
++            if self._acquired_count > 0 and (
++                self._min_lease_until is None or self._min_lease_until < now
++            ):
++                expired_leases = cur.execute(
++                    "SELECT id FROM jobs "
++                    "WHERE acquired_until IS NOT NULL AND acquired_until < ?",
++                    (now_iso,),
++                ).fetchall()
++                if expired_leases:
++                    cur.executemany(
++                        "UPDATE jobs SET acquired_by = NULL, acquired_until = NULL WHERE id = ?",
++                        expired_leases,
++                    )
++
++            if self._deadline_count > 0:
++                deadline_rows = cur.execute(
++                    "SELECT id, task_id, args, kwargs, schedule_id, scheduled_fire_time, "
++                    "result_expiration_time, start_deadline FROM jobs "
++                    "WHERE start_deadline IS NOT NULL AND acquired_until IS NULL "
++                    "ORDER BY created_at"
++                ).fetchall()
++                if deadline_rows:
++                    serializer = self.store.serializer
++                    for (
++                        jhex,
++                        tid,
++                        args_b,
++                        kwargs_b,
++                        sid,
++                        sft_iso,
++                        ret_us,
++                        dl_iso,
++                    ) in deadline_rows:
++                        if datetime.fromisoformat(dl_iso) >= now:
++                            continue
++                        jid = _fast_uuid_hex(jhex)
++                        sft = _iso_to_dt(sft_iso)
++                        exp_at = now + (_us_to_td(ret_us) or _ZERO_TD)
++                        try:
++                            if args_b:
++                                serializer.deserialize(args_b)
++                            if kwargs_b:
++                                serializer.deserialize(kwargs_b)
++                        except DeserializationError as exc:
++                            res = JobResult(
++                                job_id=jid,
++                                outcome=JobOutcome.deserialization_failed,
++                                finished_at=now,
++                                expires_at=exp_at,
++                                exception=exc,
++                            )
++                        else:
++                            res = JobResult(
++                                job_id=jid,
++                                outcome=JobOutcome.missed_start_deadline,
++                                finished_at=now,
++                                expires_at=exp_at,
++                            )
++                        events.append(
++                            self._release_job_in_tx(cur, res, scheduler_id, tid, sid, sft)
++                        )
++
++            task_rows = cur.execute(
++                "SELECT id, max_running_jobs, running_jobs FROM tasks "
++                "WHERE max_running_jobs IS NULL OR running_jobs < max_running_jobs"
++            ).fetchall()
++
++            if task_rows:
++                slots_left: dict[str, int | None] = {
++                    tid: (None if max_rj is None else max_rj - rj)
++                    for tid, max_rj, rj in task_rows
++                }
++
++                while True:
++                    rem_global = None if limit is None else limit - len(acquired_jobs)
++                    if rem_global is not None and rem_global <= 0:
++                        break
++
++                    active_tasks = [
++                        (tid, sl)
++                        for tid, sl in slots_left.items()
++                        if sl is None or sl > 0
++                    ]
++                    if not active_tasks:
++                        break
++
++                    cand_rows: list[tuple[Any, ...]] = []
++                    for tid, sl in active_tasks:
++                        fetch_lim = (
++                            rem_global
++                            if sl is None
++                            else (sl if rem_global is None else min(sl, rem_global))
++                        )
++                        cand_rows.extend(
++                            cur.execute(
++                                _SELECT_UNACQUIRED_TASK_SQL,
++                                (tid, -1 if fetch_lim is None else fetch_lim),
++                            ).fetchall()
++                        )
++                    if len(active_tasks) > 1 and len(cand_rows) > 1:
++                        cand_rows.sort(key=lambda r: r[11])
++
++                    if not cand_rows:
++                        break
++
++                    had_deser_failure = False
++                    for row in cand_rows:
++                        if limit is not None and len(acquired_jobs) >= limit:
++                            break
++                        tid = row[1]
++                        sl = slots_left[tid]
++                        if sl is not None and sl <= 0:
++                            continue
++                        try:
++                            job = self._row_to_job(
++                                row,
++                                acquired_by=scheduler_id,
++                                acquired_until=acquired_until,
++                            )
++                        except DeserializationError as exc:
++                            had_deser_failure = True
++                            jid = _fast_uuid_hex(row[0])
++                            exp_at = now + (_us_to_td(row[9]) or _ZERO_TD)
++                            res = JobResult(
++                                job_id=jid,
++                                outcome=JobOutcome.deserialization_failed,
++                                finished_at=now,
++                                expires_at=exp_at,
++                                exception=exc,
++                            )
++                            events.append(
++                                self._release_job_in_tx(
++                                    cur, res, scheduler_id, tid, row[4], _iso_to_dt(row[5])
++                                )
++                            )
++                            continue
++
++                        if sl is not None:
++                            slots_left[tid] = sl - 1
++                        acquired_jobs.append(job)
++                        events.append(
++                            _make_job_acquired(now, job, scheduler_id)
++                        )
++
++                    if not had_deser_failure:
++                        break
++
++                if acquired_jobs:
++                    cur.executemany(
++                        "UPDATE jobs SET acquired_by = ?, acquired_until = ? WHERE id = ?",
++                        [(scheduler_id, acq_iso, j.id.hex) for j in acquired_jobs],
++                    )
++
++            cur.execute("COMMIT")
++        except BaseException:
++            if conn.in_transaction:
++                conn.execute("ROLLBACK")
++            raise
++
++        self._sync_state()
++
++        if events:
++            eb = self.store._event_broker
++            if type(eb) is LocalEventBroker:
++                pub_sync = eb._publish_local_sync
++                for ev in events:
++                    pub_sync(ev)
++            else:
++                for ev in events:
++                    await eb.publish(ev)
++
++        return acquired_jobs
++
++    async def release_job(self, scheduler_id: str, job: Job, result: JobResult) -> None:
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        rid = self._acquired_rowids.pop(result.job_id, None)
++        if result.expires_at <= result.finished_at:
++            if rid is not None:
++                cur.execute("DELETE FROM jobs WHERE rowid = ?", (rid,))
++            else:
++                cur.execute("DELETE FROM jobs WHERE id = ?", (result.job_id.hex,))
++            event = JobReleased.from_result(
++                result, scheduler_id, job.task_id, job.schedule_id, job.scheduled_fire_time
++            )
++        else:
++            cur.execute("BEGIN IMMEDIATE")
++            try:
++                event = self._release_job_in_tx(
++                    cur,
++                    result,
++                    scheduler_id,
++                    job.task_id,
++                    job.schedule_id,
++                    job.scheduled_fire_time,
++                )
++                cur.execute("COMMIT")
++            except BaseException:
++                if conn.in_transaction:
++                    conn.execute("ROLLBACK")
++                raise
++
++        if job.acquired_by:
++            slot = self._task_slots.get(job.task_id)
++            if slot is not None:
++                slot[1] -= 1
++            self._acquired_count -= 1
++            if self._acquired_count <= 0:
++                self._acquired_count = 0
++                self._min_lease_until = None
++        elif job.start_deadline is not None:
++            if self._deadline_count > 0:
++                self._deadline_count -= 1
++
++        eb = self.store._event_broker
++        if type(eb) is LocalEventBroker:
++            eb._publish_local_sync(event)
++        else:
++            await eb.publish(event)
++
++    async def get_job_result(self, job_id: UUID) -> JobResult | None:
++        cur = self.cur
++        assert cur is not None
++        row = cur.execute(
++            "DELETE FROM job_results WHERE job_id = ? "
++            "RETURNING outcome, started_at, finished_at, expires_at, exception, return_value",
++            (job_id.hex,),
++        ).fetchone()
++        if row is None:
++            return None
++
++        serializer = self.store.serializer
++        exc = serializer.deserialize(row[4]) if row[4] else None
++        ret = serializer.deserialize(row[5]) if row[5] and not row[4] else None
++        return JobResult(
++            job_id=job_id,
++            outcome=JobOutcome[row[0]],
++            started_at=_iso_to_dt(row[1]),
++            finished_at=datetime.fromisoformat(row[2]),
++            expires_at=datetime.fromisoformat(row[3]),
++            exception=exc,
++            return_value=ret,
++        )
++
++    async def extend_acquired_schedule_leases(
++        self, scheduler_id: str, schedule_ids: set[str], duration: timedelta
++    ) -> None:
++        if not schedule_ids:
++            return
++        cur = self.cur
++        assert cur is not None
++        acq_iso = (datetime.now(UTC) + duration).isoformat()
++        id_list = list(schedule_ids)
++        placeholders = ",".join("?" * len(id_list))
++        cur.execute(
++            f"UPDATE schedules SET acquired_until = ? "
++            f"WHERE acquired_by = ? AND id IN ({placeholders})",
++            [acq_iso, scheduler_id, *id_list],
++        )
++
++    async def extend_acquired_job_leases(
++        self, scheduler_id: str, job_ids: set[UUID], duration: timedelta
++    ) -> None:
++        if not job_ids:
++            return
++        cur = self.cur
++        assert cur is not None
++        acq_iso = (datetime.now(UTC) + duration).isoformat()
++        hex_ids = [jid.hex for jid in job_ids]
++        placeholders = ",".join("?" * len(hex_ids))
++        cur.execute(
++            f"UPDATE jobs SET acquired_until = ? "
++            f"WHERE acquired_by = ? AND id IN ({placeholders})",
++            [acq_iso, scheduler_id, *hex_ids],
++        )
++        self._sync_state()
++
++    async def reap_abandoned_jobs(self, scheduler_id: str) -> None:
++        if self._acquired_count == 0:
++            return
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        events: list[JobReleased] = []
++        cur.execute("BEGIN IMMEDIATE")
++        try:
++            rows = cur.execute(
++                "SELECT id, task_id, schedule_id, scheduled_fire_time, result_expiration_time "
++                "FROM jobs WHERE acquired_by = ?",
++                (scheduler_id,),
++            ).fetchall()
++            if rows:
++                now = datetime.now(UTC)
++                for jhex, tid, sid, sft_iso, ret_us in rows:
++                    jid = _fast_uuid_hex(jhex)
++                    res = JobResult(
++                        job_id=jid,
++                        outcome=JobOutcome.abandoned,
++                        finished_at=now,
++                        expires_at=now + (_us_to_td(ret_us) or _ZERO_TD),
++                    )
++                    events.append(
++                        self._release_job_in_tx(
++                            cur, res, scheduler_id, tid, sid, _iso_to_dt(sft_iso)
++                        )
++                    )
++            cur.execute("COMMIT")
++        except BaseException:
++            if conn.in_transaction:
++                conn.execute("ROLLBACK")
++            raise
++
++        self._sync_state()
++        for ev in events:
++            await self._publish(ev)
++
++    async def cleanup(self) -> None:
++        cur = self.cur
++        conn = self.conn
++        assert cur is not None and conn is not None
++        events: list[Event] = []
++        now = datetime.now(UTC)
++        now_iso = now.isoformat()
++        cur.execute("BEGIN IMMEDIATE")
++        try:
++            jr_rows = cur.execute(
++                "SELECT job_id, expires_at FROM job_results"
++            ).fetchall()
++            exp_jr = [
++                jhex for jhex, exp_iso in jr_rows if datetime.fromisoformat(exp_iso) <= now
++            ]
++            if exp_jr:
++                placeholders = ",".join("?" * len(exp_jr))
++                cur.execute(
++                    f"DELETE FROM job_results WHERE job_id IN ({placeholders})", exp_jr
++                )
++
++            exp_jobs = cur.execute(
++                "SELECT id, task_id, schedule_id, scheduled_fire_time, acquired_by, "
++                "result_expiration_time FROM jobs "
++                "WHERE acquired_by IS NOT NULL AND acquired_until < ?",
++                (now_iso,),
++            ).fetchall()
++            for jhex, tid, sid, sft_iso, acq_by, ret_us in exp_jobs:
++                res = JobResult(
++                    job_id=_fast_uuid_hex(jhex),
++                    outcome=JobOutcome.abandoned,
++                    finished_at=now,
++                    expires_at=now + (_us_to_td(ret_us) or _ZERO_TD),
++                )
++                events.append(
++                    self._release_job_in_tx(
++                        cur, res, acq_by, tid, sid, _iso_to_dt(sft_iso)
++                    )
++                )
++
++            exp_scheds = cur.execute(
++                "SELECT id, task_id, next_fire_time, next_fire_time_utcoffset "
++                "FROM schedules WHERE acquired_by IS NOT NULL AND acquired_until < ?",
++                (now_iso,),
++            ).fetchall()
++            if exp_scheds:
++                sids = [r[0] for r in exp_scheds]
++                placeholders = ",".join("?" * len(sids))
++                cur.execute(
++                    f"UPDATE schedules SET acquired_by = NULL, acquired_until = NULL "
++                    f"WHERE id IN ({placeholders})",
++                    sids,
++                )
++                for sid, tid, nft, nft_off in exp_scheds:
++                    events.append(
++                        _make_schedule_updated(sid, tid, _ft_in(nft, nft_off))
++                    )
++
++            fin_scheds = cur.execute(
++                "SELECT s.id, s.task_id FROM schedules s "
++                "LEFT OUTER JOIN jobs j ON j.schedule_id = s.id "
++                "WHERE s.next_fire_time IS NULL AND j.id IS NULL"
++            ).fetchall()
++            if fin_scheds:
++                fin_map = dict(fin_scheds)
++                placeholders = ",".join("?" * len(fin_map))
++                cur.execute(
++                    f"DELETE FROM schedules WHERE id IN ({placeholders})",
++                    list(fin_map),
++                )
++                for sid, tid in fin_map.items():
++                    events.append(
++                        ScheduleRemoved(schedule_id=sid, task_id=tid, finished=True)
++                    )
++
++            cur.execute("COMMIT")
++        except BaseException:
++            if conn.in_transaction:
++                conn.execute("ROLLBACK")
++            raise
++
++        self._sync_state()
++        for ev in events:
++            await self._publish(ev)
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/datastores/memory.py /app/src/apscheduler/datastores/memory.py
+--- /pristine/src/apscheduler/datastores/memory.py
++++ /app/src/apscheduler/datastores/memory.py
+@@ -1,10 +1,11 @@
+ from __future__ import annotations
+ 
+ from bisect import bisect_left, bisect_right, insort_right
+-from collections import defaultdict
++from collections import defaultdict, deque
+ from collections.abc import Iterable, Sequence
+ from datetime import MAXYEAR, UTC, datetime, timedelta
+ from functools import partial
++from heapq import heapify, heappop, heappush
+ from uuid import UUID
+ 
+ import attrs
+@@ -21,13 +22,24 @@
+     TaskAdded,
+     TaskRemoved,
+     TaskUpdated,
++    _make_job_acquired,
++    _make_job_added,
++    _make_schedule_added,
++    _make_schedule_updated,
+ )
+ from .._exceptions import ConflictingIdError, TaskLookupError
+ from .._structures import Job, JobResult, Schedule, ScheduleResult, Task
+ from .._utils import create_repr
++from ..eventbrokers.local import LocalEventBroker
+ from .base import BaseDataStore
+ 
+ max_datetime = datetime(MAXYEAR, 12, 31, 23, 59, 59, 999999, tzinfo=UTC)
++_obj_setattr = object.__setattr__
++
++
++def _sched_key(schedule: Schedule) -> datetime:
++    nft = schedule.next_fire_time
++    return max_datetime if nft is None else nft
+ 
+ 
+ @attrs.define(eq=False, repr=False)
+@@ -49,27 +61,65 @@
+     _jobs_by_schedule_id: dict[str, set[Job]] = attrs.Factory(partial(defaultdict, set))
+     _job_results: dict[UUID, JobResult] = attrs.Factory(dict)
+ 
++    _next_seq: int = attrs.field(init=False, default=0)
++    _pending_by_task: dict[str, deque[tuple[int, Job]]] = attrs.field(
++        init=False, factory=dict
++    )
++    _acquired_jobs: dict[UUID, tuple[int, Job]] = attrs.field(init=False, factory=dict)
++    _min_acquired_until: datetime | None = attrs.field(init=False, default=None)
++    _deadline_counts: dict[str, int] = attrs.field(init=False, factory=dict)
++    _schedule_job_counts: dict[str, int] = attrs.field(init=False, factory=dict)
++
++    def __attrs_post_init__(self) -> None:
++        if self._jobs_by_id:
++            for job in self._jobs_by_id.values():
++                self._index_job(job)
++
++    def _index_job(self, job: Job) -> None:
++        seq = self._next_seq
++        self._next_seq = seq + 1
++        if job.acquired_until is not None:
++            self._acquired_jobs[job.id] = (seq, job)
++            if (
++                self._min_acquired_until is None
++                or job.acquired_until < self._min_acquired_until
++            ):
++                self._min_acquired_until = job.acquired_until
++        else:
++            q = self._pending_by_task.get(job.task_id)
++            if q is None:
++                q = deque()
++                self._pending_by_task[job.task_id] = q
++            q.append((seq, job))
++            if job.start_deadline is not None:
++                self._deadline_counts[job.task_id] = (
++                    self._deadline_counts.get(job.task_id, 0) + 1
++                )
++
++        if job.schedule_id is not None:
++            self._schedule_job_counts[job.schedule_id] = (
++                self._schedule_job_counts.get(job.schedule_id, 0) + 1
++            )
++
+     def __repr__(self) -> str:
+         return create_repr(self)
+ 
+     def _find_schedule_index(self, schedule: Schedule) -> int:
+-        left_index = bisect_left(self._schedules, schedule)
+-        right_index = bisect_right(self._schedules, schedule)
++        k = _sched_key(schedule)
++        left_index = bisect_left(self._schedules, k, key=_sched_key)
++        right_index = bisect_right(self._schedules, k, key=_sched_key)
+         return self._schedules.index(schedule, left_index, right_index + 1)
+ 
+     async def get_schedules(self, ids: set[str] | None = None) -> list[Schedule]:
+         if ids is None:
+             return self._schedules.copy()
+ 
+-        return [
+-            schedule
+-            for schedule in self._schedules
+-            if ids is None or schedule.id in ids
+-        ]
++        return [schedule for schedule in self._schedules if schedule.id in ids]
+ 
+     async def add_task(self, task: Task) -> None:
+-        if task.id in self._tasks:
+-            task.running_jobs = self._tasks[task.id].running_jobs
++        old_task = self._tasks.get(task.id)
++        if old_task is not None:
++            _obj_setattr(task, "running_jobs", old_task.running_jobs)
+             self._tasks[task.id] = task
+             await self._event_broker.publish(TaskUpdated(task_id=task.id))
+         else:
+@@ -93,6 +143,30 @@
+     async def get_tasks(self) -> list[Task]:
+         return sorted(self._tasks.values())
+ 
++    def _add_schedule_sync(
++        self, schedule: Schedule, conflict_policy: ConflictPolicy
++    ) -> None:
++        old_schedule = self._schedules_by_id.get(schedule.id)
++        if old_schedule is not None:
++            if conflict_policy is ConflictPolicy.do_nothing:
++                return
++            elif conflict_policy is ConflictPolicy.exception:
++                raise ConflictingIdError(schedule.id)
++            index = self._find_schedule_index(old_schedule)
++            del self._schedules[index]
++        self._schedules_by_id[schedule.id] = schedule
++        insort_right(self._schedules, schedule, key=_sched_key)
++        event = (
++            _make_schedule_updated(
++                schedule.id, schedule.task_id, schedule.next_fire_time
++            )
++            if old_schedule is not None
++            else _make_schedule_added(
++                schedule.id, schedule.task_id, schedule.next_fire_time
++            )
++        )
++        self._event_broker._publish_local_sync(event)  # type: ignore[attr-defined]
++
+     async def add_schedule(
+         self, schedule: Schedule, conflict_policy: ConflictPolicy
+     ) -> None:
+@@ -105,27 +179,25 @@
+ 
+             index = self._find_schedule_index(old_schedule)
+             del self._schedules[index]
+-            self._schedules_by_task_id[old_schedule.task_id].remove(old_schedule)
+ 
+         self._schedules_by_id[schedule.id] = schedule
+-        self._schedules_by_task_id[schedule.task_id].add(schedule)
+-        insort_right(self._schedules, schedule)
++        insort_right(self._schedules, schedule, key=_sched_key)
+ 
+         event: ScheduleUpdated | ScheduleAdded
+         if old_schedule is not None:
+-            event = ScheduleUpdated(
+-                schedule_id=schedule.id,
+-                task_id=schedule.task_id,
+-                next_fire_time=schedule.next_fire_time,
++            event = _make_schedule_updated(
++                schedule.id, schedule.task_id, schedule.next_fire_time
+             )
+         else:
+-            event = ScheduleAdded(
+-                schedule_id=schedule.id,
+-                task_id=schedule.task_id,
+-                next_fire_time=schedule.next_fire_time,
++            event = _make_schedule_added(
++                schedule.id, schedule.task_id, schedule.next_fire_time
+             )
+ 
+-        await self._event_broker.publish(event)
++        eb = self._event_broker
++        if type(eb) is LocalEventBroker:
++            eb._publish_local_sync(event)
++        else:
++            await eb.publish(event)
+ 
+     async def remove_schedules(
+         self, ids: Iterable[str], *, finished: bool = False
+@@ -133,7 +205,8 @@
+         for schedule_id in ids:
+             schedule = self._schedules_by_id.pop(schedule_id, None)
+             if schedule:
+-                self._schedules.remove(schedule)
++                index = self._find_schedule_index(schedule)
++                del self._schedules[index]
+                 event = ScheduleRemoved(
+                     schedule_id=schedule.id,
+                     task_id=schedule.task_id,
+@@ -148,25 +221,21 @@
+         acquired_until = now + lease_duration
+         schedules: list[Schedule] = []
+         for schedule in self._schedules:
+-            if schedule.next_fire_time is None or schedule.next_fire_time > now:
+-                # The schedule is either exhausted or not yet due. There will be no
+-                # schedules that are due after this one, so we can stop here.
++            nft = schedule.next_fire_time
++            if nft is None or nft > now:
+                 break
+             elif schedule.paused:
+-                # The schedule is paused
+                 continue
+             elif schedule.acquired_until is not None:
+                 if (
+                     schedule.acquired_by != scheduler_id
+                     and now <= schedule.acquired_until
+                 ):
+-                    # The schedule has been acquired by another scheduler and the
+-                    # timeout has not expired yet
+                     continue
+ 
+             schedules.append(schedule)
+-            schedule.acquired_by = scheduler_id
+-            schedule.acquired_until = acquired_until
++            _obj_setattr(schedule, "acquired_by", scheduler_id)
++            _obj_setattr(schedule, "acquired_until", acquired_until)
+             if len(schedules) == limit:
+                 break
+ 
+@@ -175,165 +244,518 @@
+     async def release_schedules(
+         self, scheduler_id: str, results: Sequence[ScheduleResult]
+     ) -> None:
+-        # Send update events for schedules
+-        for result in results:
+-            # Remove the schedule
+-            schedule = self._schedules_by_id[result.schedule_id]
++        if not results:
++            return
++        schedules = self._schedules
++        schedules_by_id = self._schedules_by_id
++        eb = self._event_broker
++        is_local = type(eb) is LocalEventBroker
++
++        if len(results) == 1:
++            result = results[0]
++            schedule = schedules_by_id[result.schedule_id]
+             index = self._find_schedule_index(schedule)
+-            del self._schedules[index]
++            del schedules[index]
++            _obj_setattr(schedule, "last_fire_time", result.last_fire_time)
++            _obj_setattr(schedule, "next_fire_time", result.next_fire_time)
++            _obj_setattr(schedule, "acquired_by", None)
++            _obj_setattr(schedule, "acquired_until", None)
++            insort_right(schedules, schedule, key=_sched_key)
++            ev = _make_schedule_updated(
++                result.schedule_id, schedule.task_id, result.next_fire_time
++            )
++            if is_local:
++                eb._publish_local_sync(ev)
++            else:
++                await eb.publish(ev)
++            return
+ 
+-            # Re-add the schedule to its new position
+-            schedule.last_fire_time = result.last_fire_time
+-            schedule.next_fire_time = result.next_fire_time
+-            schedule.acquired_by = None
+-            schedule.acquired_until = None
+-            insort_right(self._schedules, schedule)
+-            event = ScheduleUpdated(
+-                schedule_id=result.schedule_id,
+-                task_id=schedule.task_id,
+-                next_fire_time=result.next_fire_time,
++        events: list[ScheduleUpdated] = []
++        for result in results:
++            schedule = schedules_by_id[result.schedule_id]
++            _obj_setattr(schedule, "last_fire_time", result.last_fire_time)
++            _obj_setattr(schedule, "next_fire_time", result.next_fire_time)
++            _obj_setattr(schedule, "acquired_by", None)
++            _obj_setattr(schedule, "acquired_until", None)
++            events.append(
++                _make_schedule_updated(
++                    result.schedule_id, schedule.task_id, result.next_fire_time
++                )
+             )
+-            await self._event_broker.publish(event)
++        schedules.sort(key=_sched_key)
++        if is_local:
++            pub_sync = eb._publish_local_sync
++            for ev in events:
++                pub_sync(ev)
++        else:
++            publish = eb.publish
++            for ev in events:
++                await publish(ev)
+ 
+     async def get_next_schedule_run_time(self) -> datetime | None:
+         for schedule in self._schedules:
+             if schedule.next_fire_time is None:
+-                # Exhausted schedules sort last, so no eligible schedule can follow
+                 break
+             elif schedule.paused or schedule.acquired_by is not None:
+-                # Paused and already acquired schedules are not active; they will be
+-                # announced via an event when they become relevant again
+                 continue
+ 
+             return schedule.next_fire_time
+ 
+         return None
+ 
++    def _add_job_sync(self, job: Job) -> None:
++        self._jobs_by_id[job.id] = job
++        self._index_job(job)
++        self._event_broker._publish_local_sync(  # type: ignore[attr-defined]
++            _make_job_added(job.id, job.task_id, job.schedule_id, job.created_at)
++        )
++
+     async def add_job(self, job: Job) -> None:
+         self._jobs_by_id[job.id] = job
+-        self._jobs_by_task_id[job.task_id].add(job)
+-        if job.schedule_id is not None:
+-            self._jobs_by_schedule_id[job.schedule_id].add(job)
++        self._index_job(job)
++        event = _make_job_added(job.id, job.task_id, job.schedule_id, job.created_at)
++        eb = self._event_broker
++        if type(eb) is LocalEventBroker:
++            eb._publish_local_sync(event)
++        else:
++            await eb.publish(event)
+ 
+-        event = JobAdded(
+-            job_id=job.id,
+-            task_id=job.task_id,
+-            schedule_id=job.schedule_id,
+-        )
+-        await self._event_broker.publish(event)
++    async def _add_jobs(self, jobs: Sequence[Job]) -> None:
++        eb = self._event_broker
++        jobs_by_id = self._jobs_by_id
++        index_job = self._index_job
++        if type(eb) is LocalEventBroker:
++            pub_sync = eb._publish_local_sync
++            for job in jobs:
++                jobs_by_id[job.id] = job
++                index_job(job)
++                pub_sync(
++                    _make_job_added(
++                        job.id, job.task_id, job.schedule_id, job.created_at
++                    )
++                )
++        else:
++            publish = eb.publish
++            for job in jobs:
++                jobs_by_id[job.id] = job
++                index_job(job)
++                await publish(
++                    _make_job_added(
++                        job.id, job.task_id, job.schedule_id, job.created_at
++                    )
++                )
+ 
+     async def get_jobs(self, ids: Iterable[UUID] | None = None) -> list[Job]:
+-        if ids is not None:
+-            ids = frozenset(ids)
+-
+         if ids is None:
+             return list(self._jobs_by_id.values())
+ 
+-        return [
+-            job for job in self._jobs_by_id.values() if ids is None or job.id in ids
+-        ]
++        ids_set = frozenset(ids)
++        return [job for job in self._jobs_by_id.values() if job.id in ids_set]
++
++    def _requeue_expired_leases(self, now: datetime) -> None:
++        new_min: datetime | None = None
++        expired: list[tuple[int, Job]] = []
++        for jid, (seq, job) in list(self._acquired_jobs.items()):
++            au = job.acquired_until
++            if au is not None and au >= now:
++                if new_min is None or au < new_min:
++                    new_min = au
++            else:
++                del self._acquired_jobs[jid]
++                task = self._tasks[job.task_id]
++                _obj_setattr(task, "running_jobs", task.running_jobs - 1)
++                _obj_setattr(job, "acquired_by", None)
++                _obj_setattr(job, "acquired_until", None)
++                expired.append((seq, job))
++
++        self._min_acquired_until = new_min
++        for seq, job in expired:
++            q = self._pending_by_task.get(job.task_id)
++            if q is None:
++                q = deque([(seq, job)])
++                self._pending_by_task[job.task_id] = q
++            elif not q or seq < q[0][0]:
++                q.appendleft((seq, job))
++            else:
++                items = list(q)
++                insort_right(items, (seq, job), key=lambda x: x[0])
++                self._pending_by_task[job.task_id] = deque(items)
++            if job.start_deadline is not None:
++                self._deadline_counts[job.task_id] = (
++                    self._deadline_counts.get(job.task_id, 0) + 1
++                )
++
++    def _decrement_deadline(self, task_id: str) -> None:
++        cnt = self._deadline_counts.get(task_id, 0) - 1
++        if cnt <= 0:
++            self._deadline_counts.pop(task_id, None)
++        else:
++            self._deadline_counts[task_id] = cnt
++
++    def _acquire_jobs_sync(
++        self, scheduler_id: str, lease_duration: timedelta, limit: int
++    ) -> list[Job] | None:
++        if limit <= 0:
++            return []
++        now = datetime.now(UTC)
++        if (
++            self._acquired_jobs
++            and self._min_acquired_until is not None
++            and self._min_acquired_until < now
++        ):
++            self._requeue_expired_leases(now)
++
++        pending_by_task = self._pending_by_task
++        if not pending_by_task:
++            return []
++
++        if len(pending_by_task) == 1 and not self._deadline_counts:
++            task_id, q = next(iter(pending_by_task.items()))
++            task = self._tasks[task_id]
++            rj = task.running_jobs
++            max_rj = task.max_running_jobs
++            if max_rj is not None:
++                avail = max_rj - rj
++                if avail <= 0:
++                    return []
++                if avail > limit:
++                    avail = limit
++            else:
++                avail = len(q) if len(q) < limit else limit
++
++            acquired_until = now + lease_duration
++            n = avail if avail < len(q) else len(q)
++            pub_sync = self._event_broker._publish_local_sync  # type: ignore[attr-defined]
++            if n == 1:
++                seq, job = q.popleft()
++                if not q:
++                    del pending_by_task[task_id]
++                _obj_setattr(job, "acquired_by", scheduler_id)
++                _obj_setattr(job, "acquired_until", acquired_until)
++                self._acquired_jobs[job.id] = (seq, job)
++                _obj_setattr(task, "running_jobs", rj + 1)
++                if (
++                    self._min_acquired_until is None
++                    or acquired_until < self._min_acquired_until
++                ):
++                    self._min_acquired_until = acquired_until
++                pub_sync(_make_job_acquired(now, job, scheduler_id))
++                return [job]
++
++            jobs: list[Job] = []
++            acquired_jobs = self._acquired_jobs
++            for _ in range(n):
++                seq, job = q.popleft()
++                _obj_setattr(job, "acquired_by", scheduler_id)
++                _obj_setattr(job, "acquired_until", acquired_until)
++                acquired_jobs[job.id] = (seq, job)
++                jobs.append(job)
++            if not q:
++                del pending_by_task[task_id]
++            _obj_setattr(task, "running_jobs", rj + n)
++            if (
++                self._min_acquired_until is None
++                or acquired_until < self._min_acquired_until
++            ):
++                self._min_acquired_until = acquired_until
++            for job in jobs:
++                pub_sync(_make_job_acquired(now, job, scheduler_id))
++            return jobs
++
++        return None
++
++    def _release_job_sync(self, scheduler_id: str, job: Job, result: JobResult) -> None:
++        if result.expires_at > result.finished_at:
++            self._job_results[result.job_id] = result
++        if job.acquired_by:
++            task = self._tasks[job.task_id]
++            _obj_setattr(task, "running_jobs", task.running_jobs - 1)
++        was_acquired = self._acquired_jobs.pop(result.job_id, None)
++        if was_acquired is not None and not self._acquired_jobs:
++            self._min_acquired_until = None
++        job = self._jobs_by_id.pop(result.job_id)
++        if was_acquired is None:
++            q = self._pending_by_task.get(job.task_id)
++            if q is not None:
++                for idx, (_, j_item) in enumerate(q):
++                    if j_item.id == job.id:
++                        del q[idx]
++                        if job.start_deadline is not None:
++                            self._decrement_deadline(job.task_id)
++                        if not q:
++                            del self._pending_by_task[job.task_id]
++                        break
++        if job.schedule_id is not None:
++            cnt = self._schedule_job_counts.get(job.schedule_id, 0) - 1
++            if cnt <= 0:
++                self._schedule_job_counts.pop(job.schedule_id, None)
++            else:
++                self._schedule_job_counts[job.schedule_id] = cnt
++        self._event_broker._publish_local_sync(  # type: ignore[attr-defined]
++            JobReleased.from_result(
++                result,
++                scheduler_id,
++                job.task_id,
++                job.schedule_id,
++                job.scheduled_fire_time,
++            )
++        )
+ 
+     async def acquire_jobs(
+         self, scheduler_id: str, lease_duration: timedelta, limit: int | None = None
+     ) -> list[Job]:
++        if limit == 0:
++            return []
++
+         now = datetime.now(UTC)
++        if (
++            self._acquired_jobs
++            and self._min_acquired_until is not None
++            and self._min_acquired_until < now
++        ):
++            self._requeue_expired_leases(now)
++
++        pending_by_task = self._pending_by_task
++        if not pending_by_task:
++            return []
++
++        # Ultra-fast path: single task with pending jobs and no start_deadlines
++        if len(pending_by_task) == 1 and not self._deadline_counts:
++            task_id, q = next(iter(pending_by_task.items()))
++            task = self._tasks[task_id]
++            rj = task.running_jobs
++            max_rj = task.max_running_jobs
++            if max_rj is not None:
++                avail = max_rj - rj
++                if avail <= 0:
++                    return []
++                if limit is not None and avail > limit:
++                    avail = limit
++            else:
++                avail = len(q) if limit is None else min(len(q), limit)
++
++            acquired_until = now + lease_duration
++            n = avail if avail < len(q) else len(q)
++            if n == 1:
++                seq, job = q.popleft()
++                if not q:
++                    del pending_by_task[task_id]
++                _obj_setattr(job, "acquired_by", scheduler_id)
++                _obj_setattr(job, "acquired_until", acquired_until)
++                self._acquired_jobs[job.id] = (seq, job)
++                _obj_setattr(task, "running_jobs", rj + 1)
++                if (
++                    self._min_acquired_until is None
++                    or acquired_until < self._min_acquired_until
++                ):
++                    self._min_acquired_until = acquired_until
++                ev = _make_job_acquired(now, job, scheduler_id)
++                eb = self._event_broker
++                if type(eb) is LocalEventBroker:
++                    eb._publish_local_sync(ev)
++                else:
++                    await eb.publish(ev)
++                return [job]
++
++            jobs: list[Job] = []
++            acquired_jobs = self._acquired_jobs
++            for _ in range(n):
++                seq, job = q.popleft()
++                _obj_setattr(job, "acquired_by", scheduler_id)
++                _obj_setattr(job, "acquired_until", acquired_until)
++                acquired_jobs[job.id] = (seq, job)
++                jobs.append(job)
++
++            if not q:
++                del pending_by_task[task_id]
++
++            _obj_setattr(task, "running_jobs", rj + n)
++            if (
++                self._min_acquired_until is None
++                or acquired_until < self._min_acquired_until
++            ):
++                self._min_acquired_until = acquired_until
++
++            eb = self._event_broker
++            if type(eb) is LocalEventBroker:
++                pub_sync = eb._publish_local_sync
++                for job in jobs:
++                    pub_sync(_make_job_acquired(now, job, scheduler_id))
++            else:
++                publish = eb.publish
++                for job in jobs:
++                    await publish(_make_job_acquired(now, job, scheduler_id))
++
++            return jobs
++
++        # General path: multiple tasks and/or jobs with start_deadline
+         acquired_until = now + lease_duration
+-        jobs: list[Job] = []
++        jobs = []
+         job_results: dict[Job, JobResult] = {}
+-        for job in self._jobs_by_id.values():
+-            task = self._tasks[job.task_id]
++        heap: list[tuple[int, str]] = []
++        tasks = self._tasks
++        deadline_counts = self._deadline_counts
++
++        for task_id, q in list(pending_by_task.items()):
++            if not q:
++                del pending_by_task[task_id]
++                continue
++            task = tasks[task_id]
++            has_slot = (
++                task.max_running_jobs is None
++                or task.running_jobs < task.max_running_jobs
++            )
++            if has_slot or task_id in deadline_counts:
++                heap.append((q[0][0], task_id))
+ 
+-            # Skip already acquired jobs (unless the acquisition lock has expired)
+-            if job.acquired_until is not None:
+-                if job.acquired_until >= now:
+-                    continue
+-                else:
+-                    task.running_jobs -= 1
++        if not heap:
++            return []
++
++        heapify(heap)
++        acquired_jobs = self._acquired_jobs
+ 
+-            # Discard the job if its start deadline has passed
+-            if job.start_deadline and job.start_deadline < now:
++        while heap:
++            _, task_id = heappop(heap)
++            q = pending_by_task.get(task_id)
++            if not q:
++                continue
++            task = tasks[task_id]
++            _, job = q[0]
++
++            if job.start_deadline is not None and job.start_deadline < now:
++                q.popleft()
++                self._decrement_deadline(task_id)
+                 job_results[job] = JobResult(
+                     job_id=job.id,
+                     outcome=JobOutcome.missed_start_deadline,
+                     finished_at=now,
+                     expires_at=now + job.result_expiration_time,
+                 )
++                if not q:
++                    del pending_by_task[task_id]
++                else:
++                    has_slot = (
++                        task.max_running_jobs is None
++                        or task.running_jobs < task.max_running_jobs
++                    )
++                    if has_slot or task_id in deadline_counts:
++                        heappush(heap, (q[0][0], task_id))
+                 continue
+ 
+-            # Skip the job if no more slots are available
+             if (
+                 task.max_running_jobs is not None
+                 and task.running_jobs >= task.max_running_jobs
+             ):
+-                self._logger.debug(
+-                    "Skipping job %s because task %r has the maximum number of %d jobs "
+-                    "already running",
+-                    job.id,
+-                    job.task_id,
+-                    task.running_jobs,
+-                )
++                if task_id in deadline_counts:
++                    kept: deque[tuple[int, Job]] = deque()
++                    for seq_item, j_item in q:
++                        if (
++                            j_item.start_deadline is not None
++                            and j_item.start_deadline < now
++                        ):
++                            self._decrement_deadline(task_id)
++                            job_results[j_item] = JobResult(
++                                job_id=j_item.id,
++                                outcome=JobOutcome.missed_start_deadline,
++                                finished_at=now,
++                                expires_at=now + j_item.result_expiration_time,
++                            )
++                        else:
++                            kept.append((seq_item, j_item))
++                    if kept:
++                        pending_by_task[task_id] = kept
++                    else:
++                        del pending_by_task[task_id]
+                 continue
+ 
+-            # Mark the job as acquired by this worker
++            seq, job = q.popleft()
++            if job.start_deadline is not None:
++                self._decrement_deadline(task_id)
++
+             jobs.append(job)
+-            job.acquired_by = scheduler_id
+-            job.acquired_until = acquired_until
++            _obj_setattr(job, "acquired_by", scheduler_id)
++            _obj_setattr(job, "acquired_until", acquired_until)
++            acquired_jobs[job.id] = (seq, job)
++            _obj_setattr(task, "running_jobs", task.running_jobs + 1)
++            if (
++                self._min_acquired_until is None
++                or acquired_until < self._min_acquired_until
++            ):
++                self._min_acquired_until = acquired_until
+ 
+-            # Increment the number of running jobs for this task
+-            task.running_jobs += 1
++            if not q:
++                del pending_by_task[task_id]
++            else:
++                has_slot = (
++                    task.max_running_jobs is None
++                    or task.running_jobs < task.max_running_jobs
++                )
++                if has_slot or task_id in deadline_counts:
++                    heappush(heap, (q[0][0], task_id))
+ 
+-            # Exit the loop if enough jobs have been acquired
+-            if len(jobs) == limit:
++            if limit is not None and len(jobs) == limit:
+                 break
+ 
+-        # Publish the appropriate events
+-        for job in jobs:
+-            await self._event_broker.publish(
+-                JobAcquired.from_job(job, scheduler_id=scheduler_id)
+-            )
++        eb = self._event_broker
++        if type(eb) is LocalEventBroker:
++            pub_sync = eb._publish_local_sync
++            for job in jobs:
++                pub_sync(_make_job_acquired(now, job, scheduler_id))
++        else:
++            publish = eb.publish
++            for job in jobs:
++                await publish(_make_job_acquired(now, job, scheduler_id))
+ 
+-        # Discard the jobs that could not start
+         for job, result in job_results.items():
+             await self.release_job(scheduler_id, job, result)
+ 
+         return jobs
+ 
+     async def release_job(self, scheduler_id: str, job: Job, result: JobResult) -> None:
+-        # Record the job result
+         if result.expires_at > result.finished_at:
+             self._job_results[result.job_id] = result
+ 
+-        # Decrement the number of running jobs for this task
+         if job.acquired_by:
+-            self._tasks[job.task_id].running_jobs -= 1
++            task = self._tasks[job.task_id]
++            _obj_setattr(task, "running_jobs", task.running_jobs - 1)
++
++        was_acquired = self._acquired_jobs.pop(result.job_id, None)
++        if was_acquired is not None and not self._acquired_jobs:
++            self._min_acquired_until = None
+ 
+-        # Delete the job
+         job = self._jobs_by_id.pop(result.job_id)
+ 
+-        # Remove the job from the jobs belonging to its task
+-        task_jobs = self._jobs_by_task_id[job.task_id]
+-        task_jobs.remove(job)
+-        if not task_jobs:
+-            del self._jobs_by_task_id[job.task_id]
+-
+-        # If this was a scheduled job, remove the job from the set of jobs belonging to
+-        # this schedule
+-        if job.schedule_id:
+-            schedule_jobs = self._jobs_by_schedule_id[job.schedule_id]
+-            schedule_jobs.remove(job)
+-            if not schedule_jobs:
+-                del self._jobs_by_schedule_id[job.schedule_id]
++        if was_acquired is None:
++            q = self._pending_by_task.get(job.task_id)
++            if q is not None:
++                for idx, (_, j_item) in enumerate(q):
++                    if j_item.id == job.id:
++                        del q[idx]
++                        if job.start_deadline is not None:
++                            self._decrement_deadline(job.task_id)
++                        if not q:
++                            del self._pending_by_task[job.task_id]
++                        break
+ 
+-        # Notify other schedulers
+-        await self._event_broker.publish(
+-            JobReleased.from_result(
+-                result,
+-                scheduler_id,
+-                job.task_id,
+-                job.schedule_id,
+-                job.scheduled_fire_time,
+-            )
++        if job.schedule_id is not None:
++            cnt = self._schedule_job_counts.get(job.schedule_id, 0) - 1
++            if cnt <= 0:
++                self._schedule_job_counts.pop(job.schedule_id, None)
++            else:
++                self._schedule_job_counts[job.schedule_id] = cnt
++
++        ev = JobReleased.from_result(
++            result,
++            scheduler_id,
++            job.task_id,
++            job.schedule_id,
++            job.scheduled_fire_time,
+         )
++        eb = self._event_broker
++        if type(eb) is LocalEventBroker:
++            eb._publish_local_sync(ev)
++        else:
++            await eb.publish(ev)
+ 
+     async def get_job_result(self, job_id: UUID) -> JobResult | None:
+         return self._job_results.pop(job_id, None)
+@@ -342,21 +764,34 @@
+         self, scheduler_id: str, schedule_ids: set[str], duration: timedelta
+     ) -> None:
+         acquired_until = datetime.now(UTC) + duration
+-        for schedule in self._schedules:
+-            if schedule.acquired_by == scheduler_id and schedule.id in schedule_ids:
+-                schedule.acquired_until = acquired_until
++        schedules_by_id = self._schedules_by_id
++        for sid in schedule_ids:
++            schedule = schedules_by_id.get(sid)
++            if schedule is not None and schedule.acquired_by == scheduler_id:
++                _obj_setattr(schedule, "acquired_until", acquired_until)
+ 
+     async def extend_acquired_job_leases(
+         self, scheduler_id: str, job_ids: set[UUID], duration: timedelta
+     ) -> None:
+         acquired_until = datetime.now(UTC) + duration
+-        for job in self._jobs_by_id.values():
+-            if job.acquired_by == scheduler_id and job.id in job_ids:
+-                job.acquired_until = acquired_until
++        acquired_jobs = self._acquired_jobs
++        for jid in job_ids:
++            entry = acquired_jobs.get(jid)
++            if entry is not None and entry[1].acquired_by == scheduler_id:
++                _obj_setattr(entry[1], "acquired_until", acquired_until)
++
++        if acquired_jobs:
++            self._min_acquired_until = min(
++                entry[1].acquired_until
++                for entry in acquired_jobs.values()
++                if entry[1].acquired_until is not None
++            )
+ 
+     async def reap_abandoned_jobs(self, scheduler_id: str) -> None:
++        if not self._acquired_jobs:
++            return
+         now = datetime.now(UTC)
+-        for job in list(self._jobs_by_id.values()):
++        for _, job in list(self._acquired_jobs.values()):
+             if job.acquired_by == scheduler_id:
+                 result = JobResult.from_job(
+                     job=job, outcome=JobOutcome.abandoned, finished_at=now
+@@ -364,7 +799,6 @@
+                 await self.release_job(job.acquired_by, job, result)
+ 
+     async def cleanup(self) -> None:
+-        # Clean up expired job results
+         now = datetime.now(UTC)
+         expired_job_ids = [
+             result.job_id
+@@ -374,10 +808,9 @@
+         for job_id in expired_job_ids:
+             del self._job_results[job_id]
+ 
+-        # Finish any jobs whose leases have expired
+         expired_jobs = [
+             job
+-            for job in self._jobs_by_id.values()
++            for _, job in self._acquired_jobs.values()
+             if job.acquired_until is not None and job.acquired_until < now
+         ]
+         for job in expired_jobs:
+@@ -387,23 +820,19 @@
+             assert job.acquired_by is not None
+             await self.release_job(job.acquired_by, job, result)
+ 
+-        # Release any schedules whose leases have expired
+         for schedule in self._schedules:
+             if schedule.acquired_until is not None and schedule.acquired_until < now:
+-                schedule.acquired_by = None
+-                schedule.acquired_until = None
+-                event = ScheduleUpdated(
+-                    schedule_id=schedule.id,
+-                    task_id=schedule.task_id,
+-                    next_fire_time=schedule.next_fire_time,
++                _obj_setattr(schedule, "acquired_by", None)
++                _obj_setattr(schedule, "acquired_until", None)
++                event = _make_schedule_updated(
++                    schedule.id, schedule.task_id, schedule.next_fire_time
+                 )
+                 await self._event_broker.publish(event)
+ 
+-        # Clean up finished schedules that have no running jobs
+         finished_schedule_ids = [
+             schedule_id
+             for schedule_id, schedule in self._schedules_by_id.items()
+             if schedule.next_fire_time is None
+-            and schedule_id not in self._jobs_by_schedule_id
++            and schedule_id not in self._schedule_job_counts
+         ]
+         await self.remove_schedules(finished_schedule_ids, finished=True)
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/datastores/sqlalchemy.py /app/src/apscheduler/datastores/sqlalchemy.py
+--- /pristine/src/apscheduler/datastores/sqlalchemy.py
++++ /app/src/apscheduler/datastores/sqlalchemy.py
+@@ -78,6 +78,7 @@
+ from .._structures import Job, JobResult, Schedule, ScheduleResult, Task
+ from .._utils import create_repr, current_async_library
+ from ..abc import EventBroker
++from ._sqlite_fast import _SQLiteFastBackend
+ from .base import BaseExternalDataStore
+ 
+ 
+@@ -180,6 +181,7 @@
+     _t_schedules: Table = attrs.field(init=False)
+     _t_jobs: Table = attrs.field(init=False)
+     _t_job_results: Table = attrs.field(init=False)
++    _sqlite_fast: _SQLiteFastBackend | None = attrs.field(init=False, default=None)
+ 
+     def __attrs_post_init__(self) -> None:
+         if isinstance(self.engine_or_url, (str, URL)):
+@@ -409,6 +411,15 @@
+ 
+         await super().start(exit_stack, event_broker, logger)
+ 
++        if self._engine.dialect.name == "sqlite" and self.schema is None:
++            db_path = self._engine.url.database
++            if db_path and (db_path != ":memory:" or self._close_on_exit):
++                fast = _SQLiteFastBackend(self, db_path)
++                fast.start(exit_stack)
++                self._sqlite_fast = fast
++                exit_stack.callback(setattr, self, "_sqlite_fast", None)
++                return
++
+         # Verify that the schema is in place
+         async for attempt in self._retry():
+             with attempt:
+@@ -484,6 +495,9 @@
+         return jobs
+ 
+     async def add_task(self, task: Task) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.add_task(task)
++            return
+         insert = self._t_tasks.insert().values(
+             id=task.id,
+             func=task.func,
+@@ -519,6 +533,9 @@
+             await self._event_broker.publish(TaskAdded(task_id=task.id))
+ 
+     async def remove_task(self, task_id: str) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.remove_task(task_id)
++            return
+         delete = self._t_tasks.delete().where(self._t_tasks.c.id == task_id)
+         async for attempt in self._retry():
+             with attempt:
+@@ -530,6 +547,8 @@
+                         await self._event_broker.publish(TaskRemoved(task_id=task_id))
+ 
+     async def get_task(self, task_id: str) -> Task:
++        if self._sqlite_fast is not None:
++            return await self._sqlite_fast.get_task(task_id)
+         query = self._t_tasks.select().where(self._t_tasks.c.id == task_id)
+         async for attempt in self._retry():
+             with attempt:
+@@ -543,6 +562,8 @@
+             raise TaskLookupError(task_id)
+ 
+     async def get_tasks(self) -> list[Task]:
++        if self._sqlite_fast is not None:
++            return await self._sqlite_fast.get_tasks()
+         query = self._t_tasks.select().order_by(self._t_tasks.c.id)
+         async for attempt in self._retry():
+             with attempt:
+@@ -557,6 +578,9 @@
+     async def add_schedule(
+         self, schedule: Schedule, conflict_policy: ConflictPolicy
+     ) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.add_schedule(schedule, conflict_policy)
++            return
+         event: DataStoreEvent
+         values = self._convert_outgoing_fire_times(schedule.marshal(self.serializer))
+         insert = self._t_schedules.insert().values(**values)
+@@ -595,6 +619,9 @@
+             await self._event_broker.publish(event)
+ 
+     async def remove_schedules(self, ids: Iterable[str]) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.remove_schedules(ids)
++            return
+         async for attempt in self._retry():
+             with attempt:
+                 async with self._begin_transaction() as conn:
+@@ -633,6 +660,8 @@
+             )
+ 
+     async def get_schedules(self, ids: set[str] | None = None) -> list[Schedule]:
++        if self._sqlite_fast is not None:
++            return await self._sqlite_fast.get_schedules(ids)
+         query = self._t_schedules.select().order_by(self._t_schedules.c.id)
+         if ids:
+             query = query.where(self._t_schedules.c.id.in_(ids))
+@@ -647,6 +676,8 @@
+     async def acquire_schedules(
+         self, scheduler_id: str, lease_duration: timedelta, limit: int
+     ) -> list[Schedule]:
++        if self._sqlite_fast is not None:
++            return await self._sqlite_fast.acquire_schedules(scheduler_id, lease_duration, limit)
+         async for attempt in self._retry():
+             with attempt:
+                 async with self._begin_transaction() as conn:
+@@ -701,6 +732,11 @@
+     async def release_schedules(
+         self, scheduler_id: str, results: Sequence[ScheduleResult]
+     ) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.release_schedules(scheduler_id, results)
++            return
++        if not results:
++            return
+         task_ids = {result.schedule_id: result.task_id for result in results}
+         next_fire_times = {
+             result.schedule_id: result.next_fire_time for result in results
+@@ -812,6 +848,8 @@
+             )
+ 
+     async def get_next_schedule_run_time(self) -> datetime | None:
++        if self._sqlite_fast is not None:
++            return await self._sqlite_fast.get_next_schedule_run_time()
+         columns = [self._t_schedules.c.next_fire_time]
+         if not self._supports_tzaware_timestamps:
+             columns.append(self._t_schedules.c.next_fire_time_utcoffset)
+@@ -841,6 +879,9 @@
+         return result.scalar()
+ 
+     async def add_job(self, job: Job) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.add_job(job)
++            return
+         marshalled = job.marshal(self.serializer)
+         insert = self._t_jobs.insert().values(**marshalled)
+         async for attempt in self._retry():
+@@ -855,7 +896,30 @@
+         )
+         await self._event_broker.publish(event)
+ 
++    async def _add_jobs(self, jobs: Sequence[Job]) -> None:
++        if not jobs:
++            return
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast._add_jobs(jobs)
++            return
++        marshalled_list = [job.marshal(self.serializer) for job in jobs]
++        insert = self._t_jobs.insert()
++        async for attempt in self._retry():
++            with attempt:
++                async with self._begin_transaction() as conn:
++                    await self._execute(conn, insert, marshalled_list)
++        for job in jobs:
++            await self._event_broker.publish(
++                JobAdded(
++                    job_id=job.id,
++                    task_id=job.task_id,
++                    schedule_id=job.schedule_id,
++                )
++            )
++
+     async def get_jobs(self, ids: Iterable[UUID] | None = None) -> list[Job]:
++        if self._sqlite_fast is not None:
++            return await self._sqlite_fast.get_jobs(ids)
+         query = self._t_jobs.select().order_by(self._t_jobs.c.id)
+         if ids:
+             job_ids = list(ids)
+@@ -871,6 +935,8 @@
+     async def acquire_jobs(
+         self, scheduler_id: str, lease_duration: timedelta, limit: int | None = None
+     ) -> list[Job]:
++        if self._sqlite_fast is not None:
++            return await self._sqlite_fast.acquire_jobs(scheduler_id, lease_duration, limit)
+         events: list[JobAcquired | JobReleased] = []
+         async for attempt in self._retry():
+             with attempt:
+@@ -1069,6 +1135,9 @@
+         )
+ 
+     async def release_job(self, scheduler_id: str, job: Job, result: JobResult) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.release_job(scheduler_id, job, result)
++            return
+         async for attempt in self._retry():
+             with attempt:
+                 async with self._begin_transaction() as conn:
+@@ -1085,6 +1154,8 @@
+         await self._event_broker.publish(event)
+ 
+     async def get_job_result(self, job_id: UUID) -> JobResult | None:
++        if self._sqlite_fast is not None:
++            return await self._sqlite_fast.get_job_result(job_id)
+         async for attempt in self._retry():
+             with attempt:
+                 async with self._begin_transaction() as conn:
+@@ -1104,6 +1175,9 @@
+     async def extend_acquired_schedule_leases(
+         self, scheduler_id: str, schedule_ids: set[str], duration: timedelta
+     ) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.extend_acquired_schedule_leases(scheduler_id, schedule_ids, duration)
++            return
+         async for attempt in self._retry():
+             with attempt:
+                 async with self._begin_transaction() as conn:
+@@ -1121,6 +1195,9 @@
+     async def extend_acquired_job_leases(
+         self, scheduler_id: str, job_ids: set[UUID], duration: timedelta
+     ) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.extend_acquired_job_leases(scheduler_id, job_ids, duration)
++            return
+         async for attempt in self._retry():
+             with attempt:
+                 async with self._begin_transaction() as conn:
+@@ -1136,6 +1213,9 @@
+                     await self._execute(conn, update)
+ 
+     async def reap_abandoned_jobs(self, scheduler_id: str) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.reap_abandoned_jobs(scheduler_id)
++            return
+         query = (
+             select(self._t_jobs)
+             .where(self._t_jobs.c.acquired_by == scheduler_id)
+@@ -1166,6 +1246,9 @@
+                 await self._event_broker.publish(event)
+ 
+     async def cleanup(self) -> None:
++        if self._sqlite_fast is not None:
++            await self._sqlite_fast.cleanup()
++            return
+         async for attempt in self._retry():
+             with attempt:
+                 events: list[Event] = []
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/eventbrokers/base.py /app/src/apscheduler/eventbrokers/base.py
+--- /pristine/src/apscheduler/eventbrokers/base.py
++++ /app/src/apscheduler/eventbrokers/base.py
+@@ -1,7 +1,7 @@
+ from __future__ import annotations
+ 
+ from base64 import b64decode, b64encode
+-from collections.abc import Callable, Iterable
++from collections.abc import Callable, Coroutine, Iterable
+ from contextlib import AsyncExitStack
+ from inspect import iscoroutine, iscoroutinefunction
+ from logging import Logger
+@@ -27,6 +27,7 @@
+     is_async: bool
+     token: object
+     _source: BaseEventBroker
++    _is_coro: bool = attrs.field(init=False, default=False)
+ 
+     def unsubscribe(self) -> None:
+         self._source.unsubscribe(self.token)
+@@ -38,6 +39,9 @@
+     _subscriptions: dict[object, LocalSubscription] = attrs.field(
+         init=False, factory=dict
+     )
++    _dispatch_cache: dict[type[Event], tuple[bool, tuple[Any, ...]]] = attrs.field(
++        init=False, factory=dict
++    )
+     _task_group: TaskGroup = attrs.field(init=False)
+     _thread_limiter: CapacityLimiter = attrs.field(init=False)
+ 
+@@ -54,36 +58,95 @@
+         is_async: bool = True,
+         one_shot: bool = False,
+     ) -> Subscription:
+-        is_async = (
+-            is_async
+-            or iscoroutinefunction(callback)
+-            or iscoroutinefunction(type(callback).__call__)
++        is_coro = iscoroutinefunction(callback) or iscoroutinefunction(
++            type(callback).__call__
+         )
++        is_async = is_async or is_coro
+         types = set(event_types) if event_types else None
+         token = object()
+         subscription = LocalSubscription(
+             callback, types, one_shot, is_async, token, self
+         )
++        if is_coro:
++            object.__setattr__(subscription, "_is_coro", True)
+         self._subscriptions[token] = subscription
++        self._dispatch_cache.clear()
+         return subscription
+ 
+     def unsubscribe(self, token: object) -> None:
+-        self._subscriptions.pop(token, None)
++        if self._subscriptions.pop(token, None) is not None:
++            self._dispatch_cache.clear()
++
++    def _publish_local_sync(self, event: Event) -> None:
++        if not self._subscriptions:
++            return
+ 
+-    async def publish_local(self, event: Event) -> None:
+         event_type = type(event)
+-        one_shot_tokens: list[object] = []
+-        for subscription in self._subscriptions.values():
+-            if (
+-                subscription.event_types is None
+-                or event_type in subscription.event_types
+-            ):
+-                self._task_group.start_soon(self._deliver_event, subscription, event)
+-                if subscription.one_shot:
+-                    one_shot_tokens.append(subscription.token)
++        cached = self._dispatch_cache.get(event_type)
++        if cached is None:
++            subs = tuple(
++                sub
++                for sub in self._subscriptions.values()
++                if sub.event_types is None or event_type in sub.event_types
++            )
++            if all(sub.is_async and not sub._is_coro and not sub.one_shot for sub in subs):
++                cached = (True, tuple(sub.callback for sub in subs))
++            else:
++                cached = (False, subs)
++            self._dispatch_cache[event_type] = cached
++
++        is_fast, entries = cached
++        if not entries:
++            return
++
++        if is_fast:
++            for cb in entries:
++                try:
++                    retval = cb(event)
++                except Exception:
++                    self._logger.exception(
++                        "Error delivering %s event", event.__class__.__name__
++                    )
++                else:
++                    if retval is not None and iscoroutine(retval):
++                        self._task_group.start_soon(
++                            self._deliver_coro, retval, event
++                        )
++            return
++
++        for subscription in entries:
++            if subscription.one_shot:
++                self.unsubscribe(subscription.token)
++
++            if subscription.is_async and not subscription._is_coro:
++                try:
++                    retval = subscription.callback(event)
++                except Exception:
++                    self._logger.exception(
++                        "Error delivering %s event", event.__class__.__name__
++                    )
++                else:
++                    if retval is not None and iscoroutine(retval):
++                        self._task_group.start_soon(
++                            self._deliver_coro, retval, event
++                        )
++            else:
++                self._task_group.start_soon(
++                    self._deliver_event, subscription, event
++                )
++
++    async def publish_local(self, event: Event) -> None:
++        self._publish_local_sync(event)
+ 
+-        for token in one_shot_tokens:
+-            self.unsubscribe(token)
++    async def _deliver_coro(
++        self, coro: Coroutine[Any, Any, Any], event: Event
++    ) -> None:
++        try:
++            await coro
++        except Exception:
++            self._logger.exception(
++                "Error delivering %s event", event.__class__.__name__
++            )
+ 
+     async def _deliver_event(
+         self, subscription: LocalSubscription, event: Event

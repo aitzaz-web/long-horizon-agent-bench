@@ -1,0 +1,149 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 8,
+  "gates": {
+    "regression": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 401,
+      "failed": [
+        "tests.test_schedulers.TestAsyncScheduler::test_add_job_wait_result[memory]",
+        "tests.test_schedulers.TestAsyncScheduler::test_run_job[memory-True]",
+        "tests.test_schedulers.TestAsyncScheduler::test_run_job[memory-False]",
+        "tests.test_schedulers.TestAsyncScheduler::test_add_job_get_result_empty[memory]",
+        "tests.test_schedulers.TestSyncScheduler::test_add_job_wait_result",
+        "tests.test_schedulers.TestSyncScheduler::test_wait_until_stopped",
+        "tests.test_schedulers.TestSyncScheduler::test_run_until_stopped"
+      ],
+      "n_failed": 7,
+      "seconds": 5.4
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "invariants": {
+      "passed": false,
+      "seed": 3716276108,
+      "problems": [
+        "scenario 0 (memory, 2 schedulers): 0 JobAcquired events, expected 247",
+        "scenario 2 (memory, 1 schedulers): 0 JobAcquired events, expected 290",
+        "scenario 4 (memory, 1 schedulers): 0 JobAcquired events, expected 345",
+        "scenario 6 (memory, 2 schedulers): 0 JobAcquired events, expected 194"
+      ],
+      "scenarios": [
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 25,
+          "intervals": 8,
+          "dates": 22,
+          "future": 0.8,
+          "interval_s": 0.2,
+          "fail_every": 3,
+          "results_every": 5,
+          "seed": 2047039179
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 23,
+          "intervals": 3,
+          "dates": 21,
+          "future": 0.0,
+          "interval_s": 0.3,
+          "fail_every": 7,
+          "results_every": 5,
+          "seed": 100150703
+        },
+        {
+          "store": "memory",
+          "schedulers": 1,
+          "jobs": 105,
+          "intervals": 6,
+          "dates": 35,
+          "future": 1.5,
+          "interval_s": 0.5,
+          "fail_every": 3,
+          "results_every": 0,
+          "seed": 551459865
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 70,
+          "intervals": 7,
+          "dates": 24,
+          "future": 1.5,
+          "interval_s": 0.3,
+          "fail_every": 0,
+          "results_every": 5,
+          "seed": 72013862
+        },
+        {
+          "store": "memory",
+          "schedulers": 1,
+          "jobs": 148,
+          "intervals": 6,
+          "dates": 47,
+          "future": 1.5,
+          "interval_s": 0.2,
+          "fail_every": 0,
+          "results_every": 2,
+          "seed": 3553918624
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 50,
+          "intervals": 0,
+          "dates": 9,
+          "future": 0.8,
+          "interval_s": 0.2,
+          "fail_every": 7,
+          "results_every": 2,
+          "seed": 4258223816
+        },
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 23,
+          "intervals": 6,
+          "dates": 21,
+          "future": 1.5,
+          "interval_s": 0.2,
+          "fail_every": 0,
+          "results_every": 5,
+          "seed": 1402863941
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 66,
+          "intervals": 8,
+          "dates": 12,
+          "future": 0.8,
+          "interval_s": 0.2,
+          "fail_every": 7,
+          "results_every": 5,
+          "seed": 3451732281
+        }
+      ],
+      "start_control_problems": []
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "rates": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

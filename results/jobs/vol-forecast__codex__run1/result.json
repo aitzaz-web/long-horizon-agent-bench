@@ -1,0 +1,106 @@
+{
+    "schema_version": 1,
+    "id": "687a5441-3119-4746-a408-608c45574ed2",
+    "started_at": "-0m00.466s",
+    "updated_at": "+20m24.384s",
+    "finished_at": "+20m24.384s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "codex__openai/gpt-6.1-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "ci_high": 4.807047917621485,
+                        "ci_low": 1.9173576088822146,
+                        "gate": 1.0,
+                        "improvement_series_a": 4.255225491838756,
+                        "improvement_series_b": 1.2668529811574691,
+                        "improvement_series_c": 4.900556451810429,
+                        "improvement_series_d": 3.5979275709853167,
+                        "overall": 1.0,
+                        "raw_score": 3.5051406239479928,
+                        "reward": 3.5051406239479928,
+                        "score": 3.5051406239479928,
+                        "seconds_run1": 119.4
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "score": {
+                        "3.5051406239479928": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "raw_score": {
+                        "3.5051406239479928": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "ci_low": {
+                        "1.9173576088822146": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "ci_high": {
+                        "4.807047917621485": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "improvement_series_a": {
+                        "4.255225491838756": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "improvement_series_b": {
+                        "1.2668529811574691": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "improvement_series_c": {
+                        "4.900556451810429": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "improvement_series_d": {
+                        "3.5979275709853167": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "seconds_run1": {
+                        "119.4": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    },
+                    "reward": {
+                        "3.5051406239479928": [
+                            "vol-forecast__gDoHn7k"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 2730859,
+        "n_cache_tokens": 2663363,
+        "n_output_tokens": 38507,
+        "cost_usd": 0.8200518
+    }
+}

@@ -1,0 +1,154 @@
+{
+    "schema_version": 1,
+    "id": "4510a741-6b2b-4868-b12b-6637efeee768",
+    "started_at": "-0m00.521s",
+    "updated_at": "+1h42m24.224s",
+    "finished_at": "+1h42m24.224s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "claude-code__anthropic/claude-sonnet-5.5__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "gate": 1.0,
+                        "overall": 1.0,
+                        "raw_score": 1.2692353135501182,
+                        "reward": 1.2692353135501182,
+                        "score": 1.2692353135501182,
+                        "speedup_dumps_arrays_of_tables": 2.3790134605819104,
+                        "speedup_dumps_large_config": 2.8464194642941107,
+                        "speedup_dumps_many_comments": 2.6370552267912135,
+                        "speedup_dumps_nested_inline": 2.7248818702791913,
+                        "speedup_dumps_pyproject": 2.948925524239569,
+                        "speedup_edit_arrays_of_tables": 1.8408469652612538,
+                        "speedup_edit_large_config": 1.8879560549411667,
+                        "speedup_edit_many_comments": 1.9233713384864308,
+                        "speedup_edit_nested_inline": 1.628496953615614,
+                        "speedup_edit_pyproject": 1.715590970700314,
+                        "speedup_parse_arrays_of_tables": 2.4249866199659698,
+                        "speedup_parse_large_config": 2.7026375795857835,
+                        "speedup_parse_many_comments": 3.5798096151939065,
+                        "speedup_parse_nested_inline": 3.153404512593589,
+                        "speedup_parse_pyproject": 2.716012865343634
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "score": {
+                        "1.2692353135501182": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "reward": {
+                        "1.2692353135501182": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "raw_score": {
+                        "1.2692353135501182": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_parse_pyproject": {
+                        "2.716012865343634": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_parse_large_config": {
+                        "2.7026375795857835": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_parse_nested_inline": {
+                        "3.153404512593589": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_parse_arrays_of_tables": {
+                        "2.4249866199659698": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_parse_many_comments": {
+                        "3.5798096151939065": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_dumps_pyproject": {
+                        "2.948925524239569": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_dumps_large_config": {
+                        "2.8464194642941107": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_dumps_nested_inline": {
+                        "2.7248818702791913": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_dumps_arrays_of_tables": {
+                        "2.3790134605819104": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_dumps_many_comments": {
+                        "2.6370552267912135": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_edit_pyproject": {
+                        "1.715590970700314": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_edit_large_config": {
+                        "1.8879560549411667": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_edit_nested_inline": {
+                        "1.628496953615614": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_edit_arrays_of_tables": {
+                        "1.8408469652612538": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    },
+                    "speedup_edit_many_comments": {
+                        "1.9233713384864308": [
+                            "tomlkit-perf__5uWnZfF"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 79541455,
+        "n_cache_tokens": 79022943,
+        "n_output_tokens": 320066,
+        "cost_usd": 12.398986299999999
+    }
+}

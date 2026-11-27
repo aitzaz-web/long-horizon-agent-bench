@@ -1,0 +1,511 @@
+.F.FFFFFFFFFFFFF.........FFF.FFF                                         [100%]
+=================================== FAILURES ===================================
+__________ test_lint_stays_a_function_after_importing_every_submodule __________
+
+    def test_lint_stays_a_function_after_importing_every_submodule():
+        r"""Spec: `sqlparse.lint` must be a function.
+        Spec: importing it replaces the `sqlparse.lint` attribute with the module.
+        """
+        for mod in pkgutil.walk_packages(sqlparse.__path__, 'sqlparse.'):
+            if mod.name.endswith('__main__'):
+                continue
+            importlib.import_module(mod.name)
+        assert callable(sqlparse.lint)
+        assert not isinstance(sqlparse.lint, type(pkgutil))  # not a module
+>       assert found('SELECT * FROM t') == [(1, 8, 0)]
+E       assert [] == [(1, 8, 0)]
+E         
+E         Right contains one more item: (1, 8, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:37: AssertionError
+__________________________ test_diagnostic_attributes __________________________
+
+    def test_diagnostic_attributes():
+        r"""Spec: `code`: the rule code, a `str` such as `"SP001"`.
+        Spec: `message`: the exact message text given for each rule below.
+        Spec: `line`: the 1-based line number in `sql` where the diagnostic is reported.
+        Spec: `column`: the 1-based column number on that line.
+        Spec: `statement`: the 0-based index of the statement it belongs to
+        Spec: Message: `Avoid SELECT *; list the columns explicitly`
+        """
+>       [d] = [d for d in sqlparse.lint('SELECT * FROM t') if d.code == 'SP001']
+        ^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+/tests/hidden/test_m1_core_select_star.py:56: ValueError
+_______________________________ test_str_format ________________________________
+
+    def test_str_format():
+        r"""Spec: `str(diagnostic)` returns `"{line}:{column}: {code} {message}"`
+        """
+>       [d] = [d for d in sqlparse.lint('SELECT * FROM t') if d.code == 'SP001']
+        ^^^
+E       ValueError: not enough values to unpack (expected 1, got 0)
+
+/tests/hidden/test_m1_core_select_star.py:67: ValueError
+_____________ test_select_star_reported[SELECT * FROM t-expected0] _____________
+
+sql = 'SELECT * FROM t', expected = [(1, 8, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 8, 0)]
+E         
+E         Right contains one more item: (1, 8, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+_____________ test_select_star_reported[select * from t-expected1] _____________
+
+sql = 'select * from t', expected = [(1, 8, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 8, 0)]
+E         
+E         Right contains one more item: (1, 8, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+___________ test_select_star_reported[SELECT a, * FROM t-expected2] ____________
+
+sql = 'SELECT a, * FROM t', expected = [(1, 11, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 11, 0)]
+E         
+E         Right contains one more item: (1, 11, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+____________ test_select_star_reported[SELECT t.* FROM t-expected3] ____________
+
+sql = 'SELECT t.* FROM t', expected = [(1, 10, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 10, 0)]
+E         
+E         Right contains one more item: (1, 10, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+________ test_select_star_reported[SELECT DISTINCT * FROM t-expected4] _________
+
+sql = 'SELECT DISTINCT * FROM t', expected = [(1, 17, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 17, 0)]
+E         
+E         Right contains one more item: (1, 17, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+___________ test_select_star_reported[SELECT ALL * FROM t-expected5] ___________
+
+sql = 'SELECT ALL * FROM t', expected = [(1, 12, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 12, 0)]
+E         
+E         Right contains one more item: (1, 12, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+_______ test_select_star_reported[SELECT SUM(a * b), * FROM t-expected6] _______
+
+sql = 'SELECT SUM(a * b), * FROM t', expected = [(1, 20, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 20, 0)]
+E         
+E         Right contains one more item: (1, 20, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+__ test_select_star_reported[SELECT a FROM (SELECT * FROM t) AS s-expected7] ___
+
+sql = 'SELECT a FROM (SELECT * FROM t) AS s', expected = [(1, 23, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 23, 0)]
+E         
+E         Right contains one more item: (1, 23, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+_ test_select_star_reported[SELECT a FROM t WHERE b IN (SELECT * FROM u)-expected8] _
+
+sql = 'SELECT a FROM t WHERE b IN (SELECT * FROM u)', expected = [(1, 36, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 36, 0)]
+E         
+E         Right contains one more item: (1, 36, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+______ test_select_star_reported[INSERT INTO t SELECT * FROM u-expected9] ______
+
+sql = 'INSERT INTO t SELECT * FROM u', expected = [(1, 22, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 22, 0)]
+E         
+E         Right contains one more item: (1, 22, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+_ test_select_star_reported[SELECT * FROM a UNION ALL SELECT b.* FROM b-expected10] _
+
+sql = 'SELECT * FROM a UNION ALL SELECT b.* FROM b'
+expected = [(1, 8, 0), (1, 36, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+E       assert [] == [(1, 8, 0), (1, 36, 0)]
+E         
+E         Right contains 2 more items, first extra item: (1, 8, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:92: AssertionError
+___________ test_positions_are_multiline_and_relative_to_whole_input ___________
+
+    def test_positions_are_multiline_and_relative_to_whole_input():
+        r"""Spec: `line` and `column` describe where the reported token *starts* in the original `sql` string.
+        Spec: Positions refer to the whole input, not to the individual statement.
+        Spec: a tab or any other single character counts as one column.
+        """
+        sql = 'SELECT a\nFROM t;\n\nSELECT\n\t*\nFROM u'
+>       assert found(sql) == [(5, 2, 1)]
+E       assert [] == [(5, 2, 1)]
+E         
+E         Right contains one more item: (5, 2, 1)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:121: AssertionError
+_________________ test_statement_index_skips_empty_statements __________________
+
+    def test_statement_index_skips_empty_statements():
+        r"""Spec: A statement is *empty* if every token in it is whitespace, a comment, or a `;`.
+        Spec: Empty statements are skipped when counting, so `statement` is the 0-based index among the non-empty statements.
+        """
+>       assert found('SELECT 1;;\n-- note\nSELECT *') == [(3, 8, 1)]
+E       assert [] == [(3, 8, 1)]
+E         
+E         Right contains one more item: (3, 8, 1)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:128: AssertionError
+________________ test_statement_indexes_for_several_statements _________________
+
+    def test_statement_indexes_for_several_statements():
+        r"""Spec: Statements are what `sqlparse.parse(sql)` returns.
+        Spec: `statement` is the 0-based index among the non-empty statements.
+        """
+        sql = 'SELECT * FROM a; SELECT * FROM b; SELECT * FROM c'
+>       assert found(sql) == [(1, 8, 0), (1, 25, 1), (1, 42, 2)]
+E       assert [] == [(1, 8, 0), (...), (1, 42, 2)]
+E         
+E         Right contains 3 more items, first extra item: (1, 8, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:136: AssertionError
+________________ test_carriage_return_is_an_ordinary_character _________________
+
+    def test_carriage_return_is_an_ordinary_character():
+        r"""Spec: Lines are separated by `"\n"` only.
+        Spec: a tab or any other single character counts as one column.
+        """
+>       assert found('SELECT 1;\r\nSELECT *') == [(2, 8, 1)]
+E       assert [] == [(2, 8, 1)]
+E         
+E         Right contains one more item: (2, 8, 1)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:150: AssertionError
+___________________ test_columns_count_characters_not_bytes ____________________
+
+    def test_columns_count_characters_not_bytes():
+        r"""Spec: Columns count characters (Python `str` positions)
+        """
+>       assert found("SELECT 'é', * FROM t") == [(1, 13, 0)]
+E       assert [] == [(1, 13, 0)]
+E         
+E         Right contains one more item: (1, 13, 0)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_core_select_star.py:157: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+---------- generated xml file: /logs/verifier/m1_core_select_star.xml ----------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_lint_is_a_function_returning_a_list
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_returns_new_list_each_call
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT COUNT(*) FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a * b FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT 2*3]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a, b * c FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a, b FROM t ORDER BY a * 2]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT '*' FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a /* * */ FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a FROM t -- select *\n]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[DELETE FROM t RETURNING *]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_only_comments_gives_no_diagnostics
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_lint_stays_a_function_after_importing_every_submodule
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_diagnostic_attributes
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_str_format - V...
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT * FROM t-expected0]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[select * from t-expected1]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a, * FROM t-expected2]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT t.* FROM t-expected3]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT DISTINCT * FROM t-expected4]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT ALL * FROM t-expected5]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT SUM(a * b), * FROM t-expected6]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a FROM (SELECT * FROM t) AS s-expected7]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a FROM t WHERE b IN (SELECT * FROM u)-expected8]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[INSERT INTO t SELECT * FROM u-expected9]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT * FROM a UNION ALL SELECT b.* FROM b-expected10]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_positions_are_multiline_and_relative_to_whole_input
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_statement_index_skips_empty_statements
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_statement_indexes_for_several_statements
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_carriage_return_is_an_ordinary_character
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_columns_count_characters_not_bytes
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+20 failed, 12 passed in 0.06s

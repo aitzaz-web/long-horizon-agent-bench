@@ -1,0 +1,68 @@
+{
+  "groups": {
+    "m0_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 540,
+      "failed": [],
+      "seconds": 1.0
+    },
+    "m1_core_select_star": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 31,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m2_where_null": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 30,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m3_join_case": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 38,
+      "failed": [
+        "hidden.test_m3_join_case::test_inconsistent_case_reported[SELECT a from t-expected0]",
+        "hidden.test_m3_join_case::test_inconsistent_case_reported[select a FROM t-expected1]",
+        "hidden.test_m3_join_case::test_inconsistent_case_reported[Select a FROM t where b = 1-expected2]",
+        "hidden.test_m3_join_case::test_inconsistent_case_reported[SELECT a FROM t ORDER by a-expected3]",
+        "hidden.test_m3_join_case::test_inconsistent_case_reported[SELECT a FROM (select b FROM t) s-expected4]",
+        "hidden.test_m3_join_case::test_inconsistent_case_reported[SELECT a FROM t WHERE b IS null-expected5]",
+        "hidden.test_m3_join_case::test_inconsistent_case_reported[select a from t;\\nSELECT b from u-expected6]",
+        "hidden.test_m3_join_case::test_statement_index_for_case_rule",
+        "hidden.test_m3_join_case::test_diagnostics_sorted_by_line_column_code",
+        "hidden.test_m3_join_case::test_same_position_sorted_by_code"
+      ],
+      "seconds": 0.1
+    },
+    "m4_select_noqa": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 27,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m5_cli": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 14,
+      "failed": [],
+      "seconds": 0.6
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 4,
+  "milestones_total": 5
+}

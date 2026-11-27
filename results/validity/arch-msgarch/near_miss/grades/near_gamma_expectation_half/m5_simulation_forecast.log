@@ -1,0 +1,166 @@
+.....F.F.....FF...........F                                              [100%]
+=================================== FAILURES ===================================
+______________________ test_skewstudent_gamma_expectation ______________________
+
+    def test_skewstudent_gamma_expectation():
+        """Spec: must be computed accurately for SkewStudent"""
+        dp = [6.0, -0.5]
+        eps, res, info = model_and_info(55, 800, REG_GJR, P, 1, 1, 1, "skewt", dp, end_shock=-2.0)
+        kap = O.kappa("skewt", dp)
+        assert abs(kap - 0.5) > 0.1  # the skew matters here
+        fc = res.forecast(horizon=6)
+        expected = O.path_forecast(eps, info, 1, 1, 1, 6, kap)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-08, atol=0
+E       
+E       Mismatched elements: 5 / 6 (83.3%)
+E       Mismatch at indices:
+E        [1]: 3.4072877693800323 (ACTUAL), 3.5775643838261924 (DESIRED)
+E        [2]: 3.325404866230148 (ACTUAL), 3.6248403670378355 (DESIRED)
+E        [3]: 3.2400125190568363 (ACTUAL), 3.637020200687373 (DESIRED)
+E        [4]: 3.1555167999062386 (ACTUAL), 3.626020821016302 (DESIRED)
+E        [5]: 3.074450894468228 (ACTUAL), 3.6002372946445407 (DESIRED)
+E       Max absolute difference among violations: 0.5257864
+E       Max relative difference among violations: 0.14604215
+E        ACTUAL: array([3.478289, 3.407288, 3.325405, 3.240013, 3.155517, 3.074451])
+E        DESIRED: array([3.478289, 3.577564, 3.62484 , 3.63702 , 3.626021, 3.600237])
+
+/tests/hidden/test_m5_simulation_forecast.py:109: AssertionError
+_________________ test_analytic_gjr_skewt_matches_monte_carlo __________________
+
+    def test_analytic_gjr_skewt_matches_monte_carlo():
+        """Spec: for gamma terms, use E[z^2 * 1{z<0}] for the fitted distribution"""
+        dp = [6.0, -0.5]
+        eps, res, info = model_and_info(57, 800, REG_GJR, P, 1, 1, 1, "skewt", dp, end_shock=-2.0)
+        horizon = 6
+        fc = res.forecast(horizon=horizon)
+        mean, se = O.mc_forecast(
+            eps, info, 1, 1, 1, horizon, O.draw_skewt(*dp), 400_000, 570
+        )
+        z = O.z_bound(ALPHA, horizon)
+>       assert np.all(np.abs(fc.variance.iloc[-1].to_numpy() - mean) <= z * se)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0xffffa7101730>(array([0.02928711, 0.07141749, 0.11188778, 0.1783691 , 0.18391799,\n       0.2050135 ]) <= (4.305423384962419 * array([0.01132104, 0.01366642, 0.0162014 , 0.02418644, 0.02036657,\n       0.01929509])))
+E        +    where <function all at 0xffffa7101730> = np.all
+E        +    and   array([0.02928711, 0.07141749, 0.11188778, 0.1783691 , 0.18391799,\n       0.2050135 ]) = <ufunc 'absolute'>((array([2.08693095, 2.08372922, 2.07403615, 2.06370337, 2.05499164,\n       2.04850216]) - array([2.11621806, 2.15514671, 2.18592393, 2.24207247, 2.23890962,\n       2.25351567])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([2.08693095, 2.08372922, 2.07403615, 2.06370337, 2.05499164,\n       2.04850216]) = to_numpy()
+E        +        where to_numpy = h.1    2.086931\nh.2    2.083729\nh.3    2.074036\nh.4    2.063703\nh.5    2.054992\nh.6    2.048502\nName: 799, dtype: float64.to_numpy
+
+/tests/hidden/test_m5_simulation_forecast.py:133: AssertionError
+__________________ test_k1_forecasts_equal_garch[skewt-1-1-1] __________________
+
+p = 1, o = 1, q = 1, dist = 'skewt'
+
+    @pytest.mark.parametrize("p,o,q", [(1, 0, 1), (1, 1, 1), (2, 1, 1)])
+    @pytest.mark.parametrize("dist", ["normal", "skewt"])
+    def test_k1_forecasts_equal_garch(p, o, q, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        params = {(1, 0, 1): [0.05, 0.08, 0.90], (1, 1, 1): [0.05, 0.03, 0.08, 0.88],
+                  (2, 1, 1): [0.05, 0.03, 0.02, 0.08, 0.86]}[(p, o, q)]
+        dp = [] if dist == "normal" else [6.0, -0.4]
+        eps, _ = O.simulate(59, 600, [params], [[1.0]], p, o, q)
+        d = Normal if dist == "normal" else SkewStudent
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=d()).fix(params + dp)
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=d()).fix(params + dp)
+        fg = g.forecast(horizon=10, start=500)
+        fm = m.forecast(horizon=10, start=500)
+>       np.testing.assert_allclose(fm.variance.to_numpy(), fg.variance.to_numpy(), rtol=1e-10)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=0
+E       
+E       Mismatched elements: 900 / 1000 (90%)
+E       First 5 mismatches are at indices:
+E        [0, 1]: 0.9333021550651569 (ACTUAL), 0.9431829815388499 (DESIRED)
+E        [0, 2]: 0.9366370473118991 (ACTUAL), 0.9560469666228293 (DESIRED)
+E        [0, 3]: 0.9398051949463042 (ACTUAL), 0.9684044570484989 (DESIRED)
+E        [0, 4]: 0.942814935198989 (ACTUAL), 0.9802753950683739 (DESIRED)
+E        [0, 5]: 0.9456741884390395 (ACTUAL), 0.9916789377471519 (DESIRED)
+E       Max absolute difference among violations: 0.14123796
+E       Max relative difference among violations: 0.08284262
+E        ACTUAL: array([[0.929792, 0.933302, 0.936637, 0.939805, 0.942815, 0.945674,
+E               0.94839 , 0.950971, 0.953422, 0.955751],
+E              [1.242904, 1.230759, 1.219221, 1.20826 , 1.197847, 1.187955,...
+E        DESIRED: array([[0.929792, 0.943183, 0.956047, 0.968404, 0.980275, 0.991679,
+E               1.002633, 1.013157, 1.023266, 1.032977],
+E              [1.242904, 1.243968, 1.244989, 1.24597 , 1.246912, 1.247817,...
+
+/tests/hidden/test_m5_simulation_forecast.py:170: AssertionError
+__________________ test_k1_forecasts_equal_garch[skewt-2-1-1] __________________
+
+p = 2, o = 1, q = 1, dist = 'skewt'
+
+    @pytest.mark.parametrize("p,o,q", [(1, 0, 1), (1, 1, 1), (2, 1, 1)])
+    @pytest.mark.parametrize("dist", ["normal", "skewt"])
+    def test_k1_forecasts_equal_garch(p, o, q, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        params = {(1, 0, 1): [0.05, 0.08, 0.90], (1, 1, 1): [0.05, 0.03, 0.08, 0.88],
+                  (2, 1, 1): [0.05, 0.03, 0.02, 0.08, 0.86]}[(p, o, q)]
+        dp = [] if dist == "normal" else [6.0, -0.4]
+        eps, _ = O.simulate(59, 600, [params], [[1.0]], p, o, q)
+        d = Normal if dist == "normal" else SkewStudent
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=d()).fix(params + dp)
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=d()).fix(params + dp)
+        fg = g.forecast(horizon=10, start=500)
+        fm = m.forecast(horizon=10, start=500)
+>       np.testing.assert_allclose(fm.variance.to_numpy(), fg.variance.to_numpy(), rtol=1e-10)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-10, atol=0
+E       
+E       Mismatched elements: 900 / 1000 (90%)
+E       First 5 mismatches are at indices:
+E        [0, 1]: 0.9014255229813148 (ACTUAL), 0.9111540486463932 (DESIRED)
+E        [0, 2]: 0.9066349392535744 (ACTUAL), 0.9253652332372498 (DESIRED)
+E        [0, 3]: 0.9111990039654505 (ACTUAL), 0.9386465341818101 (DESIRED)
+E        [0, 4]: 0.9155477724729404 (ACTUAL), 0.9514235071320236 (DESIRED)
+E        [0, 5]: 0.9196834084791436 (ACTUAL), 0.9637074979191426 (DESIRED)
+E       Max absolute difference among violations: 0.15181854
+E       Max relative difference among violations: 0.08220076
+E        ACTUAL: array([[0.91546 , 0.901426, 0.906635, 0.911199, 0.915548, 0.919683,
+E               0.923617, 0.927357, 0.930914, 0.934298],
+E              [1.206256, 1.238893, 1.226295, 1.215233, 1.204692, 1.194668,...
+E        DESIRED: array([[0.91546 , 0.911154, 0.925365, 0.938647, 0.951424, 0.963707,
+E               0.975518, 0.986872, 0.997789, 1.008285],
+E              [1.206256, 1.251712, 1.251519, 1.252246, 1.252927, 1.253582,...
+
+/tests/hidden/test_m5_simulation_forecast.py:170: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_garch11
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_gjr
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_higher_lags
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_three_asymmetric_lags
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_k3
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_monte_carlo
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_forecasts_from_every_origin
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_gjr_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_bootstrap_raises_value_error
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_regime_probabilities
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_probabilities_sum_to_one
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_has_regime_column
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_regime_frequencies
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_volatility_is_regime_volatility
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_gjr_volatility_recursion
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_reproducible_with_seeded_distribution
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_constant_mean_and_students_t
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_skewstudent_gamma_expectation
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_gjr_skewt_matches_monte_carlo
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-1-1]
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-2-1-1]
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+5 failed, 22 passed in 5.48s

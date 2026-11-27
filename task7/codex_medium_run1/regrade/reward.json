@@ -1,0 +1,20 @@
+{
+  "gate": 1.0,
+  "overall": 1.0,
+  "score": 5.040147111971308,
+  "raw_score": 5.040147111971308,
+  "improvement_hyp1f1": 3.943913277809765,
+  "max_rel_err_hyp1f1": 2.492419561373884e-15,
+  "improvement_besselk": 3.231118117779994,
+  "max_rel_err_besselk": 9.241493416943338e-16,
+  "improvement_struveh": 7.4755291507481845,
+  "max_rel_err_struveh": 5.539117992766296e-15,
+  "improvement_besselj": 5.510027901547289,
+  "max_rel_err_besselj": 6.424955885517157e-16,
+  "reward": 5.040147111971308,
+  "in_run_score": 5.040147111971308,
+  "in_run_gate": 1.0,
+  "regression_carried_from_in_run": true,
+  "regression_in_run": true,
+  "regrade_seconds": 28
+}

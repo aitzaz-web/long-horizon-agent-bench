@@ -1,0 +1,88 @@
+{
+    "schema_version": 1,
+    "id": "1b2de11e-4047-4465-8458-347165441fbb",
+    "started_at": "-0m00.246s",
+    "updated_at": "+1h21m09.402s",
+    "finished_at": "+1h21m09.402s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__google/gemini-4-carbon__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "gate": 0.0,
+                        "kill_rate_auto": 0.0,
+                        "kill_rate_semantic": 0.0,
+                        "killed": 0.0,
+                        "n_mutants": 280.0,
+                        "overall": 0.0,
+                        "raw_score": 0.0,
+                        "reward": 0.0,
+                        "score": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "0.0": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    },
+                    "overall": {
+                        "0.0": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    },
+                    "score": {
+                        "0.0": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    },
+                    "raw_score": {
+                        "0.0": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    },
+                    "killed": {
+                        "0": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    },
+                    "n_mutants": {
+                        "280": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    },
+                    "kill_rate_auto": {
+                        "0.0": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    },
+                    "kill_rate_semantic": {
+                        "0.0": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    },
+                    "reward": {
+                        "0.0": [
+                            "sqlparse-tests__ft44ed3"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 3568349,
+        "n_cache_tokens": 3222831,
+        "n_output_tokens": 38631,
+        "cost_usd": 1.3996290999999998
+    }
+}

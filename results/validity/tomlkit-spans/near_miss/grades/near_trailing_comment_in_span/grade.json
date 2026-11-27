@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "m1_top_level": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 21,
+      "failed": [
+        "hidden.test_m1_top_level::test_date_followed_by_comment",
+        "hidden.test_m1_top_level::test_whitespace_and_comments_not_in_spans",
+        "hidden.test_m1_top_level::test_tab_indentation_and_tight_equals"
+      ],
+      "seconds": 0.1
+    },
+    "m2_tables_dotted_aot": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 20,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m3_arrays_inline": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m4_strings_crlf_unicode": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 17,
+      "failed": [
+        "hidden.test_m4_strings_crlf_unicode::test_multiline_string_as_last_value_of_table"
+      ],
+      "seconds": 0.1
+    },
+    "m5_out_of_order": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 8,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m6_copy_edit": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 10,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m7_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 1438,
+      "failed": [],
+      "seconds": 1.0
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 4,
+  "milestones_total": 6
+}

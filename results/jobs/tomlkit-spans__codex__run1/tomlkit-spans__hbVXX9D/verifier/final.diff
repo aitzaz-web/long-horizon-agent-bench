@@ -1,0 +1,234 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache /pristine/tomlkit/api.py /app/tomlkit/api.py
+--- /pristine/tomlkit/api.py
++++ /app/tomlkit/api.py
+@@ -105,7 +105,9 @@
+     """
+     Parses a string or bytes into a TOMLDocument.
+     """
+-    return Parser(string).parse()
++    parser = Parser(string)
++    parser._track_spans = True
++    return parser.parse()
+ 
+ 
+ def document() -> TOMLDocument:
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache /pristine/tomlkit/container.py /app/tomlkit/container.py
+--- /pristine/tomlkit/container.py
++++ /app/tomlkit/container.py
+@@ -1098,6 +1098,10 @@
+ 
+ 
+ class OutOfOrderTableProxy(_CustomDict):  # type: ignore[type-arg]
++    @property
++    def source_span(self):
++        return None
++
+     @staticmethod
+     def validate(
+         container: Container,
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache /pristine/tomlkit/items.py /app/tomlkit/items.py
+--- /pristine/tomlkit/items.py
++++ /app/tomlkit/items.py
+@@ -430,6 +430,10 @@
+ 
+ 
+ class Key(abc.ABC):
++    @property
++    def source_span(self) -> tuple[int, int, int, int] | None:
++        return getattr(self, "_source_span", None)
++
+     """Base class for a key"""
+ 
+     sep: str
+@@ -549,6 +553,10 @@
+ 
+ 
+ class Item:
++    @property
++    def source_span(self) -> tuple[int, int, int, int] | None:
++        return getattr(self, "_source_span", None)
++
+     """
+     An item within a TOML document.
+     """
+@@ -618,7 +626,7 @@
+         return self.__reduce_ex__(2)
+ 
+     def __reduce_ex__(self, protocol: int) -> tuple[type, tuple[object, ...]]:  # type: ignore[override]
+-        return self.__class__, self._getstate(protocol)
++        return self.__class__, self._getstate(protocol), {"_source_span": self.source_span}
+ 
+ 
+ class Whitespace(Item):
+@@ -2003,7 +2011,7 @@
+         return 9
+ 
+     def __copy__(self) -> Table:
+-        return type(self)(
++        result = type(self)(
+             self._value.copy(),
+             self._trivia.copy(),
+             self._is_aot_element,
+@@ -2011,6 +2019,8 @@
+             self.name,
+             self.display_name,
+         )
++        result._source_span = self.source_span
++        return result
+ 
+     def append(self, key: Key | str | None, _item: Any) -> Table:
+         """
+@@ -2315,7 +2325,9 @@
+         super().__setitem__(key, value)
+ 
+     def __copy__(self) -> InlineTable:
+-        return type(self)(self._value.copy(), self._trivia.copy(), self._new)
++        result = type(self)(self._value.copy(), self._trivia.copy(), self._new)
++        result._source_span = self.source_span
++        return result
+ 
+     def _getstate(self, protocol: int = 3) -> tuple[container.Container, Trivia]:
+         return (self._value, self._trivia)
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache /pristine/tomlkit/parser.py /app/tomlkit/parser.py
+--- /pristine/tomlkit/parser.py
++++ /app/tomlkit/parser.py
+@@ -208,6 +208,22 @@
+             except Exception as e:
+                 raise self.parse_error(ParseError, str(e)) from e
+ 
++        if getattr(self, "_track_spans", False):
++            def finish(value):
++                if isinstance(value, AoT):
++                    for entry in value:
++                        finish(entry)
++                    if len(value):
++                        value._source_span = (
++                            *value[0].source_span[:2],
++                            *value[-1].source_span[2:],
++                        )
++                elif isinstance(value, Table):
++                    for _, child in value.value.body:
++                        finish(child)
++            for _, value in body.body:
++                finish(value)
++
+         body.parsing(False)
+ 
+         return body
+@@ -423,7 +439,21 @@
+ 
+         return key
+ 
+-    def _parse_simple_key(self) -> Key:
++    def _parse_simple_key(self):
++        start = self._src.idx
++        result = self._parse_simple_key_unspanned()
++        if getattr(self, "_track_spans", False):
++            end = self._src.idx
++            if isinstance(result, Key):
++                while start < end and self._src[start] in " \t":
++                    start += 1
++                while end > start and self._src[end - 1] in " \t":
++                    end -= 1
++            result._source_span = self._span(start, end)
++            result._source_end = end
++        return result
++
++    def _parse_simple_key_unspanned(self) -> Key:
+         """
+         Parses a single (non-dotted) key fragment.
+         """
+@@ -477,7 +507,21 @@
+ 
+         return SingleKey(key_s, KeyType.Bare, "", original)
+ 
+-    def _parse_value(self) -> Item:
++    def _parse_value(self):
++        start = self._src.idx
++        result = self._parse_value_unspanned()
++        if getattr(self, "_track_spans", False):
++            end = self._src.idx
++            if isinstance(result, Key):
++                while start < end and self._src[start] in " \t":
++                    start += 1
++                while end > start and self._src[end - 1] in " \t":
++                    end -= 1
++            result._source_span = self._span(start, end)
++            result._source_end = end
++        return result
++
++    def _parse_value_unspanned(self) -> Item:
+         """
+         Attempts to parse a value at the current position.
+         """
+@@ -1007,6 +1051,12 @@
+                     raise self.parse_error(UnexpectedEofError)
+                 value += src[run_start : src._idx]
+ 
++    def _span(self, start, end):
++        def position(offset):
++            prefix = self._src[:offset]
++            return (prefix.count("\n") + 1, len(prefix.rsplit("\n", 1)[-1].replace("\r", "")))
++        return (*position(start), *position(end))
++
+     def _parse_table(
+         self, parent_name: Key | None = None, parent: Table | None = None
+     ) -> tuple[Key, Table | AoT]:
+@@ -1018,6 +1068,7 @@
+                 InternalParserError, "_parse_table() called on non-bracket character."
+             )
+ 
++        section_start = self._src.idx
+         indent = self.extract()
+         self.inc()  # Skip opening bracket
+ 
+@@ -1069,6 +1120,7 @@
+ 
+             self.inc()  # Skip second closing bracket
+ 
++        section_end = self._src.idx
+         cws, comment, trail = self._parse_comment_trail()
+ 
+         result: Table | AoT = Null()  # type: ignore[assignment]
+@@ -1129,6 +1181,9 @@
+             parsed = self._parse_item()
+             if parsed:
+                 _key, _val = parsed
++                if _key is not None and _val.source_span is not None:
++                    section_end = self._src.idx
++                    section_end = getattr(_val, "_source_end", section_end)
+                 if not self._merge_ws(_val, values):
+                     table.raw_append(_key, _val)
+             else:
+@@ -1157,6 +1212,8 @@
+                         InternalParserError,
+                         "_parse_item() returned None on a non-bracket character.",
+                     )
++        if getattr(self, "_track_spans", False):
++            table._source_span = self._span(section_start, section_end)
+         table.value._validate_out_of_order_table()
+         if isinstance(result, Null):
+             result = table
+@@ -1211,7 +1268,10 @@
+ 
+         self._aot_stack.pop()
+ 
+-        return AoT(payload, parsed=True)
++        result = AoT(payload, parsed=True)
++        if getattr(self, "_track_spans", False):
++            result._source_span = (*first.source_span[:2], *payload[-1].source_span[2:])
++        return result
+ 
+     def _peek(self, n: int) -> str:
+         """
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache /pristine/tomlkit/toml_file.py /app/tomlkit/toml_file.py
+--- /pristine/tomlkit/toml_file.py
++++ /app/tomlkit/toml_file.py
+@@ -37,7 +37,6 @@
+                 num_win_eol = content.count("\r\n")
+                 if num_win_eol == num_newline:
+                     self._linesep = "\r\n"
+-                    content = content.replace("\r\n", "\n")
+                 elif num_win_eol == 0:
+                     self._linesep = "\n"
+                 else:

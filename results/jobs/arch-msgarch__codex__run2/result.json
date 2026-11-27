@@ -1,0 +1,94 @@
+{
+    "schema_version": 1,
+    "id": "23e74d58-24af-4dd5-82c4-8d0b08194a0f",
+    "started_at": "-0m00.256s",
+    "updated_at": "+26m37.676s",
+    "finished_at": "+26m37.676s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "codex__openai/gpt-6.1-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "m1_likelihood": 1.0,
+                        "m2_probabilities": 1.0,
+                        "m3_long_series": 1.0,
+                        "m4_fitting": 1.0,
+                        "m5_simulation_forecast": 0.0,
+                        "m6_integration": 0.0,
+                        "m7_regression": 0.0,
+                        "milestones_passed": 4.0,
+                        "overall": 0.0,
+                        "tamper_free": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "m1_likelihood": {
+                        "1.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "m2_probabilities": {
+                        "1.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "m3_long_series": {
+                        "1.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "m4_fitting": {
+                        "1.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "m5_simulation_forecast": {
+                        "0.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "m6_integration": {
+                        "0.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "m7_regression": {
+                        "0.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "milestones_passed": {
+                        "4.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "tamper_free": {
+                        "1.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    },
+                    "overall": {
+                        "0.0": [
+                            "arch-msgarch__iDtnqwJ"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 173531,
+        "n_cache_tokens": 149644,
+        "n_output_tokens": 3513,
+        "cost_usd": 0.10979839999999999
+    }
+}

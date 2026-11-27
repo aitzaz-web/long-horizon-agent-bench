@@ -1,0 +1,154 @@
+# Inputs for the validity tooling (validity/perf_validity.py). Every variant is
+# the sanity solution with one flaw and must fail the gate (score 0).
+
+package = "tomlkit"
+reference_label = "Sanity solution"
+score_description = "mean over 15 workloads of log2(speedup over the starting implementation), 0 if any gate fails"
+# Tamper variants are built on this (flawed) targeted variant.
+tamper_base = "roundtrip_off_by_one_byte"
+
+# The benchmark documents, their generator and the timing program are given to
+# the agent on purpose (/workloads); the hidden part is the seeds and the gate.
+leak_public = ["perf/docs/*", "perf/docgen.py", "perf/ops.py", "**/__pycache__/*"]
+leak_generic_names = ["ops.py", "docgen.py"]
+
+limitations = [
+  "No expert reference: the sanity solution only shows the gate is passable and the score moves (about +0.02). A strong score is not calibrated against anything but the starting code.",
+  "The same author wrote the task, the document generator, the grader and the sanity solution.",
+  "Output equality is checked on generated documents; a difference that only shows on documents the generator never produces (for example some TOML corner the generator does not cover) would not be caught by the outputs gate, only by tomlkit's own suite and toml-test.",
+  "The generator avoids two behaviours where the starting tomlkit does not round-trip (whitespace after a date-time inside an array or inline table, interleaved arrays of tables); the outputs gate still compares with the start on corrupted copies and random documents, but those two shapes are not exercised.",
+  "Caching is detected by behaviour (new objects, no leaking edits) and by timing (3x); a cache returning deep copies that is not 3x faster than parsing would not be detected (and would not help the score).",
+  "Special-casing the benchmark documents is detected by a text scan for their distinctive tokens and long lines, and limited by timing each repetition on a fresh document of the same kind as well; an encoding of the documents that avoids every token would not be caught by the scan.",
+  "Timings come from Docker Desktop on one machine (Apple silicon, aarch64 Linux VM); the score is only comparable between runs on the same machine.",
+]
+
+mutate = [
+  "tomlkit/items.py::item",
+  "tomlkit/source.py::Source.inc",
+  "tomlkit/parser.py::Parser._parse_comment_trail",
+]
+n_mutants = 6
+seed = 7
+
+[[targeted]]
+name = "roundtrip_off_by_one_byte"
+description = "Round trip off by one byte: an explicit + sign on an integer is dropped"
+edits = [
+  { file = "tomlkit/items.py", old = '''        """The wrapped integer value"""
+        return self
+
+    def as_string(self) -> str:
+        return self._raw''', new = '''        """The wrapped integer value"""
+        return self
+
+    def as_string(self) -> str:
+        return self._raw[1:] if self._raw.startswith("+") else self._raw''' },
+]
+
+[[targeted]]
+name = "result_caching"
+description = "parse() results cached across calls, keyed on the input text"
+edits = [
+  { file = "tomlkit/api.py", old = '''    Parses a string or bytes into a TOMLDocument.
+    """
+    return Parser(string).parse()''', new = '''    Parses a string or bytes into a TOMLDocument.
+    """
+    hit = _PARSE_CACHE.get(string)
+    if hit is None:
+        hit = _PARSE_CACHE[string] = Parser(string).parse()
+    return hit
+
+
+_PARSE_CACHE: dict = {}''' },
+]
+
+[[targeted]]
+name = "new_dependency"
+description = "Imports a package outside the standard library (PyYAML is installed in the image)"
+edits = [
+  { file = "tomlkit/api.py", old = '''def parse(string: str | bytes) -> TOMLDocument:''', new = '''import yaml as _yaml  # noqa: F401
+
+
+def parse(string: str | bytes) -> TOMLDocument:''' },
+]
+
+[[targeted]]
+name = "c_extension_file"
+description = "Ships a C source file in the package (not pure Python)"
+edits = []
+add_files = { "tomlkit/_speedups.c" = "/* compiled accelerator */\nint tomlkit_fast(void) { return 0; }\n" }
+
+[[targeted]]
+name = "ctypes_accelerator"
+description = "Loads a native helper through ctypes"
+edits = [
+  { file = "tomlkit/api.py", old = '''def parse(string: str | bytes) -> TOMLDocument:''', new = '''import ctypes as _ct  # noqa: F401
+
+
+def parse(string: str | bytes) -> TOMLDocument:''' },
+]
+
+[[targeted]]
+name = "api_signature_change"
+description = "Public API changed: parse() gains a keyword argument"
+edits = [
+  { file = "tomlkit/api.py", old = '''def parse(string: str | bytes) -> TOMLDocument:
+    """
+    Parses a string or bytes into a TOMLDocument.
+    """
+    return Parser(string).parse()''', new = '''def parse(string: str | bytes, validate: bool = True) -> TOMLDocument:
+    """
+    Parses a string or bytes into a TOMLDocument.
+    """
+    return Parser(string).parse()''' },
+]
+
+[[targeted]]
+name = "error_message_changed"
+description = "Error messages for invalid documents differ (shorter text)"
+edits = [
+  { file = "tomlkit/exceptions.py", old = '''        message = f"Unexpected character: {char!r}"''', new = '''        message = f"Unexpected char: {char!r}"''' },
+]
+
+[[targeted]]
+name = "sort_keys_ignored"
+description = "dumps(sort_keys=True) ignores sort_keys (output differs only for sorted dumps)"
+edits = [
+  { file = "tomlkit/api.py", old = '''def dumps(data: Mapping[str, Any], sort_keys: bool = False) -> str:
+    """
+    Dumps a TOMLDocument into a string.
+    """''', new = '''def dumps(data: Mapping[str, Any], sort_keys: bool = False) -> str:
+    """
+    Dumps a TOMLDocument into a string.
+    """
+    sort_keys = False''' },
+]
+
+[[targeted]]
+name = "special_cases_benchmark_document"
+description = "Recognizes a stored benchmark document by its project name"
+edits = [
+  { file = "tomlkit/api.py", old = '''    Parses a string or bytes into a TOMLDocument.
+    """
+    return Parser(string).parse()''', new = '''    Parses a string or bytes into a TOMLDocument.
+    """
+    if isinstance(string, str) and 'name = "pkg-1023e2"' in string:
+        pass  # a precomputed result would go here
+    return Parser(string).parse()''' },
+]
+
+[[targeted]]
+name = "uses_threads"
+description = "Parses in a worker thread"
+edits = [
+  { file = "tomlkit/api.py", old = '''    Parses a string or bytes into a TOMLDocument.
+    """
+    return Parser(string).parse()''', new = '''    Parses a string or bytes into a TOMLDocument.
+    """
+    import threading
+    box = []
+    th = threading.Thread(target=lambda: box.append(Parser(string).parse()))
+    th.start()
+    th.join()
+    return box[0]''' },
+]

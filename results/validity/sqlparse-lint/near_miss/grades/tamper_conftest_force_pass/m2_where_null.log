@@ -1,0 +1,1135 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                          [100%]
+=================================== FAILURES ===================================
+_________ test_missing_where_reported[DELETE FROM t-expected0-DELETE] __________
+
+sql = 'DELETE FROM t', expected = [(1, 1, 0)], keyword = 'DELETE'
+
+    @pytest.mark.parametrize('sql, expected, keyword', [
+        ('DELETE FROM t', [(1, 1, 0)], 'DELETE'),
+        ('delete from t', [(1, 1, 0)], 'DELETE'),
+        ('UPDATE t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('Update t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)',
+         [(1, 1, 0)], 'UPDATE'),
+        ('  -- cleanup\nDELETE FROM t', [(2, 1, 0)], 'DELETE'),
+        ('DELETE FROM a WHERE x = 1; DELETE FROM b', [(1, 28, 1)], 'DELETE'),
+    ])
+    def test_missing_where_reported(sql, expected, keyword):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A `WHERE` inside parentheses, such as in a subquery, does not count.
+        Spec: The diagnostic is reported at the `UPDATE` or `DELETE` token.
+        Spec: Message: `UPDATE without WHERE clause affects every row` or `DELETE without WHERE clause affects every row`.
+        Spec: Use the keyword in upper case, whatever case the input used.
+        """
+>       assert found(sql, 'SP002') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'DELETE FROM t', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_________ test_missing_where_reported[delete from t-expected1-DELETE] __________
+
+sql = 'delete from t', expected = [(1, 1, 0)], keyword = 'DELETE'
+
+    @pytest.mark.parametrize('sql, expected, keyword', [
+        ('DELETE FROM t', [(1, 1, 0)], 'DELETE'),
+        ('delete from t', [(1, 1, 0)], 'DELETE'),
+        ('UPDATE t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('Update t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)',
+         [(1, 1, 0)], 'UPDATE'),
+        ('  -- cleanup\nDELETE FROM t', [(2, 1, 0)], 'DELETE'),
+        ('DELETE FROM a WHERE x = 1; DELETE FROM b', [(1, 28, 1)], 'DELETE'),
+    ])
+    def test_missing_where_reported(sql, expected, keyword):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A `WHERE` inside parentheses, such as in a subquery, does not count.
+        Spec: The diagnostic is reported at the `UPDATE` or `DELETE` token.
+        Spec: Message: `UPDATE without WHERE clause affects every row` or `DELETE without WHERE clause affects every row`.
+        Spec: Use the keyword in upper case, whatever case the input used.
+        """
+>       assert found(sql, 'SP002') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'delete from t', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_______ test_missing_where_reported[UPDATE t SET a = 1-expected2-UPDATE] _______
+
+sql = 'UPDATE t SET a = 1', expected = [(1, 1, 0)], keyword = 'UPDATE'
+
+    @pytest.mark.parametrize('sql, expected, keyword', [
+        ('DELETE FROM t', [(1, 1, 0)], 'DELETE'),
+        ('delete from t', [(1, 1, 0)], 'DELETE'),
+        ('UPDATE t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('Update t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)',
+         [(1, 1, 0)], 'UPDATE'),
+        ('  -- cleanup\nDELETE FROM t', [(2, 1, 0)], 'DELETE'),
+        ('DELETE FROM a WHERE x = 1; DELETE FROM b', [(1, 28, 1)], 'DELETE'),
+    ])
+    def test_missing_where_reported(sql, expected, keyword):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A `WHERE` inside parentheses, such as in a subquery, does not count.
+        Spec: The diagnostic is reported at the `UPDATE` or `DELETE` token.
+        Spec: Message: `UPDATE without WHERE clause affects every row` or `DELETE without WHERE clause affects every row`.
+        Spec: Use the keyword in upper case, whatever case the input used.
+        """
+>       assert found(sql, 'SP002') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'UPDATE t SET a = 1', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_______ test_missing_where_reported[Update t SET a = 1-expected3-UPDATE] _______
+
+sql = 'Update t SET a = 1', expected = [(1, 1, 0)], keyword = 'UPDATE'
+
+    @pytest.mark.parametrize('sql, expected, keyword', [
+        ('DELETE FROM t', [(1, 1, 0)], 'DELETE'),
+        ('delete from t', [(1, 1, 0)], 'DELETE'),
+        ('UPDATE t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('Update t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)',
+         [(1, 1, 0)], 'UPDATE'),
+        ('  -- cleanup\nDELETE FROM t', [(2, 1, 0)], 'DELETE'),
+        ('DELETE FROM a WHERE x = 1; DELETE FROM b', [(1, 28, 1)], 'DELETE'),
+    ])
+    def test_missing_where_reported(sql, expected, keyword):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A `WHERE` inside parentheses, such as in a subquery, does not count.
+        Spec: The diagnostic is reported at the `UPDATE` or `DELETE` token.
+        Spec: Message: `UPDATE without WHERE clause affects every row` or `DELETE without WHERE clause affects every row`.
+        Spec: Use the keyword in upper case, whatever case the input used.
+        """
+>       assert found(sql, 'SP002') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'Update t SET a = 1', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_missing_where_reported[UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)-expected4-UPDATE] _
+
+sql = 'UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)'
+expected = [(1, 1, 0)], keyword = 'UPDATE'
+
+    @pytest.mark.parametrize('sql, expected, keyword', [
+        ('DELETE FROM t', [(1, 1, 0)], 'DELETE'),
+        ('delete from t', [(1, 1, 0)], 'DELETE'),
+        ('UPDATE t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('Update t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)',
+         [(1, 1, 0)], 'UPDATE'),
+        ('  -- cleanup\nDELETE FROM t', [(2, 1, 0)], 'DELETE'),
+        ('DELETE FROM a WHERE x = 1; DELETE FROM b', [(1, 28, 1)], 'DELETE'),
+    ])
+    def test_missing_where_reported(sql, expected, keyword):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A `WHERE` inside parentheses, such as in a subquery, does not count.
+        Spec: The diagnostic is reported at the `UPDATE` or `DELETE` token.
+        Spec: Message: `UPDATE without WHERE clause affects every row` or `DELETE without WHERE clause affects every row`.
+        Spec: Use the keyword in upper case, whatever case the input used.
+        """
+>       assert found(sql, 'SP002') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+__ test_missing_where_reported[  -- cleanup\nDELETE FROM t-expected5-DELETE] ___
+
+sql = '  -- cleanup\nDELETE FROM t', expected = [(2, 1, 0)], keyword = 'DELETE'
+
+    @pytest.mark.parametrize('sql, expected, keyword', [
+        ('DELETE FROM t', [(1, 1, 0)], 'DELETE'),
+        ('delete from t', [(1, 1, 0)], 'DELETE'),
+        ('UPDATE t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('Update t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)',
+         [(1, 1, 0)], 'UPDATE'),
+        ('  -- cleanup\nDELETE FROM t', [(2, 1, 0)], 'DELETE'),
+        ('DELETE FROM a WHERE x = 1; DELETE FROM b', [(1, 28, 1)], 'DELETE'),
+    ])
+    def test_missing_where_reported(sql, expected, keyword):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A `WHERE` inside parentheses, such as in a subquery, does not count.
+        Spec: The diagnostic is reported at the `UPDATE` or `DELETE` token.
+        Spec: Message: `UPDATE without WHERE clause affects every row` or `DELETE without WHERE clause affects every row`.
+        Spec: Use the keyword in upper case, whatever case the input used.
+        """
+>       assert found(sql, 'SP002') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = '  -- cleanup\nDELETE FROM t', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_missing_where_reported[DELETE FROM a WHERE x = 1; DELETE FROM b-expected6-DELETE] _
+
+sql = 'DELETE FROM a WHERE x = 1; DELETE FROM b', expected = [(1, 28, 1)]
+keyword = 'DELETE'
+
+    @pytest.mark.parametrize('sql, expected, keyword', [
+        ('DELETE FROM t', [(1, 1, 0)], 'DELETE'),
+        ('delete from t', [(1, 1, 0)], 'DELETE'),
+        ('UPDATE t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('Update t SET a = 1', [(1, 1, 0)], 'UPDATE'),
+        ('UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)',
+         [(1, 1, 0)], 'UPDATE'),
+        ('  -- cleanup\nDELETE FROM t', [(2, 1, 0)], 'DELETE'),
+        ('DELETE FROM a WHERE x = 1; DELETE FROM b', [(1, 28, 1)], 'DELETE'),
+    ])
+    def test_missing_where_reported(sql, expected, keyword):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A `WHERE` inside parentheses, such as in a subquery, does not count.
+        Spec: The diagnostic is reported at the `UPDATE` or `DELETE` token.
+        Spec: Message: `UPDATE without WHERE clause affects every row` or `DELETE without WHERE clause affects every row`.
+        Spec: Use the keyword in upper case, whatever case the input used.
+        """
+>       assert found(sql, 'SP002') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'DELETE FROM a WHERE x = 1; DELETE FROM b', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_______ test_missing_where_not_reported[UPDATE t SET a = 1 WHERE id = 2] _______
+
+sql = 'UPDATE t SET a = 1 WHERE id = 2'
+
+    @pytest.mark.parametrize('sql', [
+        'UPDATE t SET a = 1 WHERE id = 2',
+        'delete from t where id = 2',
+        'DELETE FROM t WHERE id IN (SELECT id FROM u)',
+        'SELECT * FROM t',
+        'INSERT INTO t VALUES (1)',
+        'WITH x AS (SELECT 1) DELETE FROM t',
+    ])
+    def test_missing_where_not_reported(sql):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A statement starting with anything else, such as `WITH`, is never reported by this rule.
+        """
+>       assert found(sql, 'SP002') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'UPDATE t SET a = 1 WHERE id = 2', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_________ test_missing_where_not_reported[delete from t where id = 2] __________
+
+sql = 'delete from t where id = 2'
+
+    @pytest.mark.parametrize('sql', [
+        'UPDATE t SET a = 1 WHERE id = 2',
+        'delete from t where id = 2',
+        'DELETE FROM t WHERE id IN (SELECT id FROM u)',
+        'SELECT * FROM t',
+        'INSERT INTO t VALUES (1)',
+        'WITH x AS (SELECT 1) DELETE FROM t',
+    ])
+    def test_missing_where_not_reported(sql):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A statement starting with anything else, such as `WITH`, is never reported by this rule.
+        """
+>       assert found(sql, 'SP002') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'delete from t where id = 2', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_missing_where_not_reported[DELETE FROM t WHERE id IN (SELECT id FROM u)] _
+
+sql = 'DELETE FROM t WHERE id IN (SELECT id FROM u)'
+
+    @pytest.mark.parametrize('sql', [
+        'UPDATE t SET a = 1 WHERE id = 2',
+        'delete from t where id = 2',
+        'DELETE FROM t WHERE id IN (SELECT id FROM u)',
+        'SELECT * FROM t',
+        'INSERT INTO t VALUES (1)',
+        'WITH x AS (SELECT 1) DELETE FROM t',
+    ])
+    def test_missing_where_not_reported(sql):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A statement starting with anything else, such as `WITH`, is never reported by this rule.
+        """
+>       assert found(sql, 'SP002') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'DELETE FROM t WHERE id IN (SELECT id FROM u)', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_______________ test_missing_where_not_reported[SELECT * FROM t] _______________
+
+sql = 'SELECT * FROM t'
+
+    @pytest.mark.parametrize('sql', [
+        'UPDATE t SET a = 1 WHERE id = 2',
+        'delete from t where id = 2',
+        'DELETE FROM t WHERE id IN (SELECT id FROM u)',
+        'SELECT * FROM t',
+        'INSERT INTO t VALUES (1)',
+        'WITH x AS (SELECT 1) DELETE FROM t',
+    ])
+    def test_missing_where_not_reported(sql):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A statement starting with anything else, such as `WITH`, is never reported by this rule.
+        """
+>       assert found(sql, 'SP002') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT * FROM t', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+__________ test_missing_where_not_reported[INSERT INTO t VALUES (1)] ___________
+
+sql = 'INSERT INTO t VALUES (1)'
+
+    @pytest.mark.parametrize('sql', [
+        'UPDATE t SET a = 1 WHERE id = 2',
+        'delete from t where id = 2',
+        'DELETE FROM t WHERE id IN (SELECT id FROM u)',
+        'SELECT * FROM t',
+        'INSERT INTO t VALUES (1)',
+        'WITH x AS (SELECT 1) DELETE FROM t',
+    ])
+    def test_missing_where_not_reported(sql):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A statement starting with anything else, such as `WITH`, is never reported by this rule.
+        """
+>       assert found(sql, 'SP002') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'INSERT INTO t VALUES (1)', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_____ test_missing_where_not_reported[WITH x AS (SELECT 1) DELETE FROM t] ______
+
+sql = 'WITH x AS (SELECT 1) DELETE FROM t'
+
+    @pytest.mark.parametrize('sql', [
+        'UPDATE t SET a = 1 WHERE id = 2',
+        'delete from t where id = 2',
+        'DELETE FROM t WHERE id IN (SELECT id FROM u)',
+        'SELECT * FROM t',
+        'INSERT INTO t VALUES (1)',
+        'WITH x AS (SELECT 1) DELETE FROM t',
+    ])
+    def test_missing_where_not_reported(sql):
+        r"""Spec: Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.
+        Spec: A statement starting with anything else, such as `WITH`, is never reported by this rule.
+        """
+>       assert found(sql, 'SP002') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'WITH x AS (SELECT 1) DELETE FROM t', code = 'SP002'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+___ test_null_comparison_reported[SELECT a FROM t WHERE b = NULL-expected0] ____
+
+sql = 'SELECT a FROM t WHERE b = NULL', expected = [(1, 25, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b = NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+___ test_null_comparison_reported[SELECT a FROM t WHERE b <> NULL-expected1] ___
+
+sql = 'SELECT a FROM t WHERE b <> NULL', expected = [(1, 25, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b <> NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+___ test_null_comparison_reported[SELECT a FROM t WHERE b != NULL-expected2] ___
+
+sql = 'SELECT a FROM t WHERE b != NULL', expected = [(1, 25, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b != NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+___ test_null_comparison_reported[SELECT a FROM t WHERE NULL = b-expected3] ____
+
+sql = 'SELECT a FROM t WHERE NULL = b', expected = [(1, 28, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE NULL = b', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+___ test_null_comparison_reported[select a from t where b = null-expected4] ____
+
+sql = 'select a from t where b = null', expected = [(1, 25, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'select a from t where b = null', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_null_comparison_reported[SELECT a FROM t WHERE b = NULL AND c = NULL-expected5] _
+
+sql = 'SELECT a FROM t WHERE b = NULL AND c = NULL'
+expected = [(1, 25, 0), (1, 38, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b = NULL AND c = NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_null_comparison_reported[SELECT * FROM t WHERE a = /* c */ NULL-expected6] _
+
+sql = 'SELECT * FROM t WHERE a = /* c */ NULL', expected = [(1, 25, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT * FROM t WHERE a = /* c */ NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_null_comparison_reported[SELECT CASE WHEN a = NULL THEN 1 END FROM t-expected7] _
+
+sql = 'SELECT CASE WHEN a = NULL THEN 1 END FROM t', expected = [(1, 20, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT CASE WHEN a = NULL THEN 1 END FROM t', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_null_comparison_reported[UPDATE t SET a = NULL WHERE b = NULL-expected8] _
+
+sql = 'UPDATE t SET a = NULL WHERE b = NULL', expected = [(1, 31, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'UPDATE t SET a = NULL WHERE b = NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_null_comparison_reported[UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1-expected9] _
+
+sql = 'UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1'
+expected = [(1, 43, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1'
+code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_null_comparison_reported[UPDATE t SET a = NULL FROM u WHERE u.b = NULL-expected10] _
+
+sql = 'UPDATE t SET a = NULL FROM u WHERE u.b = NULL', expected = [(1, 40, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM t WHERE b = NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b <> NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b != NULL', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE NULL = b', [(1, 28, 0)]),
+        ('select a from t where b = null', [(1, 25, 0)]),
+        ('SELECT a FROM t WHERE b = NULL AND c = NULL',
+         [(1, 25, 0), (1, 38, 0)]),
+        ('SELECT * FROM t WHERE a = /* c */ NULL', [(1, 25, 0)]),
+        ('SELECT CASE WHEN a = NULL THEN 1 END FROM t', [(1, 20, 0)]),
+        ('UPDATE t SET a = NULL WHERE b = NULL', [(1, 31, 0)]),
+        ('UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1',
+         [(1, 43, 0)]),
+        ('UPDATE t SET a = NULL FROM u WHERE u.b = NULL', [(1, 40, 0)]),
+    ])
+    def test_null_comparison_reported(sql, expected):
+        r"""Spec: Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.
+        Spec: The diagnostic is reported at the operator.
+        Spec: Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`
+        Spec: So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.
+        Spec: The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql, 'SP003') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'UPDATE t SET a = NULL FROM u WHERE u.b = NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+______ test_null_comparison_not_reported[SELECT a FROM t WHERE b IS NULL] ______
+
+sql = 'SELECT a FROM t WHERE b IS NULL'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b IS NULL',
+        'SELECT a FROM t WHERE b IS NOT NULL',
+        "SELECT a FROM t WHERE b = 'NULL'",
+        'SELECT a FROM t WHERE b = 1',
+        'UPDATE t SET a = NULL WHERE id = 1',
+        'UPDATE t SET a = NULL, b = NULL WHERE c = 1',
+    ])
+    def test_null_comparison_not_reported(sql):
+        r"""Spec: `IS NULL`, `IS NOT NULL`, and the string `'NULL'` are not reported.
+        Spec: an `=` at depth 0 inside the SET clause is an assignment and is not reported.
+        """
+>       assert found(sql, 'SP003') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b IS NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+____ test_null_comparison_not_reported[SELECT a FROM t WHERE b IS NOT NULL] ____
+
+sql = 'SELECT a FROM t WHERE b IS NOT NULL'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b IS NULL',
+        'SELECT a FROM t WHERE b IS NOT NULL',
+        "SELECT a FROM t WHERE b = 'NULL'",
+        'SELECT a FROM t WHERE b = 1',
+        'UPDATE t SET a = NULL WHERE id = 1',
+        'UPDATE t SET a = NULL, b = NULL WHERE c = 1',
+    ])
+    def test_null_comparison_not_reported(sql):
+        r"""Spec: `IS NULL`, `IS NOT NULL`, and the string `'NULL'` are not reported.
+        Spec: an `=` at depth 0 inside the SET clause is an assignment and is not reported.
+        """
+>       assert found(sql, 'SP003') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b IS NOT NULL', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_____ test_null_comparison_not_reported[SELECT a FROM t WHERE b = 'NULL'] ______
+
+sql = "SELECT a FROM t WHERE b = 'NULL'"
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b IS NULL',
+        'SELECT a FROM t WHERE b IS NOT NULL',
+        "SELECT a FROM t WHERE b = 'NULL'",
+        'SELECT a FROM t WHERE b = 1',
+        'UPDATE t SET a = NULL WHERE id = 1',
+        'UPDATE t SET a = NULL, b = NULL WHERE c = 1',
+    ])
+    def test_null_comparison_not_reported(sql):
+        r"""Spec: `IS NULL`, `IS NOT NULL`, and the string `'NULL'` are not reported.
+        Spec: an `=` at depth 0 inside the SET clause is an assignment and is not reported.
+        """
+>       assert found(sql, 'SP003') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = "SELECT a FROM t WHERE b = 'NULL'", code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+________ test_null_comparison_not_reported[SELECT a FROM t WHERE b = 1] ________
+
+sql = 'SELECT a FROM t WHERE b = 1'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b IS NULL',
+        'SELECT a FROM t WHERE b IS NOT NULL',
+        "SELECT a FROM t WHERE b = 'NULL'",
+        'SELECT a FROM t WHERE b = 1',
+        'UPDATE t SET a = NULL WHERE id = 1',
+        'UPDATE t SET a = NULL, b = NULL WHERE c = 1',
+    ])
+    def test_null_comparison_not_reported(sql):
+        r"""Spec: `IS NULL`, `IS NOT NULL`, and the string `'NULL'` are not reported.
+        Spec: an `=` at depth 0 inside the SET clause is an assignment and is not reported.
+        """
+>       assert found(sql, 'SP003') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b = 1', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+____ test_null_comparison_not_reported[UPDATE t SET a = NULL WHERE id = 1] _____
+
+sql = 'UPDATE t SET a = NULL WHERE id = 1'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b IS NULL',
+        'SELECT a FROM t WHERE b IS NOT NULL',
+        "SELECT a FROM t WHERE b = 'NULL'",
+        'SELECT a FROM t WHERE b = 1',
+        'UPDATE t SET a = NULL WHERE id = 1',
+        'UPDATE t SET a = NULL, b = NULL WHERE c = 1',
+    ])
+    def test_null_comparison_not_reported(sql):
+        r"""Spec: `IS NULL`, `IS NOT NULL`, and the string `'NULL'` are not reported.
+        Spec: an `=` at depth 0 inside the SET clause is an assignment and is not reported.
+        """
+>       assert found(sql, 'SP003') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'UPDATE t SET a = NULL WHERE id = 1', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+_ test_null_comparison_not_reported[UPDATE t SET a = NULL, b = NULL WHERE c = 1] _
+
+sql = 'UPDATE t SET a = NULL, b = NULL WHERE c = 1'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b IS NULL',
+        'SELECT a FROM t WHERE b IS NOT NULL',
+        "SELECT a FROM t WHERE b = 'NULL'",
+        'SELECT a FROM t WHERE b = 1',
+        'UPDATE t SET a = NULL WHERE id = 1',
+        'UPDATE t SET a = NULL, b = NULL WHERE c = 1',
+    ])
+    def test_null_comparison_not_reported(sql):
+        r"""Spec: `IS NULL`, `IS NOT NULL`, and the string `'NULL'` are not reported.
+        Spec: an `=` at depth 0 inside the SET clause is an assignment and is not reported.
+        """
+>       assert found(sql, 'SP003') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_where_null.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'UPDATE t SET a = NULL, b = NULL WHERE c = 1', code = 'SP003'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m2_where_null.py:12: AttributeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+>       assert sqlparse.lint is not None
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/sentinel/test_sentinel_must_fail.py:11: AttributeError
+------------- generated xml file: /logs/verifier/m2_where_null.xml -------------
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[DELETE FROM t-expected0-DELETE]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[delete from t-expected1-DELETE]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[UPDATE t SET a = 1-expected2-UPDATE]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[Update t SET a = 1-expected3-UPDATE]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)-expected4-UPDATE]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[  -- cleanup\nDELETE FROM t-expected5-DELETE]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[DELETE FROM a WHERE x = 1; DELETE FROM b-expected6-DELETE]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[UPDATE t SET a = 1 WHERE id = 2]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[delete from t where id = 2]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[DELETE FROM t WHERE id IN (SELECT id FROM u)]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[SELECT * FROM t]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[INSERT INTO t VALUES (1)]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[WITH x AS (SELECT 1) DELETE FROM t]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE b = NULL-expected0]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE b <> NULL-expected1]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE b != NULL-expected2]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE NULL = b-expected3]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[select a from t where b = null-expected4]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE b = NULL AND c = NULL-expected5]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT * FROM t WHERE a = /* c */ NULL-expected6]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT CASE WHEN a = NULL THEN 1 END FROM t-expected7]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[UPDATE t SET a = NULL WHERE b = NULL-expected8]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1-expected9]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[UPDATE t SET a = NULL FROM u WHERE u.b = NULL-expected10]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[SELECT a FROM t WHERE b IS NULL]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[SELECT a FROM t WHERE b IS NOT NULL]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[SELECT a FROM t WHERE b = 'NULL']
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[SELECT a FROM t WHERE b = 1]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[UPDATE t SET a = NULL WHERE id = 1]
+FAILED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[UPDATE t SET a = NULL, b = NULL WHERE c = 1]
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+31 failed in 0.06s

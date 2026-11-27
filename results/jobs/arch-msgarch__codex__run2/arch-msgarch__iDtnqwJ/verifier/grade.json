@@ -1,0 +1,105 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.7
+    },
+    "m2_probabilities": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 8.4
+    },
+    "m3_long_series": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 6,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 7.5
+    },
+    "m4_fitting": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 22,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 326.1
+    },
+    "m5_simulation_forecast": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_garch11",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_gjr",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_higher_lags",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_three_asymmetric_lags",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_k3",
+        "hidden.test_m5_simulation_forecast::test_skewstudent_gamma_expectation",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_monte_carlo",
+        "hidden.test_m5_simulation_forecast::test_analytic_gjr_skewt_matches_monte_carlo",
+        "hidden.test_m5_simulation_forecast::test_forecasts_from_every_origin",
+        "hidden.test_m5_simulation_forecast::test_simulation_forecast_agrees_with_analytic",
+        "hidden.test_m5_simulation_forecast::test_simulation_forecast_gjr_agrees_with_analytic",
+        "hidden.test_m5_simulation_forecast::test_bootstrap_raises_value_error",
+        "hidden.test_m5_simulation_forecast::test_predictive_regime_probabilities",
+        "hidden.test_m5_simulation_forecast::test_predictive_probabilities_sum_to_one",
+        "hidden.test_m5_simulation_forecast::test_simulate_has_regime_column",
+        "hidden.test_m5_simulation_forecast::test_simulated_regime_frequencies",
+        "hidden.test_m5_simulation_forecast::test_simulated_volatility_is_regime_volatility",
+        "hidden.test_m5_simulation_forecast::test_simulated_gjr_volatility_recursion",
+        "hidden.test_m5_simulation_forecast::test_simulate_constant_mean_and_students_t"
+      ],
+      "n_failed": 19,
+      "seconds": 4.1
+    },
+    "m6_integration": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 32,
+      "failed": [
+        "hidden.test_m6_integration::test_forecast_with_every_mean_model[zero]",
+        "hidden.test_m6_integration::test_forecast_with_every_mean_model[constant]",
+        "hidden.test_m6_integration::test_forecast_with_every_mean_model[arx]",
+        "hidden.test_m6_integration::test_forecast_with_every_mean_model[harx]",
+        "hidden.test_m6_integration::test_forecast_with_every_mean_model[ls]",
+        "hidden.test_m6_integration::test_simulate_with_arx"
+      ],
+      "n_failed": 6,
+      "seconds": 123.4
+    },
+    "m7_regression": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": 1,
+      "tests": 32570,
+      "failed": [
+        "arch.tests.test_docstrings::test_docstring_structure[arch.univariate.mean.arch_model]",
+        "arch.tests.test_docstrings::test_docstring_structure[arch.univariate.msgarch.MSGARCH.filter]",
+        "arch.tests.test_docstrings::test_docstring_structure[arch.univariate.msgarch.MSGARCH.ordered]",
+        "arch.tests.test_docstrings::test_docstring_structure[arch.univariate.msgarch.MSGARCH.stationary]",
+        "arch.tests.test_docstrings::test_docstring_structure[arch.univariate.msgarch.MSGARCH.transition]"
+      ],
+      "n_failed": 5,
+      "seconds": 1018.7
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 4,
+  "milestones_total": 6
+}

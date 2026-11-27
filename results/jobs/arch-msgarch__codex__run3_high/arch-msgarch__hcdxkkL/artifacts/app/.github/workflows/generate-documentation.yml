@@ -1,0 +1,53 @@
+name: Generate Documentation
+
+on:
+  release:
+    types: [published]
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13"]
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Install pandoc
+      uses: r-lib/actions/setup-pandoc@v2
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install --group dev --group doc
+
+    - name: Install arch
+      run: |
+        python -m pip list
+        python -m pip install -e . --no-build-isolation -vv
+
+    - name: Build documentation
+      run: |
+        pushd doc
+        make html SPHINXOPTS="-j 1"
+        popd
+
+    - name: Deploy documentation
+      env:
+        GIT_TAG: ${{ github.event.release.tag_name }}
+      run: source ci/github-actions/push-docs-gh-pages.sh

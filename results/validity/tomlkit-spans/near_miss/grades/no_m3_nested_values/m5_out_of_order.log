@@ -1,0 +1,42 @@
+....F...F                                                                [100%]
+=================================== FAILURES ===================================
+_____________________________ test_three_sections ______________________________
+
+    def test_three_sections():
+        r"""Spec: Accessing such a table (here `doc["a"]`) returns a merged view; the merged view
+        Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        """
+        src = '[a]\nx = 1\n[b]\n[a.c]\nc = 2\n[d]\n[a.e]\ne = [1, 2]\n'
+        doc = tomlkit.parse(src)
+        a = doc['a']
+        assert a.source_span is None
+        assert a['x'].source_span == (2, 4, 2, 5)
+        assert a['c'].source_span == (4, 0, 5, 5)
+        assert a['e'].source_span == (7, 0, 8, 10)
+>       assert a['e']['e'][1].source_span == (8, 8, 8, 9)
+E       assert None == (8, 8, 8, 9)
+E        +  where None = 2.source_span
+
+/tests/hidden/test_m5_out_of_order.py:78: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------ generated xml file: /logs/verifier/m5_out_of_order.xml ------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_merged_view_has_no_span
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_values_inside_merged_view_keep_spans
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_sections_in_body
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_explicit_header_after_subtable
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_out_of_order_nested_inside_table
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_dotted_key_tables_in_split_table
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_round_trip_out_of_order
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_three_sections - a...
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+2 failed, 7 passed in 0.03s

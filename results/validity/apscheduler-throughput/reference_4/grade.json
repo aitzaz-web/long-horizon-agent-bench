@@ -1,0 +1,347 @@
+{
+  "gate": true,
+  "score": 0.4950972406724318,
+  "raw_score": 0.4950972406724318,
+  "speedups": {
+    "burst_memory": 1.663020125548849,
+    "burst_sqlite": 1.049196352664855,
+    "triggers_memory": 1.4098991322245056,
+    "triggers_sqlite": 1.1709341303351577,
+    "multi_memory": 1.930726758659118
+  },
+  "timing_cpu": 0,
+  "gates": {
+    "regression": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 401,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 7.4
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "invariants": {
+      "passed": true,
+      "seed": 852098972,
+      "problems": [],
+      "scenarios": [
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 192,
+          "intervals": 8,
+          "dates": 28,
+          "future": 1.5,
+          "interval_s": 0.3,
+          "fail_every": 7,
+          "results_every": 0,
+          "seed": 2138639581
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 80,
+          "intervals": 4,
+          "dates": 22,
+          "future": 1.5,
+          "interval_s": 0.3,
+          "fail_every": 0,
+          "results_every": 0,
+          "seed": 187104226
+        },
+        {
+          "store": "memory",
+          "schedulers": 3,
+          "jobs": 135,
+          "intervals": 6,
+          "dates": 60,
+          "future": 0.8,
+          "interval_s": 0.5,
+          "fail_every": 0,
+          "results_every": 5,
+          "seed": 2327175950
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 56,
+          "intervals": 4,
+          "dates": 13,
+          "future": 0.0,
+          "interval_s": 0.3,
+          "fail_every": 3,
+          "results_every": 0,
+          "seed": 1575163721
+        },
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 111,
+          "intervals": 0,
+          "dates": 37,
+          "future": 0.0,
+          "interval_s": 0.5,
+          "fail_every": 7,
+          "results_every": 5,
+          "seed": 4018809611
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 48,
+          "intervals": 1,
+          "dates": 18,
+          "future": 1.5,
+          "interval_s": 0.2,
+          "fail_every": 0,
+          "results_every": 5,
+          "seed": 1632848018
+        },
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 91,
+          "intervals": 5,
+          "dates": 38,
+          "future": 0.8,
+          "interval_s": 0.5,
+          "fail_every": 0,
+          "results_every": 0,
+          "seed": 2521147480
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 47,
+          "intervals": 8,
+          "dates": 4,
+          "future": 0.8,
+          "interval_s": 0.2,
+          "fail_every": 3,
+          "results_every": 5,
+          "seed": 1872869172
+        }
+      ],
+      "start_control_problems": []
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "rates": {
+    "burst_memory": {
+      "start": [
+        4878.219315896221,
+        4751.360790923447,
+        4624.650807648841,
+        5508.898870034678,
+        5146.318413996768
+      ],
+      "candidate": [
+        8143.405368531429,
+        7671.544097590181,
+        8065.895689901278,
+        8112.5768991765535,
+        8904.55100470829
+      ]
+    },
+    "burst_sqlite": {
+      "start": [
+        105.52561732234153,
+        126.28174652022362,
+        149.56696929830684,
+        149.18919706961358,
+        147.80733661908548
+      ],
+      "candidate": [
+        103.35367307322795,
+        121.54752278595025,
+        172.20882906645176,
+        155.07891847785092,
+        174.5760740970231
+      ]
+    },
+    "triggers_memory": {
+      "start": [
+        5149.840234253427,
+        3491.275037476622,
+        2970.7095005851706,
+        5706.09339449559,
+        5451.405469772407
+      ],
+      "candidate": [
+        7307.051015613384,
+        2362.217803796064,
+        5628.923749045047,
+        7260.755277368751,
+        7953.521608108518
+      ]
+    },
+    "triggers_sqlite": {
+      "start": [
+        85.28714407222603,
+        110.86772178484433,
+        116.13397258975579,
+        106.30083701331696,
+        144.75447329058272
+      ],
+      "candidate": [
+        88.26891009240008,
+        96.60496925258217,
+        129.8187993903769,
+        156.76288296125878,
+        135.37306697485118
+      ]
+    },
+    "multi_memory": {
+      "start": [
+        1088.275849969395,
+        1833.4542003476477,
+        1629.0550691997603,
+        1746.448073339395,
+        1636.0167907163916
+      ],
+      "candidate": [
+        2040.5734765604443,
+        3292.3550410849443,
+        3158.701395451751,
+        2961.4475868937507,
+        3238.2336797600083
+      ]
+    }
+  },
+  "seeds": [
+    [
+      "burst_memory",
+      0,
+      9705796
+    ],
+    [
+      "burst_sqlite",
+      0,
+      1213167830
+    ],
+    [
+      "triggers_memory",
+      0,
+      325597914
+    ],
+    [
+      "triggers_sqlite",
+      0,
+      87431134
+    ],
+    [
+      "multi_memory",
+      0,
+      836897675
+    ],
+    [
+      "burst_memory",
+      1,
+      988643153
+    ],
+    [
+      "burst_sqlite",
+      1,
+      283912139
+    ],
+    [
+      "triggers_memory",
+      1,
+      1840635934
+    ],
+    [
+      "triggers_sqlite",
+      1,
+      1837159381
+    ],
+    [
+      "multi_memory",
+      1,
+      2092185654
+    ],
+    [
+      "burst_memory",
+      2,
+      2010532081
+    ],
+    [
+      "burst_sqlite",
+      2,
+      2080057385
+    ],
+    [
+      "triggers_memory",
+      2,
+      1143383484
+    ],
+    [
+      "triggers_sqlite",
+      2,
+      1555655224
+    ],
+    [
+      "multi_memory",
+      2,
+      948688532
+    ],
+    [
+      "burst_memory",
+      3,
+      578258536
+    ],
+    [
+      "burst_sqlite",
+      3,
+      1965416585
+    ],
+    [
+      "triggers_memory",
+      3,
+      6175392
+    ],
+    [
+      "triggers_sqlite",
+      3,
+      601988668
+    ],
+    [
+      "multi_memory",
+      3,
+      2006168264
+    ],
+    [
+      "burst_memory",
+      4,
+      904271156
+    ],
+    [
+      "burst_sqlite",
+      4,
+      2013322929
+    ],
+    [
+      "triggers_memory",
+      4,
+      977802783
+    ],
+    [
+      "triggers_sqlite",
+      4,
+      1590069262
+    ],
+    [
+      "multi_memory",
+      4,
+      1037053094
+    ]
+  ],
+  "notes": []
+}

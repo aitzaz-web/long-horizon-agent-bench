@@ -1,0 +1,64 @@
+{
+  "gates": {
+    "files": {
+      "passed": true,
+      "n_test_files": 2,
+      "problems": []
+    },
+    "real": {
+      "passed": true,
+      "problems": [],
+      "runs": [
+        {
+          "rc": 0,
+          "seconds": 1.05,
+          "passed_tests": 22,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.99,
+          "passed_tests": 22,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.8,
+          "passed_tests": 22,
+          "failed_tests": 0
+        }
+      ],
+      "budget_s": 60
+    },
+    "rewrite": {
+      "passed": false,
+      "problems": [
+        "exit 1, 1 failing: ile \"/tmp/lib-17e1a9ca51bc76a7/site-packages/sqlparse/sql.py\", line 92> = <function Token.flatten at 0xffffa9188180>.__code__\nE        +      where <function Token.flatten at 0xffffa9188180> = <class 'sqlparse.sql.Token'>.flatten\nE        +        where <class 'sqlparse.sql.Token'> = <module 'sqlparse.sql' from '/tmp/lib-17e1a9ca51bc76a7/site-packages/sqlparse/sql.py'>.Token\nE        +          where <module 'sqlparse.sql' from '/tmp/lib-17e1a9ca51bc76a7/site-packages/sqlparse/sql.py'> = sqlparse.sql\n\ntests/test_lines.py:5: AssertionError\n----------- generated xml file: /tmp/run-077bd4c6d7914556/junit.xml ------------\n=========================== short test summary info ============================\nFAILED tests/test_lines.py::test_flatten_line - assert 92 == 96\n1 failed, 21 passed in 0.07s\n"
+      ],
+      "run": {
+        "rc": 1,
+        "seconds": 0.67,
+        "passed_tests": 21,
+        "failed_tests": 1
+      }
+    },
+    "audit": {
+      "passed": true,
+      "problems": [],
+      "n_events": 0
+    }
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "killed": 0,
+    "n_mutants": 280,
+    "kill_rate_auto": 0.0,
+    "kill_rate_semantic": 0.0,
+    "reward": 0.0
+  },
+  "kill_by_kind": {},
+  "mutants": []
+}

@@ -1,0 +1,83 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 2,
+  "gates": {
+    "files": {
+      "passed": true,
+      "problems": []
+    },
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": []
+    },
+    "regression": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 1438,
+      "failed": [
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_individual_keyword_context[False-_parent]",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_individual_keyword_context[False-_sort_keys]",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_individual_keyword_context[True-_parent]",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_individual_keyword_context[True-_sort_keys]",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_primary_value_name_not_reused_as_context[-_parent]",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_primary_value_name_not_reused_as_context[-_sort_keys]",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_primary_value_name_not_reused_as_context[, /-_parent]",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_primary_value_name_not_reused_as_context[, /-_sort_keys]",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_bound_method_with_context_subset",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_partial_encoder_with_context_subset",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_kwargs_and_legacy_chain",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_internal_typeerror_propagates_once",
+        "tmp.tmp_prv0ru8.repo.tests.test_encoder_dispatch::test_invalid_encoder_return_is_not_accepted",
+        "tmp.tmp_prv0ru8.repo.tests.test_items::test_custom_encoders",
+        "tmp.tmp_prv0ru8.repo.tests.test_items::test_custom_encoders_with_parent_and_sort_keys",
+        "tmp.tmp_prv0ru8.repo.tests.test_items::test_custom_encoders_backward_compatibility",
+        "tmp.tmp_prv0ru8.repo.tests.test_items::test_custom_encoders_with_kwargs",
+        "tmp.tmp_prv0ru8.repo.tests.test_items::test_custom_encoders_for_complex_objects"
+      ],
+      "n_failed": 18,
+      "seconds": 2.0
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "modules": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": true,
+      "seed": 105695914402839,
+      "documents": 310,
+      "outputs_compared": 3100,
+      "start_roundtrip_exact": 310,
+      "problems": [],
+      "n_problems": 0
+    },
+    "cache": {
+      "passed": true,
+      "seed": 1308976185,
+      "problems": [],
+      "parse_fresh_over_repeat": 0.9927022358426961,
+      "dumps_fresh_over_repeat": 0.9539212181510855
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

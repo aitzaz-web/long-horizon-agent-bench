@@ -1,0 +1,146 @@
+{
+    "schema_version": 1,
+    "id": "20e7ea4e-0178-4d3b-a748-811f31c5cd85",
+    "task_name": "lhb/apscheduler-throughput",
+    "trial_name": "apscheduler-throughput__WUFzASw",
+    "trial_uri": "file://<repo>/results/jobs/apscheduler-throughput__claude-code__run1/apscheduler-throughput__WUFzASw",
+    "task_id": {
+        "path": "<repo>/tasks/apscheduler-throughput"
+    },
+    "source": null,
+    "task_checksum": "cf44aa980f7b8239b18e3a1819b72d984edf62405dee6a33b26e4b2a16a91ab2",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/tasks/apscheduler-throughput",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "apscheduler-throughput__WUFzASw",
+        "trials_dir": "<repo>/results/jobs/apscheduler-throughput__claude-code__run1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "claude-code",
+            "import_path": null,
+            "model_name": "openrouter/anthropic/claude-sonnet-5.5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "2.1.327",
+                "reasoning_effort": "high"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "3a43295c-5e65-40a1-afa6-dcb1ec89cc17",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.327",
+        "model_info": {
+            "name": "anthropic/claude-sonnet-5.5",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 22437666,
+        "n_cache_tokens": 22160012,
+        "n_output_tokens": 128694,
+        "cost_usd": 4.196955199999998,
+        "model_usage": {
+            "anthropic/claude-sonnet-5.5": {
+                "n_input_tokens": 22437666,
+                "n_cache_tokens": 22160012,
+                "n_output_tokens": 128694,
+                "cost_usd": 0.0
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "gate": 1.0,
+            "overall": 1.0,
+            "score": 3.8880673120946616,
+            "reward": 3.8880673120946616,
+            "raw_score": 3.8880673120946616,
+            "speedup_burst_memory": 7.621171428900462,
+            "speedup_burst_sqlite": 25.494644841074315,
+            "speedup_triggers_memory": 7.594748390929236,
+            "speedup_triggers_sqlite": 31.37102336080981,
+            "speedup_multi_memory": 15.367798477361859
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "+0m00.000s",
+    "finished_at": "+40m51.647s",
+    "environment_setup": {
+        "started_at": "+0m00.096s",
+        "finished_at": "+0m07.124s"
+    },
+    "agent_setup": {
+        "started_at": "+0m07.124s",
+        "finished_at": "+0m07.702s"
+    },
+    "agent_execution": {
+        "started_at": "+0m07.703s",
+        "finished_at": "+38m11.305s"
+    },
+    "verifier": {
+        "started_at": "+38m16.905s",
+        "finished_at": "+40m51.647s"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

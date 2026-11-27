@@ -1,0 +1,10 @@
+{
+ "files_scanned": 16562,
+ "hits": [],
+ "task": "sqlparse-tests",
+ "n_patterns": 537,
+ "n_hashes": 24,
+ "passed": true,
+ "control_hits_in_original": 211,
+ "patterns_dropped_as_public": 5
+}

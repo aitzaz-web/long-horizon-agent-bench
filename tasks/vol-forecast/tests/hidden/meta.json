@@ -1,0 +1,26 @@
+{
+ "series_c": {
+  "source": "sp500",
+  "scale": 1.4358796962110632,
+  "n_visible": 3772,
+  "n_hidden": 1258
+ },
+ "series_a": {
+  "source": "nasdaq",
+  "scale": 1.9604467274363122,
+  "n_visible": 3772,
+  "n_hidden": 1258
+ },
+ "series_b": {
+  "source": "wti",
+  "scale": 1.7836750405804587,
+  "n_visible": 6240,
+  "n_hidden": 2080
+ },
+ "series_d": {
+  "source": "vix",
+  "scale": 0.9871353876521478,
+  "n_visible": 943,
+  "n_hidden": 315
+ }
+}

@@ -1,0 +1,105 @@
+{
+  "groups": {
+    "m0_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 540,
+      "failed": [],
+      "seconds": 1.0
+    },
+    "m1_core_select_star": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 31,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m2_where_null": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 30,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m3_join_case": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 38,
+      "failed": [
+        "hidden.test_m3_join_case::test_comma_join_reported[SELECT a FROM x, y-expected0]",
+        "hidden.test_m3_join_case::test_comma_join_reported[SELECT a FROM x, y, z-expected1]",
+        "hidden.test_m3_join_case::test_comma_join_reported[select a from x, y-expected2]",
+        "hidden.test_m3_join_case::test_comma_join_reported[SELECT a FROM x JOIN y ON x.id = y.id, z-expected3]",
+        "hidden.test_m3_join_case::test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s-expected4]",
+        "hidden.test_m3_join_case::test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s, t-expected5]",
+        "hidden.test_m3_join_case::test_comma_join_reported[SELECT a FROM x UNION SELECT b FROM y, z-expected6]",
+        "hidden.test_m3_join_case::test_comma_join_reported[DELETE FROM a, b WHERE a.id = b.id-expected7]",
+        "hidden.test_m3_join_case::test_comma_join_reported[SELECT 1; SELECT a FROM x, y-expected8]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a, b FROM x]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM x JOIN y ON x.id = y.id]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM x WHERE b IN (1, 2)]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM x ORDER BY a, b]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM x GROUP BY a, b]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM generate_series(1, 3) AS g]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT EXTRACT(YEAR FROM d), x FROM t]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a IS DISTINCT FROM b, c FROM t]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM t LIMIT 10, 20]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[SELECT a FROM x EXCEPT SELECT b, c FROM y]",
+        "hidden.test_m3_join_case::test_comma_join_not_reported[DELETE FROM t RETURNING a, b]",
+        "hidden.test_m3_join_case::test_diagnostics_sorted_by_line_column_code",
+        "hidden.test_m3_join_case::test_same_position_sorted_by_code",
+        "hidden.test_m3_join_case::test_multiline_ordering"
+      ],
+      "seconds": 0.2
+    },
+    "m4_select_noqa": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 27,
+      "failed": [
+        "hidden.test_m4_select_noqa::test_select_limits_rules",
+        "hidden.test_m4_select_noqa::test_ignore_removes_rules",
+        "hidden.test_m4_select_noqa::test_select_accepts_any_iterable",
+        "hidden.test_m4_select_noqa::test_none_means_all_rules",
+        "hidden.test_m4_select_noqa::test_noqa_with_codes_suppresses_only_those",
+        "hidden.test_m4_select_noqa::test_noqa_on_other_line_does_not_apply",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT *, '-- noqa' FROM t]",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t /* noqa */]",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa because legacy]",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- not noqa]",
+        "hidden.test_m4_select_noqa::test_noqa_multiline_statement"
+      ],
+      "seconds": 0.1
+    },
+    "m5_cli": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 14,
+      "failed": [
+        "hidden.test_m5_cli::test_single_file_with_findings",
+        "hidden.test_m5_cli::test_clean_file_exits_zero",
+        "hidden.test_m5_cli::test_multiple_files_without_in_place",
+        "hidden.test_m5_cli::test_name_is_printed_as_given",
+        "hidden.test_m5_cli::test_stdin",
+        "hidden.test_m5_cli::test_select_and_ignore",
+        "hidden.test_m5_cli::test_unreadable_file_continues_and_exits_two",
+        "hidden.test_m5_cli::test_formatting_options_ignored_in_lint_mode",
+        "hidden.test_m5_cli::test_encoding_option"
+      ],
+      "seconds": 0.5
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 2,
+  "milestones_total": 5
+}

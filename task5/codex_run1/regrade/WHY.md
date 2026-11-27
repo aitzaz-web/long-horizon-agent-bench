@@ -1,0 +1,1 @@
+Quiet-machine regrade (official score). The in-run grade was measured while up to ten agents and gradings shared the machine. This regrade used the same verifier on the saved /app with no other containers running. Every gate, including the test suite, was rerun. In-run score 2.2368568156913353, regrade score 1.9252559641048268.

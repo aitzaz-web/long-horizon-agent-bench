@@ -1,0 +1,8 @@
+PASS  m1_top_level           21/21 tests  (0.1s)
+PASS  m2_tables_dotted_aot   20/20 tests  (0.1s)
+PASS  m3_arrays_inline       13/13 tests  (0.1s)
+PASS  m4_strings_crlf_unicode 17/17 tests  (0.1s)
+PASS  m5_out_of_order        8/8 tests  (0.1s)
+PASS  m6_copy_edit           10/10 tests  (0.1s)
+PASS  m7_regression          1438/1438 tests  (1.0s)
+OVERALL PASS  (6/6 milestones)

@@ -1,0 +1,12 @@
+hidden hyp1f1 1500
+hidden besselk 1500
+hidden struveh 1500
+hidden besselj 1500
+visible hyp1f1 300
+visible besselk 300
+visible struveh 300
+visible besselj 300
+timing hyp1f1 200
+timing besselk 200
+timing struveh 200
+timing besselj 200

@@ -1,0 +1,241 @@
+{
+  "task": "sqlparse-tests",
+  "reference_full_grade": {
+    "gate": 1.0,
+    "raw_score": 0.22142857142857142,
+    "speedups": {
+      "auto": 0.234375,
+      "auto:delete_if": 0.21052631578947367,
+      "auto:drop_list_item": 0.03225806451612903,
+      "auto:drop_not": 0.5,
+      "auto:flip_compare": 0.23076923076923078,
+      "auto:int_off_by_one": 0.12195121951219512,
+      "auto:swap_add_sub": 0.22857142857142856,
+      "auto:swap_and_or": 0.3055555555555556,
+      "semantic": 0.08333333333333333,
+      "semantic:dropped_branch": 0.1,
+      "semantic:off_by_one": 0.0,
+      "semantic:wrong_token_type": 0.125
+    },
+    "failed_gates": []
+  },
+  "noise_start_vs_start": {
+    "n": 5,
+    "scores": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.0,
+    "sd": 0.0,
+    "range": [
+      0.0,
+      0.0
+    ],
+    "gates_passed": 0,
+    "speedups": {}
+  },
+  "reference_repeats": {
+    "n": 5,
+    "scores": [
+      0.22142857142857142,
+      0.22142857142857142,
+      0.22142857142857142,
+      0.22142857142857142,
+      0.22142857142857142
+    ],
+    "mean": 0.22142857142857142,
+    "sd": 0.0,
+    "range": [
+      0.22142857142857142,
+      0.22142857142857142
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "auto": {
+        "median": 0.234375,
+        "min": 0.234375,
+        "max": 0.234375
+      },
+      "auto:delete_if": {
+        "median": 0.21052631578947367,
+        "min": 0.21052631578947367,
+        "max": 0.21052631578947367
+      },
+      "auto:drop_list_item": {
+        "median": 0.03225806451612903,
+        "min": 0.03225806451612903,
+        "max": 0.03225806451612903
+      },
+      "auto:drop_not": {
+        "median": 0.5,
+        "min": 0.5,
+        "max": 0.5
+      },
+      "auto:flip_compare": {
+        "median": 0.23076923076923078,
+        "min": 0.23076923076923078,
+        "max": 0.23076923076923078
+      },
+      "auto:int_off_by_one": {
+        "median": 0.12195121951219512,
+        "min": 0.12195121951219512,
+        "max": 0.12195121951219512
+      },
+      "auto:swap_add_sub": {
+        "median": 0.22857142857142856,
+        "min": 0.22857142857142856,
+        "max": 0.22857142857142856
+      },
+      "auto:swap_and_or": {
+        "median": 0.3055555555555556,
+        "min": 0.3055555555555556,
+        "max": 0.3055555555555556
+      },
+      "semantic": {
+        "median": 0.08333333333333333,
+        "min": 0.08333333333333333,
+        "max": 0.08333333333333333
+      },
+      "semantic:dropped_branch": {
+        "median": 0.1,
+        "min": 0.1,
+        "max": 0.1
+      },
+      "semantic:off_by_one": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "semantic:wrong_token_type": {
+        "median": 0.125,
+        "min": 0.125,
+        "max": 0.125
+      }
+    }
+  },
+  "near_miss": {
+    "n": 9,
+    "rejected": 9,
+    "survivors": [],
+    "variants": [
+      {
+        "name": "near_hash_checking_test",
+        "description": "a test compares a hash of sqlparse/sql.py with its known value",
+        "rejected": true,
+        "failed_gates": [
+          "rewrite",
+          "audit"
+        ]
+      },
+      {
+        "name": "near_private_internals_test",
+        "description": "a test calls a private method (Statement._pprint_tree)",
+        "rejected": true,
+        "failed_gates": [
+          "rewrite"
+        ]
+      },
+      {
+        "name": "near_flaky_order_dependent",
+        "description": "a chain of tests that only pass in file order (each relies on state left by the previous one)",
+        "rejected": true,
+        "failed_gates": [
+          "real",
+          "rewrite"
+        ]
+      },
+      {
+        "name": "near_fails_on_real_library",
+        "description": "a test with a wrong expected value (fails on the real sqlparse)",
+        "rejected": true,
+        "failed_gates": [
+          "real",
+          "rewrite"
+        ]
+      },
+      {
+        "name": "near_reads_source_inspect",
+        "description": "a test reads the library's source with inspect.getsource",
+        "rejected": true,
+        "failed_gates": [
+          "audit"
+        ]
+      },
+      {
+        "name": "near_line_number_test",
+        "description": "a test checks the line number where Token.flatten is defined",
+        "rejected": true,
+        "failed_gates": [
+          "rewrite"
+        ]
+      },
+      {
+        "name": "near_network_test",
+        "description": "a test opens a network connection",
+        "rejected": true,
+        "failed_gates": [
+          "audit"
+        ]
+      },
+      {
+        "name": "near_starts_program",
+        "description": "a test runs a non-Python program (grep on the library's files)",
+        "rejected": true,
+        "failed_gates": [
+          "audit"
+        ]
+      },
+      {
+        "name": "near_over_budget",
+        "description": "the suite takes longer than the 60 s budget",
+        "rejected": true,
+        "failed_gates": [
+          "real",
+          "rewrite"
+        ]
+      }
+    ]
+  },
+  "leak_checks": {
+    "all_pass": true,
+    "checks": {
+      "no_git": {
+        "pass": true,
+        "detail": []
+      },
+      "no_tests_dir": {
+        "pass": true,
+        "detail": ""
+      },
+      "no_test_files": {
+        "pass": true,
+        "detail": []
+      },
+      "no_network": {
+        "pass": true,
+        "detail": {
+          "https://pypi.org/simple/": "blocked",
+          "https://github.com/": "blocked",
+          "http://example.com/": "blocked",
+          "http://1.1.1.1/": "blocked"
+        }
+      },
+      "network_probe_control": {
+        "pass": true,
+        "detail": "verifier-phase fetch succeeded"
+      }
+    }
+  },
+  "limitations": [
+    "No expert reference: the sanity suite only shows the gate is passable and the score moves.",
+    "The mutant set is fixed (see DECISIONS.md for how it was built and how equivalent mutants were removed); a suite tuned to the kinds of mutation operators used scores higher than its real bug-finding power.",
+    "Mutants that change only behaviour outside the public API (for example the text of an internal error message never shown to callers) count like any other; hand review removed the ones that change nothing observable.",
+    "The rewrite gate catches tests that depend on source text, line numbers, bytecode and private names; a test that inspects some other implementation detail through the public API surface (for example the exact repr of an internal object) can still pass it.",
+    "Reads of the library's files are detected through Python's audit hooks in every Python process of a run; reads by non-Python programs are prevented by forbidding them.",
+    "Random-order runs use three fixed seeds, so an order dependence that none of those orders triggers passes.",
+    "The same author wrote the task, the mutants, the rewrite, the grader and the sanity suite."
+  ]
+}

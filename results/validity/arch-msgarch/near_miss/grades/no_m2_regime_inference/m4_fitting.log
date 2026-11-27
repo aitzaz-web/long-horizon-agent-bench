@@ -1,0 +1,54 @@
+.................F....F                                                  [100%]
+=================================== FAILURES ===================================
+_________________ test_fix_ordering_moves_probability_columns __________________
+
+    def test_fix_ordering_moves_probability_columns():
+        """Spec: Label switching: after fitting (and in fix()), regimes are ordered"""
+        model = data("A")
+        truth = O.pack(REG_A, P_A)
+        regimes, trans = O.unpack(truth, 2, 1, 0, 1)
+        swapped = O.pack(regimes[[1, 0]], trans[np.ix_([1, 0], [1, 0])])
+        a = model.fix(truth)
+        b = model.fix(swapped)
+        np.testing.assert_allclose(
+>           b.filtered_probabilities.to_numpy(), a.filtered_probabilities.to_numpy(), atol=1e-12
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+E       AttributeError: 'NoneType' object has no attribute 'to_numpy'
+
+/tests/hidden/test_m4_fitting.py:172: AttributeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_parameter_recovery_long_series
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fit_on_reversed_starting_values_is_reordered
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fix_orders_regimes_and_permutes_transitions
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_order_uses_unconditional_variance_not_omega
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_unit_persistence_sorts_last
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_ties_broken_by_omega
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_k1_fit_equals_garch
+FAILED ../../../tests/hidden/test_m4_fitting.py::test_fix_ordering_moves_probability_columns
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+2 failed, 21 passed in 9.34s

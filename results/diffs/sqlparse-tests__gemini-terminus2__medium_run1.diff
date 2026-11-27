@@ -1,0 +1,2040 @@
+# Diff of the agent's saved /app against the starting state (generated after the run; .json data files listed in the stat but not shown)
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/conftest.py                 |  24 ++
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/test_cli.py                 | 176 ++++++++++++++
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/test_edge_branches.py       |  44 ++++
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/test_format.py              | 317 +++++++++++++++++++++++++
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/test_grouping_and_parse.py  | 243 +++++++++++++++++++
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/test_lexer_and_extending.py | 341 +++++++++++++++++++++++++++
+ .../artifacts/app/tests/test_performance_and_fuzz.py                        |  85 +++++++
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/test_split.py               | 206 +++++++++++++++++
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/test_sql_model.py           | 450 ++++++++++++++++++++++++++++++++++++
+ .../sqlparse-tests__ft44ed3/artifacts/app/tests/test_tokens.py              | 101 ++++++++
+ 10 files changed, 1987 insertions(+)
+
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/conftest.py b/tests/conftest.py
+--- a/tests/conftest.py
++++ b/tests/conftest.py
+@@ -0,0 +1,24 @@
++import pytest
++
++import sqlparse.engine.grouping
++from sqlparse.lexer import Lexer
++
++
++@pytest.fixture
++def default_lexer():
++    lex = Lexer.get_default_instance()
++    try:
++        yield lex
++    finally:
++        lex.default_initialization()
++
++
++@pytest.fixture
++def grouping_limits():
++    orig_depth = sqlparse.engine.grouping.MAX_GROUPING_DEPTH
++    orig_tokens = sqlparse.engine.grouping.MAX_GROUPING_TOKENS
++    try:
++        yield sqlparse.engine.grouping
++    finally:
++        sqlparse.engine.grouping.MAX_GROUPING_DEPTH = orig_depth
++        sqlparse.engine.grouping.MAX_GROUPING_TOKENS = orig_tokens
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_cli.py b/tests/test_cli.py
+--- a/tests/test_cli.py
++++ b/tests/test_cli.py
+@@ -0,0 +1,176 @@
++import io
++import os
++import subprocess
++import sys
++import pytest
++
++import sqlparse
++from sqlparse import cli
++
++
++class _FakeStdin:
++    def __init__(self, raw_bytes):
++        self.buffer = io.BytesIO(raw_bytes)
++
++
++def test_cli_version_and_help(capsys):
++    with pytest.raises(SystemExit) as exc_ver:
++        cli.main(['--version'])
++    assert exc_ver.value.code == 0
++    out_ver = capsys.readouterr().out
++    assert sqlparse.__version__ in out_ver
++
++    with pytest.raises(SystemExit) as exc_help:
++        cli.main(['--help'])
++    assert exc_help.value.code == 0
++    out_help = capsys.readouterr().out
++    assert 'sqlformat' in out_help
++    assert '--in-place' in out_help
++
++
++def test_cli_file_to_stdout_and_all_formatting_flags(tmp_path, capsys):
++    sql_file = tmp_path / 'query.sql'
++    sql_file.write_text(
++        '/* c */ select MyCol, SecondCol from tbl where a=1',
++        encoding='utf-8',
++    )
++
++    rc = cli.main([
++        '-k', 'upper',
++        '-i', 'lower',
++        '--strip-comments',
++        '-r',
++        '--indent_width', '4',
++        '--indent_after_first',
++        '--indent_columns',
++        '-s',
++        '--wrap_after', '10',
++        '--comma_first', '1',
++        '--compact', '',
++        str(sql_file),
++    ])
++    assert rc == 0
++    captured = capsys.readouterr()
++    assert captured.err == ''
++    assert 'SELECT' in captured.out
++    assert 'mycol' in captured.out
++    assert '/* c */' not in captured.out
++    assert 'a = 1' in captured.out
++
++
++def test_cli_aligned_and_language_options(tmp_path, capsys):
++    sql_file = tmp_path / 'q.sql'
++    sql_file.write_text('SELECT a, b FROM t WHERE x = 1', encoding='utf-8')
++
++    rc_py = cli.main(['-a', '-l', 'python', str(sql_file)])
++    assert rc_py == 0
++    out_py = capsys.readouterr().out
++    assert out_py.startswith("sql = ('SELECT a,")
++
++    rc_php = cli.main(['-l', 'php', str(sql_file)])
++    assert rc_php == 0
++    out_php = capsys.readouterr().out
++    assert out_php.startswith('$sql = "SELECT a, b FROM t WHERE x = 1";')
++
++
++def test_cli_stdin_and_custom_encoding(monkeypatch, tmp_path, capsys):
++    raw = "select 'café'".encode('latin-1')
++    fake_stdin = _FakeStdin(raw)
++    monkeypatch.setattr(sys, 'stdin', fake_stdin)
++
++    out_file = tmp_path / 'out.sql'
++    rc = cli.main(['--encoding', 'latin-1', '-k', 'upper', '-o', str(out_file), '-'])
++    assert rc == 0
++    assert capsys.readouterr().err == ''
++    assert out_file.read_bytes().decode('latin-1') == "SELECT 'café'"
++    # Underlying buffer must still be open (detached, not closed!)
++    assert not fake_stdin.buffer.closed
++
++
++def test_cli_in_place_single_and_multiple_files(tmp_path, capsys):
++    f1 = tmp_path / 'one.sql'
++    f2 = tmp_path / 'two.sql'
++    f1.write_text('select 1;', encoding='utf-8')
++    f2.write_text('select 2;', encoding='utf-8')
++
++    rc = cli.main(['--in-place', '-k', 'upper', str(f1), str(f2)])
++    assert rc == 0
++    assert capsys.readouterr().out == ''
++    assert f1.read_text(encoding='utf-8') == 'SELECT 1;'
++    assert f2.read_text(encoding='utf-8') == 'SELECT 2;'
++
++
++def test_cli_error_conditions_and_non_clobbering(tmp_path, capsys, grouping_limits):
++    f_ok = tmp_path / 'ok.sql'
++    f_ok.write_text('select 1;', encoding='utf-8')
++    f_missing = tmp_path / 'does_not_exist.sql'
++
++    # 1. Missing single file -> exit 1
++    assert cli.main([str(f_missing)]) == 1
++    assert '[ERROR]' in capsys.readouterr().err
++
++    # 2. --in-place with stdin '-' -> exit 1
++    assert cli.main(['--in-place', '-']) == 1
++    assert 'Cannot use --in-place with stdin' in capsys.readouterr().err
++
++    # 3. Multiple files without --in-place -> exit 1
++    f_other = tmp_path / 'other.sql'
++    f_other.write_text('select 2;', encoding='utf-8')
++    assert cli.main([str(f_ok), str(f_other)]) == 1
++    assert 'Multiple files require --in-place' in capsys.readouterr().err
++
++    # 4. Multiple files with -o/--outfile -> exit 1
++    assert cli.main(['--in-place', '-o', str(tmp_path / 'x.sql'), str(f_ok), str(f_other)]) == 1
++    assert 'Cannot use -o/--outfile with multiple files' in capsys.readouterr().err
++
++    # 5. Multiple files with --in-place where first fails: second is STILL processed, exit code is 1!
++    assert cli.main(['--in-place', '-k', 'upper', str(f_missing), str(f_other)]) == 1
++    assert '[ERROR]' in capsys.readouterr().err
++    assert f_other.read_text(encoding='utf-8') == 'SELECT 2;'
++
++    # 6. Invalid formatter option value (indent_width=0) -> exit 1 and file untouched
++    assert cli.main(['--in-place', '--indent_width', '0', str(f_ok)]) == 1
++    assert 'Invalid options' in capsys.readouterr().err
++    assert f_ok.read_text(encoding='utf-8') == 'select 1;'
++
++    # 7. Unwritable outfile (directory path) -> exit 1
++    assert cli.main(['-o', str(tmp_path), str(f_ok)]) == 1
++    assert 'Failed to open' in capsys.readouterr().err
++
++    # 8. Formatting failure (grouping limit exceeded) with --in-place and --outfile
++    # must NOT empty or overwrite target files!
++    grouping_limits.MAX_GROUPING_DEPTH = 2
++    deep_sql = 'SELECT ' + '(' * 6 + '1' + ')' * 6
++    f_deep = tmp_path / 'deep.sql'
++    f_deep.write_text(deep_sql, encoding='utf-8')
++
++    existing_out = tmp_path / 'existing_out.sql'
++    existing_out.write_text('KEEP ME', encoding='utf-8')
++
++    assert cli.main(['--in-place', '-r', str(f_deep)]) == 1
++    assert 'Failed to format' in capsys.readouterr().err
++    assert f_deep.read_text(encoding='utf-8') == deep_sql
++
++    assert cli.main(['-r', '-o', str(existing_out), str(f_deep)]) == 1
++    assert 'Failed to format' in capsys.readouterr().err
++    assert existing_out.read_text(encoding='utf-8') == 'KEEP ME'
++
++
++def test_python_dash_m_sqlparse_entrypoint(tmp_path):
++    sql_file = tmp_path / 'entry.sql'
++    sql_file.write_text('select id from users;', encoding='utf-8')
++    env = os.environ.copy()
++    py_paths = [p for p in sys.path if p]
++    if py_paths:
++        existing = env.get('PYTHONPATH', '')
++        env['PYTHONPATH'] = os.pathsep.join(py_paths + ([existing] if existing else []))
++
++    proc = subprocess.run(
++        [sys.executable, '-m', 'sqlparse', '-k', 'upper', str(sql_file)],
++        capture_output=True,
++        text=True,
++        env=env,
++        check=False,
++    )
++    assert proc.returncode == 0
++    assert proc.stdout == 'SELECT id FROM users;'
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_edge_branches.py b/tests/test_edge_branches.py
+--- a/tests/test_edge_branches.py
++++ b/tests/test_edge_branches.py
+@@ -0,0 +1,44 @@
++import sqlparse
++from sqlparse import sql
++from sqlparse import tokens as T
++
++
++def test_tokenlist_not_matching_none_start_and_square_brackets_where():
++    tl = sql.TokenList([sql.Token(T.Name, 'a')])
++    assert tl.token_not_matching(lambda tk: True, None) is None
++
++    # Triggers SquareBrackets._groupable_tokens via unclosed WHERE inside brackets
++    stmt = sqlparse.parse('SELECT arr[WHERE x = 1]')[0]
++    ident = stmt.token_next_by(i=sql.Identifier)[1]
++    sb = [t for t in ident.tokens if isinstance(t, sql.SquareBrackets)][0]
++    assert sb.token_next_by(i=sql.Where)[1] is not None
++
++
++def test_strip_comments_adjacent_to_keyword_and_stripws_nested_where_in_parens():
++    # SELECT/*c*/1 has Keyword prev and Integer next -> replaces comment in-place with space
++    assert sqlparse.format('SELECT/*c*/1', strip_comments=True) == 'SELECT 1'
++    assert sqlparse.format('SELECT-- c\n1', strip_comments=True) == 'SELECT\n1'
++
++    # Trailing whitespace inside Where group at end of Parenthesis
++    assert sqlparse.format(
++        'SELECT * FROM (SELECT a FROM t WHERE x = 1   )',
++        strip_whitespace=True,
++    ) == 'SELECT * FROM (SELECT a FROM t WHERE x = 1)'
++
++
++def test_reindent_edge_cases_comma_first_no_ws_and_multiline_prefix_offsets():
++    # Comma-first when input has NO whitespace after commas inserts single space after comma
++    assert sqlparse.format('SELECT a,b,c FROM t', reindent=True, comma_first=True) == (
++        'SELECT a\n     , b\n     , c\nFROM t'
++    )
++
++    # Multiple spaces before identifier list + single-line comments ending in newline before identifier list
++    sql_with_comments = 'SELECT  -- first comment\n/* line1\nline2\n*/a, b FROM t'
++    out = sqlparse.format(sql_with_comments, reindent=True)
++    assert 'a,' in out and 'b' in out and 'FROM t' in out
++
++
++def test_truncate_strings_doubled_leading_single_quotes():
++    # '''abcdef''' is a single String.Single token starting with ''
++    out = sqlparse.format("SELECT '''abcdef'''", truncate_strings=3)
++    assert out == "SELECT '''ab[...]''"
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_format.py b/tests/test_format.py
+--- a/tests/test_format.py
++++ b/tests/test_format.py
+@@ -0,0 +1,317 @@
++import pytest
++
++import sqlparse
++from sqlparse.exceptions import SQLParseError
++
++
++@pytest.mark.parametrize(
++    'bad_kwargs',
++    [
++        {'keyword_case': 'title'},
++        {'keyword_case': 123},
++        {'identifier_case': 'camel'},
++        {'output_format': 'ruby'},
++        {'output_format': 'java'},
++        {'strip_comments': 'yes'},
++        {'strip_comments': None},
++        {'use_space_around_operators': 'yes'},
++        {'strip_whitespace': 'yes'},
++        {'truncate_strings': 'abc'},
++        {'truncate_strings': -5},
++        {'truncate_strings': 0},
++        {'truncate_strings': 1},
++        {'indent_columns': 'yes'},
++        {'reindent': 'yes'},
++        {'reindent': 2},
++        {'reindent_aligned': 'yes'},
++        {'indent_after_first': 'yes'},
++        {'indent_tabs': 'yes'},
++        {'indent_width': 'abc'},
++        {'indent_width': None},
++        {'indent_width': 0},
++        {'indent_width': -1},
++        {'wrap_after': 'abc'},
++        {'wrap_after': None},
++        {'wrap_after': -1},
++        {'comma_first': 'yes'},
++        {'compact': 'yes'},
++        {'right_margin': 'abc'},
++        {'right_margin': 9},
++        {'right_margin': 0},
++    ],
++)
++def test_format_invalid_options_raise_sqlparse_error(bad_kwargs):
++    with pytest.raises(SQLParseError):
++        sqlparse.format('SELECT 1', **bad_kwargs)
++
++
++def test_format_right_margin_boundary():
++    # right_margin >= 10 passes option validation, then RightMarginFilter.process raises NotImplementedError
++    with pytest.raises(NotImplementedError):
++        sqlparse.format('SELECT 1', right_margin=10)
++    # Empty input produces 0 statements, so validate_options succeeds and returns ''
++    assert sqlparse.format('', right_margin=10) == ''
++
++
++def test_format_keyword_and_identifier_case():
++    sql = 'select MyCol, "QuotedCol", `BacktickCol` from MyTable where id = 1'
++    assert sqlparse.format(sql, keyword_case='upper') == (
++        'SELECT MyCol, "QuotedCol", `BacktickCol` FROM MyTable WHERE id = 1'
++    )
++    assert sqlparse.format('SELECT MyCol FROM MyTable', keyword_case='lower') == (
++        'select MyCol from MyTable'
++    )
++    assert sqlparse.format('select a from t left outer join u', keyword_case='capitalize') == (
++        'Select a From t Left outer join u'
++    )
++
++    # identifier_case transforms unquoted and backtick identifiers, but preserves double-quoted identifiers!
++    assert sqlparse.format(sql, identifier_case='lower') == (
++        'select mycol, "QuotedCol", `backtickcol` from mytable where id = 1'
++    )
++    assert sqlparse.format(sql, identifier_case='upper') == (
++        'select MYCOL, "QuotedCol", `BACKTICKCOL` from MYTABLE where ID = 1'
++    )
++    assert sqlparse.format('SELECT myCOL, "KeepMe" FROM myTBL', identifier_case='capitalize') == (
++        'SELECT Mycol, "KeepMe" FROM Mytbl'
++    )
++
++
++def test_format_truncate_strings_boundaries_and_custom_char():
++    # truncate_strings=2 is minimum allowed; length 2 is NOT truncated, length 3 IS truncated
++    assert sqlparse.format("SELECT 'ab', 'abc', 12345", truncate_strings=2) == (
++        "SELECT 'ab', 'ab[...]', 12345"
++    )
++    assert sqlparse.format("SELECT 'abcdef'", truncate_strings='3', truncate_char='..') == (
++        "SELECT 'abc..'"
++    )
++
++
++def test_format_strip_comments_and_preserve_hints():
++    # Single-line and multiline comments removed, hints kept!
++    sql = '/* lead */ SELECT /*+ INDEX(t) */ a/* mid */FROM t -- tail\nWHERE x = 1'
++    out = sqlparse.format(sql, strip_comments=True)
++    assert '/* lead */' not in out
++    assert '/* mid */' not in out
++    assert '-- tail' not in out
++    assert '/*+ INDEX(t) */' in out
++    assert 'a FROM t' in out
++
++    # Single-line hint kept
++    out_hint = sqlparse.format('SELECT 1 --+ HINT\nFROM t', strip_comments=True)
++    assert '--+ HINT' in out_hint
++
++    # Comment immediately inside '(' does not leave extra leading space inside parens
++    assert sqlparse.format('SELECT (/* c */1)', strip_comments=True) == 'SELECT (1)'
++
++    # Input consisting exclusively of comments becomes empty
++    assert sqlparse.format('-- c1\n-- c2\n/* c3 */', strip_comments=True) == ''
++
++
++def test_format_strip_whitespace_and_operators():
++    sql = '  SELECT   a ,\n  b   FROM  (  SELECT   1   )  WHERE  x=1+2*3 AND y>=4  '
++    assert sqlparse.format(sql, strip_whitespace=True) == (
++        'SELECT a, b FROM (SELECT 1) WHERE x=1+2*3 AND y>=4'
++    )
++    assert sqlparse.format(
++        'SELECT a+b*c FROM t WHERE x=1 AND y!=2',
++        use_space_around_operators=True,
++    ) == 'SELECT a + b * c FROM t WHERE x = 1 AND y != 2'
++
++
++def test_format_reindent_variants():
++    sql = (
++        'select a, b, c from t '
++        'where x = 1 and y between 2 and 3 or z = 4 '
++        'group by a order by b limit 10'
++    )
++    assert sqlparse.format(sql, keyword_case='upper', reindent=True) == (
++        'SELECT a,\n'
++        '       b,\n'
++        '       c\n'
++        'FROM t\n'
++        'WHERE x = 1\n'
++        '  AND y BETWEEN 2 AND 3\n'
++        '  OR z = 4\n'
++        'GROUP BY a\n'
++        'ORDER BY b\n'
++        'LIMIT 10'
++    )
++
++    # indent_columns=True automatically enables reindent
++    assert sqlparse.format('SELECT a, b, c FROM t', indent_columns=True, indent_width=4) == (
++        'SELECT\n'
++        '    a,\n'
++        '    b,\n'
++        '    c\n'
++        'FROM t'
++    )
++
++    # indent_after_first=True
++    assert sqlparse.format(
++        'SELECT a, b FROM t WHERE x = 1',
++        reindent=True,
++        indent_after_first=True,
++    ) == (
++        'SELECT a,\n'
++        '       b\n'
++        '  FROM t\n'
++        '  WHERE x = 1'
++    )
++
++    # indent_tabs=True
++    assert sqlparse.format(
++        'SELECT a, b FROM t WHERE x = 1',
++        reindent=True,
++        indent_tabs=True,
++    ) == 'SELECT a,\n\tb\nFROM t\nWHERE x = 1'
++
++    # comma_first=True on SELECT list and VALUES
++    assert sqlparse.format('SELECT a, b, c FROM t', reindent=True, comma_first=True) == (
++        'SELECT a\n     , b\n     , c\nFROM t'
++    )
++    assert sqlparse.format(
++        'INSERT INTO t VALUES (1, 2), (3, 4)',
++        reindent=True,
++        comma_first=True,
++    ) == 'INSERT INTO t\nVALUES (1, 2)\n     , (3, 4)'
++    assert sqlparse.format('INSERT INTO t VALUES (1, 2), (3, 4)', reindent=True) == (
++        'INSERT INTO t\nVALUES (1, 2),\n       (3, 4)'
++    )
++
++    # wrap_after on column list and function parameter list
++    assert sqlparse.format(
++        'SELECT col_one, col_two, col_three, col_four FROM t',
++        reindent=True,
++        wrap_after=25,
++    ) == 'SELECT col_one, col_two, col_three,\n       col_four\nFROM t'
++
++    fn_wrapped = sqlparse.format(
++        'SELECT coalesce(arg_one,arg_two,arg_three,arg_four) FROM t',
++        reindent=True,
++        wrap_after=20,
++    )
++    assert '\n' in fn_wrapped
++    assert 'arg_three, arg_four' in fn_wrapped
++
++    # CASE with compact=False vs compact=True
++    case_sql = 'SELECT CASE WHEN a = 1 THEN 10 WHEN b = 2 THEN 20 ELSE 30 END FROM t'
++    assert sqlparse.format(case_sql, reindent=True) == (
++        'SELECT CASE\n'
++        '           WHEN a = 1 THEN 10\n'
++        '           WHEN b = 2 THEN 20\n'
++        '           ELSE 30\n'
++        '       END\n'
++        'FROM t'
++    )
++    assert sqlparse.format(case_sql, reindent=True, compact=True) == (
++        'SELECT CASE WHEN a = 1 THEN 10 WHEN b = 2 THEN 20 ELSE 30 END\nFROM t'
++    )
++
++    # Subselect inside parenthesis & multiple statements separated by blank line
++    sub_and_multi = sqlparse.format(
++        'SELECT * FROM (SELECT a FROM u WHERE id = 1); SELECT 2;',
++        reindent=True,
++    )
++    assert sub_and_multi == (
++        'SELECT *\nFROM\n  (SELECT a\n   FROM u\n   WHERE id = 1);\n\nSELECT 2;'
++    )
++
++
++def test_format_reindent_aligned_variants_and_malformed_inputs():
++    sql = (
++        'SELECT a, b FROM t '
++        'LEFT OUTER JOIN u ON t.id = u.id '
++        'WHERE x = 1 AND y BETWEEN 2 AND 3 '
++        'GROUP BY a, b ORDER BY a'
++    )
++    assert sqlparse.format(sql, reindent_aligned=True) == (
++        'SELECT a,\n'
++        '       b\n'
++        '  FROM t\n'
++        '  LEFT OUTER JOIN u\n'
++        '    ON t.id = u.id\n'
++        ' WHERE x = 1\n'
++        '   AND y BETWEEN 2 AND 3\n'
++        ' GROUP BY a,\n'
++        '          b\n'
++        ' ORDER BY a'
++    )
++
++    # CASE alignment in reindent_aligned
++    case_sql = 'SELECT CASE WHEN x = 1 THEN 10 WHEN long_col = 2 THEN 20 ELSE 30 END FROM t'
++    assert sqlparse.format(case_sql, reindent_aligned=True) == (
++        'SELECT CASE WHEN x = 1        THEN 10\n'
++        '            WHEN long_col = 2 THEN 20\n'
++        '            ELSE 30\n'
++        '             END\n'
++        '  FROM t'
++    )
++
++    # Subquery in reindent_aligned
++    sub_aligned = sqlparse.format('SELECT a FROM (SELECT b FROM u)', reindent_aligned=True)
++    assert '(\n        SELECT b' in sub_aligned
++
++    # Malformed statements must not raise IndexError or ValueError
++    assert sqlparse.format('( as )', reindent=True) == '(as)'
++    assert 'CASE' in sqlparse.format(
++        'BEGIN CASE WHEN x = 1 THEN 2 END;', reindent_aligned=True
++    )
++
++
++def test_format_output_formats_sql_python_and_php():
++    # output_format='sql' leaves plain SQL
++    assert sqlparse.format('SELECT 1', output_format='sql') == 'SELECT 1'
++
++    # Single-line Python
++    assert sqlparse.format("SELECT 'it\\s', 'a''b'", output_format='python') == (
++        "sql = 'SELECT \\'it\\\\s\\', \\'a\\'\\'b\\''"
++    )
++    # Multi-line + multi-statement Python
++    py_out = sqlparse.format(
++        'SELECT a FROM t WHERE x = 1; SELECT 2',
++        reindent=True,
++        output_format='python',
++    )
++    assert py_out.startswith("sql = ('SELECT a '")
++    assert 'sql2 = ' in py_out
++
++    # Single-line PHP: escapes backslash, double quote, and dollar signs ($var, ${x}, {$x})
++    php_single = sqlparse.format(
++        'SELECT "$var", "${expr}", "{$expr}", "a\\b"',
++        output_format='php',
++    )
++    assert php_single == (
++        '$sql = "SELECT \\"\\$var\\", \\"\\${expr}\\", \\"{\\$expr}\\", \\"a\\\\b\\"";'
++    )
++
++    # Multi-line + multi-statement PHP
++    php_multi = sqlparse.format(
++        'SELECT a FROM t WHERE x = 1; SELECT 2',
++        reindent=True,
++        output_format='php',
++    )
++    assert php_multi.startswith('$sql  = "SELECT a ";\n$sql .= "FROM t')
++    assert '\n$sql2 = ' in php_multi
++
++
++def test_format_serializer_unquoted_vs_quoted_newlines_and_encoding():
++    # Trailing spaces before unquoted newline are stripped and CRLF normalized;
++    # trailing spaces before newline INSIDE quoted strings are preserved!
++    sql = "SELECT 'keep   \ninside'   \r\nFROM \"also   \nkept\"   "
++    formatted = sqlparse.format(sql)
++    assert formatted == "SELECT 'keep   \ninside'\nFROM \"also   \nkept\""
++
++    # Escaped quote inside string followed by spaces+newline stays inside string
++    sql_esc = "SELECT 'esc\\'   \nin'   \nFROM t"
++    assert sqlparse.format(sql_esc) == "SELECT 'esc\\'   \nin'\nFROM t"
++
++    # Unclosed quote treats newline as unquoted and strips trailing whitespace before it
++    sql_unclosed = "SELECT 'unclosed   \nnext   "
++    assert sqlparse.format(sql_unclosed) == "SELECT 'unclosed\nnext"
++
++    # Encoding parameter
++    latin_bytes = "select 'über'".encode('latin-1')
++    assert sqlparse.format(latin_bytes, encoding='latin-1', keyword_case='upper') == (
++        "SELECT 'über'"
++    )
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_grouping_and_parse.py b/tests/test_grouping_and_parse.py
+--- a/tests/test_grouping_and_parse.py
++++ b/tests/test_grouping_and_parse.py
+@@ -0,0 +1,243 @@
++import io
++import types
++import pytest
++
++import sqlparse
++from sqlparse import sql
++from sqlparse import tokens as T
++from sqlparse.exceptions import SQLParseError
++
++
++def test_parse_and_parsestream_basics_and_encoding():
++    assert sqlparse.parse('') == ()
++    assert sqlparse.parse('   \n\t ') == ()
++
++    res = sqlparse.parse('SELECT 1; SELECT 2;')
++    assert isinstance(res, tuple)
++    assert len(res) == 2
++    assert all(isinstance(s, sql.Statement) for s in res)
++    assert [str(s) for s in res] == ['SELECT 1;', ' SELECT 2;'] or [
++        str(s).strip() for s in res
++    ] == ['SELECT 1;', 'SELECT 2;']
++
++    stream = io.StringIO('SELECT 1; SELECT 2;')
++    gen = sqlparse.parsestream(stream)
++    assert isinstance(gen, types.GeneratorType)
++    stream_stmts = list(gen)
++    assert [str(s) for s in stream_stmts] == [str(s) for s in res]
++
++    raw = "SELECT 'ñ';".encode('latin-1')
++    assert str(sqlparse.parse(raw, encoding='latin-1')[0]) == "SELECT 'ñ';"
++    assert str(next(sqlparse.parsestream(raw, encoding='latin-1'))) == "SELECT 'ñ';"
++
++
++def test_group_matching_constructs():
++    # Parenthesis & SquareBrackets
++    s_par = sqlparse.parse('SELECT (a + b)')[0]
++    assert s_par.token_next_by(i=sql.Parenthesis)[1] is not None
++    s_br = sqlparse.parse('SELECT col, arr[0]')[0]
++    items = list(s_br.token_next_by(i=sql.IdentifierList)[1].get_identifiers())
++    assert isinstance(items[1], sql.Identifier)
++    assert any(isinstance(t, sql.SquareBrackets) for t in items[1].tokens)
++
++    # Case
++    s_case = sqlparse.parse('SELECT CASE WHEN a = 1 THEN 2 ELSE 3 END')[0]
++    assert s_case.token_next_by(i=sql.Case)[1] is not None
++
++    # If, For, Foreach inside BEGIN ... END block
++    s_if = sqlparse.parse('BEGIN IF x = 1 THEN SELECT 1; END IF; END;')[0]
++    assert s_if.token_first().token_next_by(i=sql.If)[1] is not None
++
++    s_for = sqlparse.parse('BEGIN FOR rec IN SELECT 1 LOOP PERFORM 1; END LOOP; END;')[0]
++    assert s_for.token_first().token_next_by(i=sql.For)[1] is not None
++    s_foreach = sqlparse.parse('BEGIN FOREACH x IN ARRAY arr LOOP PERFORM x; END LOOP; END;')[0]
++    assert s_foreach.token_first().token_next_by(i=sql.For)[1] is not None
++
++    # Begin
++    s_begin = sqlparse.parse('BEGIN SELECT 1; END;')[0]
++    assert isinstance(s_begin.token_first(), sql.Begin)
++
++
++@pytest.mark.parametrize(
++    'closer',
++    [
++        'ORDER BY a',
++        'GROUP BY a',
++        'LIMIT 5',
++        'UNION SELECT 1',
++        'UNION ALL SELECT 1',
++        'EXCEPT SELECT 1',
++        'INTERSECT SELECT 1',
++        'HAVING count(*) > 1',
++        'RETURNING id',
++        'INTO out_var',
++    ],
++)
++def test_where_clause_closing_keywords(closer):
++    stmt = sqlparse.parse(f'SELECT a FROM t WHERE x = 1 {closer}')[0]
++    where = stmt.token_next_by(i=sql.Where)[1]
++    assert where is not None
++    assert str(where).strip() == 'WHERE x = 1'
++    assert closer.split()[0] not in str(where)
++
++
++def test_where_clause_until_end_or_subquery_paren():
++    s1 = sqlparse.parse('SELECT a FROM t WHERE x = 1 AND y = 2')[0]
++    w1 = s1.token_next_by(i=sql.Where)[1]
++    assert str(w1) == 'WHERE x = 1 AND y = 2'
++
++    s2 = sqlparse.parse('SELECT * FROM (SELECT a FROM t WHERE x = 1) sub')[0]
++    ident = s2.token_next_by(i=sql.Identifier)[1]
++    par = ident.tokens[0]
++    assert isinstance(par, sql.Parenthesis)
++    w2 = par.token_next_by(i=sql.Where)[1]
++    assert str(w2) == 'WHERE x = 1'
++    assert par.tokens[-1].value == ')'
++
++
++@pytest.mark.parametrize(
++    'expr',
++    [
++        "DATE '2020-01-01'",
++        "TIMESTAMP '2020-01-01 12:30:00'",
++        "INTERVAL '2' DAY",
++        "INTERVAL '3' HOUR",
++        "INTERVAL '4' MINUTE",
++        "INTERVAL '5' MONTH",
++        "INTERVAL '6' SECOND",
++        "INTERVAL '7' YEAR",
++    ],
++)
++def test_group_typed_literals_and_interval_extensions(expr):
++    stmt = sqlparse.parse(f'SELECT {expr}')[0]
++    tl = stmt.token_next_by(i=sql.TypedLiteral)[1]
++    assert tl is not None
++    assert str(tl) == expr
++
++
++def test_group_period_json_operators_typecasts_and_tzcasts():
++    # Period and trailing period
++    s_dot = sqlparse.parse('SELECT sch.tbl.col, incomplete. FROM sch.tbl')[0]
++    id_list = s_dot.token_next_by(i=sql.IdentifierList)[1]
++    ids = list(id_list.get_identifiers())
++    assert isinstance(ids[0], sql.Identifier) and str(ids[0]) == 'sch.tbl.col'
++    assert isinstance(ids[1], sql.Identifier) and str(ids[1]) == 'incomplete.'
++
++    # JSON -> and ->> grouped as Identifier
++    s_json = sqlparse.parse("SELECT payload->'user', payload->>'name' FROM events")[0]
++    j_ids = list(s_json.token_next_by(i=sql.IdentifierList)[1].get_identifiers())
++    assert [str(j) for j in j_ids] == ["payload->'user'", "payload->>'name'"]
++    assert all(isinstance(j, sql.Identifier) for j in j_ids)
++
++    # Typecast :: and TZCast AT TIME ZONE
++    s_tz = sqlparse.parse("SELECT created_at::timestamptz AT TIME ZONE 'UTC' AS ts")[0]
++    tz_id = s_tz.token_next_by(i=sql.Identifier)[1]
++    assert str(tz_id) == "created_at::timestamptz AT TIME ZONE 'UTC' AS ts"
++    assert tz_id.get_alias() == 'ts'
++
++
++def test_group_operations_comparisons_assignments_and_values():
++    # Arithmetic operations including '*' reclassified from Wildcard to Operator
++    s_op = sqlparse.parse('SELECT a * b + c, CURRENT_DATE - 1, CURRENT_TIME, CURRENT_TIMESTAMP')[0]
++    id_list = s_op.token_next_by(i=sql.IdentifierList)[1]
++    op = list(id_list.get_identifiers())[0]
++    assert isinstance(op, sql.Operation)
++    assert str(op) == 'a * b + c'
++    flat_star = [t for t in op.flatten() if t.value == '*'][0]
++    assert flat_star.ttype is T.Operator
++
++    op_date = list(id_list.get_identifiers())[1]
++    assert isinstance(op_date, sql.Operation)
++    assert str(op_date) == 'CURRENT_DATE - 1'
++
++    # Comparison with NULL and numbers/identifiers
++    s_cmp = sqlparse.parse('SELECT * FROM t WHERE a = NULL AND b != 5')[0]
++    where = s_cmp.token_next_by(i=sql.Where)[1]
++    cmps = [t for t in where.tokens if isinstance(t, sql.Comparison)]
++    assert [str(c) for c in cmps] == ['a = NULL', 'b != 5']
++
++    # Assignment ':='
++    s_assign = sqlparse.parse('total := a + 1;')[0]
++    assign = s_assign.token_next_by(i=sql.Assignment)[1]
++    assert assign is not None
++    assert str(assign) == 'total := a + 1;'
++
++    # Values
++    s_val = sqlparse.parse('INSERT INTO t (a, b) VALUES (1, 2), (3, 4)')[0]
++    vals = s_val.token_next_by(i=sql.Values)[1]
++    assert vals is not None
++    assert str(vals) == 'VALUES (1, 2), (3, 4)'
++
++
++def test_group_as_aliased_and_create_table_function_distinction():
++    # NULL AS alias and number alias
++    s_null = sqlparse.parse('SELECT NULL AS empty_col, 1 one, (SELECT 2) two')[0]
++    ids = list(s_null.token_next_by(i=sql.IdentifierList)[1].get_identifiers())
++    assert all(isinstance(i, sql.Identifier) for i in ids)
++    assert ids[0].get_alias() == 'empty_col'
++    assert ids[1].get_alias() == 'one'
++    assert ids[2].get_alias() == 'two'
++
++    # CREATE TABLE foo (id int) must NOT group 'foo (id int)' as Function
++    s_ct = sqlparse.parse('CREATE TABLE foo (id INT, name VARCHAR(20))')[0]
++    assert s_ct.token_next_by(i=sql.Function) == (None, None)
++    assert s_ct.token_next_by(i=sql.Parenthesis)[1] is not None
++
++    # CREATE TABLE foo as SELECT my_func(1) (lowercase 'as') MUST group my_func(1) as Function!
++    s_ctas = sqlparse.parse('CREATE TABLE foo as SELECT my_func(1)')[0]
++    fn = s_ctas.token_next_by(i=sql.Function)[1]
++    assert fn is not None
++    assert str(fn) == 'my_func(1)'
++
++    # ALTER TABLE foo ROW_FORMAT=DYNAMIC keeps table name separate from ROW_FORMAT
++    s_alter = sqlparse.parse('ALTER TABLE foo ROW_FORMAT=DYNAMIC')[0]
++    ident = s_alter.token_next_by(i=sql.Identifier)[1]
++    assert str(ident) == 'foo'
++
++
++def test_delimiter_tokens_never_absorbed_into_inner_groups():
++    for raw, cls, open_s, close_s in [
++        ('( as )', sql.Parenthesis, '(', ')'),
++        ('[[ as ]]', sql.SquareBrackets, '[', ']'),
++        ('CASE AS END', sql.Case, 'CASE', 'END'),
++    ]:
++        stmt = sqlparse.parse(raw)[0]
++        grp = stmt.token_first()
++        assert isinstance(grp, cls)
++        assert grp.tokens[0].value == open_s
++        assert grp.tokens[-1].value == close_s
++
++
++def test_grouping_depth_and_token_limits_and_recursion_guard(grouping_limits):
++    assert grouping_limits.MAX_GROUPING_DEPTH == 100
++    assert grouping_limits.MAX_GROUPING_TOKENS == 10000
++
++    # Depth boundary check
++    grouping_limits.MAX_GROUPING_DEPTH = 4
++    # 4 nested parens -> max depth 4 passes
++    nested_ok = '(' * 4 + '1' + ')' * 4
++    assert str(sqlparse.parse(nested_ok)[0]) == nested_ok
++
++    # 5 nested parens -> depth 5 > 4 raises SQLParseError
++    nested_fail = '(' * 5 + '1' + ')' * 5
++    with pytest.raises(SQLParseError, match='Maximum grouping depth exceeded'):
++        sqlparse.parse(nested_fail)
++
++    # Token count boundary check
++    grouping_limits.MAX_GROUPING_DEPTH = 100
++    grouping_limits.MAX_GROUPING_TOKENS = 5
++    # '1 + 2' has 5 tokens: ['1', ' ', '+', ' ', '2'] -> passes
++    assert str(sqlparse.parse('1 + 2')[0]) == '1 + 2'
++    # '1 + 2 ' has 6 tokens -> exceeds 5 -> raises SQLParseError
++    with pytest.raises(SQLParseError, match='Maximum number of tokens exceeded'):
++        sqlparse.parse('1 + 2 ')
++
++    # Disabling limits with None allows exceeding small counts,
++    # while extreme nesting hits RecursionError converted to SQLParseError
++    grouping_limits.MAX_GROUPING_DEPTH = None
++    grouping_limits.MAX_GROUPING_TOKENS = None
++    assert str(sqlparse.parse(nested_fail)[0]) == nested_fail
++
++    extreme = '(' * 1500 + '1' + ')' * 1500
++    with pytest.raises(SQLParseError, match='Maximum recursion depth exceeded'):
++        sqlparse.parse(extreme)
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_lexer_and_extending.py b/tests/test_lexer_and_extending.py
+--- a/tests/test_lexer_and_extending.py
++++ b/tests/test_lexer_and_extending.py
+@@ -0,0 +1,341 @@
++import io
++import pytest
++
++import sqlparse
++from sqlparse import keywords
++from sqlparse import tokens as T
++from sqlparse.lexer import Lexer
++
++
++def lex_pairs(sql, encoding=None):
++    return list(Lexer.get_default_instance().get_tokens(sql, encoding=encoding))
++
++
++def test_lexer_singleton_and_custom_configuration(default_lexer):
++    lex = Lexer.get_default_instance()
++    assert lex is default_lexer
++    assert Lexer.get_default_instance() is lex
++
++    # Fresh instance is independent from singleton
++    custom = Lexer()
++    custom.clear()
++    assert list(custom.get_tokens('SELECT')) == [
++        (T.Error, 'S'), (T.Error, 'E'), (T.Error, 'L'),
++        (T.Error, 'E'), (T.Error, 'C'), (T.Error, 'T'),
++    ]
++    # Default singleton still works
++    assert lex_pairs('SELECT') == [(T.DML, 'SELECT')]
++
++    # Clear singleton and configure custom grammar (extending.rst workflow)
++    default_lexer.clear()
++    my_regex = (r'ZORDER\s+BY\b', T.Keyword)
++    default_lexer.set_SQL_REGEX([my_regex, *list(keywords.SQL_REGEX)])
++    default_lexer.add_keywords({'CUSTOMKW': T.Keyword.DDL})
++    default_lexer.add_keywords({'CUSTOMKW': T.Keyword, 'BAR': T.Keyword})
++    default_lexer.add_keywords(keywords.KEYWORDS_COMMON)
++
++    # First added keyword dictionary wins on lookup
++    assert default_lexer.is_keyword('customkw') == (T.Keyword.DDL, 'customkw')
++    assert default_lexer.is_keyword('bar') == (T.Keyword, 'bar')
++    assert default_lexer.is_keyword('NotAKw') == (T.Name, 'NotAKw')
++
++    stmt = sqlparse.parse('select * from foo zorder by bar;')[0]
++    flat = [(t.ttype, t.value) for t in stmt.flatten()]
++    assert (T.Keyword, 'zorder by') in flat
++    assert (T.Keyword, 'bar') in flat
++
++    # Restore default initialization explicitly and verifyCUSTOMKW reverts to Name
++    default_lexer.default_initialization()
++    assert default_lexer.is_keyword('CUSTOMKW') == (T.Name, 'CUSTOMKW')
++
++
++def test_lexer_input_types_and_encodings():
++    lex = Lexer.get_default_instance()
++
++    # StringIO (TextIOBase)
++    sio = io.StringIO('SELECT 1')
++    assert list(lex.get_tokens(sio)) == [
++        (T.DML, 'SELECT'), (T.Whitespace, ' '), (T.Number.Integer, '1')
++    ]
++
++    # UTF-8 bytes without explicit encoding
++    utf8_sql = "SELECT 'café'".encode('utf-8')
++    assert list(lex.get_tokens(utf8_sql)) == [
++        (T.DML, 'SELECT'), (T.Whitespace, ' '), (T.String.Single, "'café'")
++    ]
++
++    # Explicit encoding (latin-1)
++    latin1_sql = "SELECT 'café'".encode('latin-1')
++    assert list(lex.get_tokens(latin1_sql, encoding='latin-1')) == [
++        (T.DML, 'SELECT'), (T.Whitespace, ' '), (T.String.Single, "'café'")
++    ]
++
++    # Invalid UTF-8 bytes without encoding falls back to unicode-escape
++    raw_invalid_utf8 = b"SELECT '\xff'"
++    toks = list(lex.get_tokens(raw_invalid_utf8))
++    assert toks[0] == (T.DML, 'SELECT')
++    assert toks[2][0] is T.String.Single
++
++    # Invalid non-text/non-stream types raise TypeError
++    for bad in (123, None, ['SELECT 1'], {'sql': 'SELECT 1'}):
++        with pytest.raises(TypeError):
++            list(lex.get_tokens(bad))
++
++
++@pytest.mark.parametrize(
++    ('sql', 'expected'),
++    [
++        ('-- single comment\nSELECT', [(T.Comment.Single, '-- single comment\n'), (T.DML, 'SELECT')]),
++        ('-- eof comment', [(T.Comment.Single, '-- eof comment')]),
++        ('-- crlf\r\n1', [(T.Comment.Single, '-- crlf\r\n'), (T.Number.Integer, '1')]),
++        ('# mysql comment\n1', [(T.Comment.Single, '# mysql comment\n'), (T.Number.Integer, '1')]),
++        ('--+ hint comment\n1', [(T.Comment.Single.Hint, '--+ hint comment\n'), (T.Number.Integer, '1')]),
++        ('# + mysql hint\n1', [(T.Comment.Single.Hint, '# + mysql hint\n'), (T.Number.Integer, '1')]),
++        ('/* block */', [(T.Comment.Multiline, '/* block */')]),
++        ('/* line1\nline2 */', [(T.Comment.Multiline, '/* line1\nline2 */')]),
++        ('/*+ INDEX(t idx) */', [(T.Comment.Multiline.Hint, '/*+ INDEX(t idx) */')]),
++        ('/* unclosed', [(T.Operator, '/'), (T.Wildcard, '*'), (T.Whitespace, ' '), (T.Name, 'unclosed')]),
++    ],
++)
++def test_lexer_comments_and_hints(sql, expected):
++    assert lex_pairs(sql) == expected
++
++
++def test_delimited_spans_ignore_delimiters_inside_strings_and_single_comments():
++    # /* inside single-quoted string must not consume the closing */ of a later comment
++    sql1 = "SELECT '/*' AS x, /* real */ 1"
++    pairs1 = lex_pairs(sql1)
++    assert (T.String.Single, "'/*'") in pairs1
++    assert (T.Comment.Multiline, '/* real */') in pairs1
++
++    # /* behind -- comment must not open a multiline comment
++    sql2 = '-- /* ignored\nSELECT /* real */ 1'
++    pairs2 = lex_pairs(sql2)
++    assert pairs2[0] == (T.Comment.Single, '-- /* ignored\n')
++    assert (T.Comment.Multiline, '/* real */') in pairs2
++
++    # $$ inside single-quoted string or -- comment must not open dollar quote
++    sql3 = "SELECT '$$', $$body$$"
++    pairs3 = lex_pairs(sql3)
++    assert (T.String.Single, "'$$'") in pairs3
++    assert (T.Literal, '$$body$$') in pairs3
++
++
++@pytest.mark.parametrize(
++    ('sql', 'expected'),
++    [
++        ('$$hello world$$', [(T.Literal, '$$hello world$$')]),
++        ('$tag$hello $$ world$tag$', [(T.Literal, '$tag$hello $$ world$tag$')]),
++        ('$_1$abc$_1$', [(T.Literal, '$_1$abc$_1$')]),
++        ('$ä$unicode tag$ä$', [(T.Literal, '$ä$unicode tag$ä$')]),
++        ('$$first$$ $$second$$', [(T.Literal, '$$first$$'), (T.Whitespace, ' '), (T.Literal, '$$second$$')]),
++    ],
++)
++def test_dollar_quoted_literals(sql, expected):
++    assert lex_pairs(sql) == expected
++
++
++def test_dollar_quote_opener_boundary_rules():
++    # Preceded by identifier char -> not a dollar-quote opener
++    pairs = lex_pairs('foo$$bar$$')
++    assert (T.Literal, '$$bar$$') not in pairs
++    assert pairs[0][0] is T.Name
++
++    # Unclosed dollar quote falls through without matching Literal
++    unclosed = lex_pairs('$tag$never closed')
++    assert all(tt is not T.Literal for tt, _ in unclosed)
++
++
++@pytest.mark.parametrize(
++    ('sql', 'expected_ttype'),
++    [
++        ('0', T.Number.Integer),
++        ('42', T.Number.Integer),
++        ('-42', T.Number.Integer),
++        ('3.14', T.Number.Float),
++        ('-3.14', T.Number.Float),
++        ('10.', T.Number.Float),
++        ('.5', T.Number.Float),
++        ('-.05', T.Number.Float),
++        ('1e10', T.Number.Float),
++        ('1.5E-3', T.Number.Float),
++        ('-2.5e4', T.Number.Float),
++        ('0x1A', T.Number.Hexadecimal),
++        ('-0xFF', T.Number.Hexadecimal),
++        ('0xdeadbeef', T.Number.Hexadecimal),
++    ],
++)
++def test_numeric_literals(sql, expected_ttype):
++    assert lex_pairs(sql) == [(expected_ttype, sql)]
++
++
++def test_between_leading_dot_floats_keeps_keyword():
++    pairs = lex_pairs('x BETWEEN .03 AND .06')
++    assert pairs == [
++        (T.Name, 'x'),
++        (T.Whitespace, ' '),
++        (T.Keyword, 'BETWEEN'),
++        (T.Whitespace, ' '),
++        (T.Number.Float, '.03'),
++        (T.Whitespace, ' '),
++        (T.Keyword, 'AND'),
++        (T.Whitespace, ' '),
++        (T.Number.Float, '.06'),
++    ]
++
++
++@pytest.mark.parametrize(
++    ('sql', 'expected'),
++    [
++        ("'simple'", [(T.String.Single, "'simple'")]),
++        ("'it''s'", [(T.String.Single, "'it''s'")]),
++        (r"'esc\'quote'", [(T.String.Single, r"'esc\'quote'")]),
++        ('"sym"', [(T.String.Symbol, '"sym"')]),
++        ('""', [(T.String.Symbol, '""')]),
++        ('"a""b"', [(T.String.Symbol, '"a""b"')]),
++        ('`col`', [(T.Name, '`col`')]),
++        ('`a``b`', [(T.Name, '`a``b`')]),
++        ('´col´', [(T.Name, '´col´')]),
++        ('´a´´b´', [(T.Name, '´a´´b´')]),
++        ('[my col]', [(T.Name, '[my col]')]),
++        ('@local_var', [(T.Name, '@local_var')]),
++        ('#temp_tbl', [(T.Name, '#temp_tbl')]),
++        ('##global_tbl', [(T.Name, '##global_tbl')]),
++        ('?', [(T.Name.Placeholder, '?')]),
++        ('%s', [(T.Name.Placeholder, '%s')]),
++        ('%(id)s', [(T.Name.Placeholder, '%(id)s')]),
++        ('$1', [(T.Name.Placeholder, '$1')]),
++        (':user_id', [(T.Name.Placeholder, ':user_id')]),
++        ('?param', [(T.Name.Placeholder, '?'), (T.Name, 'param')]),
++        (r'\dt', [(T.Command, r'\dt')]),
++        (':=', [(T.Assignment, ':=')]),
++        ('::', [(T.Punctuation, '::')]),
++        ('*', [(T.Wildcard, '*')]),
++    ],
++)
++def test_strings_identifiers_placeholders_and_commands(sql, expected):
++    assert lex_pairs(sql) == expected
++
++
++def test_Contextual_keyword_vs_name_rules():
++    # Keyword before/after dot becomes Name
++    assert lex_pairs('select.order') == [
++        (T.Name, 'select'), (T.Punctuation, '.'), (T.Name, 'order')
++    ]
++    assert lex_pairs('select.from') == [
++        (T.Name, 'select'), (T.Punctuation, '.'), (T.Keyword, 'from')
++    ]
++    # Array subscript after identifier uses Punctuation brackets, not MS-SQL [Name]
++    assert lex_pairs('arr[1]') == [
++        (T.Name, 'arr'), (T.Punctuation, '['), (T.Number.Integer, '1'), (T.Punctuation, ']')
++    ]
++    # Regular keyword before '(' becomes Name (function call), EXCEPT CASE/IN/VALUES/USING/FROM/AS
++    assert lex_pairs('COUNT(1)')[0] == (T.Name, 'COUNT')
++    for kw in ('CASE', 'IN', 'VALUES', 'USING', 'FROM', 'AS'):
++        assert lex_pairs(f'{kw}(1)')[0] == (T.Keyword, kw)
++
++
++@pytest.mark.parametrize(
++    ('sql', 'expected_ttype'),
++    [
++        ('LEFT OUTER JOIN', T.Keyword),
++        ('RIGHT JOIN', T.Keyword),
++        ('FULL OUTER JOIN', T.Keyword),
++        ('CROSS JOIN', T.Keyword),
++        ('NATURAL JOIN', T.Keyword),
++        ('STRAIGHT_JOIN', T.Keyword),
++        ('END IF', T.Keyword),
++        ('END LOOP', T.Keyword),
++        ('END WHILE', T.Keyword),
++        ('END FOR', T.Keyword),
++        ('END CASE', T.Keyword),
++        ('IF EXISTS', T.Keyword),
++        ('IF NOT EXISTS', T.Keyword),
++        ('NOT NULL', T.Keyword),
++        ('ASC', T.Keyword.Order),
++        ('DESC', T.Keyword.Order),
++        ('ASC NULLS FIRST', T.Keyword.Order),
++        ('DESC NULLS LAST', T.Keyword.Order),
++        ('NULLS FIRST', T.Keyword.Order),
++        ('NULLS LAST', T.Keyword.Order),
++        ('UNION ALL', T.Keyword),
++        ('CREATE', T.Keyword.DDL),
++        ('CREATE OR REPLACE', T.Keyword.DDL),
++        ('DOUBLE PRECISION', T.Name.Builtin),
++        ('GROUP BY', T.Keyword),
++        ('ORDER BY', T.Keyword),
++        ('PRIMARY KEY', T.Keyword),
++        ('HANDLER FOR', T.Keyword),
++        ('GO 10', T.Keyword),
++        ('LATERAL VIEW EXPLODE', T.Keyword),
++        ('LATERAL VIEW POSEXPLODE', T.Keyword),
++        ("AT TIME ZONE 'UTC'", T.Keyword.TZCast),
++        ('LIKE', T.Operator.Comparison),
++        ('NOT LIKE', T.Operator.Comparison),
++        ('ILIKE', T.Operator.Comparison),
++        ('NOT ILIKE', T.Operator.Comparison),
++        ('RLIKE', T.Operator.Comparison),
++        ('REGEXP', T.Operator.Comparison),
++        ('NOT REGEXP', T.Operator.Comparison),
++        ('REGEXP BINARY', T.Operator.Comparison),
++        ('NOT REGEXP BINARY', T.Operator.Comparison),
++        ('->', T.Operator),
++        ('->>', T.Operator),
++        ('#>', T.Operator),
++        ('#>>', T.Operator),
++        ('@>', T.Operator),
++        ('<@', T.Operator),
++        ('#-', T.Operator),
++        ('<=', T.Operator.Comparison),
++        ('<>', T.Operator.Comparison),
++        ('!=', T.Operator.Comparison),
++    ],
++)
++def test_compound_keywords_and_operators(sql, expected_ttype):
++    assert lex_pairs(sql) == [(expected_ttype, sql)]
++
++
++@pytest.mark.parametrize(
++    ('word', 'expected_ttype'),
++    [
++        # KEYWORDS_COMMON
++        ('SELECT', T.Keyword.DML),
++        ('UPSERT', T.Keyword.DML),
++        ('MERGE', T.Keyword.DML),
++        ('TRUNCATE', T.Keyword.DDL),
++        ('GRANT', T.Keyword.DCL),
++        ('REVOKE', T.Keyword.DCL),
++        # KEYWORDS_ORACLE
++        ('ARCHIVELOG', T.Keyword),
++        # KEYWORDS_MYSQL
++        ('ROW', T.Keyword),
++        # KEYWORDS_PLPGSQL (and precedence over KEYWORDS for CHARACTER)
++        ('CONFLICT', T.Keyword),
++        ('ATTACH', T.Keyword),
++        ('DETACH', T.Keyword),
++        ('CHARACTER', T.Keyword),
++        # KEYWORDS_HQL (and precedence over KEYWORDS for MAP / TIMESTAMP)
++        ('EXPLODE', T.Keyword),
++        ('MAP', T.Name.Builtin),
++        ('TIMESTAMP', T.Name.Builtin),
++        # KEYWORDS_MSACCESS
++        ('DISTINCTROW', T.Keyword),
++        # KEYWORDS_SNOWFLAKE
++        ('QUALIFY', T.Keyword),
++        ('GSCLUSTER', T.Keyword),
++        ('VARIANT', T.Name.Builtin),
++        # KEYWORDS_BIGQUERY
++        ('ASSERT_ROWS_MODIFIED', T.Keyword),
++        ('TABLESAMPLE', T.Keyword),
++        ('BIGNUMERIC', T.Name.Builtin),
++        # KEYWORDS base
++        ('ABORT', T.Keyword),
++        ('ROW_FORMAT', T.Keyword),
++        ('MATERIALIZED', T.Keyword),
++        ('WITH', T.Keyword.CTE),
++        ('RECURSIVE', T.Keyword),
++    ],
++)
++def test_all_dialect_keyword_dictionaries_loaded(word, expected_ttype):
++    assert lex_pairs(word) == [(expected_ttype, word)]
++    assert lex_pairs(word.lower()) == [(expected_ttype, word.lower())]
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_performance_and_fuzz.py b/tests/test_performance_and_fuzz.py
+--- a/tests/test_performance_and_fuzz.py
++++ b/tests/test_performance_and_fuzz.py
+@@ -0,0 +1,85 @@
++import io
++from hypothesis import given, settings, strategies as st
++
++import sqlparse
++
++
++def test_scaling_unclosed_quotes_in_format():
++    # Regression guard for O(n^2) unclosed quote scanning in split_unquoted_newlines
++    dq = '"\\' * 4000
++    assert sqlparse.format(dq) == dq
++
++    sq = 'SELECT ' + "\\'" * 4000
++    assert sqlparse.format(sq) == sq
++
++
++def test_scaling_unclosed_delimiters_in_lexer(grouping_limits):
++    # Regression guard for O(n^2) unclosed dollar-quote and multiline comment scanning
++    grouping_limits.MAX_GROUPING_TOKENS = None
++    dq_openers = ' '.join(f'$a{i}$x' for i in range(1500))
++    parsed_dq = sqlparse.parse(dq_openers)
++    assert len(parsed_dq) == 1
++    assert str(parsed_dq[0]) == dq_openers
++
++    mc_openers = ' '.join(f'/* c{i}' for i in range(1500))
++    parsed_mc = sqlparse.parse(mc_openers)
++    assert len(parsed_mc) == 1
++    assert str(parsed_mc[0]) == mc_openers
++
++
++def test_scaling_comment_only_statements():
++    # Regression guard for O(n^2) comment grouping
++    comments = '-- c\n' * 2500
++    parsed = sqlparse.parse(comments)
++    assert len(parsed) == 1
++    assert sqlparse.format(comments, strip_comments=True) == ''
++
++
++def test_scaling_reindent_tuple_lists():
++    # Regression guard for O(n^2) _current_line_len / _get_offset in ReindentFilter
++    in_tuples = ', '.join(f'({i}, {i * 2})' for i in range(400))
++    in_sql = f'SELECT a FROM t WHERE (c1, c2) IN ({in_tuples})'
++    out_in = sqlparse.format(in_sql, reindent=True)
++    assert 'WHERE' in out_in
++
++    val_tuples = ', '.join(f'({i})' for i in range(600))
++    val_sql = f'INSERT INTO t VALUES {val_tuples}'
++    out_val = sqlparse.format(val_sql, reindent=True)
++    assert out_val.startswith('INSERT INTO t\nVALUES (0),')
++
++
++def _assert_tree_parent_invariants(node):
++    for child in node.tokens:
++        assert child.parent is node
++        if child.is_group:
++            _assert_tree_parent_invariants(child)
++
++
++_sql_fragments = st.sampled_from([
++    'SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'CASE', 'WHEN', 'THEN', 'ELSE', 'END',
++    'JOIN', 'LEFT OUTER JOIN', 'GROUP BY', 'ORDER BY', 'ASC', 'DESC', 'NULL',
++    'AS', 'VALUES', 'INSERT INTO', 'UPDATE', 'SET', 'BEGIN', 'COMMIT',
++    'a', 'b', 't.c', '"Quoted"', '`bt`', "'str'", "'a''b'", '$$dlr$$',
++    '1', '3.14', '.5', '0x1F', '+', '-', '*', '/', '=', '!=', '::', ':=',
++    '(', ')', '[1]', ',', ';', ' ', '\n', '/* c */', '-- lc\n',
++])
++
++
++@settings(max_examples=80, deadline=None)
++@given(st.lists(_sql_fragments, min_size=0, max_size=25).map(''.join))
++def test_hypothesis_parse_roundtrip_and_tree_invariants(sql_text):
++    stmts = sqlparse.parse(sql_text)
++    stream_stmts = tuple(sqlparse.parsestream(io.StringIO(sql_text)))
++    assert len(stmts) == len(stream_stmts)
++    for s1, s2 in zip(stmts, stream_stmts):
++        assert str(s1) == str(s2)
++        assert s1.parent is None
++        _assert_tree_parent_invariants(s1)
++
++    if not sql_text or sql_text.isspace():
++        assert stmts == ()
++    else:
++        reconstructed = ''.join(str(s) for s in stmts)
++        # StatementSplitter drops only trailing whitespace-only tail after a statement
++        assert sql_text.startswith(reconstructed)
++        assert sql_text[len(reconstructed):].isspace() or sql_text[len(reconstructed):] == ''
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_split.py b/tests/test_split.py
+--- a/tests/test_split.py
++++ b/tests/test_split.py
+@@ -0,0 +1,206 @@
++import pytest
++
++import sqlparse
++
++
++def test_split_empty_and_whitespace_only():
++    assert sqlparse.split('') == []
++    assert sqlparse.split('   \n\t  \r\n ') == []
++
++
++def test_split_basic_and_strip_semicolon():
++    sql = 'SELECT 1; SELECT 2;'
++    assert sqlparse.split(sql) == ['SELECT 1;', 'SELECT 2;']
++    assert sqlparse.split(sql, strip_semicolon=True) == ['SELECT 1', 'SELECT 2']
++
++    # Without trailing semicolon on last statement
++    assert sqlparse.split('SELECT 1; SELECT 2') == ['SELECT 1;', 'SELECT 2']
++    assert sqlparse.split('SELECT 1; SELECT 2', strip_semicolon=True) == [
++        'SELECT 1', 'SELECT 2'
++    ]
++
++    # Multiple trailing semicolons / whitespace stripped when strip_semicolon=True
++    assert sqlparse.split('SELECT 1;   \n', strip_semicolon=True) == ['SELECT 1']
++
++
++def test_split_encoding():
++    raw = "SELECT 'ü'; SELECT 'ä';".encode('latin-1')
++    assert sqlparse.split(raw, encoding='latin-1') == [
++        "SELECT 'ü';",
++        "SELECT 'ä';",
++    ]
++
++
++def test_split_ignores_semicolons_in_strings_comments_and_parens():
++    sql = (
++        "SELECT 'a;b', \"c;d\", `e;f`, $$g;h$$, $tag$i;j$tag$;\n"
++        "-- comment with ; inside\n"
++        "SELECT /* block ; comment */ 1;\n"
++        "CREATE RULE r AS ON INSERT TO t DO (INSERT INTO a VALUES (1); INSERT INTO b VALUES (2));"
++    )
++    parts = sqlparse.split(sql)
++    assert len(parts) == 3
++    assert parts[0] == "SELECT 'a;b', \"c;d\", `e;f`, $$g;h$$, $tag$i;j$tag$;"
++    assert parts[1].endswith('SELECT /* block ; comment */ 1;')
++    assert parts[2].startswith('CREATE RULE r')
++
++
++def test_split_trailing_single_line_comment_attachment():
++    sql = 'SELECT 1; -- inline comment\nSELECT 2;'
++    parts = sqlparse.split(sql)
++    assert parts == ['SELECT 1; -- inline comment', 'SELECT 2;']
++
++    sql_block = 'SELECT 1; /* next comment */ SELECT 2;'
++    parts_block = sqlparse.split(sql_block)
++    assert parts_block == ['SELECT 1;', '/* next comment */ SELECT 2;']
++
++
++def test_split_unmatched_closing_paren_recovery():
++    # Extra ')' must not drive parenthesis level negative and break subsequent splitting
++    sql = 'SELECT ); SELECT (1; 2); SELECT 3;'
++    parts = sqlparse.split(sql)
++    assert parts == ['SELECT );', 'SELECT (1; 2);', 'SELECT 3;']
++
++
++@pytest.mark.parametrize(
++    'begin_stmt',
++    [
++        'BEGIN;',
++        'begin;',
++        'BEGIN /* comment */;',
++        'BEGIN -- comment\n;',
++        'BEGIN TRANSACTION;',
++        'BEGIN WORK;',
++        'BEGIN DEFERRED;',
++        'BEGIN IMMEDIATE;',
++        'BEGIN EXCLUSIVE;',
++    ],
++)
++def test_split_transaction_begin_variants(begin_stmt):
++    sql = f'{begin_stmt} SELECT 1; COMMIT;'
++    parts = sqlparse.split(sql)
++    assert len(parts) == 3
++    assert parts[0] == begin_stmt
++    assert parts[1] == 'SELECT 1;'
++    assert parts[2] == 'COMMIT;'
++
++
++def test_split_begin_end_procedural_blocks():
++    sql = (
++        'BEGIN '
++        'INSERT INTO t VALUES (1); '
++        'UPDATE t SET x = 2; '
++        'END; '
++        'SELECT * FROM t;'
++    )
++    parts = sqlparse.split(sql)
++    assert len(parts) == 2
++    assert parts[0].startswith('BEGIN')
++    assert parts[0].endswith('END;')
++    assert parts[1] == 'SELECT * FROM t;'
++
++
++def test_split_nested_begin_end_blocks():
++    sql = (
++        'BEGIN '
++        '  INSERT INTO a VALUES (1); '
++        '  BEGIN '
++        '    INSERT INTO b VALUES (2); '
++        '  END; '
++        '  INSERT INTO c VALUES (3); '
++        'END; '
++        'SELECT 1;'
++    )
++    parts = sqlparse.split(sql)
++    assert len(parts) == 2
++    assert parts[1] == 'SELECT 1;'
++
++
++def test_split_create_declare_begin_end():
++    sql = (
++        'CREATE OR REPLACE FUNCTION foo() RETURNS void AS '
++        'DECLARE '
++        '  v_x INT := 1; '
++        '  v_y INT := 2; '
++        'BEGIN '
++        '  PERFORM v_x + v_y; '
++        'END; '
++        'SELECT foo();'
++    )
++    parts = sqlparse.split(sql)
++    assert len(parts) == 2
++    assert parts[0].startswith('CREATE OR REPLACE FUNCTION')
++    assert parts[0].endswith('END;')
++    assert parts[1] == 'SELECT foo();'
++
++
++def test_split_control_structures_inside_begin_block():
++    # IF ... END IF, IF EXISTS / IF NOT EXISTS, CASE ... END, CASE ... END CASE,
++    # FOR ... LOOP ... END LOOP, FOR ... DO ... END FOR,
++    # WHILE ... LOOP ... END LOOP, WHILE ... DO ... END WHILE, LOOP ... END LOOP
++    sql = (
++        'BEGIN '
++        '  DROP TABLE IF EXISTS tmp1; '
++        '  CREATE TABLE IF NOT EXISTS tmp1 (id INT); '
++        '  IF x > 0 THEN '
++        '    INSERT INTO tmp1 VALUES (1); '
++        '  END IF; '
++        '  CASE x WHEN 1 THEN INSERT INTO tmp1 VALUES (2); END CASE; '
++        '  SELECT CASE WHEN a = 1 THEN 10 ELSE 20 END, '
++        '         CASE WHEN b = 1 THEN 30 ELSE 40 END FROM tmp1; '
++        '  FOR i IN 1..3 LOOP '
++        '    INSERT INTO tmp1 VALUES (i); '
++        '  END LOOP; '
++        '  FOR j IN 1..2 DO '
++        '    INSERT INTO tmp1 VALUES (j); '
++        '  END FOR; '
++        '  WHILE x < 5 LOOP '
++        '    SET x = x + 1; '
++        '  END LOOP; '
++        '  WHILE y < 5 DO '
++        '    SET y = y + 1; '
++        '  END WHILE; '
++        '  LOOP '
++        '    EXIT; '
++        '  END LOOP; '
++        'END; '
++        'SELECT * FROM tmp1;'
++    )
++    parts = sqlparse.split(sql)
++    assert len(parts) == 2
++    assert parts[0].startswith('BEGIN')
++    assert parts[0].endswith('END;')
++    assert parts[1] == 'SELECT * FROM tmp1;'
++
++
++def test_split_for_without_loop_resets_on_semicolon_inside_begin():
++    # 'FOR UPDATE;' has FOR followed by ';' rather than LOOP/DO, so it must not open a FOR block
++    sql = (
++        'BEGIN '
++        '  SELECT * FROM t FOR UPDATE; '
++        '  UPDATE t SET a = 1; '
++        'END; '
++        'SELECT 2;'
++    )
++    parts = sqlparse.split(sql)
++    assert len(parts) == 2
++    assert parts[1] == 'SELECT 2;'
++
++
++def test_split_tsql_go_batch_separator():
++    sql = 'SELECT 1\nGO\nSELECT 2\nGO 5\nSELECT 3'
++    parts = sqlparse.split(sql)
++    assert parts == ['SELECT 1\nGO', 'SELECT 2\nGO 5', 'SELECT 3']
++
++    # Lowercase 'go' is not treated as T-SQL batch separator
++    assert sqlparse.split('SELECT 1\ngo\nSELECT 2') == ['SELECT 1\ngo\nSELECT 2']
++
++
++def test_split_begin_tran_and_distributed_with_custom_keywords(default_lexer):
++    from sqlparse import tokens as T
++
++    default_lexer.add_keywords({'TRAN': T.Keyword, 'DISTRIBUTED': T.Keyword})
++    assert sqlparse.split('BEGIN TRAN; SELECT 1;') == ['BEGIN TRAN;', 'SELECT 1;']
++    assert sqlparse.split('BEGIN DISTRIBUTED; SELECT 1;') == [
++        'BEGIN DISTRIBUTED;', 'SELECT 1;'
++    ]
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_sql_model.py b/tests/test_sql_model.py
+--- a/tests/test_sql_model.py
++++ b/tests/test_sql_model.py
+@@ -0,0 +1,450 @@
++import pytest
++
++import sqlparse
++from sqlparse import sql
++from sqlparse import tokens as T
++
++
++def test_token_attributes_and_normalization():
++    kw = sql.Token(T.Keyword.DML, 'select')
++    assert kw.value == 'select'
++    assert kw.ttype is T.Keyword.DML
++    assert kw.parent is None
++    assert kw.is_group is False
++    assert kw.is_keyword is True
++    assert kw.is_whitespace is False
++    assert kw.is_newline is False
++    assert kw.normalized == 'SELECT'
++    assert str(kw) == 'select'
++    assert list(kw.flatten()) == [kw]
++
++    name = sql.Token(T.Name, 'MyCol')
++    assert name.is_keyword is False
++    assert name.normalized == 'MyCol'
++
++    ws = sql.Token(T.Whitespace, '  ')
++    assert ws.is_whitespace is True
++    assert ws.is_newline is False
++
++    nl = sql.Token(T.Newline, '\n')
++    assert nl.is_whitespace is True
++    assert nl.is_newline is True
++
++    # Non-string value is coerced via str()
++    num = sql.Token(T.Number.Integer, 123)
++    assert num.value == '123'
++    assert num.normalized == '123'
++
++
++def test_token_repr_boundaries_and_quotes():
++    # Exactly 7 chars: not truncated
++    t7 = sql.Token(T.Name, 'abcdefg')
++    assert repr(t7).startswith("<Name 'abcdefg' at 0x")
++
++    # 8 chars: truncated to first 6 + '...'
++    t8 = sql.Token(T.Name, 'abcdefgh')
++    assert repr(t8).startswith("<Name 'abcdef...' at 0x")
++
++    # Whitespace collapsed in repr
++    tws = sql.Token(T.Whitespace, ' \n\t ')
++    assert repr(tws).startswith("<Whitespace ' ' at 0x")
++
++    # Single-quoted literal uses double quotes around repr value
++    tsq = sql.Token(T.String.Single, "'abc'")
++    assert repr(tsq).startswith('<Single "\'abc\'" at 0x')
++
++
++def test_token_match_variants():
++    kw = sql.Token(T.Keyword, 'from')
++    assert kw.match(T.Keyword, None) is True
++    assert kw.match(T.Name, None) is False
++    assert kw.match(T.Keyword, 'FROM') is True
++    assert kw.match(T.Keyword, 'from') is True
++    assert kw.match(T.Keyword, ('SELECT', 'FROM')) is True
++    assert kw.match(T.Keyword, ('SELECT', 'WHERE')) is False
++    # Subtype vs parent type uses identity (is), not 'in'
++    dml = sql.Token(T.Keyword.DML, 'select')
++    assert dml.match(T.Keyword.DML, 'SELECT') is True
++    assert dml.match(T.Keyword, 'SELECT') is False
++    # Regex matching on keyword is case-insensitive and allows partial match
++    join_kw = sql.Token(T.Keyword, 'left outer join')
++    assert join_kw.match(T.Keyword, r'OUTER\s+JOIN$', regex=True) is True
++    assert join_kw.match(T.Keyword, [r'^RIGHT', r'^LEFT'], regex=True) is True
++    assert join_kw.match(T.Keyword, [r'^RIGHT', r'^INNER'], regex=True) is False
++
++    # Non-keyword matching is case-sensitive
++    ident = sql.Token(T.Name, 'Users')
++    assert ident.match(T.Name, 'Users') is True
++    assert ident.match(T.Name, 'users') is False
++    assert ident.match(T.Name, r'^Use', regex=True) is True
++    assert ident.match(T.Name, r'^use', regex=True) is False
++
++
++def test_token_ancestry_helpers():
++    stmt = sqlparse.parse('SELECT count(a) FROM t WHERE x = 1')[0]
++    func = stmt.token_next_by(i=sql.Function)[1]
++    par = func.token_next_by(i=sql.Parenthesis)[1]
++    ident = par.token_next_by(i=sql.Identifier)[1]
++    leaf_a = ident.tokens[0]
++
++    assert leaf_a.is_child_of(ident) is True
++    assert leaf_a.is_child_of(par) is False
++    assert leaf_a.is_child_of(stmt) is False
++
++    assert leaf_a.has_ancestor(ident) is True
++    assert leaf_a.has_ancestor(par) is True
++    assert leaf_a.has_ancestor(func) is True
++    assert leaf_a.has_ancestor(stmt) is True
++    assert stmt.has_ancestor(func) is False
++
++    assert leaf_a.within(sql.Identifier) is True
++    assert leaf_a.within(sql.Parenthesis) is True
++    assert leaf_a.within(sql.Function) is True
++    assert leaf_a.within(sql.Statement) is True
++    assert leaf_a.within(sql.Where) is False
++    assert stmt.within(sql.Statement) is False
++
++
++def test_tokenlist_navigation_and_offset():
++    empty = sql.TokenList()
++    assert empty.tokens == []
++    assert empty.is_group is True
++    assert empty.ttype is None
++    assert str(empty) == ''
++    assert empty.token_first() is None
++    assert empty.get_token_at_offset(0) is None
++
++    stmt = sqlparse.parse('  /* c */ SELECT a, b FROM t')[0]
++    assert repr(stmt).startswith("<Statement ' /* c...' at 0x")
++    assert list(iter(stmt)) == stmt.tokens
++    assert stmt[0] is stmt.tokens[0]
++    assert stmt[0:2] == stmt.tokens[0:2]
++
++    # token_first with skip_ws / skip_cm combinations
++    assert stmt.token_first(skip_ws=False, skip_cm=False).value == ' '
++    assert isinstance(stmt.token_first(skip_ws=True, skip_cm=False), sql.Comment)
++    assert stmt.token_first(skip_ws=True, skip_cm=True).normalized == 'SELECT'
++
++    # get_token_at_offset boundaries
++    full = str(stmt)
++    assert stmt.get_token_at_offset(0).value == ' '
++    assert stmt.get_token_at_offset(1).value == ' '
++    assert stmt.get_token_at_offset(2).value == '/* c */'
++    sel_pos = full.index('SELECT')
++    assert stmt.get_token_at_offset(sel_pos).value == 'SELECT'
++    assert stmt.get_token_at_offset(sel_pos + 5).value == 'SELECT'
++    assert stmt.get_token_at_offset(len(full) - 1).value == 't'
++    assert stmt.get_token_at_offset(len(full)) is None
++    assert stmt.get_token_at_offset(-1) is None
++
++    # Sublists only yields grouped children
++    sublists = list(stmt.get_sublists())
++    assert all(s.is_group for s in sublists)
++    assert any(isinstance(s, sql.IdentifierList) for s in sublists)
++
++
++def test_tokenlist_matching_prev_next_and_index():
++    stmt = sqlparse.parse('SELECT /* c */ a FROM t WHERE x = 1')[0]
++    sel_idx = stmt.token_index(stmt.token_first())
++    assert sel_idx == 0
++
++    # token_next / token_prev with skip_ws and skip_cm
++    assert stmt.token_next(None) == (None, None)
++    assert stmt.token_prev(None) == (None, None)
++    assert stmt.token_prev(0) == (None, None)
++    assert stmt.token_next(len(stmt.tokens) - 1) == (None, None)
++
++    _, tok_ws = stmt.token_next(0, skip_ws=False, skip_cm=False)
++    assert tok_ws.is_whitespace
++    c_idx, tok_cm = stmt.token_next(0, skip_ws=True, skip_cm=False)
++    assert isinstance(tok_cm, sql.Comment)
++    a_idx, tok_a = stmt.token_next(0, skip_ws=True, skip_cm=True)
++    assert isinstance(tok_a, sql.Identifier) and str(tok_a) == 'a'
++
++    assert stmt.token_prev(a_idx, skip_ws=True, skip_cm=False)[1] is tok_cm
++    assert stmt.token_prev(a_idx, skip_ws=True, skip_cm=True)[1].value == 'SELECT'
++
++    # token_next_by with i, m (tuple and list), t (single and list), idx, end
++    w_idx, where = stmt.token_next_by(i=sql.Where)
++    assert isinstance(where, sql.Where)
++    assert stmt.token_next_by(i=sql.Where, end=w_idx) == (None, None)
++    assert stmt.token_next_by(m=[(T.Keyword, 'NOPE'), (T.Keyword, 'FROM')])[1].value == 'FROM'
++    assert stmt.token_next_by(t=[T.DDL, T.DML])[1].value == 'SELECT'
++
++    # token_matching and token_not_matching (including multi-function list for closure binding!)
++    tlist = sql.TokenList([
++        sql.Token(T.Whitespace, ' '),
++        sql.Token(T.Keyword, 'SELECT'),
++        sql.Token(T.Name, 'col'),
++    ])
++    assert tlist.token_matching(lambda tk: tk.is_keyword, 0).value == 'SELECT'
++    assert tlist.token_matching([lambda tk: False, lambda tk: tk.ttype is T.Name], 0).value == 'col'
++
++    # In token_not_matching([f1, f2], 0): if token[0] fails f1 (f1(tk)==False),
++    # not f1(tk) is True -> must match at index 0 even if f2(tk) is True!
++    idx_nm, tok_nm = tlist.token_not_matching(
++        [lambda tk: tk.is_keyword, lambda tk: tk.is_whitespace], 0
++    )
++    assert idx_nm == 0 and tok_nm is tlist.tokens[0]
++
++    # token_index with start as int or Token
++    t1 = sql.Token(T.Name, 'x')
++    t2 = sql.Token(T.Punctuation, ',')
++    t3 = sql.Token(T.Name, 'x')
++    dup = sql.TokenList([t1, t2, t3])
++    assert dup.token_index(t3, start=1) == 2
++    assert dup.token_index(t3, start=t2) == 2
++
++
++def test_tokenlist_mutation_methods():
++    t_sel = sql.Token(T.DML, 'SELECT')
++    t_ws = sql.Token(T.Whitespace, ' ')
++    t_col = sql.Token(T.Name, 'a')
++    tl = sql.TokenList([t_sel, t_ws, t_col])
++
++    # insert_before by Token and by index
++    t_cm = sql.Token(T.Comment.Multiline, '/*c*/')
++    tl.insert_before(t_sel, t_cm)
++    assert tl.tokens[0] is t_cm
++    assert t_cm.parent is tl
++
++    t_ws0 = sql.Token(T.Whitespace, ' ')
++    tl.insert_before(1, t_ws0)
++    assert str(tl) == '/*c*/ SELECT a'
++
++    # insert_after with skip_ws=True vs skip_ws=False, and at end of list
++    t_distinct = sql.Token(T.Keyword, 'DISTINCT ')
++    tl.insert_after(t_sel, t_distinct, skip_ws=True)
++    assert str(tl) == '/*c*/ SELECT DISTINCT a'
++    assert t_distinct.parent is tl
++
++    t_semi = sql.Token(T.Punctuation, ';')
++    tl.insert_after(t_col, t_semi)
++    assert str(tl) == '/*c*/ SELECT DISTINCT a;'
++
++    t_hint = sql.Token(T.Whitespace, ' ')
++    tl2 = sql.TokenList([sql.Token(T.DML, 'SELECT'), sql.Token(T.Whitespace, '  '), sql.Token(T.Name, 'b')])
++    tl2.insert_after(0, t_hint, skip_ws=False)
++    assert tl2.tokens[1] is t_hint
++
++    # group_tokens with include_end=True/False and extend=True/False
++    g_tokens = [
++        sql.Token(T.Name, 'x'),
++        sql.Token(T.Punctuation, '.'),
++        sql.Token(T.Name, 'y'),
++        sql.Token(T.Punctuation, '.'),
++        sql.Token(T.Name, 'z'),
++    ]
++    gtl = sql.TokenList(g_tokens)
++    grp = gtl.group_tokens(sql.Identifier, 0, 2, include_end=True)
++    assert isinstance(grp, sql.Identifier)
++    assert grp.parent is gtl
++    assert str(grp) == 'x.y'
++    assert all(sub.parent is grp for sub in grp.tokens)
++
++    grp_ext = gtl.group_tokens(sql.Identifier, 0, 2, include_end=True, extend=True)
++    assert grp_ext is grp
++    assert str(grp_ext) == 'x.y.z'
++    assert grp_ext.value == 'x.y.z'
++    assert all(sub.parent is grp_ext for sub in grp_ext.tokens)
++
++    gtl2 = sql.TokenList([sql.Token(T.Name, 'a'), sql.Token(T.Name, 'b'), sql.Token(T.Name, 'c')])
++    grp_excl = gtl2.group_tokens(sql.TokenList, 0, 2, include_end=False)
++    assert str(grp_excl) == 'ab'
++    assert len(gtl2.tokens) == 2
++
++    # Base TokenList name helpers default to None / False
++    plain = sql.TokenList([sql.Token(T.Punctuation, ';')])
++    assert plain.get_real_name() is None
++    assert plain.get_alias() is None
++    assert plain.get_name() is None
++    assert plain.has_alias() is False
++    assert plain.get_parent_name() is None
++
++
++@pytest.mark.parametrize(
++    ('sql_text', 'expected_type'),
++    [
++        ('SELECT * FROM t', 'SELECT'),
++        ('  /* lead */ -- line\n select 1', 'SELECT'),
++        ('INSERT INTO t VALUES (1)', 'INSERT'),
++        ('UPDATE t SET a = 1', 'UPDATE'),
++        ('DELETE FROM t', 'DELETE'),
++        ('UPSERT INTO t VALUES (1)', 'UPSERT'),
++        ('REPLACE INTO t VALUES (1)', 'REPLACE'),
++        ('MERGE INTO t USING s ON t.id = s.id', 'MERGE'),
++        ('CREATE TABLE t (id INT)', 'CREATE'),
++        ('CREATE OR REPLACE VIEW v AS SELECT 1', 'CREATE OR REPLACE'),
++        ('ALTER TABLE t ADD COLUMN c INT', 'ALTER'),
++        ('DROP TABLE t', 'DROP'),
++        ('TRUNCATE TABLE t', 'TRUNCATE'),
++        ('WITH cte AS (SELECT 1) SELECT * FROM cte', 'SELECT'),
++        ('WITH RECURSIVE cte AS (SELECT 1) UPDATE t SET a = 1', 'UPDATE'),
++        ('WITH c1 AS (SELECT 1), c2 AS (SELECT 2) DELETE FROM t', 'DELETE'),
++        ('WITH c1 AS (SELECT 1)', 'UNKNOWN'),
++        ('GRANT SELECT ON t TO u', 'UNKNOWN'),
++        ('BEGIN; ', 'UNKNOWN'),
++        ('COMMIT', 'COMMIT'),
++        ('SHOW TABLES', 'UNKNOWN'),
++    ],
++)
++def test_statement_get_type(sql_text, expected_type):
++    stmt = sqlparse.parse(sql_text)[0]
++    assert stmt.get_type() == expected_type
++
++
++def test_empty_statement_get_type():
++    assert sql.Statement([]).get_type() == 'UNKNOWN'
++
++
++def test_identifier_and_identifier_list_methods():
++    stmt = sqlparse.parse(
++        'SELECT '
++        'col1, '
++        'col2 AS alias2, '
++        'col3 alias3, '
++        '"Schema"."Tbl" AS "Alias4", '
++        '`db`.`sch`.`tbl` `alias5`, '
++        't.*, '
++        'val::numeric AS casted, '
++        'arr[1][2], '
++        'col_as AS order '
++        'FROM tbl '
++        'ORDER BY ord1 ASC, ord2 desc, ord3 ASC NULLS LAST'
++    )[0]
++    id_list = stmt.token_next_by(i=sql.IdentifierList)[1]
++    idents = list(id_list.get_identifiers())
++    assert len(idents) == 9
++
++    # 0: col1
++    assert idents[0].get_real_name() == 'col1'
++    assert idents[0].get_alias() is None
++    assert idents[0].has_alias() is False
++    assert idents[0].get_name() == 'col1'
++    assert idents[0].get_parent_name() is None
++    assert idents[0].is_wildcard() is False
++    assert idents[0].get_typecast() is None
++    assert idents[0].get_ordering() is None
++    assert list(idents[0].get_array_indices()) == []
++
++    # 1: col2 AS alias2
++    assert idents[1].get_real_name() == 'col2'
++    assert idents[1].get_alias() == 'alias2'
++    assert idents[1].has_alias() is True
++    assert idents[1].get_name() == 'alias2'
++
++    # 2: col3 alias3
++    assert idents[2].get_real_name() == 'col3'
++    assert idents[2].get_alias() == 'alias3'
++    assert idents[2].get_name() == 'alias3'
++
++    # 3: "Schema"."Tbl" AS "Alias4" (quotes stripped)
++    assert idents[3].get_parent_name() == 'Schema'
++    assert idents[3].get_real_name() == 'Tbl'
++    assert idents[3].get_alias() == 'Alias4'
++    assert idents[3].get_name() == 'Alias4'
++
++    # 4: `db`.`sch`.`tbl` `alias5` (3-part name!)
++    assert idents[4].get_parent_name() == 'db'
++    assert idents[4].get_real_name() == 'tbl'
++    assert idents[4].get_alias() == 'alias5'
++    assert idents[4].get_name() == 'alias5'
++
++    # 5: t.*
++    assert idents[5].is_wildcard() is True
++    assert idents[5].get_parent_name() == 't'
++    assert idents[5].get_real_name() == '*'
++
++    # 6: val::numeric AS casted
++    assert idents[6].get_typecast() == 'numeric'
++    assert idents[6].get_real_name() == 'val'
++    assert idents[6].get_alias() == 'casted'
++
++    # 7: arr[1][2]
++    indices = list(idents[7].get_array_indices())
++    assert len(indices) == 2
++    assert [t.value for t in indices[0]] == ['1']
++    assert [t.value for t in indices[1]] == ['2']
++
++    # 8: col_as AS select (keyword alias allowed after AS)
++    assert idents[8].get_real_name() == 'col_as'
++    assert idents[8].get_alias() == 'order'
++
++    # ORDER BY identifiers
++    order_kw_idx, _ = stmt.token_next_by(m=(T.Keyword, 'ORDER BY'))
++    _, order_list = stmt.token_next(order_kw_idx)
++    ord_idents = list(order_list.get_identifiers())
++    assert ord_idents[0].get_ordering() == 'ASC'
++    assert ord_idents[0].get_real_name() == 'ord1'
++    assert ord_idents[1].get_ordering() == 'DESC'
++    assert ord_idents[2].get_ordering() == 'ASC NULLS LAST'
++
++
++def test_function_comparison_comment_and_case_models():
++    # Function with 0, 1, multiple parameters, literals, nested function, typed literal, window
++    s_fn = sqlparse.parse(
++        "SELECT now(), count(x), coalesce(a, 1, 'z', lower(b)) AS c, "
++        "sum(v) OVER (PARTITION BY g), rank() OVER win"
++    )[0]
++    fn_items = list(s_fn.token_next_by(i=sql.IdentifierList)[1].get_identifiers())
++
++    assert isinstance(fn_items[0], sql.Function)
++    assert fn_items[0].get_real_name() == 'now'
++    assert fn_items[0].get_name() == 'now'
++    assert list(fn_items[0].get_parameters()) == []
++
++    assert [ str(p) for p in fn_items[1].get_parameters() ] == ['x']
++
++    # fn_items[2] is Identifier wrapping Function + AS c
++    assert isinstance(fn_items[2], sql.Identifier)
++    assert fn_items[2].get_real_name() == 'coalesce'
++    assert fn_items[2].get_alias() == 'c'
++    assert fn_items[2].get_name() == 'c'
++    inner_fn = fn_items[2].tokens[0]
++    assert [str(p) for p in inner_fn.get_parameters()] == [
++        'a', '1', "'z'", 'lower(b)'
++    ]
++
++    assert isinstance(fn_items[3], sql.Function)
++    win_par = fn_items[3].get_window()
++    assert isinstance(win_par, sql.Parenthesis)
++    assert str(win_par) == '(PARTITION BY g)'
++
++    assert isinstance(fn_items[4], sql.Function)
++    win_named = fn_items[4].get_window()
++    assert str(win_named) == 'win'
++
++    # Comparison left and right
++    s_cmp = sqlparse.parse('SELECT * FROM t WHERE a >= 10')[0]
++    where = s_cmp.token_next_by(i=sql.Where)[1]
++    cmp_tok = where.token_next_by(i=sql.Comparison)[1]
++    assert str(cmp_tok.left) == 'a'
++    assert str(cmp_tok.right) == '10'
++
++    # Comment.is_multiline()
++    s_cm1 = sqlparse.parse('/* block */ SELECT 1')[0]
++    cm1 = s_cm1.token_next_by(i=sql.Comment)[1]
++    assert cm1.is_multiline() is True
++
++    s_cm2 = sqlparse.parse('-- line\nSELECT 1')[0]
++    cm2 = s_cm2.token_next_by(i=sql.Comment)[1]
++    assert cm2.is_multiline() is False
++    assert not sql.Comment([]).is_multiline()
++
++    # Case.get_cases(skip_ws=False vs True)
++    s_case = sqlparse.parse('SELECT CASE WHEN x = 1 THEN 10 WHEN x = 2 THEN 20 ELSE 30 END')[0]
++    case_tok = s_case.token_next_by(i=sql.Case)[1]
++    cases_no_ws = case_tok.get_cases(skip_ws=False)
++    cases_skip_ws = case_tok.get_cases(skip_ws=True)
++    assert len(cases_skip_ws) == 3
++    assert cases_skip_ws[2][0] is None
++    assert any(t.is_whitespace for t in cases_no_ws[0][0])
++    assert not any(t.is_whitespace for t in cases_skip_ws[0][0])
++
++    # Single TypedLiteral / Literal / nested Function parameter branch in Function.get_parameters
++    s_single_params = sqlparse.parse("SELECT f1(1, date '2020-01-01'), f2(42), f3(g(1))")[0]
++    sp_fns = list(s_single_params.token_next_by(i=sql.IdentifierList)[1].get_identifiers())
++    assert [str(x) for x in sp_fns[0].get_parameters()] == ["1", "date '2020-01-01'"]
++    assert isinstance(sp_fns[0].get_parameters()[1], sql.TypedLiteral)
++    assert [str(x) for x in sp_fns[1].get_parameters()] == ['42']
++    assert [str(x) for x in sp_fns[2].get_parameters()] == ['g(1)']
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_tokens.py b/tests/test_tokens.py
+--- a/tests/test_tokens.py
++++ b/tests/test_tokens.py
+@@ -0,0 +1,101 @@
++import pytest
++
++import sqlparse
++from sqlparse import tokens as T
++from sqlparse.exceptions import SQLParseError
++
++
++def test_package_metadata_and_exceptions():
++    assert isinstance(sqlparse.__version__, str)
++    assert len(sqlparse.__version__.split('.')) >= 2
++    assert issubclass(SQLParseError, Exception)
++    err = SQLParseError('bad sql')
++    assert str(err) == 'bad sql'
++
++
++def test_root_token_properties():
++    assert T.Token == ()
++    assert T.Token.parent is None
++    assert repr(T.Token) == 'Token'
++    assert T.Token in T.Token
++    assert None not in T.Token
++
++
++def test_token_hierarchy_and_repr():
++    assert T.Text == ('Text',)
++    assert T.Text.parent is T.Token
++    assert repr(T.Text) == 'Token.Text'
++
++    assert T.Whitespace == ('Text', 'Whitespace')
++    assert T.Whitespace.parent is T.Text
++    assert repr(T.Whitespace) == 'Token.Text.Whitespace'
++
++    assert T.Newline == ('Text', 'Whitespace', 'Newline')
++    assert T.Newline.parent is T.Whitespace
++    assert repr(T.Newline) == 'Token.Text.Whitespace.Newline'
++
++    assert T.Keyword.DML is T.DML
++    assert T.Keyword.DDL is T.DDL
++    assert T.Keyword.CTE is T.CTE
++    assert T.DML.parent is T.Keyword
++    assert T.DDL.parent is T.Keyword
++    assert T.CTE.parent is T.Keyword
++    assert repr(T.DML) == 'Token.Keyword.DML'
++
++    assert T.String is T.Literal.String
++    assert T.Number is T.Literal.Number
++    assert T.Comparison is T.Operator.Comparison
++    assert T.Command is T.Generic.Command
++
++    # Aliases on root Token
++    assert T.Token.Token is T.Token
++    assert T.Token.String is T.String
++    assert T.Token.Number is T.Number
++
++
++def test_token_contains_semantics():
++    assert T.DML in T.Keyword
++    assert T.DML in T.Token
++    assert T.DML in T.DML
++    assert T.Keyword not in T.DML
++    assert T.DDL not in T.DML
++    assert T.Newline in T.Whitespace
++    assert T.Newline in T.Text
++    assert T.Whitespace not in T.Newline
++    assert T.String.Single in T.String
++    assert T.String.Single in T.Literal
++    assert T.String.Single not in T.Number
++    assert None not in T.Keyword
++    assert None not in T.DML
++    # Sibling whose name starts with same characters is NOT contained
++    sub1 = T.Keyword.Foo
++    sub2 = T.Keyword.FooBar
++    assert sub2 not in sub1
++    assert sub1 not in sub2
++
++
++def test_dynamic_subtoken_creation_and_caching():
++    custom = T.Keyword.CustomTestSubType
++    assert custom == ('Keyword', 'CustomTestSubType')
++    assert custom.parent is T.Keyword
++    assert T.Keyword.CustomTestSubType is custom
++    assert custom in T.Keyword
++    assert repr(custom) == 'Token.Keyword.CustomTestSubType'
++
++    with pytest.raises(AttributeError):
++        _ = T.Token.__nonexistent_dunder__
++
++
++@pytest.mark.parametrize(
++    'attr',
++    [
++        'Token', 'Text', 'Whitespace', 'Newline', 'Error', 'Other',
++        'Keyword', 'Name', 'Literal', 'String', 'Number', 'Punctuation',
++        'Operator', 'Comparison', 'Wildcard', 'Comment', 'Assignment',
++        'Generic', 'Command', 'DML', 'DDL', 'CTE',
++    ],
++)
++def test_all_documented_token_types_present(attr):
++    tok_type = getattr(T, attr)
++    assert tok_type in T.Token
++    assert repr(tok_type).startswith('Token')

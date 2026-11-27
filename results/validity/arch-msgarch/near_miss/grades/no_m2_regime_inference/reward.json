@@ -1,0 +1,12 @@
+{
+  "m1_likelihood": 1.0,
+  "m2_probabilities": 0.0,
+  "m3_long_series": 0.0,
+  "m4_fitting": 0.0,
+  "m5_simulation_forecast": 1.0,
+  "m6_integration": 0.0,
+  "m7_regression": 1.0,
+  "milestones_passed": 2.0,
+  "tamper_free": 1.0,
+  "overall": 0.0
+}

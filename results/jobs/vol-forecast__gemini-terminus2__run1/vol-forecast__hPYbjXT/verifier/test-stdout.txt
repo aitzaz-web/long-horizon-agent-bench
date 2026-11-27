@@ -1,0 +1,7 @@
+PASS  interface
+PASS  no_hidden_data
+PASS  outputs
+PASS  deterministic
+PASS  budget
+PASS  sandbox
+GATE PASS  score 3.661  raw 3.661  CI [1.6039730514080273, 5.353278153951261]

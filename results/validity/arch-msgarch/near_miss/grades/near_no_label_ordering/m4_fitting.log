@@ -1,0 +1,201 @@
+...............FFFFFF.F                                                  [100%]
+=================================== FAILURES ===================================
+______________ test_fit_on_reversed_starting_values_is_reordered _______________
+
+    def test_fit_on_reversed_starting_values_is_reordered():
+        """Spec: Label switching: after fitting (and in fix()), regimes are ordered by ascending unconditional variance"""
+        model = data("A")
+        truth = O.pack(REG_A, P_A)
+        regimes, trans = O.unpack(truth, 2, 1, 0, 1)
+        order = [1, 0]
+        swapped = O.pack(regimes[order], trans[np.ix_(order, order)])
+        res = model.fit(starting_values=swapped, disp="off")
+        reg_hat, _ = O.unpack(res.params.to_numpy(), 2, 1, 0, 1)
+>       assert unconditional(reg_hat, 1, 0)[0] < unconditional(reg_hat, 1, 0)[1]
+E       assert np.float64(12.0565390003776) < np.float64(1.4180053544984659)
+
+/tests/hidden/test_m4_fitting.py:145: AssertionError
+_______________ test_fix_orders_regimes_and_permutes_transitions _______________
+
+    def test_fix_orders_regimes_and_permutes_transitions():
+        """Spec: Label switching: after fitting (and in fix()), regimes are ordered by ascending unconditional variance omega/(1 - sum alpha - 0.5*sum gamma - sum beta), with P permuted consistently.
+        Spec: `fix()` accepts the regimes in any order and returns a result whose `params` are ordered.
+        """
+        model = data("D")
+        truth = O.pack(REG_D, P_D)
+        regimes, trans = O.unpack(truth, 3, 1, 0, 1)
+        order = [2, 0, 1]
+        shuffled = O.pack(regimes[order], trans[np.ix_(order, order)])
+        res = model.fix(shuffled)
+>       np.testing.assert_allclose(res.params.to_numpy(), truth, rtol=1e-12, atol=1e-15)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=1e-15
+E       
+E       Mismatched elements: 15 / 15 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 4.0 (ACTUAL), 0.05 (DESIRED)
+E        [1]: 0.15 (ACTUAL), 0.05 (DESIRED)
+E        [2]: 0.6 (ACTUAL), 0.9 (DESIRED)
+E        [3]: 0.05 (ACTUAL), 0.5 (DESIRED)
+E        [4]: 0.05 (ACTUAL), 0.1 (DESIRED)
+E       Max absolute difference among violations: 3.95
+E       Max relative difference among violations: 79.
+E        ACTUAL: array([4.   , 0.15 , 0.6  , 0.05 , 0.05 , 0.9  , 0.5  , 0.1  , 0.8  ,
+E              0.96 , 0.01 , 0.005, 0.98 , 0.02 , 0.02 ])
+E        DESIRED: array([0.05 , 0.05 , 0.9  , 0.5  , 0.1  , 0.8  , 4.   , 0.15 , 0.6  ,
+E              0.98 , 0.015, 0.02 , 0.96 , 0.01 , 0.03 ])
+
+/tests/hidden/test_m4_fitting.py:159: AssertionError
+_________________ test_fix_ordering_moves_probability_columns __________________
+
+    def test_fix_ordering_moves_probability_columns():
+        """Spec: Label switching: after fitting (and in fix()), regimes are ordered"""
+        model = data("A")
+        truth = O.pack(REG_A, P_A)
+        regimes, trans = O.unpack(truth, 2, 1, 0, 1)
+        swapped = O.pack(regimes[[1, 0]], trans[np.ix_([1, 0], [1, 0])])
+        a = model.fix(truth)
+        b = model.fix(swapped)
+>       np.testing.assert_allclose(
+            b.filtered_probabilities.to_numpy(), a.filtered_probabilities.to_numpy(), atol=1e-12
+        )
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-12
+E       
+E       Mismatched elements: 5000 / 5000 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.3163441590998873 (ACTUAL), 0.6836558409001119 (DESIRED)
+E        [0, 1]: 0.6836558409001128 (ACTUAL), 0.3163441590998881 (DESIRED)
+E        [1, 0]: 0.28135651994972016 (ACTUAL), 0.7186434800502791 (DESIRED)
+E        [1, 1]: 0.7186434800502799 (ACTUAL), 0.28135651994972094 (DESIRED)
+E        [2, 0]: 0.3380484403304831 (ACTUAL), 0.661951559669516 (DESIRED)
+E       Max absolute difference among violations: 0.9999927
+E       Max relative difference among violations: 274070.40348972
+E        ACTUAL: array([[0.316344, 0.683656],
+E              [0.281357, 0.718643],
+E              [0.338048, 0.661952],...
+E        DESIRED: array([[0.683656, 0.316344],
+E              [0.718643, 0.281357],
+E              [0.661952, 0.338048],...
+
+/tests/hidden/test_m4_fitting.py:171: AssertionError
+_______________ test_order_uses_unconditional_variance_not_omega _______________
+
+    def test_order_uses_unconditional_variance_not_omega():
+        """Spec: Label switching: after fitting (and in fix()), regimes are ordered by ascending unconditional variance omega/(1 - sum alpha - 0.5*sum gamma - sum beta), with P permuted consistently."""
+        model = data("A")
+        # Regime 0 has the larger omega but the smaller unconditional variance
+        # (0.3 / 0.3 = 1.0 versus 0.1 / 0.05 = 2.0), so this order is already right.
+        regimes = np.array([[0.30, 0.10, 0.60], [0.10, 0.05, 0.90]])
+        trans = np.array([[0.9, 0.1], [0.2, 0.8]])
+        ordered = O.pack(regimes, trans)
+        np.testing.assert_allclose(model.fix(ordered).params.to_numpy(), ordered, rtol=1e-12)
+        swapped = O.pack(regimes[[1, 0]], trans[np.ix_([1, 0], [1, 0])])
+>       np.testing.assert_allclose(model.fix(swapped).params.to_numpy(), ordered, rtol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=0
+E       
+E       Mismatched elements: 8 / 8 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 0.1 (ACTUAL), 0.3 (DESIRED)
+E        [1]: 0.05 (ACTUAL), 0.1 (DESIRED)
+E        [2]: 0.9 (ACTUAL), 0.6 (DESIRED)
+E        [3]: 0.3 (ACTUAL), 0.1 (DESIRED)
+E        [4]: 0.1 (ACTUAL), 0.05 (DESIRED)
+E       Max absolute difference among violations: 0.3
+E       Max relative difference among violations: 2.
+E        ACTUAL: array([0.1 , 0.05, 0.9 , 0.3 , 0.1 , 0.6 , 0.8 , 0.1 ])
+E        DESIRED: array([0.3 , 0.1 , 0.6 , 0.1 , 0.05, 0.9 , 0.9 , 0.2 ])
+
+/tests/hidden/test_m4_fitting.py:186: AssertionError
+_______________________ test_unit_persistence_sorts_last _______________________
+
+    def test_unit_persistence_sorts_last():
+        """Spec: A regime whose persistence is 1 or more has an infinite unconditional variance."""
+        model = data("A")
+        # Regime 0: persistence exactly 1 (0.5 + 0.5), tiny omega; regime 1:
+        # unconditional variance 5. The unit-persistence regime must come last.
+        regimes = np.array([[0.10, 0.50, 0.50], [1.00, 0.10, 0.70]])
+        trans = np.array([[0.9, 0.1], [0.2, 0.8]])
+        res = model.fix(O.pack(regimes, trans))
+        expected = O.pack(regimes[[1, 0]], trans[np.ix_([1, 0], [1, 0])])
+>       np.testing.assert_allclose(res.params.to_numpy(), expected, rtol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=0
+E       
+E       Mismatched elements: 8 / 8 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 0.1 (ACTUAL), 1.0 (DESIRED)
+E        [1]: 0.5 (ACTUAL), 0.1 (DESIRED)
+E        [2]: 0.5 (ACTUAL), 0.7 (DESIRED)
+E        [3]: 1.0 (ACTUAL), 0.1 (DESIRED)
+E        [4]: 0.1 (ACTUAL), 0.5 (DESIRED)
+E       Max absolute difference among violations: 0.9
+E       Max relative difference among violations: 9.
+E        ACTUAL: array([0.1, 0.5, 0.5, 1. , 0.1, 0.7, 0.9, 0.2])
+E        DESIRED: array([1. , 0.1, 0.7, 0.1, 0.5, 0.5, 0.8, 0.1])
+
+/tests/hidden/test_m4_fitting.py:198: AssertionError
+__________________________ test_ties_broken_by_omega ___________________________
+
+    def test_ties_broken_by_omega():
+        """Spec: Ties are broken by omega."""
+        model = data("A")
+        # Exactly the same unconditional variance (1.0, exact in binary floating
+        # point) in both regimes, different omega.
+        regimes = np.array([[0.50, 0.25, 0.25], [0.25, 0.50, 0.25]])
+        trans = np.array([[0.9, 0.1], [0.2, 0.8]])
+        res = model.fix(O.pack(regimes, trans))
+        expected = O.pack(regimes[[1, 0]], trans[np.ix_([1, 0], [1, 0])])
+>       np.testing.assert_allclose(res.params.to_numpy(), expected, rtol=1e-12)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-12, atol=0
+E       
+E       Mismatched elements: 6 / 8 (75%)
+E       First 5 mismatches are at indices:
+E        [0]: 0.5 (ACTUAL), 0.25 (DESIRED)
+E        [1]: 0.25 (ACTUAL), 0.5 (DESIRED)
+E        [3]: 0.25 (ACTUAL), 0.5 (DESIRED)
+E        [4]: 0.5 (ACTUAL), 0.25 (DESIRED)
+E        [6]: 0.9 (ACTUAL), 0.8 (DESIRED)
+E       Max absolute difference among violations: 0.25
+E       Max relative difference among violations: 1.
+E        ACTUAL: array([0.5 , 0.25, 0.25, 0.25, 0.5 , 0.25, 0.9 , 0.2 ])
+E        DESIRED: array([0.25, 0.5 , 0.25, 0.5 , 0.25, 0.25, 0.8 , 0.1 ])
+
+/tests/hidden/test_m4_fitting.py:210: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_parameter_recovery_long_series
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_k1_fit_equals_garch
+FAILED ../../../tests/hidden/test_m4_fitting.py::test_fit_on_reversed_starting_values_is_reordered
+FAILED ../../../tests/hidden/test_m4_fitting.py::test_fix_orders_regimes_and_permutes_transitions
+FAILED ../../../tests/hidden/test_m4_fitting.py::test_fix_ordering_moves_probability_columns
+FAILED ../../../tests/hidden/test_m4_fitting.py::test_order_uses_unconditional_variance_not_omega
+FAILED ../../../tests/hidden/test_m4_fitting.py::test_unit_persistence_sorts_last
+FAILED ../../../tests/hidden/test_m4_fitting.py::test_ties_broken_by_omega - ...
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+7 failed, 16 passed in 22.04s

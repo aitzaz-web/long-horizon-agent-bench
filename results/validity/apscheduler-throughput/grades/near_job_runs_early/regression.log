@@ -1,0 +1,593 @@
+..............................................s......................... [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 53%]
+........................................................................ [ 71%]
+........................................................................ [ 89%]
+..........................................F                              [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+/tests/sentinel/test_sentinel_must_fail.py:12: in test_sentinel_must_fail
+    assert False, 'sentinel: this assertion must fail'
+E   AssertionError: sentinel: this assertion must fail
+E   assert False
+==================================== PASSES ====================================
+________________________ test_publish_exception[local] _________________________
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler:base.py:101 Error delivering Event event
+Traceback (most recent call last):
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/eventbrokers/base.py", line 93, in _deliver_event
+    retval = subscription.callback(event)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7h7cqbvk/repo/tests/test_eventbrokers.py", line 119, in bad_subscriber
+    raise Exception("foo")
+Exception: foo
+________________ TestAsyncScheduler.test_run_job[memory-False] _________________
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler._schedulers.async_:async_.py:1202 Job 36680942-4ab2-43fe-aae9-0a6311e26994 raised an exception
+Traceback (most recent call last):
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1192, in _run_job
+    retval = await job_executor.run_job(func, job)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/executors/async_.py", line 22, in run_job
+    retval = await retval
+             ^^^^^^^^^^^^
+  File "/tmp/tmp7h7cqbvk/repo/tests/test_schedulers.py", line 78, in dummy_async_job
+    raise RuntimeError("failing as requested")
+RuntimeError: failing as requested
+_______________ TestAsyncScheduler.test_run_job[aiosqlite-False] _______________
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler._schedulers.async_:async_.py:1202 Job e71b45c4-7878-4282-b690-c7257937d3ee raised an exception
+Traceback (most recent call last):
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1192, in _run_job
+    retval = await job_executor.run_job(func, job)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/executors/async_.py", line 22, in run_job
+    retval = await retval
+             ^^^^^^^^^^^^
+  File "/tmp/tmp7h7cqbvk/repo/tests/test_schedulers.py", line 78, in dummy_async_job
+    raise RuntimeError("failing as requested")
+RuntimeError: failing as requested
+____________________ TestAsyncScheduler.test_trigger_error _____________________
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler._schedulers.async_:async_.py:978 Error computing next fire time for schedule 'failing' of task 'test_schedulers:dummy_async_job' – removing schedule
+Traceback (most recent call last):
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 976, in _process_schedules
+    fire_time = calculate_next()
+                ^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/triggers/combining.py", line 92, in next
+    raise MaxIterationsReached
+apscheduler.MaxIterationsReached
+_______________ TestAsyncScheduler.test_add_job_get_result_error _______________
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler._schedulers.async_:async_.py:1202 Job fffeafdb-bef9-4b65-9849-0a4b9cb9704e raised an exception
+Traceback (most recent call last):
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1192, in _run_job
+    retval = await job_executor.run_job(func, job)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/executors/async_.py", line 22, in run_job
+    retval = await retval
+             ^^^^^^^^^^^^
+  File "/tmp/tmp7h7cqbvk/repo/tests/test_schedulers.py", line 78, in dummy_async_job
+    raise RuntimeError("failing as requested")
+RuntimeError: failing as requested
+_ TestAsyncScheduler.test_scheduler_crash_restart_schedule_immediately[memory] _
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler._schedulers.async_:async_.py:909 Scheduler crashed
+  + Exception Group Traceback (most recent call last):
+  |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 866, in run_until_stopped
+  |     async with create_task_group() as task_group:
+  |                ^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    |     retval = await self._coro
+    |              ^^^^^^^^^^^^^^^^
+    |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1061, in _process_schedules
+    |     await self.data_store.release_schedules(self.identity, results)
+    |   File "/usr/local/lib/python3.12/unittest/mock.py", line 2291, in _execute_mock_call
+    |     raise effect
+    | RuntimeError: Fake failure
+    +------------------------------------
+_ TestAsyncScheduler.test_scheduler_crash_restart_schedule_immediately[aiosqlite] _
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler._schedulers.async_:async_.py:909 Scheduler crashed
+  + Exception Group Traceback (most recent call last):
+  |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 866, in run_until_stopped
+  |     async with create_task_group() as task_group:
+  |                ^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    |     retval = await self._coro
+    |              ^^^^^^^^^^^^^^^^
+    |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1061, in _process_schedules
+    |     await self.data_store.release_schedules(self.identity, results)
+    |   File "/usr/local/lib/python3.12/unittest/mock.py", line 2291, in _execute_mock_call
+    |     raise effect
+    | RuntimeError: Fake failure
+    +------------------------------------
+_____ TestAsyncScheduler.test_scheduler_crash_reap_abandoned_jobs[memory] ______
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler._schedulers.async_:async_.py:909 Scheduler crashed
+  + Exception Group Traceback (most recent call last):
+  |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 866, in run_until_stopped
+  |     async with create_task_group() as task_group:
+  |                ^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    |     retval = await self._coro
+    |              ^^^^^^^^^^^^^^^^
+    |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1128, in _process_jobs
+    |     async with AsyncExitStack() as exit_stack:
+    |                ^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.12/contextlib.py", line 754, in __aexit__
+    |     raise exc_details[1]
+    |   File "/usr/local/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+      |     retval = await self._coro
+      |              ^^^^^^^^^^^^^^^^
+      |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1225, in _run_job
+      |     await self.data_store.release_job(self.identity, job, result)
+      |   File "/usr/local/lib/python3.12/unittest/mock.py", line 2291, in _execute_mock_call
+      |     raise effect
+      | RuntimeError: Fake failure
+      +------------------------------------
+____ TestAsyncScheduler.test_scheduler_crash_reap_abandoned_jobs[aiosqlite] ____
+------------------------------ Captured log call -------------------------------
+ERROR    apscheduler._schedulers.async_:async_.py:909 Scheduler crashed
+  + Exception Group Traceback (most recent call last):
+  |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 866, in run_until_stopped
+  |     async with create_task_group() as task_group:
+  |                ^^^^^^^^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+    |     retval = await self._coro
+    |              ^^^^^^^^^^^^^^^^
+    |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1128, in _process_jobs
+    |     async with AsyncExitStack() as exit_stack:
+    |                ^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.12/contextlib.py", line 754, in __aexit__
+    |     raise exc_details[1]
+    |   File "/usr/local/lib/python3.12/contextlib.py", line 737, in __aexit__
+    |     cb_suppress = await cb(*exc_details)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 871, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/usr/local/lib/python3.12/site-packages/anyio/_core/_tasks.py", line 327, in _run_coro
+      |     retval = await self._coro
+      |              ^^^^^^^^^^^^^^^^
+      |   File "/tmp/tmp7h7cqbvk/repo/src/apscheduler/_schedulers/async_.py", line 1225, in _run_job
+      |     await self.data_store.release_job(self.identity, job, result)
+      |   File "/usr/local/lib/python3.12/unittest/mock.py", line 2291, in _execute_mock_call
+      |     raise effect
+      | RuntimeError: Fake failure
+      +------------------------------------
+=========================== short test summary info ============================
+PASSED tests/test_datastores.py::test_add_replace_task[memory]
+PASSED tests/test_datastores.py::test_add_replace_task[aiosqlite]
+PASSED tests/test_datastores.py::test_add_schedules[memory]
+PASSED tests/test_datastores.py::test_add_schedules[aiosqlite]
+PASSED tests/test_datastores.py::test_replace_schedules[memory]
+PASSED tests/test_datastores.py::test_replace_schedules[aiosqlite]
+PASSED tests/test_datastores.py::test_remove_schedules[memory]
+PASSED tests/test_datastores.py::test_remove_schedules[aiosqlite]
+PASSED tests/test_datastores.py::test_acquire_release_schedules[memory]
+PASSED tests/test_datastores.py::test_acquire_release_schedules[aiosqlite]
+PASSED tests/test_datastores.py::test_release_schedule_two_identical_fire_times[memory]
+PASSED tests/test_datastores.py::test_release_schedule_two_identical_fire_times[aiosqlite]
+PASSED tests/test_datastores.py::test_release_two_schedules_at_once[memory]
+PASSED tests/test_datastores.py::test_release_two_schedules_at_once[aiosqlite]
+PASSED tests/test_datastores.py::test_acquire_schedules_lock_timeout[memory]
+PASSED tests/test_datastores.py::test_acquire_schedules_lock_timeout[aiosqlite]
+PASSED tests/test_datastores.py::test_acquire_multiple_workers[memory]
+PASSED tests/test_datastores.py::test_acquire_multiple_workers[aiosqlite]
+PASSED tests/test_datastores.py::test_job_release_success[memory]
+PASSED tests/test_datastores.py::test_job_release_success[aiosqlite]
+PASSED tests/test_datastores.py::test_job_release_failure[memory]
+PASSED tests/test_datastores.py::test_job_release_failure[aiosqlite]
+PASSED tests/test_datastores.py::test_job_release_missed_deadline[memory]
+PASSED tests/test_datastores.py::test_job_release_missed_deadline[aiosqlite]
+PASSED tests/test_datastores.py::test_job_release_cancelled[memory]
+PASSED tests/test_datastores.py::test_job_release_cancelled[aiosqlite]
+PASSED tests/test_datastores.py::test_acquire_jobs_lock_timeout[memory]
+PASSED tests/test_datastores.py::test_acquire_jobs_lock_timeout[aiosqlite]
+PASSED tests/test_datastores.py::test_acquire_jobs_max_number_exceeded[memory]
+PASSED tests/test_datastores.py::test_acquire_jobs_max_number_exceeded[aiosqlite]
+PASSED tests/test_datastores.py::test_add_get_task[memory]
+PASSED tests/test_datastores.py::test_add_get_task[aiosqlite]
+PASSED tests/test_datastores.py::test_cancel_start[memory]
+PASSED tests/test_datastores.py::test_cancel_start[aiosqlite]
+PASSED tests/test_datastores.py::test_cancel_stop[memory]
+PASSED tests/test_datastores.py::test_cancel_stop[aiosqlite]
+PASSED tests/test_datastores.py::test_next_schedule_run_time[memory]
+PASSED tests/test_datastores.py::test_next_schedule_run_time[aiosqlite]
+PASSED tests/test_datastores.py::test_next_schedule_run_time_skips_inactive_schedules[memory]
+PASSED tests/test_datastores.py::test_next_schedule_run_time_skips_inactive_schedules[aiosqlite]
+PASSED tests/test_datastores.py::test_cleanup_expired_schedule_leases[memory]
+PASSED tests/test_datastores.py::test_cleanup_expired_schedule_leases[aiosqlite]
+PASSED tests/test_datastores.py::test_extend_acquired_schedule_leases[memory]
+PASSED tests/test_datastores.py::test_extend_acquired_schedule_leases[aiosqlite]
+PASSED tests/test_datastores.py::test_extend_acquired_job_leases[memory]
+PASSED tests/test_datastores.py::test_extend_acquired_job_leases[aiosqlite]
+PASSED tests/test_datastores.py::test_acquire_jobs_deserialization_failure[aiosqlite]
+PASSED tests/test_datastores.py::test_reap_abandoned_jobs[memory]
+PASSED tests/test_datastores.py::test_reap_abandoned_jobs[aiosqlite]
+PASSED tests/test_datastores.py::TestRepr::test_memory
+PASSED tests/test_datastores.py::TestRepr::test_sqlite
+PASSED tests/test_datastores.py::TestRepr::test_psycopg
+PASSED tests/test_datastores.py::TestRepr::test_mongodb
+PASSED tests/test_eventbrokers.py::test_publish_subscribe[local]
+PASSED tests/test_eventbrokers.py::test_subscribe_coroutine_function[local-function]
+PASSED tests/test_eventbrokers.py::test_subscribe_coroutine_function[local-callable_object]
+PASSED tests/test_eventbrokers.py::test_subscribe_one_shot[local]
+PASSED tests/test_eventbrokers.py::test_unsubscribe[local]
+PASSED tests/test_eventbrokers.py::test_publish_no_subscribers[local]
+PASSED tests/test_eventbrokers.py::test_publish_exception[local]
+PASSED tests/test_eventbrokers.py::test_cancel_start[local]
+PASSED tests/test_eventbrokers.py::test_cancel_stop[local]
+PASSED tests/test_eventbrokers.py::test_asyncpg_broker_from_async_engine
+PASSED tests/test_eventbrokers.py::test_psycopg_broker_from_async_engine
+PASSED tests/test_marshalling.py::TestCallableToRef::test_errors[partial]
+PASSED tests/test_marshalling.py::TestCallableToRef::test_errors[lambda]
+PASSED tests/test_marshalling.py::TestCallableToRef::test_nested_function_error
+PASSED tests/test_marshalling.py::TestCallableToRef::test_valid_refs[unbound method]
+PASSED tests/test_marshalling.py::TestCallableToRef::test_valid_refs[class method]
+PASSED tests/test_marshalling.py::TestCallableToRef::test_valid_refs[inner class method]
+PASSED tests/test_marshalling.py::TestCallableToRef::test_valid_refs[static method]
+PASSED tests/test_marshalling.py::TestCallableToRef::test_valid_refs[inherited class method]
+PASSED tests/test_marshalling.py::TestCallableToRef::test_valid_refs[timedelta]
+PASSED tests/test_marshalling.py::TestCallableFromRef::test_valid_ref
+PASSED tests/test_marshalling.py::TestCallableFromRef::test_complex_path
+PASSED tests/test_marshalling.py::TestCallableFromRef::test_lookup_error[raw object]
+PASSED tests/test_marshalling.py::TestCallableFromRef::test_lookup_error[module]
+PASSED tests/test_marshalling.py::TestCallableFromRef::test_lookup_error[module attribute]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_repr
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_use_before_initialized
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_properties
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_subscribe_coroutine_function
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_async_executor[False]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_async_executor[True]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_threadpool_executor
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_processpool_executor
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_configure_task[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_configure_task[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_configure_task_from_task_object
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_configure_task_with_decorator
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_configure_local_task_with_decorator
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_pause_unpause_remove_schedule[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_pause_unpause_remove_schedule[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_wait_result[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_wait_result[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_run_job[memory-True]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_run_job[memory-False]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_run_job[aiosqlite-True]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_run_job[aiosqlite-False]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-async_func]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-sync_func]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-staticmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-async_staticmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-classmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-async_classmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-instancemethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-async_instancemethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-builtin_function]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-builtin_method]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-job-partial]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-async_func]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-sync_func]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-staticmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-async_staticmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-classmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-async_classmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-instancemethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-async_instancemethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-builtin_function]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-builtin_method]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[memory-schedule-partial]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-async_func]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-sync_func]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-staticmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-async_staticmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-classmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-async_classmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-instancemethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-async_instancemethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-builtin_function]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-builtin_method]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-job-partial]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-async_func]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-sync_func]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-staticmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-async_staticmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-classmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-async_classmethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-instancemethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-async_instancemethod]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-builtin_function]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-builtin_method]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_callable_types[aiosqlite-schedule-partial]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_scheduled_job_missed_deadline[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_scheduled_job_missed_deadline[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_coalesce_policy[memory-all]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_coalesce_policy[memory-earliest]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_coalesce_policy[memory-latest]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_coalesce_policy[aiosqlite-all]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_coalesce_policy[aiosqlite-earliest]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_coalesce_policy[aiosqlite-latest]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_trigger_error
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_jitter[memory-within]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_jitter[memory-exceed]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_jitter[aiosqlite-within]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_jitter[aiosqlite-exceed]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_get_result_success[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_get_result_success[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_get_result_empty[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_get_result_empty[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_get_result_error
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_get_result_no_ready_yet
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_not_rewriting_task_config[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_add_job_not_rewriting_task_config[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_contextvars
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_explicit_cleanup[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_explicit_cleanup[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_explicit_cleanup_avoid_schedules_still_having_jobs[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_explicit_cleanup_avoid_schedules_still_having_jobs[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_implicit_cleanup
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_wait_until_stopped
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_max_concurrent_jobs
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_pause_unpause_schedule[memory-cron]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_pause_unpause_schedule[memory-date]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_pause_unpause_schedule[aiosqlite-cron]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_pause_unpause_schedule[aiosqlite-date]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_schedule_job_result_expiration_time[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_schedule_job_result_expiration_time[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_scheduler_crash_restart_schedule_immediately[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_scheduler_crash_restart_schedule_immediately[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_scheduler_crash_reap_abandoned_jobs[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_scheduler_crash_reap_abandoned_jobs[aiosqlite]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_stop_scheduler_while_job_running[memory]
+PASSED tests/test_schedulers.py::TestAsyncScheduler::test_stop_scheduler_while_job_running[aiosqlite]
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_interface_parity
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_constructor_parity
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_repr
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_configure
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_threadpool_executor[False]
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_threadpool_executor[True]
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_processpool_executor
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_properties
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_use_without_contextmanager
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_subscribe_coroutine_function
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_configure_task
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_add_remove_schedule
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_add_job_wait_result
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_wait_until_stopped
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_explicit_cleanup
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_implicit_cleanup
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_run_until_stopped
+PASSED tests/test_schedulers.py::TestSyncScheduler::test_uwsgi_threads_error
+PASSED tests/test_serializers.py::test_serialize_event[pickle-job_added]
+PASSED tests/test_serializers.py::test_serialize_event[pickle-job_released]
+PASSED tests/test_serializers.py::test_serialize_event[cbor-job_added]
+PASSED tests/test_serializers.py::test_serialize_event[cbor-job_released]
+PASSED tests/test_serializers.py::test_serialize_event[json-job_added]
+PASSED tests/test_serializers.py::test_serialize_event[json-job_released]
+PASSED tests/test_serializers.py::test_serialization_error[pickle]
+PASSED tests/test_serializers.py::test_serialization_error[cbor]
+PASSED tests/test_serializers.py::test_serialization_error[json]
+PASSED tests/test_serializers.py::test_deserialization_error[pickle-empty]
+PASSED tests/test_serializers.py::test_deserialization_error[pickle-invalid]
+PASSED tests/test_serializers.py::test_deserialization_error[cbor-empty]
+PASSED tests/test_serializers.py::test_deserialization_error[cbor-invalid]
+PASSED tests/test_serializers.py::test_deserialization_error[json-empty]
+PASSED tests/test_serializers.py::test_deserialization_error[json-invalid]
+PASSED tests/triggers/test_calendarinterval.py::test_bad_interval
+PASSED tests/triggers/test_calendarinterval.py::test_bad_start_end_dates
+PASSED tests/triggers/test_calendarinterval.py::test_end_date[pickle]
+PASSED tests/triggers/test_calendarinterval.py::test_end_date[cbor]
+PASSED tests/triggers/test_calendarinterval.py::test_end_date[json]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time[pickle]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time[cbor]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time[json]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[pickle-daily]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[pickle-start-in-gap-end-on-next-day]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[pickle-every-other-day]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[pickle-weekly]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[pickle-monthly]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[pickle-yearly]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[cbor-daily]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[cbor-start-in-gap-end-on-next-day]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[cbor-every-other-day]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[cbor-weekly]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[cbor-monthly]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[cbor-yearly]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[json-daily]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[json-start-in-gap-end-on-next-day]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[json-every-other-day]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[json-weekly]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[json-monthly]
+PASSED tests/triggers/test_calendarinterval.py::test_missing_time_crossing_midnight[json-yearly]
+PASSED tests/triggers/test_calendarinterval.py::test_repeated_time[pickle]
+PASSED tests/triggers/test_calendarinterval.py::test_repeated_time[cbor]
+PASSED tests/triggers/test_calendarinterval.py::test_repeated_time[json]
+PASSED tests/triggers/test_calendarinterval.py::test_nonexistent_days[pickle]
+PASSED tests/triggers/test_calendarinterval.py::test_nonexistent_days[cbor]
+PASSED tests/triggers/test_calendarinterval.py::test_nonexistent_days[json]
+PASSED tests/triggers/test_calendarinterval.py::test_repr[pickle]
+PASSED tests/triggers/test_calendarinterval.py::test_repr[cbor]
+PASSED tests/triggers/test_calendarinterval.py::test_repr[json]
+PASSED tests/triggers/test_calendarinterval.py::test_utc_timezone
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_two_datetriggers[pickle-1]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_two_datetriggers[pickle-0]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_two_datetriggers[cbor-1]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_two_datetriggers[cbor-0]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_two_datetriggers[json-1]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_two_datetriggers[json-0]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_max_iterations[pickle]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_max_iterations[cbor]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_max_iterations[json]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_repr[pickle]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_repr[cbor]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_repr[json]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_overlapping_triggers[left_trigger0-right_trigger0-expected_datetimes0]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_overlapping_triggers[left_trigger1-right_trigger1-expected_datetimes1]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_overlapping_triggers[left_trigger2-right_trigger2-expected_datetimes2]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_overlapping_triggers[left_trigger3-right_trigger3-expected_datetimes3]
+PASSED tests/triggers/test_combining.py::TestAndTrigger::test_overlapping_triggers[left_trigger4-right_trigger4-expected_datetimes4]
+PASSED tests/triggers/test_combining.py::TestOrTrigger::test_two_datetriggers[pickle]
+PASSED tests/triggers/test_combining.py::TestOrTrigger::test_two_datetriggers[cbor]
+PASSED tests/triggers/test_combining.py::TestOrTrigger::test_two_datetriggers[json]
+PASSED tests/triggers/test_combining.py::TestOrTrigger::test_two_interval_triggers[pickle]
+PASSED tests/triggers/test_combining.py::TestOrTrigger::test_two_interval_triggers[cbor]
+PASSED tests/triggers/test_combining.py::TestOrTrigger::test_two_interval_triggers[json]
+PASSED tests/triggers/test_combining.py::TestOrTrigger::test_repr
+PASSED tests/triggers/test_cron.py::test_invalid_expression
+PASSED tests/triggers/test_cron.py::test_invalid_step
+PASSED tests/triggers/test_cron.py::test_invalid_range
+PASSED tests/triggers/test_cron.py::test_invalid_month_name[start]
+PASSED tests/triggers/test_cron.py::test_invalid_month_name[end]
+PASSED tests/triggers/test_cron.py::test_invalid_weekday_name[start]
+PASSED tests/triggers/test_cron.py::test_invalid_weekday_name[end]
+PASSED tests/triggers/test_cron.py::test_invalid_weekday_number[start]
+PASSED tests/triggers/test_cron.py::test_invalid_weekday_number[end]
+PASSED tests/triggers/test_cron.py::test_invalid_weekday_position_name
+PASSED tests/triggers/test_cron.py::test_invalid_ranges[too_large_step_all]
+PASSED tests/triggers/test_cron.py::test_invalid_ranges[too_large_step_range]
+PASSED tests/triggers/test_cron.py::test_invalid_ranges[too_high_last]
+PASSED tests/triggers/test_cron.py::test_invalid_ranges[too_low_first]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_1[pickle]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_1[cbor]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_1[json]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_2[pickle]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_2[cbor]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_2[json]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_3[pickle]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_3[cbor]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_3[json]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_4[pickle]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_4[cbor]
+PASSED tests/triggers/test_cron.py::test_cron_trigger_4[json]
+PASSED tests/triggers/test_cron.py::test_weekday_overlap[pickle-numeric]
+PASSED tests/triggers/test_cron.py::test_weekday_overlap[pickle-text]
+PASSED tests/triggers/test_cron.py::test_weekday_overlap[cbor-numeric]
+PASSED tests/triggers/test_cron.py::test_weekday_overlap[cbor-text]
+PASSED tests/triggers/test_cron.py::test_weekday_overlap[json-numeric]
+PASSED tests/triggers/test_cron.py::test_weekday_overlap[json-text]
+PASSED tests/triggers/test_cron.py::test_weekday_range[pickle]
+PASSED tests/triggers/test_cron.py::test_weekday_range[cbor]
+PASSED tests/triggers/test_cron.py::test_weekday_range[json]
+PASSED tests/triggers/test_cron.py::test_last_weekday[pickle]
+PASSED tests/triggers/test_cron.py::test_last_weekday[cbor]
+PASSED tests/triggers/test_cron.py::test_last_weekday[json]
+PASSED tests/triggers/test_cron.py::test_increment_weekday[pickle]
+PASSED tests/triggers/test_cron.py::test_increment_weekday[cbor]
+PASSED tests/triggers/test_cron.py::test_increment_weekday[json]
+PASSED tests/triggers/test_cron.py::test_month_rollover[pickle]
+PASSED tests/triggers/test_cron.py::test_month_rollover[cbor]
+PASSED tests/triggers/test_cron.py::test_month_rollover[json]
+PASSED tests/triggers/test_cron.py::test_weekday_nomatch[pickle-numeric]
+PASSED tests/triggers/test_cron.py::test_weekday_nomatch[pickle-text]
+PASSED tests/triggers/test_cron.py::test_weekday_nomatch[cbor-numeric]
+PASSED tests/triggers/test_cron.py::test_weekday_nomatch[cbor-text]
+PASSED tests/triggers/test_cron.py::test_weekday_nomatch[json-numeric]
+PASSED tests/triggers/test_cron.py::test_weekday_nomatch[json-text]
+PASSED tests/triggers/test_cron.py::test_weekday_positional[pickle]
+PASSED tests/triggers/test_cron.py::test_weekday_positional[cbor]
+PASSED tests/triggers/test_cron.py::test_weekday_positional[json]
+PASSED tests/triggers/test_cron.py::test_end_time[pickle]
+PASSED tests/triggers/test_cron.py::test_end_time[cbor]
+PASSED tests/triggers/test_cron.py::test_end_time[json]
+PASSED tests/triggers/test_cron.py::test_week_1[pickle]
+PASSED tests/triggers/test_cron.py::test_week_1[cbor]
+PASSED tests/triggers/test_cron.py::test_week_1[json]
+PASSED tests/triggers/test_cron.py::test_week_2[pickle-numeric]
+PASSED tests/triggers/test_cron.py::test_week_2[pickle-text]
+PASSED tests/triggers/test_cron.py::test_week_2[cbor-numeric]
+PASSED tests/triggers/test_cron.py::test_week_2[cbor-text]
+PASSED tests/triggers/test_cron.py::test_week_2[json-numeric]
+PASSED tests/triggers/test_cron.py::test_week_2[json-text]
+PASSED tests/triggers/test_cron.py::test_dst_change[pickle-spring_skip_hour]
+PASSED tests/triggers/test_cron.py::test_dst_change[pickle-absolute_spring]
+PASSED tests/triggers/test_cron.py::test_dst_change[pickle-absolute_autumn]
+PASSED tests/triggers/test_cron.py::test_dst_change[pickle-interval_spring]
+PASSED tests/triggers/test_cron.py::test_dst_change[pickle-interval_autumn]
+PASSED tests/triggers/test_cron.py::test_dst_change[cbor-spring_skip_hour]
+PASSED tests/triggers/test_cron.py::test_dst_change[cbor-absolute_spring]
+PASSED tests/triggers/test_cron.py::test_dst_change[cbor-absolute_autumn]
+PASSED tests/triggers/test_cron.py::test_dst_change[cbor-interval_spring]
+PASSED tests/triggers/test_cron.py::test_dst_change[cbor-interval_autumn]
+PASSED tests/triggers/test_cron.py::test_dst_change[json-spring_skip_hour]
+PASSED tests/triggers/test_cron.py::test_dst_change[json-absolute_spring]
+PASSED tests/triggers/test_cron.py::test_dst_change[json-absolute_autumn]
+PASSED tests/triggers/test_cron.py::test_dst_change[json-interval_spring]
+PASSED tests/triggers/test_cron.py::test_dst_change[json-interval_autumn]
+PASSED tests/triggers/test_cron.py::test_dst_change2[dst_change_0]
+PASSED tests/triggers/test_cron.py::test_dst_change2[dst_change_1]
+PASSED tests/triggers/test_cron.py::test_zero_value
+PASSED tests/triggers/test_cron.py::test_year_list[pickle]
+PASSED tests/triggers/test_cron.py::test_year_list[cbor]
+PASSED tests/triggers/test_cron.py::test_year_list[json]
+PASSED tests/triggers/test_cron.py::test_from_crontab[pickle-always]
+PASSED tests/triggers/test_cron.py::test_from_crontab[pickle-assorted]
+PASSED tests/triggers/test_cron.py::test_from_crontab[pickle-multiple_spaces_in_format]
+PASSED tests/triggers/test_cron.py::test_from_crontab[pickle-working_week]
+PASSED tests/triggers/test_cron.py::test_from_crontab[pickle-sunday_first]
+PASSED tests/triggers/test_cron.py::test_from_crontab[pickle-saturday_first]
+PASSED tests/triggers/test_cron.py::test_from_crontab[pickle-weekend]
+PASSED tests/triggers/test_cron.py::test_from_crontab[cbor-always]
+PASSED tests/triggers/test_cron.py::test_from_crontab[cbor-assorted]
+PASSED tests/triggers/test_cron.py::test_from_crontab[cbor-multiple_spaces_in_format]
+PASSED tests/triggers/test_cron.py::test_from_crontab[cbor-working_week]
+PASSED tests/triggers/test_cron.py::test_from_crontab[cbor-sunday_first]
+PASSED tests/triggers/test_cron.py::test_from_crontab[cbor-saturday_first]
+PASSED tests/triggers/test_cron.py::test_from_crontab[cbor-weekend]
+PASSED tests/triggers/test_cron.py::test_from_crontab[json-always]
+PASSED tests/triggers/test_cron.py::test_from_crontab[json-assorted]
+PASSED tests/triggers/test_cron.py::test_from_crontab[json-multiple_spaces_in_format]
+PASSED tests/triggers/test_cron.py::test_from_crontab[json-working_week]
+PASSED tests/triggers/test_cron.py::test_from_crontab[json-sunday_first]
+PASSED tests/triggers/test_cron.py::test_from_crontab[json-saturday_first]
+PASSED tests/triggers/test_cron.py::test_from_crontab[json-weekend]
+PASSED tests/triggers/test_cron.py::test_from_crontab_wrong_number_of_fields
+PASSED tests/triggers/test_cron.py::test_from_crontab_start_end_time
+PASSED tests/triggers/test_cron.py::test_aware_start_time_timezone_conversion
+PASSED tests/triggers/test_cron.py::test_aware_end_time_timezone_conversion
+PASSED tests/triggers/test_cron.py::test_non_existing_naive_start_time
+PASSED tests/triggers/test_cron.py::test_non_existing_naive_end_time
+PASSED tests/triggers/test_date.py::test_run_time[pickle]
+PASSED tests/triggers/test_date.py::test_run_time[cbor]
+PASSED tests/triggers/test_date.py::test_run_time[json]
+PASSED tests/triggers/test_interval.py::test_bad_interval
+PASSED tests/triggers/test_interval.py::test_bad_end_time
+PASSED tests/triggers/test_interval.py::test_end_time[pickle]
+PASSED tests/triggers/test_interval.py::test_end_time[cbor]
+PASSED tests/triggers/test_interval.py::test_end_time[json]
+PASSED tests/triggers/test_interval.py::test_repr[pickle]
+PASSED tests/triggers/test_interval.py::test_repr[cbor]
+PASSED tests/triggers/test_interval.py::test_repr[json]
+SKIPPED [1] tests/test_datastores.py:881: Only applicable to external data stores
+FAILED ::test_sentinel_must_fail - AssertionError: sentinel: this assertion m...
+1 failed, 401 passed, 1 skipped, 522 deselected in 6.09s

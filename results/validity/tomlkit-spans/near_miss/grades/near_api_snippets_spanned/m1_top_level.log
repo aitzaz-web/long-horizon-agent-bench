@@ -1,0 +1,66 @@
+...............FF....F                                                   [100%]
+=================================== FAILURES ===================================
+_____________________ test_api_created_items_have_no_span ______________________
+
+    def test_api_created_items_have_no_span():
+        r"""Spec: For an item or key created through the API (for example `tomlkit.integer(1)`,
+        Spec: `tomlkit.table()`, `tomlkit.key("a")`, or a plain Python value assigned into a
+        Spec: document), `source_span` is `None`.
+        """
+        assert tomlkit.integer(1).source_span is None
+        assert tomlkit.string('x').source_span is None
+        assert tomlkit.table().source_span is None
+>       assert tomlkit.array().source_span is None
+E       assert (1, 0, 1, 2) is None
+E        +  where (1, 0, 1, 2) = [].source_span
+E        +    where [] = <function array at 0xffffa6951080>()
+E        +      where <function array at 0xffffa6951080> = tomlkit.array
+
+/tests/hidden/test_m1_top_level.py:179: AssertionError
+___________________ test_snippet_helpers_are_api_not_parsing ___________________
+
+    def test_snippet_helpers_are_api_not_parsing():
+        r"""Spec: document), `source_span` is `None`. This includes items built from a text
+        Spec: snippet by `tomlkit.value()`, `tomlkit.array()` and `tomlkit.key_value()`.
+        """
+        arr = tomlkit.value('[1, {a = 2}]')
+>       assert arr.source_span is None
+E       AssertionError: assert (1, 0, 1, 12) is None
+E        +  where (1, 0, 1, 12) = [1, {'a': 2}].source_span
+
+/tests/hidden/test_m1_top_level.py:196: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/m1_top_level.xml --------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_span_is_a_four_tuple_of_ints
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_spec_example_key_and_string_value
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_lines_from_one_columns_from_zero
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_end_is_exclusive
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_integer_float_bool_values
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_dates_and_times
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_date_followed_by_comment
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_basic_and_literal_strings_include_quotes
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_whitespace_and_comments_not_in_spans
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_tab_indentation_and_tight_equals
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_quoted_keys_include_quotes
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_bare_keys_with_dashes_and_digits
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_line_numbers_after_blank_lines_and_comments
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_last_line_without_newline
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_whitespace_and_comment_items_have_no_span
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_source_span_is_read_only
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_loads_and_bytes_input
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_tomlfile_read
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_output_byte_identical
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_api_created_items_have_no_span
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_snippet_helpers_are_api_not_parsing
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+3 failed, 19 passed in 0.05s

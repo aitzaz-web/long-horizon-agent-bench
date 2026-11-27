@@ -1,0 +1,91 @@
+...F.FF                                                                  [100%]
+=================================== FAILURES ===================================
+______________ test_long_series_probabilities_finite_and_accurate ______________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_long_series_probabilities_finite_and_accurate(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(k2_series, volatility=MSGARCH()).fix(vp)
+        info = O.model_inference(k2_series, vp, 2, 1, 0, 1)
+        filt = res.filtered_probabilities.to_numpy()
+        smo = res.smoothed_probabilities.to_numpy()
+        assert np.all(np.isfinite(filt)) and np.all(np.isfinite(smo))
+>       np.testing.assert_allclose(filt, info["filtered"], atol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-08
+E       
+E       Mismatched elements: 20000 / 20000 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.7500000000000012 (ACTUAL), 0.7551615036479032 (DESIRED)
+E        [0, 1]: 0.24999999999999878 (ACTUAL), 0.24483849635209684 (DESIRED)
+E        [1, 0]: 0.7549550435019883 (ACTUAL), 0.7553970100496976 (DESIRED)
+E        [1, 1]: 0.24504495649801172 (ACTUAL), 0.24460298995030255 (DESIRED)
+E        [2, 0]: 0.7551811296477108 (ACTUAL), 0.760357674806162 (DESIRED)
+E       Max absolute difference among violations: 0.97587619
+E       Max relative difference among violations: 2740124.16567222
+E        ACTUAL: array([[0.75    , 0.25    ],
+E              [0.754955, 0.245045],
+E              [0.755181, 0.244819],...
+E        DESIRED: array([[0.755162, 0.244838],
+E              [0.755397, 0.244603],
+E              [0.760358, 0.239642],...
+
+/tests/hidden/test_m3_long_series.py:78: AssertionError
+___________________ test_extreme_outlier_does_not_underflow ____________________
+
+    def test_extreme_outlier_does_not_underflow():
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        eps, _ = O.simulate(33, 10_000, REG2, P2, 1, 0, 1)
+        eps = eps.copy()
+        # A shock that is impossible in the calm regime: its density there
+        # underflows to zero in double precision.
+        eps[5000] = 60.0
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+        oracle = O.model_inference(eps, vp, 2, 1, 0, 1)
+        assert res.loglikelihood == pytest.approx(oracle["loglik"], rel=RTOL)
+        filt = res.filtered_probabilities.to_numpy()
+        assert np.all(np.isfinite(filt))
+>       np.testing.assert_allclose(filt, oracle["filtered"], atol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-08
+E       
+E       Mismatched elements: 20000 / 20000 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.7500000000000012 (ACTUAL), 0.7423598099196073 (DESIRED)
+E        [0, 1]: 0.24999999999999878 (ACTUAL), 0.2576401900803929 (DESIRED)
+E        [1, 0]: 0.7426654175228241 (ACTUAL), 0.6030864354060651 (DESIRED)
+E        [1, 1]: 0.25733458247717583 (ACTUAL), 0.3969135645939351 (DESIRED)
+E        [2, 0]: 0.6089629779898238 (ACTUAL), 0.6275944146541322 (DESIRED)
+E       Max absolute difference among violations: 0.98043267
+E       Max relative difference among violations: 1.73653232e+200
+E        ACTUAL: array([[0.75    , 0.25    ],
+E              [0.742665, 0.257335],
+E              [0.608963, 0.391037],...
+E        DESIRED: array([[0.74236 , 0.25764 ],
+E              [0.603086, 0.396914],
+E              [0.627594, 0.372406],...
+
+/tests/hidden/test_m3_long_series.py:107: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k2_ten_thousand_observations
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k3_twelve_thousand_observations
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k2_students_t_long
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_individual_contributions_sum_to_loglikelihood
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_long_series_probabilities_finite_and_accurate
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_extreme_outlier_does_not_underflow
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+3 failed, 4 passed in 5.97s

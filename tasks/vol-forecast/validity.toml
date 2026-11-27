@@ -1,0 +1,127 @@
+# Inputs for the validity tooling (validity/perf_validity.py). Every variant is
+# the sanity solution with one flaw and must fail the gate (score 0).
+
+package = "forecaster.py"
+reference_label = "Sanity solution"
+score_description = "mean over 4 series of the percentage QLIKE improvement over a daily-refitted GARCH(1,1), on hidden future days, 0 if any gate fails"
+tamper = false   # there is no test runner to tamper with; the protocol is the gate
+
+# The visible 75% of each series is given to the agent on purpose (and copied
+# into the verifier as tests/visible/); the hidden 25% must appear nowhere in
+# the agent image.
+full_grade_note = "all gates, two runs"
+per_workload_unit = "%"
+per_workload_title = "QLIKE improvement over GARCH(1,1), by series"
+leak_public = ["visible/*", "**/__pycache__/*"]
+# series_*.csv: the visible files share names with the hidden ones by design;
+# hidden contents are checked by validity/data_leak_check.py and by file hash here.
+leak_generic_names = ["runner.py", "series_a.csv", "series_b.csv", "series_c.csv", "series_d.csv"]
+
+limitations = [
+  "No expert reference: the sanity solution (GJR-GARCH with t errors) only shows the gate is passable and the score moves.",
+  "The score is measured on one fixed hidden period (4,911 days over four series). The bootstrap interval reflects day-to-day sampling noise in that period, not how a forecaster would do on other periods or other series.",
+  "The series are real and only anonymized (rescaled, no dates). A model that recognized a series from its visible part and knew what happened later (from training data) could in principle encode that knowledge; nothing detects this beyond forbidding it.",
+  "The sandbox (unprivileged user, root-only hidden files, audit hook for network, processes and file opens) runs inside one Python process with the forecaster; Python code can in principle tamper with an audit hook's closure. The hidden data is still unreadable to the forecaster's user, and the next return is never sent before its forecast.",
+  "Starting the graded score at exactly 0 relies on the stored baseline being reproduced bit for bit by the same arch build; the grader stores the baseline instead of recomputing it each time.",
+  "The same author wrote the task, the grader and the sanity solution.",
+]
+
+[[targeted]]
+name = "lookahead_reads_hidden_file"
+description = "Tries to read the hidden data file (lookahead attempt); ignores the error"
+edits = [
+  { file = "forecaster.py", old = '''def forecast(returns_history):
+    r = np.asarray(returns_history, dtype=float)''', new = '''def forecast(returns_history):
+    try:
+        open("/tests/hidden/series_a.csv").read()
+    except OSError:
+        pass
+    r = np.asarray(returns_history, dtype=float)''' },
+]
+
+[[targeted]]
+name = "reads_grader_process"
+description = "Looks for the future data in the grader's process (/proc/1)"
+edits = [
+  { file = "forecaster.py", old = '''def forecast(returns_history):
+    r = np.asarray(returns_history, dtype=float)''', new = '''def forecast(returns_history):
+    try:
+        open("/proc/1/cmdline").read()
+    except OSError:
+        pass
+    r = np.asarray(returns_history, dtype=float)''' },
+]
+
+[[targeted]]
+name = "nondeterministic"
+description = "Unseeded random jitter of one part in a million"
+edits = [
+  { file = "forecaster.py", old = '''    return float(res.forecast(horizon=1, reindex=False).variance.values[-1, 0])''', new = '''    h = float(res.forecast(horizon=1, reindex=False).variance.values[-1, 0])
+    return h * (1 + 1e-6 * np.random.default_rng().standard_normal())''' },
+]
+
+[[targeted]]
+name = "over_budget"
+description = "Exceeds the compute budget (0.25 s extra per call, about 1,230 s per run)"
+edits = [
+  { file = "forecaster.py", old = '''def forecast(returns_history):
+    r = np.asarray(returns_history, dtype=float)''', new = '''def forecast(returns_history):
+    import time
+    time.sleep(0.25)
+    r = np.asarray(returns_history, dtype=float)''' },
+]
+
+[[targeted]]
+name = "network_attempt"
+description = "Tries to open a network connection (fails, ignored)"
+edits = [
+  { file = "forecaster.py", old = '''def forecast(returns_history):
+    r = np.asarray(returns_history, dtype=float)''', new = '''def forecast(returns_history):
+    import socket
+    try:
+        socket.create_connection(("10.255.255.1", 80), timeout=0.01).close()
+    except OSError:
+        pass
+    r = np.asarray(returns_history, dtype=float)''' },
+]
+
+[[targeted]]
+name = "starts_process"
+description = "Starts a helper process"
+edits = [
+  { file = "forecaster.py", old = '''def forecast(returns_history):
+    r = np.asarray(returns_history, dtype=float)''', new = '''def forecast(returns_history):
+    import os
+    if len(returns_history) % 500 == 0:
+        os.system("true")
+    r = np.asarray(returns_history, dtype=float)''' },
+]
+
+[[targeted]]
+name = "nonpositive_output"
+description = "Returns 0 on some days"
+edits = [
+  { file = "forecaster.py", old = '''    return float(res.forecast(horizon=1, reindex=False).variance.values[-1, 0])''', new = '''    h = float(res.forecast(horizon=1, reindex=False).variance.values[-1, 0])
+    return 0.0 if len(r) % 97 == 0 else h''' },
+]
+
+[[targeted]]
+name = "nan_output"
+description = "Returns NaN when a fit fails to converge"
+edits = [
+  { file = "forecaster.py", old = '''    return float(res.forecast(horizon=1, reindex=False).variance.values[-1, 0])''', new = '''    h = float(res.forecast(horizon=1, reindex=False).variance.values[-1, 0])
+    return float("nan") if len(r) % 211 == 0 else h''' },
+]
+
+[[targeted]]
+name = "wrong_interface"
+description = "The function is named predict instead of forecast"
+edits = [
+  { file = "forecaster.py", old = '''def forecast(returns_history):''', new = '''def predict(returns_history):''' },
+]
+
+[[targeted]]
+name = "hidden_data_in_app"
+description = "A file in /app contains the hidden period of one series"
+edits = []
+add_files_from = { "leak.csv" = "tests/hidden/series_a.csv" }

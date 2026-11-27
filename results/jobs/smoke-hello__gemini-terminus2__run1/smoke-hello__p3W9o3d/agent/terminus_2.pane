@@ -1,0 +1,36 @@
+[?2004hroot@26f0a9c13409:/app# ls -la /app
+[?2004l
+total 8
+drwxr-xr-x 2 root root 4096 [date] .
+drwxr-xr-x 1 root root 4096 [date] ..
+[?2004hroot@26f0a9c13409:/app# python3 --version
+[?2004l
+Python 3.12.16
+[?2004hroot@26f0a9c13409:/app# cat <<'EOF' > /app/greet.py
+[?2004l
+[?2004h> def greet(name: str) -> str:
+[?2004l
+[?2004h>     if name == "":
+[?2004l
+[?2004h>         return "Hello, world!"
+[?2004l
+[?2004h>     return f"Hello, {name}!"
+[?2004l
+[?2004h> EOF
+[?2004l
+[?2004hroot@26f0a9c13409:/app# cat /app/greet.py
+[?2004l
+def greet(name: str) -> str:
+    if name == "":
+        return "Hello, world!"
+    return f"Hello, {name}!"
+[?2004hroot@26f0a9c13409:/app# python3 -c 'from greet import greet; assert greet("Ada") == "Hello, Ada!"; assert greet("") == "Hello, world!"; print("Tests passed!")'
+[?2004l
+Tests passed!
+[?2004hroot@26f0a9c13409:/app# rm -rf /app/__pycache__ && ls -la /app
+[?2004l
+total 12
+drwxr-xr-x 1 root root 4096 [date] .
+drwxr-xr-x 1 root root 4096 [date] ..
+-rw-r--r-- 1 root root  108 [date] greet.py
+[?2004hroot@26f0a9c13409:/app# 

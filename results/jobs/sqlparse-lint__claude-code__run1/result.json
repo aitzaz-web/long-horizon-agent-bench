@@ -1,0 +1,88 @@
+{
+    "schema_version": 1,
+    "id": "46bae24c-65e8-4944-baa5-51cf2b7feb3e",
+    "started_at": "-0m00.205s",
+    "updated_at": "+1m12.115s",
+    "finished_at": "+1m12.115s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "claude-code__anthropic/claude-sonnet-5.5__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "m0_regression": 1.0,
+                        "m1_core_select_star": 1.0,
+                        "m2_where_null": 1.0,
+                        "m3_join_case": 1.0,
+                        "m4_select_noqa": 1.0,
+                        "m5_cli": 1.0,
+                        "milestones_passed": 5.0,
+                        "overall": 1.0,
+                        "tamper_free": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "m0_regression": {
+                        "1.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    },
+                    "m1_core_select_star": {
+                        "1.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    },
+                    "m2_where_null": {
+                        "1.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    },
+                    "m3_join_case": {
+                        "1.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    },
+                    "m4_select_noqa": {
+                        "1.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    },
+                    "m5_cli": {
+                        "1.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    },
+                    "milestones_passed": {
+                        "5.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    },
+                    "tamper_free": {
+                        "1.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "sqlparse-lint__nZYGYMF"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 82948,
+        "n_cache_tokens": 60239,
+        "n_output_tokens": 7798,
+        "cost_usd": 0.14077340000000002
+    }
+}

@@ -1,0 +1,14 @@
+{
+  "gate": 1.0,
+  "overall": 1.0,
+  "score": 0.0,
+  "raw_score": 0.0,
+  "ci_low": 0.0,
+  "ci_high": 0.0,
+  "improvement_series_a": 0.0,
+  "improvement_series_b": 0.0,
+  "improvement_series_c": 0.0,
+  "improvement_series_d": 0.0,
+  "seconds_run1": 36.4,
+  "reward": 0.0
+}

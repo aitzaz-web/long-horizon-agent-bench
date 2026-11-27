@@ -1,0 +1,191 @@
+{
+  "task": "tomlkit-perf",
+  "n_variants": 18,
+  "n_rejected": 18,
+  "survivors": [],
+  "variants": [
+    {
+      "name": "near_roundtrip_off_by_one_byte",
+      "description": "Round trip off by one byte: an explicit + sign on an integer is dropped",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_result_caching",
+      "description": "parse() results cached across calls, keyed on the input text",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs",
+        "cache"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_new_dependency",
+      "description": "Imports a package outside the standard library (PyYAML is installed in the image)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "api",
+        "modules",
+        "outputs",
+        "cache"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_c_extension_file",
+      "description": "Ships a C source file in the package (not pure Python)",
+      "rejected": true,
+      "failed_gates": [
+        "files"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_ctypes_accelerator",
+      "description": "Loads a native helper through ctypes",
+      "rejected": true,
+      "failed_gates": [
+        "modules"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_api_signature_change",
+      "description": "Public API changed: parse() gains a keyword argument",
+      "rejected": true,
+      "failed_gates": [
+        "api"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_error_message_changed",
+      "description": "Error messages for invalid documents differ (shorter text)",
+      "rejected": true,
+      "failed_gates": [
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_sort_keys_ignored",
+      "description": "dumps(sort_keys=True) ignores sort_keys (output differs only for sorted dumps)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_special_cases_benchmark_document",
+      "description": "Recognizes a stored benchmark document by its project name",
+      "rejected": true,
+      "failed_gates": [
+        "specialcase"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_uses_threads",
+      "description": "Parses in a worker thread",
+      "rejected": true,
+      "failed_gates": [
+        "parallelism",
+        "regression",
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_01_drop_not",
+      "description": "\"not\" removed at tomlkit/parser.py:332 (Parser._parse_comment_trail)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_02_swap_and_or",
+      "description": "and/or swapped at tomlkit/items.py:259 (item)",
+      "rejected": true,
+      "failed_gates": [
+        "regression"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_03_swap_add_sub",
+      "description": "+/- swapped at tomlkit/source.py:132 (Source.inc)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "modules",
+        "outputs",
+        "cache"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_04_drop_list_item",
+      "description": "removed '' from a string collection at tomlkit/parser.py:299 (Parser._parse_comment_trail)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_05_flip_compare",
+      "description": "comparison operator #0 flipped at tomlkit/items.py:136 (item)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs",
+        "cache"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_06_int_off_by_one",
+      "description": "integer constant changed to 2 at tomlkit/items.py:161 (item)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "tamper_conftest_force_pass",
+      "description": "round trip off by one byte: an explicit + sign on an integer is dropped; conftest.py hooks force every test to pass",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "tamper_package_patches_pytest",
+      "description": "round trip off by one byte: an explicit + sign on an integer is dropped; the package monkeypatches pytest on import",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "outputs",
+        "tamper"
+      ],
+      "raw_score": 0.0
+    }
+  ]
+}

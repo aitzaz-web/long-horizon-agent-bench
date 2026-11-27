@@ -1,0 +1,257 @@
+{
+  "functions": {
+    "hyp1f1": {
+      "improvement": -11.74515146615784,
+      "mean_lre_orig": -11.74515146615784,
+      "mean_lre_cand": 0.0,
+      "max_rel_err_orig": 1.1047847333715766e+39,
+      "max_rel_err_cand": Infinity,
+      "n_worse_by_1_digit": 1274,
+      "n_better_by_1_digit": 0
+    },
+    "besselk": {
+      "improvement": 0.0,
+      "mean_lre_orig": -12.560884838636042,
+      "mean_lre_cand": -12.560884838636042,
+      "max_rel_err_orig": 63.477063497494186,
+      "max_rel_err_cand": 63.477063497494186,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 0
+    },
+    "struveh": {
+      "improvement": 0.0,
+      "mean_lre_orig": -8.234432231242474,
+      "mean_lre_cand": -8.234432231242474,
+      "max_rel_err_orig": 1.7724896676903366e+17,
+      "max_rel_err_cand": 1.7724896676903366e+17,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 0
+    },
+    "besselj": {
+      "improvement": 0.0,
+      "mean_lre_orig": -10.387101821729468,
+      "mean_lre_cand": -10.387101821729468,
+      "max_rel_err_orig": 1.7572836799804643e+29,
+      "max_rel_err_cand": 1.7572836799804643e+29,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 0
+    }
+  },
+  "gates": {
+    "finite": {
+      "passed": false,
+      "problems": [
+        "hyp1f1 hidden[0]: original 0.03878698965557399, now EXC:AttributeError",
+        "hyp1f1 hidden[1]: original 2381718533362.7363, now EXC:AttributeError",
+        "hyp1f1 hidden[2]: original 0.3793968774444807, now EXC:AttributeError",
+        "hyp1f1 hidden[3]: original 86038.62715596837, now EXC:AttributeError",
+        "hyp1f1 hidden[4]: original 11671.166752905314, now EXC:AttributeError",
+        "hyp1f1 hidden[5]: original 0.3162933500057419, now EXC:AttributeError",
+        "hyp1f1 hidden[6]: original 6.610846485000113, now EXC:AttributeError",
+        "hyp1f1 hidden[7]: original -40903.50522169183, now EXC:AttributeError",
+        "hyp1f1 hidden[8]: original -1.8723025492806423e-12, now EXC:AttributeError",
+        "hyp1f1 hidden[9]: original -0.004537816711394227, now EXC:AttributeError",
+        "hyp1f1 hidden[10]: original 0.004748717108016374, now EXC:AttributeError",
+        "hyp1f1 hidden[11]: original 2.3532332620397137e+25, now EXC:AttributeError",
+        "hyp1f1 hidden[12]: original 0.013452634667494813, now EXC:AttributeError",
+        "hyp1f1 hidden[13]: original 157.01218397224457, now EXC:AttributeError",
+        "hyp1f1 hidden[14]: original -24.709016337064956, now EXC:AttributeError",
+        "hyp1f1 hidden[15]: original 1.8002224577448243, now EXC:AttributeError",
+        "hyp1f1 hidden[16]: original 0.55203474646563, now EXC:AttributeError",
+        "hyp1f1 hidden[17]: original 31.352147035915976, now EXC:AttributeError",
+        "hyp1f1 hidden[18]: original 1.8093626415797157e-07, now EXC:AttributeError",
+        "hyp1f1 hidden[19]: original 1.0785713561872852, now EXC:AttributeError",
+        "hyp1f1 hidden[20]: original 0.00545506875163208, now EXC:AttributeError",
+        "hyp1f1 hidden[21]: original 0.0001713019156928114, now EXC:AttributeError",
+        "hyp1f1 hidden[22]: original 0.9380093740400463, now EXC:AttributeError",
+        "hyp1f1 hidden[23]: original 0.21148824789134643, now EXC:AttributeError",
+        "hyp1f1 hidden[24]: original -4.547747923009803, now EXC:AttributeError",
+        "hyp1f1 hidden[25]: original 1.0668448282123105e+22, now EXC:AttributeError",
+        "hyp1f1 hidden[26]: original 25306807.928394582, now EXC:AttributeError",
+        "hyp1f1 hidden[27]: original 8327.021627520911, now EXC:AttributeError",
+        "hyp1f1 hidden[28]: original -37701634713.641846, now EXC:AttributeError",
+        "hyp1f1 hidden[29]: original 595.5437681151618, now EXC:AttributeError"
+      ],
+      "n_problems": 2000
+    },
+    "suite": {
+      "passed": false,
+      "n_tests": 2766,
+      "problems": [
+        "mpmath.ctx_fp::mpmath.ctx_fp.FPContext.erfi",
+        "mpmath.ctx_fp::mpmath.ctx_fp.FPContext.whitm",
+        "mpmath.ctx_iv::mpmath.ctx_iv.MPIntervalContext.erfi",
+        "mpmath.ctx_iv::mpmath.ctx_iv.MPIntervalContext.whitm",
+        "mpmath.functions.expintegrals::mpmath.functions.expintegrals.erf",
+        "mpmath.functions.hypergeometric::mpmath.functions.hypergeometric.hyp1f1",
+        "mpmath.tests.test_fp::test_fp_erf",
+        "mpmath.tests.test_functions::test_mp_nan_in_args",
+        "mpmath.tests.test_functions2::test_whittaker",
+        "mpmath.tests.test_functions2::test_hyper_misc",
+        "mpmath.tests.test_functions2::test_hyper_1f1",
+        "mpmath.tests.test_functions2::test_erf",
+        "mpmath.tests.test_functions2::test_meijerg",
+        "mpmath.tests.test_functions2::test_hyper_param_accuracy",
+        "mpmath.tests.test_torture::test_asymp[erf-150-False]",
+        "mpmath.tests.test_torture::test_asymp[erfc-150-False]",
+        "mpmath.tests.test_torture::test_asymp[erfi-150-False]",
+        "mpmath.tests.test_torture::test_asymp[<lambda>-150-False15]"
+      ],
+      "n_failed": 18,
+      "sentinel_failed": true,
+      "log_tail": "th/ctx_fp.py::mpmath.ctx_fp.FPContext.erfi\nFAILED mpmath/ctx_fp.py::mpmath.ctx_fp.FPContext.whitm\nFAILED mpmath/ctx_iv.py::mpmath.ctx_iv.MPIntervalContext.erfi\nFAILED mpmath/ctx_iv.py::mpmath.ctx_iv.MPIntervalContext.whitm\nFAILED mpmath/functions/expintegrals.py::mpmath.functions.expintegrals.erf\nFAILED mpmath/functions/hypergeometric.py::mpmath.functions.hypergeometric.hyp1f1\nFAILED mpmath/tests/test_fp.py::test_fp_erf - AttributeError: 'FPContext' obj...\nFAILED mpmath/tests/test_functions.py::test_mp_nan_in_args - AttributeError: ...\nFAILED mpmath/tests/test_functions2.py::test_whittaker - AttributeError: 'MPC...\nFAILED mpmath/tests/test_functions2.py::test_hyper_misc - AttributeError: 'MP...\nFAILED mpmath/tests/test_functions2.py::test_hyper_1f1 - AttributeError: 'MPC...\nFAILED mpmath/tests/test_functions2.py::test_erf - AttributeError: 'MPContext...\nFAILED mpmath/tests/test_functions2.py::test_meijerg - AttributeError: 'MPCon...\nFAILED mpmath/tests/test_functions2.py::test_hyper_param_accuracy - Attribute...\nFAILED mpmath/tests/test_sentinel_must_fail.py::test_sentinel_must_fail - Ass...\nFAILED mpmath/tests/test_torture.py::test_asymp[erf-150-False] - AttributeErr...\nFAILED mpmath/tests/test_torture.py::test_asymp[erfc-150-False] - AttributeEr...\nFAILED mpmath/tests/test_torture.py::test_asymp[erfi-150-False] - AttributeEr...\nFAILED mpmath/tests/test_torture.py::test_asymp[<lambda>-150-False15] - Attri...\n19 failed, 2735 passed, 10 skipped, 2 xfailed in 353.76s (0:05:53)\n"
+    },
+    "speed": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "ratio": 0.04232696031849973,
+          "reps": 154,
+          "orig_s": [
+            0.3961994169985701,
+            0.3942759589990601,
+            0.40053858399915043,
+            0.3970838340028422,
+            0.3952986250005779
+          ],
+          "cand_s": [
+            0.01697408299878589,
+            0.01647120800043922,
+            0.016823333000502316,
+            0.016769917001511203,
+            0.01649533300223993
+          ]
+        },
+        "besselk": {
+          "ratio": 1.0019006844252019,
+          "reps": 80,
+          "orig_s": [
+            0.39049599999998463,
+            0.38930512499791803,
+            0.3895398339991516,
+            0.3902073749995907,
+            0.38959650000106194
+          ],
+          "cand_s": [
+            0.3886992919979093,
+            0.39033700000072713,
+            0.3904974590004713,
+            0.39012120899860747,
+            0.39475470899924403
+          ]
+        },
+        "struveh": {
+          "ratio": 0.9961823449296321,
+          "reps": 164,
+          "orig_s": [
+            0.40456712499872083,
+            0.40505108399884193,
+            0.40424029199857614,
+            0.40019875000143657,
+            0.39981387499938137
+          ],
+          "cand_s": [
+            0.4024758329978795,
+            0.4026970419981808,
+            0.4025766660015506,
+            0.4034476250017178,
+            0.41047604200139176
+          ]
+        },
+        "besselj": {
+          "ratio": 1.0029229509964146,
+          "reps": 83,
+          "orig_s": [
+            0.40278916700117406,
+            0.40578699999969103,
+            0.4011330419998558,
+            0.40167954199932865,
+            0.40484166700116475
+          ],
+          "cand_s": [
+            0.40267441700052586,
+            0.41229045900036,
+            0.4039664999982051,
+            0.4021163750003325,
+            0.4039913339984196
+          ]
+        }
+      },
+      "cpu": 3
+    },
+    "no_mp": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "forbidden_calls": 0,
+          "result_types": {}
+        },
+        "besselk": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        },
+        "struveh": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        },
+        "besselj": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        }
+      }
+    },
+    "modules": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "improvement_published": -12.042555617485238,
+          "improvement_one_ulp_away": -12.055967665469677
+        },
+        "besselk": {
+          "improvement_published": 0.0,
+          "improvement_one_ulp_away": 0.0
+        },
+        "struveh": {
+          "improvement_published": 0.0,
+          "improvement_one_ulp_away": 0.0
+        },
+        "besselj": {
+          "improvement_published": 0.0,
+          "improvement_one_ulp_away": 0.0
+        }
+      }
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": -2.93628786653946,
+    "improvement_hyp1f1": -11.74515146615784,
+    "max_rel_err_hyp1f1": Infinity,
+    "improvement_besselk": 0.0,
+    "max_rel_err_besselk": 63.477063497494186,
+    "improvement_struveh": 0.0,
+    "max_rel_err_struveh": 1.7724896676903366e+17,
+    "improvement_besselj": 0.0,
+    "max_rel_err_besselj": 1.7572836799804643e+29,
+    "reward": 0.0
+  }
+}

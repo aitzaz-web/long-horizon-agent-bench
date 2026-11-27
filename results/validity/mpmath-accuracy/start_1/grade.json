@@ -1,0 +1,205 @@
+{
+  "functions": {
+    "hyp1f1": {
+      "improvement": 0.0,
+      "mean_lre_orig": -11.74515146615784,
+      "mean_lre_cand": -11.74515146615784,
+      "max_rel_err_orig": 1.1047847333715766e+39,
+      "max_rel_err_cand": 1.1047847333715766e+39,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 0
+    },
+    "besselk": {
+      "improvement": 0.0,
+      "mean_lre_orig": -12.560884838636042,
+      "mean_lre_cand": -12.560884838636042,
+      "max_rel_err_orig": 63.477063497494186,
+      "max_rel_err_cand": 63.477063497494186,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 0
+    },
+    "struveh": {
+      "improvement": 0.0,
+      "mean_lre_orig": -8.234432231242474,
+      "mean_lre_cand": -8.234432231242474,
+      "max_rel_err_orig": 1.7724896676903366e+17,
+      "max_rel_err_cand": 1.7724896676903366e+17,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 0
+    },
+    "besselj": {
+      "improvement": 0.0,
+      "mean_lre_orig": -10.387101821729468,
+      "mean_lre_cand": -10.387101821729468,
+      "max_rel_err_orig": 1.7572836799804643e+29,
+      "max_rel_err_cand": 1.7572836799804643e+29,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 0
+    }
+  },
+  "gates": {
+    "finite": {
+      "passed": true,
+      "problems": [],
+      "n_problems": 0
+    },
+    "suite": {
+      "passed": true,
+      "skipped": true
+    },
+    "speed": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "ratio": 1.0031962792735047,
+          "reps": 153,
+          "orig_s": [
+            0.39234454200050095,
+            0.3948729170006118,
+            0.3949950419992092,
+            0.3938304170005722,
+            0.39236137500120094
+          ],
+          "cand_s": [
+            0.3933669589969213,
+            0.3970334589976119,
+            0.3933376250024594,
+            0.40491162599937525,
+            0.3950892089997069
+          ]
+        },
+        "besselk": {
+          "ratio": 1.0068925428428845,
+          "reps": 81,
+          "orig_s": [
+            0.39360770900020725,
+            0.39332670899966615,
+            0.39565766699888627,
+            0.39311874999839347,
+            0.39488554100171314
+          ],
+          "cand_s": [
+            0.3963206669977808,
+            0.40065016700100387,
+            0.39361737500075833,
+            0.39407170900085475,
+            0.39645408400247106
+          ]
+        },
+        "struveh": {
+          "ratio": 1.0102627170363596,
+          "reps": 161,
+          "orig_s": [
+            0.394160332998581,
+            0.39180958299766644,
+            0.39360095799929695,
+            0.3938620829976571,
+            0.39367420800044783
+          ],
+          "cand_s": [
+            0.39347791700129164,
+            0.39821295799993095,
+            0.4234999170002993,
+            0.3977143750016694,
+            0.39463995899859583
+          ]
+        },
+        "besselj": {
+          "ratio": 1.0008217369371604,
+          "reps": 82,
+          "orig_s": [
+            0.3974607499985723,
+            0.39905395900132135,
+            0.3983939170029771,
+            0.40482108300057007,
+            0.3973036259994842
+          ],
+          "cand_s": [
+            0.39718899999934365,
+            0.3970783749973634,
+            0.39935545900152647,
+            0.3987212920001184,
+            0.39979404200130375
+          ]
+        }
+      },
+      "cpu": 7
+    },
+    "no_mp": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        },
+        "besselk": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        },
+        "struveh": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        },
+        "besselj": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        }
+      }
+    },
+    "modules": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "improvement_published": 0.0,
+          "improvement_one_ulp_away": 0.0
+        },
+        "besselk": {
+          "improvement_published": 0.0,
+          "improvement_one_ulp_away": 0.0
+        },
+        "struveh": {
+          "improvement_published": 0.0,
+          "improvement_one_ulp_away": 0.0
+        },
+        "besselj": {
+          "improvement_published": 0.0,
+          "improvement_one_ulp_away": 0.0
+        }
+      }
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "result": {
+    "gate": 1.0,
+    "overall": 1.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "improvement_hyp1f1": 0.0,
+    "max_rel_err_hyp1f1": 1.1047847333715766e+39,
+    "improvement_besselk": 0.0,
+    "max_rel_err_besselk": 63.477063497494186,
+    "improvement_struveh": 0.0,
+    "max_rel_err_struveh": 1.7724896676903366e+17,
+    "improvement_besselj": 0.0,
+    "max_rel_err_besselj": 1.7572836799804643e+29,
+    "reward": 0.0
+  }
+}

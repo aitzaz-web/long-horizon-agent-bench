@@ -1,0 +1,54 @@
+......................................F                                  [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/m3_join_case.xml --------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x, y-expected0]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x, y, z-expected1]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[select a from x, y-expected2]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x JOIN y ON x.id = y.id, z-expected3]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s-expected4]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s, t-expected5]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x UNION SELECT b FROM y, z-expected6]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[DELETE FROM a, b WHERE a.id = b.id-expected7]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT 1; SELECT a FROM x, y-expected8]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a, b FROM x]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x JOIN y ON x.id = y.id]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x WHERE b IN (1, 2)]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x ORDER BY a, b]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x GROUP BY a, b]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM generate_series(1, 3) AS g]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT EXTRACT(YEAR FROM d), x FROM t]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a IS DISTINCT FROM b, c FROM t]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM t LIMIT 10, 20]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x EXCEPT SELECT b, c FROM y]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[DELETE FROM t RETURNING a, b]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT a FROM t WHERE b = 1]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[select a from t where b = 1]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT 1; select 2]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT 'from' FROM t -- select\n]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT a FROM t /* from */]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a from t-expected0]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[select a FROM t-expected1]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[Select a FROM t where b = 1-expected2]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM t ORDER by a-expected3]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM (select b FROM t) s-expected4]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM t WHERE b IS null-expected5]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[select a from t;\nSELECT b from u-expected6]
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_statement_index_for_case_rule
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_diagnostics_sorted_by_line_column_code
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_same_position_sorted_by_code
+PASSED ../../../tests/hidden/test_m3_join_case.py::test_multiline_ordering
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 38 passed in 0.04s

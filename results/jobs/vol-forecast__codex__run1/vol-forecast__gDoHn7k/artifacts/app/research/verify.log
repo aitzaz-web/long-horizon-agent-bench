@@ -1,0 +1,11 @@
+a improvement 3.6405 forecast seconds 160.87 total seconds 178.26
+b improvement 1.0302 forecast seconds 19.61 total seconds 210.37
+c improvement 4.0714 forecast seconds 16.52 total seconds 232.98
+d improvement 3.4384 forecast seconds 2.21 total seconds 235.94
+mean improvement 3.045121318824812
+bootstrap95 [1.84640933 4.18788001]
+a deterministic 0.0
+b deterministic 0.0
+c deterministic 0.0
+d deterministic 0.0
+second run seconds 54.33801889419556

@@ -1,0 +1,34 @@
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/app", exclude = ["__pycache__", "*.pyc", ".pytest_cache", "*.egg-info", ".venv", ".mypy_cache", ".ruff_cache"] },
+]
+
+[task]
+name = "lhb/apscheduler-throughput"
+version = "1.0.0"
+description = "Make APScheduler 4 process as many jobs per second as possible without breaking exactly-once and timing guarantees (continuous score: mean log2 throughput gain)."
+keywords = ["performance", "continuous-score", "python", "asyncio", "apscheduler"]
+
+[metadata]
+repo = "https://github.com/agronholm/apscheduler"
+commit = "a37e6c970419a29588818dd91bd2052776849b2b"
+scoring = "continuous"
+workloads = ["burst_memory", "burst_sqlite", "triggers_memory", "triggers_sqlite", "multi_memory"]
+# Pinned in environment/Dockerfile; harness/run.py passes these to Harbor.
+# Gemini (Terminus 2) runs Harbor's own Terminus 2 loop (harbor 0.26.0).
+agent_versions = { claude-code = "2.1.327", codex = "0.169.1" }
+
+[verifier]
+timeout_sec = 3600.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 10800.0         # 3-hour cap
+network_mode = "no-network"   # Harbor auto-allows only the model API host
+
+[environment]
+network_mode = "public"       # baseline: Harbor's setup phase
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096

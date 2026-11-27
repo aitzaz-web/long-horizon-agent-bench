@@ -1,0 +1,15 @@
+{
+ "gate": 1.0,
+ "overall": 1.0,
+ "score": 4.966609374481951,
+ "raw_score": 4.966609374481951,
+ "improvement_hyp1f1": 3.810587734862945,
+ "max_rel_err_hyp1f1": 3.005613707621497e-15,
+ "improvement_besselk": 3.079270802481632,
+ "max_rel_err_besselk": 1.7539742603798979e-15,
+ "improvement_struveh": 7.5501129579474195,
+ "max_rel_err_struveh": 5.539117992766296e-15,
+ "improvement_besselj": 5.4264660026358085,
+ "max_rel_err_besselj": 2.3919062246634843e-15,
+ "reward": 4.966609374481951
+}

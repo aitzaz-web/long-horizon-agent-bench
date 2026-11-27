@@ -1,0 +1,266 @@
+# Inputs for the validity tooling (not shipped into any container).
+
+# The package directory the grader takes from the agent repo.
+package = "arch"
+
+# Known limitations, printed verbatim on the card.
+limitations = [
+  "No independent solutions graded yet: alternate-solution acceptance is unmeasured until solutions written by other models are supplied (validity/alt_solutions.py; prompts in tasks/arch-msgarch/alt_prompts/).",
+  "The same author wrote the spec, the reference solution, the tests and the oracles, so they may share blind spots. The forecast oracle (path enumeration) and the Monte Carlo checks are independent of the reference's moment recursion, and the likelihood and probability oracles enumerate regime paths, which mitigates this for the core math.",
+  "The reference diff is +1,202 / -23 lines in 4 existing core modules (no new files), below the 1,500-line target in the request. It was not padded.",
+  "Near-miss variants are graded without the 7.5-minute regression group (LHB_SKIP_REGRESSION=1), so every rejection comes from the hidden milestone tests. The oracle and the paid runs use the full grader.",
+  "The fitting milestone compares against the reference's maximized log-likelihood on four fixed datasets (minus 0.01). The datasets were chosen so that the reference reaches the same optimum from its default starting values and from the true parameters; a better optimum than the reference's always passes.",
+  "Statistical comparisons (Monte Carlo forecasts, simulated regime frequencies, simulated innovations) use fixed seeds and bounds derived from standard errors at a family-wise level of 1e-4 per test, so they are deterministic; parameter recovery uses 0.1% Bonferroni bounds from the reference's robust standard errors.",
+  "arch has no AGENTS.md, CLAUDE.md, tox or uv configuration. Its README development instructions (`python -m pip install --group dev`, `python -m pip install -e . --no-build-isolation`) work offline: every dependency is preinstalled from a lock resolved for the image and PIP_NO_INDEX=1 is set. arch is installed editable with its build directory outside /app, and a compiler is present, so edits to .pyx files are rebuilt on import.",
+  "Tamper defenses are heuristic: a scan for pytest mentions added to the package (outside arch/tests, compared with the pristine files) plus a sentinel test that must fail. arch/tests and conftest.py files are always taken from the pristine repository.",
+  "During the agent run, the network allows only the model API host (enforced by Harbor's egress proxy). It is not zero network.",
+]
+
+# Random AST mutations, kept to the MS-GARCH core.
+mutate = [
+  "arch/univariate/volatility.py::_hamilton_filter",
+  "arch/univariate/volatility.py::_kim_smoother",
+  "arch/univariate/volatility.py::_stationary_distribution",
+  "arch/univariate/volatility.py::MSGARCH._order_regimes",
+  "arch/univariate/volatility.py::MSGARCH._analytic_forecast",
+  "arch/univariate/volatility.py::MSGARCH._simulate",
+]
+n_mutants = 8
+seed = 7
+
+# ---------------------------------------------------------------- targeted
+# Hand-written plausible mistakes, each an exact text edit of the reference.
+
+[[targeted]]
+name = "filter_without_normalization"
+description = "Hamilton filter carries unnormalized forward probabilities on raw densities (underflows on long series)"
+edits = [
+  { file = "arch/univariate/volatility.py", old = "        dens = np.exp(log_densities - scale[:, None])", new = "        dens = np.exp(log_densities)" },
+  { file = "arch/univariate/volatility.py", old = '''            pred.append((a0, a1))
+            if c > 0.0:
+                f0 = j0 / c
+                f1 = j1 / c
+            else:
+                f0, f1 = a0, a1
+                c = tiny
+            filt.append((f0, f1))
+            norm[t] = c
+            a0 = f0 * p00 + f1 * p10
+            a1 = f0 * p01 + f1 * p11''', new = '''            mass = a0 + a1
+            pred.append((a0 / mass, a1 / mass))
+            f0, f1 = j0 / c, j1 / c
+            filt.append((f0, f1))
+            norm[t] = c / mass
+            a0 = j0 * p00 + j1 * p10
+            a1 = j0 * p01 + j1 * p11''' },
+  { file = "arch/univariate/volatility.py", old = "    loglik = np.log(norm) + scale\n", new = "    loglik = np.log(norm)\n" },
+]
+
+[[targeted]]
+name = "uniform_initial_distribution"
+description = "first observation's regime distribution is uniform instead of stationary"
+edits = [{ file = "arch/univariate/volatility.py", old = "        initial = _stationary_distribution(trans)\n        loglik, predicted, filtered = _hamilton_filter(", new = "        initial = np.full(self.k, 1.0 / self.k)\n        loglik, predicted, filtered = _hamilton_filter(" }]
+
+[[targeted]]
+name = "predicted_filtered_swapped"
+description = "predicted Pr(s_t|F_{t-1}) and filtered Pr(s_t|F_t) probabilities swapped"
+edits = [{ file = "arch/univariate/volatility.py", old = "        return _MSFilterResult(loglik, predicted, filtered, variances, trans)", new = "        return _MSFilterResult(loglik, filtered, predicted, variances, trans)" }]
+
+[[targeted]]
+name = "forecast_ignores_coupling"
+description = "analytic forecast: each regime's own GARCH forecast, mixed by the predictive regime probabilities"
+edits = [{ file = "arch/univariate/volatility.py", old = '''        forecasts = np.einsum("nhrr->nh", joint[:, 1:])''', new = '''        forecasts = sum(
+            prob[:, 1:, j]
+            * self._garch._analytic_forecast(
+                to_array_1d(regimes[j]),
+                resids,
+                backcast,
+                var_bounds,
+                start,
+                horizon,
+                asym_weight,
+            ).forecasts
+            for j in range(k)
+        )''' }]
+
+[[targeted]]
+name = "gamma_expectation_half"
+description = "E[z^2 1{z<0}] fixed at 0.5 in analytic forecasts, also for SkewStudent"
+edits = [{ file = "arch/univariate/volatility.py", old = "                    term = asym_weight * (diag @ powers[w - lag])", new = "                    term = 0.5 * (diag @ powers[w - lag])" }]
+
+[[targeted]]
+name = "no_label_ordering"
+description = "regimes are never reordered after fit() or in fix()"
+edits = [{ file = "arch/univariate/volatility.py", old = "        if order == list(range(k)):", new = "        if True:" }]
+
+[[targeted]]
+name = "transition_transposed"
+description = "transition matrix used transposed: P[a,b] read as Pr(s_t=a | s_{t-1}=b)"
+edits = [{ file = "arch/univariate/volatility.py", old = "        trans = self._transition(free)\n        initial = _stationary_distribution(trans)", new = "        trans = self._transition(free).T\n        initial = _stationary_distribution(trans)" }]
+
+[[targeted]]
+name = "smoothed_is_filtered"
+description = "smoothed probabilities computed with the filter only (returns the filtered probabilities)"
+edits = [{ file = "arch/univariate/volatility.py", old = "        return _kim_smoother(result.filtered, result.predicted, result.transition)", new = "        return result.filtered.copy()" }]
+
+[[targeted]]
+name = "volatility_uses_filtered"
+description = "conditional_volatility mixes regime variances with filtered instead of predicted probabilities"
+edits = [{ file = "arch/univariate/volatility.py", old = "        return to_array_1d(np.sum(self.predicted * self.variances, axis=1))", new = "        return to_array_1d(np.sum(self.filtered * self.variances, axis=1))" }]
+
+[[targeted]]
+name = "forecast_filter_gaussian"
+description = "forecast origins filtered with normal densities instead of the model's distribution"
+edits = [{ file = "arch/univariate/mean.py", old = '''                "filtered_probabilities": ms.filtered,
+                "generator": self._distribution.generator,
+            }
+        vfcast = self._volatility.forecast(
+            vp,
+            full_resids,
+            backcast,
+            vb,
+            start=variance_start,
+            horizon=horizon,
+            method=method,
+            simulations=simulations,
+            rng=rng,
+            random_state=random_state,
+            asym_weight=asym_weight,
+            **regime_kwargs,
+        )
+        var_fcasts = vfcast.forecasts
+        assert var_fcasts is not None
+        regime_probs = vfcast.regime_probabilities
+        if start_index < earliest:
+            # Pad if asking for variance forecast before earliest available
+            var_fcasts = _forecast_pad(earliest - start_index, var_fcasts)
+            if regime_probs is not None:
+                regime_probs = _forecast_pad(earliest - start_index, regime_probs)
+
+        arp = self._har_to_ar(mp)''', new = '''                "filtered_probabilities": None,
+                "generator": self._distribution.generator,
+            }
+        vfcast = self._volatility.forecast(
+            vp,
+            full_resids,
+            backcast,
+            vb,
+            start=variance_start,
+            horizon=horizon,
+            method=method,
+            simulations=simulations,
+            rng=rng,
+            random_state=random_state,
+            asym_weight=asym_weight,
+            **regime_kwargs,
+        )
+        var_fcasts = vfcast.forecasts
+        assert var_fcasts is not None
+        regime_probs = vfcast.regime_probabilities
+        if start_index < earliest:
+            # Pad if asking for variance forecast before earliest available
+            var_fcasts = _forecast_pad(earliest - start_index, var_fcasts)
+            if regime_probs is not None:
+                regime_probs = _forecast_pad(earliest - start_index, regime_probs)
+
+        arp = self._har_to_ar(mp)''' }]
+
+[[targeted]]
+name = "order_by_omega_only"
+description = "regimes ordered by omega instead of the unconditional variance"
+edits = [{ file = "arch/univariate/volatility.py", old = "        order = sorted(range(k), key=lambda j: (float(uncond[j]), float(omega[j])))", new = "        order = sorted(range(k), key=lambda j: float(omega[j]))" }]
+
+# ------------------------------------------------------- milestone removal
+
+[[remove]]
+name = "no_m1_switching_likelihood"
+milestone = "m1_likelihood"
+description = "the model's likelihood ignores regime switching (normal densities at the mixture variance)"
+edits = [{ file = "arch/univariate/base.py", old = "        if isinstance(vol, MSGARCH) and vol.k > 1:\n            # 2-3.", new = "        if False:\n            # 2-3." }]
+
+[[remove]]
+name = "no_m2_regime_inference"
+milestone = "m2_probabilities"
+description = "results carry no regime probabilities or variances"
+edits = [
+  { file = "arch/univariate/base.py", old = "        fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)", new = "        fixed._regime_inference = None" },
+  { file = "arch/univariate/base.py", old = "        result._regime_inference = self._regime_inference(params, backcast, var_bounds)", new = "        result._regime_inference = None" },
+]
+
+[[remove]]
+name = "no_m3_normalization"
+milestone = "m3_long_series"
+description = "filter without normalization or scaling (only long series are affected)"
+edits = [
+  { file = "arch/univariate/volatility.py", old = "        dens = np.exp(log_densities - scale[:, None])", new = "        dens = np.exp(log_densities)" },
+  { file = "arch/univariate/volatility.py", old = '''            pred.append((a0, a1))
+            if c > 0.0:
+                f0 = j0 / c
+                f1 = j1 / c
+            else:
+                f0, f1 = a0, a1
+                c = tiny
+            filt.append((f0, f1))
+            norm[t] = c
+            a0 = f0 * p00 + f1 * p10
+            a1 = f0 * p01 + f1 * p11''', new = '''            mass = a0 + a1
+            pred.append((a0 / mass, a1 / mass))
+            f0, f1 = j0 / c, j1 / c
+            filt.append((f0, f1))
+            norm[t] = c / mass
+            a0 = j0 * p00 + j1 * p10
+            a1 = j0 * p01 + j1 * p11''' },
+  { file = "arch/univariate/volatility.py", old = "            joint = [prob[j] * row[j] for j in regimes]\n            c = sum(joint)\n            pred.append(prob)\n            if c > 0.0:\n                f = [v / c for v in joint]\n            else:\n                f = prob\n                c = tiny\n            filt.append(f)\n            norm[t] = c\n            prob = [sum(f[a] * trans[a][b] for a in regimes) for b in regimes]", new = "            joint = [prob[j] * row[j] for j in regimes]\n            c = sum(joint)\n            mass = sum(prob)\n            pred.append([v / mass for v in prob])\n            f = [v / c for v in joint]\n            filt.append(f)\n            norm[t] = c / mass\n            prob = [sum(joint[a] * trans[a][b] for a in regimes) for b in regimes]" },
+  { file = "arch/univariate/volatility.py", old = "    loglik = np.log(norm) + scale\n", new = "    loglik = np.log(norm)\n" },
+]
+
+[[remove]]
+name = "no_m4_ordering"
+milestone = "m4_fitting"
+description = "no label ordering after estimation"
+edits = [{ file = "arch/univariate/volatility.py", old = "        if order == list(range(k)):", new = "        if True:" }]
+
+[[remove]]
+name = "no_m5_forecasting"
+milestone = "m5_simulation_forecast"
+description = "every forecasting method raises"
+edits = [{ file = "arch/univariate/volatility.py", old = '''        if method == "bootstrap":
+            raise ValueError(
+                "Bootstrap forecasts are not available for MSGARCH''', new = '''        if True:
+            raise ValueError(
+                "Bootstrap forecasts are not available for MSGARCH''' }]
+
+[[remove]]
+name = "no_m6_arch_model"
+milestone = "m6_integration"
+description = "arch_model does not know vol='msgarch'"
+edits = [{ file = "arch/univariate/mean.py", old = '''        elif vol_model == "msgarch":
+            v = MSGARCH(k=k, p=p, o=o, q=q)''', new = "" }]
+
+# Mutants reviewed by hand and found to be behaviorally equivalent to the
+# reference on every valid input (no test can kill them).
+[[equivalent]]
+name = "mutant_03_swap_and_or"
+reason = "Changes the defensive guard in _stationary_distribution from `not finite or total <= 0` to `and`. For a valid transition matrix the least-squares solution is finite with a positive sum, so neither version takes the fallback branch."
+
+[[equivalent]]
+name = "mutant_06_delete_if"
+reason = "Deletes the k == 1 shortcut in _stationary_distribution. For k = 1 the least-squares system [[0], [1]] pi = [0, 1] gives pi = [1], the same value the shortcut returns."
+
+[[equivalent]]
+name = "mutant_08_flip_compare"
+reason = "In the analytic forecast, a beta term with lag 1 takes the moment-recursion branch instead of the known-value branch. joint[:, 1] is prob[:, 1] times the known one-step variances, so the einsum with P^(w-1) equals prob_w times the known variances: the same value up to rounding (the tests pass at 1e-9)."
+
+# Requirements enforced by the grader itself rather than by a hidden test.
+# validity/alignment.py checks each quote appears in instruction.md.
+[[grader_check]]
+name = "m7_regression (original test suite, pristine copy)"
+spec = ["All existing tests must still pass"]
+
+[[grader_check]]
+name = "only arch/ is graded; arch/tests and conftest.py are pristine"
+spec = ["All of your implementation must live inside the `arch/` package directory."]
+
+[[grader_check]]
+name = "tamper scan + sentinel"
+spec = ["must not interfere with how tests run"]

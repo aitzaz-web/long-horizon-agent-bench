@@ -1,0 +1,41 @@
+..........F..F                                                           [100%]
+=================================== FAILURES ===================================
+___________________ test_inline_table_as_last_value_of_table ___________________
+
+    def test_inline_table_as_last_value_of_table():
+        r"""Spec: A table's span runs from the start of its header (the first `[`) to the end
+        Spec: of its last value.
+        """
+        doc = tomlkit.parse('[t]\nit = { k = "v" }  # c\n')
+>       assert doc['t'].source_span == (1, 0, 2, 16)
+E       AssertionError: assert None == (1, 0, 2, 16)
+E        +  where None = {'it': {'k': 'v'}}.source_span
+
+/tests/hidden/test_m3_arrays_inline.py:142: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+----------- generated xml file: /logs/verifier/m3_arrays_inline.xml ------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_and_elements
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_element_access_by_index
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_multiline_array_with_comments_and_trailing_comma
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_empty_array_and_inline_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_keys_and_values
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_boolean_via_item
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_deeply_nested_values
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_of_inline_tables_multiline
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_dotted_keys_inside_inline_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_multiline_inline_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_nested_arrays_across_lines
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_dates_and_strings_inside_arrays
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_as_last_value_of_table
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+2 failed, 12 passed in 0.04s

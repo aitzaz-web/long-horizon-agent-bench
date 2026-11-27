@@ -1,0 +1,116 @@
+{
+    "schema_version": 1,
+    "id": "27d6200e-2bd6-4222-8020-ef12fa569b51",
+    "started_at": "-0m00.264s",
+    "updated_at": "+2h06m42.175s",
+    "finished_at": "+2h06m42.175s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__google/gemini-4-carbon__adhoc": {
+                "n_trials": 1,
+                "n_errors": 1,
+                "metrics": [
+                    {
+                        "gate": 0.0,
+                        "improvement_besselj": 5.598080130367223,
+                        "improvement_besselk": 3.4338389884385188,
+                        "improvement_hyp1f1": 4.2456772955687825,
+                        "improvement_struveh": 7.496674838244568,
+                        "max_rel_err_besselj": 3.2227022212549125e-15,
+                        "max_rel_err_besselk": 1.9947195236903618e-16,
+                        "max_rel_err_hyp1f1": 3.6727873852688933e-16,
+                        "max_rel_err_struveh": 5.235153374620841e-13,
+                        "overall": 0.0,
+                        "raw_score": 5.193567813154773,
+                        "reward": 0.0,
+                        "score": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "0.0": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "overall": {
+                        "0.0": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "score": {
+                        "0.0": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "raw_score": {
+                        "5.193567813154773": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "improvement_hyp1f1": {
+                        "4.2456772955687825": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "max_rel_err_hyp1f1": {
+                        "3.6727873852688933e-16": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "improvement_besselk": {
+                        "3.4338389884385188": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "max_rel_err_besselk": {
+                        "1.9947195236903618e-16": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "improvement_struveh": {
+                        "7.496674838244568": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "max_rel_err_struveh": {
+                        "5.235153374620841e-13": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "improvement_besselj": {
+                        "5.598080130367223": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "max_rel_err_besselj": {
+                        "3.2227022212549125e-15": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    },
+                    "reward": {
+                        "0.0": [
+                            "mpmath-accuracy__Z9dbv9G"
+                        ]
+                    }
+                },
+                "exception_stats": {
+                    "AgentTimeoutError": [
+                        "mpmath-accuracy__Z9dbv9G"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 3116918,
+        "n_cache_tokens": 3072118,
+        "n_output_tokens": 68732,
+        "cost_usd": 1.0841318
+    }
+}

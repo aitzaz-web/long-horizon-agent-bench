@@ -1,0 +1,318 @@
+......FFFFFFFFFF........FF......F                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_arch_model_default_k ___________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_arch_model_default_k(series):
+        """Spec: via arch_model(..., vol="MSGARCH", k=...)"""
+        eps, _ = series
+        am = arch_model(eps, mean="zero", vol="msgarch")
+        assert isinstance(am.volatility, MSGARCH)
+        assert am.volatility.k == 2
+        res = am.fix(VP)
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps), rel=RTOL)
+E       assert -1069.8749241603996 == -1069.8340921342271 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1069.8749241603996
+E         Expected: -1069.8340921342271 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:114: AssertionError
+________________________________ test_zero_mean ________________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_zero_mean(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, idx = series
+        y = pd.Series(eps, index=idx)
+        res = ZeroMean(y, volatility=MSGARCH()).fix(VP)
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps), rel=RTOL)
+E       assert -1069.8749241603996 == -1069.8340921342271 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1069.8749241603996
+E         Expected: -1069.8340921342271 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:123: AssertionError
+______________________________ test_constant_mean ______________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_constant_mean(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        y = eps + 0.2
+        res = ConstantMean(y, volatility=MSGARCH()).fix(np.concatenate([[0.15], VP]))
+        x = np.ones((y.shape[0], 1))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(y - 0.15, y=y, x=x), rel=RTOL)
+E       assert -1070.3549731161856 == -1070.3130967639956 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1070.3549731161856
+E         Expected: -1070.3130967639956 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:132: AssertionError
+___________________________________ test_arx ___________________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_arx(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        y = eps.copy()
+        for t in range(1, y.shape[0]):
+            y[t] += 0.3 * y[t - 1]
+        res = ARX(y, lags=1, volatility=MSGARCH()).fix(np.concatenate([[0.05, 0.25], VP]))
+        resid = y[1:] - 0.05 - 0.25 * y[:-1]
+        x = np.column_stack([np.ones(y.shape[0] - 1), y[:-1]])
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(resid, y=y[1:], x=x), rel=RTOL)
+E       assert -1068.1165239183035 == -1068.0908561141807 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1068.1165239183035
+E         Expected: -1068.0908561141807 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:144: AssertionError
+__________________________________ test_harx ___________________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_harx(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        y = eps + 0.1
+        res = HARX(y, lags=[1, 3], volatility=MSGARCH()).fix(np.concatenate([[0.1, 0.2, -0.1], VP]))
+        t = np.arange(3, y.shape[0])
+        har3 = (y[t - 1] + y[t - 2] + y[t - 3]) / 3
+        resid = y[t] - 0.1 - 0.2 * y[t - 1] + 0.1 * har3
+        x = np.column_stack([np.ones(t.shape[0]), y[t - 1], har3])
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(resid, y=y[t], x=x), rel=RTOL)
+E       assert -1075.8732556589084 == -1075.8714320271877 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1075.8732556589084
+E         Expected: -1075.8714320271877 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:156: AssertionError
+___________________________________ test_ls ____________________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_ls(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        rs = np.random.default_rng(72)
+        x = rs.standard_normal((eps.shape[0], 2))
+        y = 0.1 + x @ np.array([0.5, -0.2]) + eps
+        res = LS(y, x, volatility=MSGARCH()).fix(np.concatenate([[0.1, 0.5, -0.2], VP]))
+        xc = np.column_stack([np.ones(y.shape[0]), x])
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, y=y, x=xc), rel=RTOL)
+E       assert -1069.8794982058307 == -1069.83903770132 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1069.8794982058307
+E         Expected: -1069.83903770132 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:167: AssertionError
+_______________________ test_every_distribution[normal] ________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+dist = 'normal'
+
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_every_distribution(series, dist):
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, _ = series
+        cls, dp = DISTS[dist]
+        res = ZeroMean(eps, volatility=MSGARCH(), distribution=cls()).fix(np.concatenate([VP, dp]))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, dist, dp), rel=RTOL)
+E       assert -1069.8749241603996 == -1069.8340921342271 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1069.8749241603996
+E         Expected: -1069.8340921342271 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:176: AssertionError
+__________________________ test_every_distribution[t] __________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+dist = 't'
+
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_every_distribution(series, dist):
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, _ = series
+        cls, dp = DISTS[dist]
+        res = ZeroMean(eps, volatility=MSGARCH(), distribution=cls()).fix(np.concatenate([VP, dp]))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, dist, dp), rel=RTOL)
+E       assert -1074.189732957425 == -1074.1640566759907 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1074.189732957425
+E         Expected: -1074.1640566759907 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:176: AssertionError
+________________________ test_every_distribution[skewt] ________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+dist = 'skewt'
+
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_every_distribution(series, dist):
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, _ = series
+        cls, dp = DISTS[dist]
+        res = ZeroMean(eps, volatility=MSGARCH(), distribution=cls()).fix(np.concatenate([VP, dp]))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, dist, dp), rel=RTOL)
+E       assert -1091.3978632765861 == -1091.3796250103978 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1091.3978632765861
+E         Expected: -1091.3796250103978 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:176: AssertionError
+_________________________ test_every_distribution[ged] _________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+dist = 'ged'
+
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_every_distribution(series, dist):
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, _ = series
+        cls, dp = DISTS[dist]
+        res = ZeroMean(eps, volatility=MSGARCH(), distribution=cls()).fix(np.concatenate([VP, dp]))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, dist, dp), rel=RTOL)
+E       assert -1073.4872735293677 == -1073.4535913930713 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1073.4872735293677
+E         Expected: -1073.4535913930713 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:176: AssertionError
+_________________________ test_first_and_last_obs_fix __________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_first_and_last_obs_fix(series):
+        """Spec: Values outside the fitted sample (first_obs/last_obs) are NaN."""
+        eps, idx = series
+        y = pd.Series(eps, index=idx)
+        res = ZeroMean(y, volatility=MSGARCH()).fix(VP, first_obs=100, last_obs=500)
+        sub = eps[100:500]
+        info = O.model_inference(sub, VP, 2, 1, 0, 1)
+>       assert res.loglikelihood == pytest.approx(info["loglik"], rel=RTOL)
+E       assert -704.1094343039639 == -703.9922256438269 ± 7.0e-07
+E         
+E         comparison failed
+E         Obtained: -704.1094343039639
+E         Expected: -703.9922256438269 ± 7.0e-07
+
+/tests/hidden/test_m6_integration.py:228: AssertionError
+____________________ test_first_and_last_obs_fit_with_dates ____________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_first_and_last_obs_fit_with_dates(series):
+        """Spec: fit() honors first_obs, last_obs, update_freq, disp"""
+        eps, idx = series
+        y = pd.Series(eps, index=idx)
+        am = ZeroMean(y, volatility=MSGARCH())
+        res = am.fit(first_obs=idx[50], last_obs=idx[550], disp="off")
+        assert res.fit_start == 50 and res.fit_stop == 550
+        assert res.nobs == 500
+        filt = res.filtered_probabilities.to_numpy()
+        assert np.all(np.isnan(filt[:50])) and np.all(np.isnan(filt[550:]))
+        assert np.all(np.isfinite(filt[50:550]))
+        info = O.model_inference(eps[50:550], res.params.to_numpy(), 2, 1, 0, 1)
+>       assert res.loglikelihood == pytest.approx(info["loglik"], rel=1e-8)
+E       assert -860.9857313540318 == -861.0554923916741 ± 8.6e-06
+E         
+E         comparison failed
+E         Obtained: -860.9857313540318
+E         Expected: -861.0554923916741 ± 8.6e-06
+
+/tests/hidden/test_m6_integration.py:257: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m6_integration.py::test_exported_from_arch_univariate
+PASSED ../../../tests/hidden/test_m6_integration.py::test_defaults
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_default
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k3_gjr
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k1
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_entry_point
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[zero]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[constant]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[arx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[harx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[ls]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_disp_off_prints_nothing
+PASSED ../../../tests/hidden/test_m6_integration.py::test_update_freq_prints_iterations
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fix_returns_fixed_result
+PASSED ../../../tests/hidden/test_m6_integration.py::test_summary_shows_parameter_names
+PASSED ../../../tests/hidden/test_m6_integration.py::test_std_errors_available
+PASSED ../../../tests/hidden/test_m6_integration.py::test_simulate_with_arx
+FAILED ../../../tests/hidden/test_m6_integration.py::test_arch_model_default_k
+FAILED ../../../tests/hidden/test_m6_integration.py::test_zero_mean - assert ...
+FAILED ../../../tests/hidden/test_m6_integration.py::test_constant_mean - ass...
+FAILED ../../../tests/hidden/test_m6_integration.py::test_arx - assert -1068....
+FAILED ../../../tests/hidden/test_m6_integration.py::test_harx - assert -1075...
+FAILED ../../../tests/hidden/test_m6_integration.py::test_ls - assert -1069.8...
+FAILED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[normal]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[t]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[skewt]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[ged]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fix
+FAILED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fit_with_dates
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+13 failed, 20 passed in 7.33s

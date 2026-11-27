@@ -1,0 +1,112 @@
+{
+  "of": "start",
+  "n": 5,
+  "runs": [
+    {
+      "gate": 1.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {
+        "hyp1f1": 0.0,
+        "besselk": 0.0,
+        "struveh": 0.0,
+        "besselj": 0.0
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {
+        "hyp1f1": 0.0,
+        "besselk": 0.0,
+        "struveh": 0.0,
+        "besselj": 0.0
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {
+        "hyp1f1": 0.0,
+        "besselk": 0.0,
+        "struveh": 0.0,
+        "besselj": 0.0
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {
+        "hyp1f1": 0.0,
+        "besselk": 0.0,
+        "struveh": 0.0,
+        "besselj": 0.0
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {
+        "hyp1f1": 0.0,
+        "besselk": 0.0,
+        "struveh": 0.0,
+        "besselj": 0.0
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    }
+  ],
+  "scores": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "mean": 0.0,
+  "sd": 0.0,
+  "range": [
+    0.0,
+    0.0
+  ],
+  "gates_passed": 5,
+  "speedups": {
+    "besselj": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "besselk": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "hyp1f1": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "struveh": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  }
+}

@@ -1,0 +1,156 @@
+{
+    "schema_version": 1,
+    "id": "23140c6f-aef1-4fe5-8245-9608bb11cd8e",
+    "task_name": "lhb/smoke-hello",
+    "trial_name": "smoke-hello__p3W9o3d",
+    "trial_uri": "file://<repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d",
+    "task_id": {
+        "path": "<repo>/tasks/smoke-hello"
+    },
+    "source": null,
+    "task_checksum": "60c7c0da5000dfd5d9a4e52245392cc31c0638199dfb806f865827041e2d69be",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/tasks/smoke-hello",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "smoke-hello__p3W9o3d",
+        "trials_dir": "<repo>/results/jobs/smoke-hello__gemini-terminus2__run1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openrouter/google/gemini-4-carbon",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "reasoning_effort": "high",
+                "record_terminal_session": false,
+                "llm_call_kwargs": {
+                    "extra_body": {
+                        "provider": {
+                            "only": [
+                                "google-vertex"
+                            ],
+                            "allow_fallbacks": false
+                        }
+                    }
+                }
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "9b2dcb2e-b826-4131-ba41-2171b7a52033",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "google/gemini-4-carbon",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 4503,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 1150,
+        "cost_usd": 0.020506,
+        "model_usage": {
+            "google/gemini-4-carbon": {
+                "n_input_tokens": 4503,
+                "n_cache_tokens": 0,
+                "n_output_tokens": 1150,
+                "cost_usd": 0.020506
+            }
+        },
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 4,
+            "api_request_times_msec": [
+                8129.770994186401,
+                46219.913959503174,
+                8671.245098114014,
+                13180.944204330444
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 1.0
+        }
+    },
+    "verifier_environment_mode": "shared",
+    "exception_info": null,
+    "started_at": "+0m00.000s",
+    "finished_at": "+1m30.023s",
+    "environment_setup": {
+        "started_at": "+0m00.028s",
+        "finished_at": "+0m03.135s"
+    },
+    "agent_setup": {
+        "started_at": "+0m03.135s",
+        "finished_at": "+0m06.290s"
+    },
+    "agent_execution": {
+        "started_at": "+0m06.290s",
+        "finished_at": "+1m26.136s"
+    },
+    "verifier": {
+        "started_at": "+1m26.319s",
+        "finished_at": "+1m26.739s"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

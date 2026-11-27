@@ -1,0 +1,138 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 7,
+  "gates": {
+    "regression": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 401,
+      "failed": [
+        "tests.test_datastores::test_acquire_jobs_lock_timeout[memory]"
+      ],
+      "n_failed": 1,
+      "seconds": 8.3
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "invariants": {
+      "passed": true,
+      "seed": 3985816515,
+      "problems": [],
+      "scenarios": [
+        {
+          "store": "memory",
+          "schedulers": 3,
+          "jobs": 179,
+          "intervals": 3,
+          "dates": 0,
+          "future": 0.8,
+          "interval_s": 0.3,
+          "fail_every": 0,
+          "results_every": 0,
+          "seed": 2431223148
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 57,
+          "intervals": 2,
+          "dates": 25,
+          "future": 0.0,
+          "interval_s": 0.3,
+          "fail_every": 0,
+          "results_every": 0,
+          "seed": 1916945188
+        },
+        {
+          "store": "memory",
+          "schedulers": 3,
+          "jobs": 236,
+          "intervals": 7,
+          "dates": 43,
+          "future": 1.5,
+          "interval_s": 0.2,
+          "fail_every": 3,
+          "results_every": 5,
+          "seed": 2162133599
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 55,
+          "intervals": 3,
+          "dates": 20,
+          "future": 0.0,
+          "interval_s": 0.3,
+          "fail_every": 7,
+          "results_every": 5,
+          "seed": 1214990345
+        },
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 106,
+          "intervals": 7,
+          "dates": 53,
+          "future": 0.0,
+          "interval_s": 0.2,
+          "fail_every": 0,
+          "results_every": 5,
+          "seed": 538415883
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 71,
+          "intervals": 4,
+          "dates": 11,
+          "future": 0.8,
+          "interval_s": 0.3,
+          "fail_every": 0,
+          "results_every": 2,
+          "seed": 2255349773
+        },
+        {
+          "store": "memory",
+          "schedulers": 1,
+          "jobs": 31,
+          "intervals": 1,
+          "dates": 50,
+          "future": 0.8,
+          "interval_s": 0.3,
+          "fail_every": 0,
+          "results_every": 5,
+          "seed": 1642609243
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 47,
+          "intervals": 6,
+          "dates": 17,
+          "future": 1.5,
+          "interval_s": 0.5,
+          "fail_every": 7,
+          "results_every": 2,
+          "seed": 4251297868
+        }
+      ],
+      "start_control_problems": []
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "rates": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

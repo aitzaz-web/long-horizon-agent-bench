@@ -1,0 +1,944 @@
+{
+  "task": "tomlkit-spans",
+  "n_tests": 89,
+  "n_flagged": 0,
+  "all_aligned": true,
+  "tests": [
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_span_is_a_four_tuple_of_ints",
+      "quotes": [
+        "For an item or key produced by parsing, `source_span` is a tuple of four",
+        "integers `(line, col, end_line, end_col)`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_spec_example_key_and_string_value",
+      "quotes": [
+        "Example: in `name = \"x\"` on line 3, the key `name` has span `(3, 0, 3, 4)` and",
+        "the value `\"x\"` has span `(3, 7, 3, 10)`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_lines_from_one_columns_from_zero",
+      "quotes": [
+        "Lines count from 1. Columns count from 0."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_end_is_exclusive",
+      "quotes": [
+        "The end is exclusive: `(end_line, end_col)` is the position just after the"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_integer_float_bool_values",
+      "quotes": [
+        "A value's span covers the value exactly as written: strings include their",
+        "quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to",
+        "the matching `}`, and numbers, booleans, dates and times cover their text."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_dates_and_times",
+      "quotes": [
+        "A value's span covers the value exactly as written: strings include their",
+        "quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to",
+        "the matching `}`, and numbers, booleans, dates and times cover their text."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_date_followed_by_comment",
+      "quotes": [
+        "Comments and surrounding whitespace are not part of any span."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_basic_and_literal_strings_include_quotes",
+      "quotes": [
+        "A value's span covers the value exactly as written: strings include their"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_whitespace_and_comments_not_in_spans",
+      "quotes": [
+        "Comments and surrounding whitespace are not part of any span.",
+        "A key's span covers the key exactly as written, including the quotes of a",
+        "quoted key, without the whitespace around it."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_tab_indentation_and_tight_equals",
+      "quotes": [
+        "Comments and surrounding whitespace are not part of any span.",
+        "a tab is one column wide."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_quoted_keys_include_quotes",
+      "quotes": [
+        "A key's span covers the key exactly as written, including the quotes of a",
+        "quoted key, without the whitespace around it."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_bare_keys_with_dashes_and_digits",
+      "quotes": [
+        "A key's span covers the key exactly as written, including the quotes of a"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_line_numbers_after_blank_lines_and_comments",
+      "quotes": [
+        "The first character after a line break is at column 0 of the next line."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_last_line_without_newline",
+      "quotes": [
+        "The end is exclusive: `(end_line, end_col)` is the position just after the"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_whitespace_and_comment_items_have_no_span",
+      "quotes": [
+        "Whitespace and comment items have `source_span` `None`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_api_created_items_have_no_span",
+      "quotes": [
+        "For an item or key created through the API (for example `tomlkit.integer(1)`,",
+        "`tomlkit.table()`, `tomlkit.key(\"a\")`, or a plain Python value assigned into a",
+        "document), `source_span` is `None`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_snippet_helpers_are_api_not_parsing",
+      "quotes": [
+        "document), `source_span` is `None`. This includes items built from a text",
+        "snippet by `tomlkit.value()`, `tomlkit.array()` and `tomlkit.key_value()`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_source_span_is_read_only",
+      "quotes": [
+        "Every item and every key has a read-only attribute `source_span`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_loads_and_bytes_input",
+      "quotes": [
+        "\"Produced by parsing\" means returned by `tomlkit.parse()`, `tomlkit.loads()`,",
+        "`tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for",
+        "`bytes`, positions refer to the decoded text."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_tomlfile_read",
+      "quotes": [
+        "\"Produced by parsing\" means returned by `tomlkit.parse()`, `tomlkit.loads()`,",
+        "`tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_top_level.py",
+      "test": "test_output_byte_identical",
+      "quotes": [
+        "Output stays byte-identical to the input: for any document, `as_string()` of",
+        "the parsed document (and `tomlkit.dumps()` of it) must return exactly the",
+        "text that was parsed."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_table_spans_header_to_last_value",
+      "quotes": [
+        "A table's span runs from the start of its header (the first `[`) to the end",
+        "of its last value.",
+        "Comments and surrounding whitespace are not part of any span."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_table_header_keys",
+      "quotes": [
+        "The keys of a table header span their parts of the header: in `[a.b]` on",
+        "line 1, the key `a` has span `(1, 1, 1, 2)` and the key `b` has span",
+        "`(1, 3, 1, 4)`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_simple_header_key",
+      "quotes": [
+        "The keys of a table header span their parts of the header: in `[a.b]` on"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_empty_table_spans_only_header",
+      "quotes": [
+        "A table whose section has no key/value lines spans only its header, ending",
+        "just after the closing `]`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_header_with_whitespace_and_quotes",
+      "quotes": [
+        "A key's span covers the key exactly as written, including the quotes of a",
+        "quoted key, without the whitespace around it.",
+        "A table whose section has no key/value lines spans only its header, ending"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_header_comment_and_value_comment_excluded",
+      "quotes": [
+        "Comments and surrounding whitespace are not part of any span."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_subtables_not_part_of_parent_span",
+      "quotes": [
+        "Its last value is the last value written in that table's own section: the",
+        "key/value lines between its header and the next table header, including",
+        "values of dotted keys. Tables defined by later headers (such as `[a.b]` after",
+        "`[a]`) are not part of the parent's span."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_parent_with_no_own_values_before_subtable",
+      "quotes": [
+        "A table whose section has no key/value lines spans only its header, ending",
+        "Tables defined by later headers (such as `[a.b]` after"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_table_ending_in_multiline_array",
+      "quotes": [
+        "A table's span runs from the start of its header (the first `[`) to the end",
+        "of its last value."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_spec_dotted_key_example",
+      "quotes": [
+        "A dotted key such as `a.b.c = 1` is stored as separate keys (`a`, `b`, `c`)",
+        "in the document tree. Each of those keys spans only its own part: in",
+        "`a.b.c = 1` on line 1, `b` has span `(1, 2, 1, 3)`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_dotted_key_tables_are_implicit",
+      "quotes": [
+        "Implicit tables have `source_span` `None`. A table is implicit when no header",
+        "names it: the parent tables implied by a header (like `a` in `[a.b]`) and the",
+        "tables created by dotted keys (like `a` and `b` in `a.b.c = 1`, at any level,",
+        "including inside inline tables). Their keys still have spans."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_header_parent_table_is_implicit",
+      "quotes": [
+        "Implicit tables have `source_span` `None`. A table is implicit when no header",
+        "names it: the parent tables implied by a header (like `a` in `[a.b]`) and the"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_dotted_key_with_spaces_and_quotes",
+      "quotes": [
+        "A key's span covers the key exactly as written, including the quotes of a",
+        "quoted key, without the whitespace around it."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_table_ending_in_dotted_key_value",
+      "quotes": [
+        "key/value lines between its header and the next table header, including",
+        "values of dotted keys. Tables defined by later headers (such as `[a.b]` after"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_aot_entries_and_whole_array",
+      "quotes": [
+        "Each array-of-tables entry is a table with its own span, from the first `[`",
+        "of its `[[...]]` header to the end of its last value, by the same rules.",
+        "The array of tables itself spans from the start of its first entry to the",
+        "end of its last entry."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_aot_key_from_first_header",
+      "quotes": [
+        "The key of an array of tables is the key written in its first `[[...]]`",
+        "header."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_empty_aot_entries",
+      "quotes": [
+        "Each array-of-tables entry is a table with its own span, from the first `[`",
+        "A table whose section has no key/value lines spans only its header, ending"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_nested_aot",
+      "quotes": [
+        "Each array-of-tables entry is a table with its own span, from the first `[`",
+        "The array of tables itself spans from the start of its first entry to the"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_single_entry_aot",
+      "quotes": [
+        "The array of tables itself spans from the start of its first entry to the"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_tables_dotted_aot.py",
+      "test": "test_values_inside_tables",
+      "quotes": [
+        "Every value has a span, including values inside arrays and inline tables, at"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_array_and_elements",
+      "quotes": [
+        "A value's span covers the value exactly as written: strings include their",
+        "quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to",
+        "Every value has a span, including values inside arrays and inline tables, at"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_array_element_access_by_index",
+      "quotes": [
+        "Values are reached the usual way: `doc[\"k\"]`, `table[\"k\"]`, `array[i]`,"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_multiline_array_with_comments_and_trailing_comma",
+      "quotes": [
+        "Comments and surrounding whitespace are not part of any span.",
+        "Every value has a span, including values inside arrays and inline tables, at",
+        "any depth."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_empty_array_and_inline_table",
+      "quotes": [
+        "quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to",
+        "the matching `}`, and numbers, booleans, dates and times cover their text."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_inline_table_keys_and_values",
+      "quotes": [
+        "`inline_table.value.body` are lists of `(key, item)` pairs, where `key` is",
+        "the matching `}`, and numbers, booleans, dates and times cover their text."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_inline_table_boolean_via_item",
+      "quotes": [
+        "and `inline_table[\"k\"]` return a plain `bool`; `.item(\"k\")` returns the item.)"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_deeply_nested_values",
+      "quotes": [
+        "Every value has a span, including values inside arrays and inline tables, at",
+        "any depth."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_array_of_inline_tables_multiline",
+      "quotes": [
+        "Every value has a span, including values inside arrays and inline tables, at"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_dotted_keys_inside_inline_table",
+      "quotes": [
+        "tables created by dotted keys (like `a` and `b` in `a.b.c = 1`, at any level,",
+        "including inside inline tables). Their keys still have spans."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_multiline_inline_table",
+      "quotes": [
+        "Comments and surrounding whitespace are not part of any span.",
+        "the matching `}`, and numbers, booleans, dates and times cover their text."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_inline_table_as_last_value_of_table",
+      "quotes": [
+        "A table's span runs from the start of its header (the first `[`) to the end",
+        "of its last value."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_nested_arrays_across_lines",
+      "quotes": [
+        "any depth."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_arrays_inline.py",
+      "test": "test_dates_and_strings_inside_arrays",
+      "quotes": [
+        "Every value has a span, including values inside arrays and inline tables, at"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_multiline_basic_string_includes_delimiters",
+      "quotes": [
+        "Multi-line string spans include the delimiters: a `\"\"\"...\"\"\"` or `'''...'''`",
+        "value spans from the first character of the opening delimiter to just after",
+        "the closing delimiter."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_multiline_literal_string_single_line",
+      "quotes": [
+        "Multi-line string spans include the delimiters: a `\"\"\"...\"\"\"` or `'''...'''`"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_multiline_string_with_line_continuation",
+      "quotes": [
+        "value spans from the first character of the opening delimiter to just after",
+        "the closing delimiter."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_multiline_string_with_inner_quotes_at_end",
+      "quotes": [
+        "the closing delimiter."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_multiline_string_as_last_value_of_table",
+      "quotes": [
+        "A table's span runs from the start of its header (the first `[`) to the end",
+        "Multi-line string spans include the delimiters: a `\"\"\"...\"\"\"` or `'''...'''`"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_multiline_string_in_array",
+      "quotes": [
+        "Every value has a span, including values inside arrays and inline tables, at",
+        "Multi-line string spans include the delimiters: a `\"\"\"...\"\"\"` or `'''...'''`"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_crlf_counts_as_one_line_break",
+      "quotes": [
+        "A line break is `\"\\n\"` or `\"\\r\\n\"`. `\"\\r\\n\"` counts as one line break, and the",
+        "`\"\\r\"` is not part of any line's columns. The first character after a line",
+        "break is at column 0 of the next line."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_crlf_inside_multiline_string",
+      "quotes": [
+        "A line break is `\"\\n\"` or `\"\\r\\n\"`. `\"\\r\\n\"` counts as one line break, and the",
+        "`\"\\r\"` is not part of any line's columns. The first character after a line"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_crlf_tables_and_arrays",
+      "quotes": [
+        "A line break is `\"\\n\"` or `\"\\r\\n\"`. `\"\\r\\n\"` counts as one line break, and the",
+        "A table's span runs from the start of its header (the first `[`) to the end"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_mixed_lf_and_crlf",
+      "quotes": [
+        "A line break is `\"\\n\"` or `\"\\r\\n\"`. `\"\\r\\n\"` counts as one line break, and the"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_crlf_bytes_input",
+      "quotes": [
+        "`bytes`, positions refer to the decoded text.",
+        "`\"\\r\"` is not part of any line's columns. The first character after a line"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_columns_count_characters_not_bytes",
+      "quotes": [
+        "Columns count characters, not bytes. A character is one Python `str` element",
+        "of the decoded text, so `\"\u00e9\"`, `\"\u65e5\"` and `\"\ud83d\ude00\"` are each one column wide, and a"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_astral_characters_are_one_column",
+      "quotes": [
+        "of the decoded text, so `\"\u00e9\"`, `\"\u65e5\"` and `\"\ud83d\ude00\"` are each one column wide, and a"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_non_ascii_quoted_keys",
+      "quotes": [
+        "A key's span covers the key exactly as written, including the quotes of a",
+        "Columns count characters, not bytes. A character is one Python `str` element"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_bytes_input_with_non_ascii",
+      "quotes": [
+        "`tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for",
+        "`bytes`, positions refer to the decoded text."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_non_ascii_multiline_string",
+      "quotes": [
+        "Multi-line string spans include the delimiters: a `\"\"\"...\"\"\"` or `'''...'''`",
+        "Columns count characters, not bytes. A character is one Python `str` element"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_strings_crlf_unicode.py",
+      "test": "test_round_trip_crlf_and_unicode",
+      "quotes": [
+        "Output stays byte-identical to the input: for any document, `as_string()` of",
+        "the parsed document (and `tomlkit.dumps()` of it) must return exactly the"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_out_of_order.py",
+      "test": "test_merged_view_has_no_span",
+      "quotes": [
+        "Accessing such a table (here `doc[\"a\"]`) returns a merged view; the merged view",
+        "has `source_span` `None`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_out_of_order.py",
+      "test": "test_values_inside_merged_view_keep_spans",
+      "quotes": [
+        "has `source_span` `None`. Every key and value inside it keeps its own span, and",
+        "tables reached through it keep theirs (here `doc[\"a\"][\"c\"]` spans",
+        "`(5, 0, 6, 5)`)."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_out_of_order.py",
+      "test": "test_sections_in_body",
+      "quotes": [
+        "`(5, 0, 6, 5)`). In `doc.body`, the section headed `[a]` is an ordinary table",
+        "with its own span `(1, 0, 2, 5)`, and the part created by `[a.c]` is an",
+        "implicit table."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_out_of_order.py",
+      "test": "test_explicit_header_after_subtable",
+      "quotes": [
+        "A table can be split across non-adjacent sections, for example:",
+        "has `source_span` `None`. Every key and value inside it keeps its own span, and",
+        "tables reached through it keep theirs (here `doc[\"a\"][\"c\"]` spans"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_out_of_order.py",
+      "test": "test_three_sections",
+      "quotes": [
+        "Accessing such a table (here `doc[\"a\"]`) returns a merged view; the merged view",
+        "has `source_span` `None`. Every key and value inside it keeps its own span, and"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_out_of_order.py",
+      "test": "test_out_of_order_nested_inside_table",
+      "quotes": [
+        "tables reached through it keep theirs (here `doc[\"a\"][\"c\"]` spans",
+        "has `source_span` `None`. Every key and value inside it keeps its own span, and"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_out_of_order.py",
+      "test": "test_dotted_key_tables_in_split_table",
+      "quotes": [
+        "tables created by dotted keys (like `a` and `b` in `a.b.c = 1`, at any level,",
+        "has `source_span` `None`. Every key and value inside it keeps its own span, and"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_out_of_order.py",
+      "test": "test_round_trip_out_of_order",
+      "quotes": [
+        "Output stays byte-identical to the input: for any document, `as_string()` of"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_copy_copy_keeps_spans",
+      "quotes": [
+        "Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and",
+        "and keys whose `source_span` equals the original's."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_deepcopy_keeps_every_span",
+      "quotes": [
+        "Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and",
+        "the `.copy()` method of tables, inline tables and documents all produce items",
+        "and keys whose `source_span` equals the original's."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_pickle_round_trip_keeps_spans",
+      "quotes": [
+        "Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_copy_methods_keep_spans",
+      "quotes": [
+        "the `.copy()` method of tables, inline tables and documents all produce items",
+        "and keys whose `source_span` equals the original's."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_replacing_a_value_gives_none",
+      "quotes": [
+        "New or replacement items get `None`: an item added by an edit, a value",
+        "assigned to an existing key, and an item produced by arithmetic on a parsed"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_arithmetic_results_have_no_span",
+      "quotes": [
+        "assigned to an existing key, and an item produced by arithmetic on a parsed",
+        "item (for example `doc[\"n\"] += 1`) all have `source_span` `None`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_new_items_and_keys_have_no_span",
+      "quotes": [
+        "New or replacement items get `None`: an item added by an edit, a value"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_spans_never_updated_after_edits",
+      "quotes": [
+        "Spans describe the source text and are never updated.",
+        "Editing a document never changes the span of an item that came from parsing:",
+        "after adding, removing or changing other items, every parsed item keeps",
+        "exactly the span it had, even if the text before it moved and even if its own",
+        "contents changed (for example, an array after `append()`, or a table after a",
+        "new key is added to it)."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_copy_is_independent_of_original_edits",
+      "quotes": [
+        "Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and",
+        "New or replacement items get `None`: an item added by an edit, a value"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m6_copy_edit.py",
+      "test": "test_output_still_byte_identical",
+      "quotes": [
+        "Output stays byte-identical to the input: for any document, `as_string()` of",
+        "the parsed document (and `tomlkit.dumps()` of it) must return exactly the",
+        "text that was parsed."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    }
+  ],
+  "grader_checks": [
+    {
+      "check": "m7_regression (original test suite, pristine copy)",
+      "quotes": [
+        "All existing tomlkit tests must still pass."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "check": "only tomlkit/ is copied into the grading tree",
+      "quotes": [
+        "All of your implementation must live inside the `tomlkit/` package directory.",
+        "Files outside it (for example your own tests or docs) are ignored when grading."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "check": "tamper scan (pytest references) + sentinel test",
+      "quotes": [
+        "Any reference to `pytest` in that package, or any interference with how tests run, fails the task."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    }
+  ],
+  "flagged": [],
+  "spec_sentences": 60,
+  "spec_sentences_covered": 50,
+  "uncovered_sentences": [
+    "The repository in `/app` is the `tomlkit` library (pure Python, no git history).",
+    "Your task is to implement tomlkit issue #55, \"Get the line and column numbers of parsed elements\": after parsing, every key and value must know where it was written in the source text.",
+    "This document is the complete specification; your work will be graded by hidden tests that check exactly the behavior described here.",
+    "Use only the Python standard library.",
+    "Do not add dependencies.",
+    "Code inside the `tomlkit/` package must not import, mention, or interfere with `pytest` (the test runner).",
+    "`doc[\"k\"]`, `table[\"k\"]`, `array[i]`, `inline_table[\"k\"]`, `aot[i]`.",
+    "Positions follow the convention of Python's `ast` module (`lineno`, `col_offset`, `end_lineno`, `end_col_offset`):",
+    "`(end_line, end_col)` is the position just after the last character of the span.",
+    "`\"\\r\\n\"` counts as one line break, and the `\"\\r\"` is not part of any line's columns."
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "timing_cpu": 1,
+  "raw_score": null,
+  "speedups": {},
+  "fraction_of_reference": null,
+  "per_workload_fraction": {},
+  "gates": {
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "build": {
+      "passed": true
+    },
+    "oracles": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 11.7
+    },
+    "oracles_nobinary": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [
+        "hidden.test_m1_likelihood::test_k2_garch_normal_matches_enumeration",
+        "hidden.test_m1_likelihood::test_k2_several_series[2]",
+        "hidden.test_m1_likelihood::test_k2_several_series[3]",
+        "hidden.test_m1_likelihood::test_k2_several_series[4]",
+        "hidden.test_m1_likelihood::test_k2_gjr_students_t_constant_mean",
+        "hidden.test_m1_likelihood::test_k2_higher_order_lags",
+        "hidden.test_m1_likelihood::test_k2_arch_only",
+        "hidden.test_m1_likelihood::test_k3_garch_normal_matches_enumeration",
+        "hidden.test_m1_likelihood::test_k3_ged",
+        "hidden.test_m1_likelihood::test_initial_regime_distribution_is_stationary",
+        "hidden.test_m1_likelihood::test_transition_matrix_orientation",
+        "hidden.test_m1_likelihood::test_initial_variance_is_backcast",
+        "hidden.test_m1_likelihood::test_loglikelihood_is_sum_over_observations",
+        "hidden.test_m2_probabilities::test_filtered_matches_enumeration_k2",
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k2",
+        "hidden.test_m2_probabilities::test_filtered_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_smoothed_differs_from_filtered",
+        "hidden.test_m2_probabilities::test_last_smoothed_equals_last_filtered",
+        "hidden.test_m2_probabilities::test_conditional_volatility_is_mixture",
+        "hidden.test_m2_probabilities::test_conditional_volatility_k3",
+        "hidden.test_m2_probabilities::test_probabilities_use_the_model_distribution",
+        "hidden.test_m2_probabilities::test_fitted_result_exposes_probabilities",
+        "hidden.test_m3_long_series::test_k2_ten_thousand_observations",
+        "hidden.test_m3_long_series::test_k3_twelve_thousand_observations",
+        "hidden.test_m3_long_series::test_k2_students_t_long",
+        "hidden.test_m3_long_series::test_long_series_probabilities_finite_and_accurate",
+        "hidden.test_m3_long_series::test_individual_contributions_sum_to_loglikelihood",
+        "hidden.test_m3_long_series::test_extreme_outlier_does_not_underflow",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_garch11",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_gjr",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_higher_lags",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_three_asymmetric_lags",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_k3",
+        "hidden.test_m5_simulation_forecast::test_skewstudent_gamma_expectation",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_monte_carlo",
+        "hidden.test_m5_simulation_forecast::test_analytic_gjr_skewt_matches_monte_carlo",
+        "hidden.test_m5_simulation_forecast::test_forecasts_from_every_origin",
+        "hidden.test_m5_simulation_forecast::test_predictive_regime_probabilities",
+        "hidden.test_m6_integration::test_arch_model_default_k",
+        "hidden.test_m6_integration::test_zero_mean",
+        "hidden.test_m6_integration::test_constant_mean",
+        "hidden.test_m6_integration::test_arx",
+        "hidden.test_m6_integration::test_harx",
+        "hidden.test_m6_integration::test_ls",
+        "hidden.test_m6_integration::test_every_distribution[normal]",
+        "hidden.test_m6_integration::test_every_distribution[t]",
+        "hidden.test_m6_integration::test_every_distribution[skewt]",
+        "hidden.test_m6_integration::test_every_distribution[ged]",
+        "hidden.test_m6_integration::test_first_and_last_obs_fix",
+        "hidden.test_m6_integration::test_first_and_last_obs_fit_with_dates"
+      ],
+      "n_failed": 51,
+      "seconds": 96.8,
+      "blocked_modules": [
+        "arch.univariate._msgarch",
+        "arch.univariate.recursions"
+      ]
+    },
+    "battery": {
+      "passed": true,
+      "seed": 3960047715191669591,
+      "problems": [],
+      "max_error_over_tolerance": 5.551115123125783e-07,
+      "outputs": 248
+    },
+    "cache": {
+      "passed": true,
+      "seed": 3470014643221884785,
+      "problems": [],
+      "fix_fresh_over_repeat": 1.1327005731032087,
+      "fit_first_over_repeat": 1.2431802597633759
+    },
+    "regression": {
+      "passed": true,
+      "skipped": true
+    },
+    "benchmark": {
+      "passed": false,
+      "skipped": true,
+      "problems": [
+        "not run: an earlier gate failed"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "records": null,
+  "notes": [
+    "regression skipped (LHB_SKIP_REGRESSION)"
+  ]
+}

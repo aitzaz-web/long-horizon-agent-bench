@@ -1,0 +1,269 @@
+{
+    "schema_version": 1,
+    "id": "81d399db-12e5-4e43-b692-6c53176b6bf7",
+    "task_name": "lhb/mpmath-accuracy",
+    "trial_name": "mpmath-accuracy__Z9dbv9G",
+    "trial_uri": "file://<repo>/results/jobs/mpmath-accuracy__gemini-terminus2__medium_run1/mpmath-accuracy__Z9dbv9G",
+    "task_id": {
+        "path": "<repo>/tasks/mpmath-accuracy"
+    },
+    "source": null,
+    "task_checksum": "9fedd0393799ef3493460ca6c4657e6fb8e0bfd0af51e91cdc03ec01c205e7d8",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/tasks/mpmath-accuracy",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "mpmath-accuracy__Z9dbv9G",
+        "trials_dir": "<repo>/results/jobs/mpmath-accuracy__gemini-terminus2__medium_run1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "terminus-2",
+            "import_path": null,
+            "model_name": "openrouter/google/gemini-4-carbon",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "reasoning_effort": "medium",
+                "record_terminal_session": false,
+                "llm_call_kwargs": {
+                    "extra_body": {
+                        "provider": {
+                            "only": [
+                                "google-vertex"
+                            ],
+                            "allow_fallbacks": false
+                        }
+                    }
+                }
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "27d6200e-2bd6-4222-8020-ef12fa569b51",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "terminus-2",
+        "version": "2.0.0",
+        "model_info": {
+            "name": "google/gemini-4-carbon",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 3116918,
+        "n_cache_tokens": 3072118,
+        "n_output_tokens": 68732,
+        "cost_usd": 1.0841318,
+        "model_usage": {
+            "google/gemini-4-carbon": {
+                "n_input_tokens": 3116918,
+                "n_cache_tokens": 3072118,
+                "n_output_tokens": 68732,
+                "cost_usd": 1.0841318
+            }
+        },
+        "rollout_details": [],
+        "metadata": {
+            "n_episodes": 96,
+            "api_request_times_msec": [
+                15749.42684173584,
+                17492.25902557373,
+                13465.904712677002,
+                8359.142303466797,
+                8118.610858917236,
+                17471.6157913208,
+                25080.88493347168,
+                16322.63207435608,
+                9383.133888244629,
+                19908.780097961426,
+                8565.229177474976,
+                8582.901000976562,
+                20922.04213142395,
+                15046.479940414429,
+                53107.35893249512,
+                13664.725065231323,
+                22693.101167678833,
+                49825.4930973053,
+                7765.378952026367,
+                10606.190204620361,
+                26418.256759643555,
+                30631.17218017578,
+                86467.53668785095,
+                24735.559225082397,
+                47349.17902946472,
+                237837.46695518494,
+                96625.36001205444,
+                186610.01181602478,
+                58914.49213027954,
+                99125.19001960754,
+                104596.28891944885,
+                20471.01092338562,
+                15667.89197921753,
+                17143.062114715576,
+                9070.075273513794,
+                55070.41597366333,
+                107401.56698226929,
+                12741.899013519287,
+                23326.32875442505,
+                7378.400087356567,
+                26807.67583847046,
+                7036.3218784332275,
+                94285.85481643677,
+                15238.788843154907,
+                769046.0109710693,
+                8203.780174255371,
+                14213.922023773193,
+                127222.48196601868,
+                32831.10594749451,
+                44440.797090530396,
+                112569.49996948242,
+                8598.028898239136,
+                10023.815155029297,
+                97732.497215271,
+                155829.20908927917,
+                132704.5979499817,
+                96938.13991546631,
+                21074.498176574707,
+                145189.85509872437,
+                26060.21809577942,
+                61747.65706062317,
+                132782.84192085266,
+                83956.06398582458,
+                41375.587701797485,
+                90526.15785598755,
+                74721.73714637756,
+                79484.23290252686,
+                230229.22921180725,
+                75542.06585884094,
+                42441.72501564026,
+                60205.6770324707,
+                36022.84097671509,
+                65771.03805541992,
+                66212.9578590393,
+                126681.75601959229,
+                153137.3062133789,
+                90554.63409423828,
+                211438.4319782257,
+                14838.418245315552,
+                14428.525686264038,
+                33770.57719230652,
+                9768.951177597046,
+                44602.34212875366,
+                58975.37279129028,
+                43341.92490577698,
+                91254.64797019958,
+                147870.6841468811,
+                280648.8199234009,
+                41552.66189575195,
+                127029.47402000427,
+                78785.30478477478,
+                58811.88678741455,
+                67373.52705001831,
+                93555.58824539185,
+                187030.83205223083
+            ],
+            "summarization_count": 0
+        }
+    },
+    "verifier_result": {
+        "rewards": {
+            "gate": 0.0,
+            "overall": 0.0,
+            "score": 0.0,
+            "raw_score": 5.193567813154773,
+            "improvement_hyp1f1": 4.2456772955687825,
+            "max_rel_err_hyp1f1": 3.6727873852688933e-16,
+            "improvement_besselk": 3.4338389884385188,
+            "max_rel_err_besselk": 1.9947195236903618e-16,
+            "improvement_struveh": 7.496674838244568,
+            "max_rel_err_struveh": 5.235153374620841e-13,
+            "improvement_besselj": 5.598080130367223,
+            "max_rel_err_besselj": 3.2227022212549125e-15,
+            "reward": 0.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": {
+        "exception_type": "AgentTimeoutError",
+        "exception_message": "Agent execution timed out after 7200.0 seconds",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/tasks.py\", line 486, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/agents/terminus_2/terminus_2.py\", line 1833, in run\n    await self._run_agent_loop(\n    ...<3 lines>...\n    )\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/agents/terminus_2/terminus_2.py\", line 1500, in _run_agent_loop\n    ) = await self._handle_llm_interaction(\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        chat, prompt, original_instruction, self._session\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/agents/terminus_2/terminus_2.py\", line 1378, in _handle_llm_interaction\n    llm_response = await self._query_llm(\n                   ^^^^^^^^^^^^^^^^^^^^^^\n        chat, prompt, original_instruction, session\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 232, in async_wrapped\n    return await copy(fn, *args, **kwargs)  # type: ignore[type-var]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 126, in __call__\n    do = await self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 171, in iter\n    result = await action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/_utils.py\", line 130, in inner\n    return call(*args, **kwargs)\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/__init__.py\", line 462, in <lambda>\n    self._add_action_func(lambda rs: rs.outcome.result())\n                                     ~~~~~~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py\", line 447, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py\", line 396, in __get_result\n    raise self._exception\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 130, in __call__\n    result = await fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/agents/terminus_2/terminus_2.py\", line 1218, in _query_llm\n    llm_response = await chat.chat(\n                   ^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n    )\n    ^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/llms/chat.py\", line 89, in chat\n    llm_response: LLMResponse = await self._model.call(\n                                ^^^^^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n    )\n    ^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 232, in async_wrapped\n    return await copy(fn, *args, **kwargs)  # type: ignore[type-var]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 126, in __call__\n    do = await self.iter(retry_state=retry_state)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 171, in iter\n    result = await action(retry_state)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/_utils.py\", line 130, in inner\n    return call(*args, **kwargs)\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/__init__.py\", line 462, in <lambda>\n    self._add_action_func(lambda rs: rs.outcome.result())\n                                     ~~~~~~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py\", line 447, in result\n    return self.__get_result()\n           ~~~~~~~~~~~~~~~~~^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/concurrent/futures/_base.py\", line 396, in __get_result\n    raise self._exception\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/tenacity/asyncio/__init__.py\", line 130, in __call__\n    result = await fn(*args, **kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/llms/lite_llm.py\", line 389, in call\n    response = await litellm.acompletion(**completion_kwargs)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/chat_completions/dispatch.py\", line 129, in acompletion\n    return await _ADISPATCH.arun(\n           ^^^^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n    )\n    ^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/rust_bridge/dispatch.py\", line 108, in arun\n    return await python(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/utils.py\", line 2432, in wrapper_async\n    result = await original_function(*args, **call_kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/main.py\", line 928, in acompletion\n    response = await _resolve_dispatched_chat_response(init_response)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/main.py\", line 993, in _resolve_dispatched_chat_response\n    return await pending\n           ^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/llms/custom_httpx/llm_http_handler.py\", line 802, in async_completion\n    response: Final = await self._make_common_async_call(\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<10 lines>...\n    )\n    ^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/llms/custom_httpx/llm_http_handler.py\", line 688, in _make_common_async_call\n    response = await async_httpx_client.post(\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<6 lines>...\n    )\n    ^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/litellm_core_utils/logging_utils.py\", line 372, in async_wrapper\n    result: Final = await func(*args, **kwargs)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/llms/custom_httpx/http_handler.py\", line 966, in post\n    response: Final = await self.client.send(req, stream=stream)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/httpx/_client.py\", line 1643, in send\n    raise exc\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/httpx/_client.py\", line 1637, in send\n    await response.aread()\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/httpx/_models.py\", line 979, in aread\n    self._content = b\"\".join([part async for part in self.aiter_bytes()])\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/httpx/_models.py\", line 997, in aiter_bytes\n    async for raw_bytes in self.aiter_raw():\n    ...<2 lines>...\n            yield chunk\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/httpx/_models.py\", line 1055, in aiter_raw\n    async for raw_stream_bytes in self.stream:\n    ...<2 lines>...\n            yield chunk\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/httpx/_client.py\", line 176, in __aiter__\n    async for chunk in self._stream:\n        yield chunk\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/litellm/llms/custom_httpx/aiohttp_transport.py\", line 148, in __aiter__\n    async for chunk in self._aiohttp_response.content.iter_chunked(self.CHUNK_SIZE):\n        yield chunk\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/aiohttp/streams.py\", line 46, in __anext__\n    rv = await self.read_func()\n         ^^^^^^^^^^^^^^^^^^^^^^\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/aiohttp/streams.py\", line 459, in read\n    await self._wait(\"read\")\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/aiohttp/streams.py\", line 365, in _wait\n    await waiter\nasyncio.exceptions.CancelledError\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/trial/trial.py\", line 780, in _run_agent_phase\n    await asyncio.wait_for(\n    ...<6 lines>...\n    )\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/tasks.py\", line 485, in wait_for\n    async with timeouts.timeout(timeout):\n               ~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/timeouts.py\", line 115, in __aexit__\n    raise TimeoutError from exc_val\nTimeoutError\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/trial/single_step.py\", line 77, in _run_agent\n    await self._run_agent_phase(\n    ...<5 lines>...\n    )\n  File \"<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/trial/trial.py\", line 789, in _run_agent_phase\n    raise AgentTimeoutError(\n        f\"Agent execution timed out after {timeout_sec} seconds\"\n    ) from exc\nharbor.trial.errors.AgentTimeoutError: Agent execution timed out after 7200.0 seconds\n",
+        "occurred_at": "+2h00m09.125s",
+        "policy": {
+            "should_retry": false,
+            "should_grade": true,
+            "has_valid_reward": true
+        }
+    },
+    "started_at": "+0m00.000s",
+    "finished_at": "+2h06m42.162s",
+    "environment_setup": {
+        "started_at": "+0m00.036s",
+        "finished_at": "+0m03.229s"
+    },
+    "agent_setup": {
+        "started_at": "+0m03.229s",
+        "finished_at": "+0m06.790s"
+    },
+    "agent_execution": {
+        "started_at": "+0m06.791s",
+        "finished_at": "+2h00m09.117s"
+    },
+    "verifier": {
+        "started_at": "+2h00m13.150s",
+        "finished_at": "+2h06m42.162s"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

@@ -1,0 +1,1526 @@
+............FFFFFFFFFFFFF.........................................F..... [ 57%]
+....FFFFFF...........................................F                   [100%]
+=================================== FAILURES ===================================
+____________ test_k1_equals_garch_likelihood[normal-1-0-1-params0] _____________
+
+p = 1, o = 0, q = 1, params = [0.05, 0.08, 0.9], dist = 'normal'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, q: 1), distribution: Normal distribution), id: 0xffff612f5fd0
+params = array([0.05, 0.08, 0.9 ]), backcast = 5.71806937049827
+var_bounds = array([[5.71806937e-06, 5.71806937e+06],
+       [5.73602163e-06, 5.73602163e+06],
+       [5.40911727e-06, 5.40911727e+...   [2.45661987e-06, 2.45661987e+06],
+       [2.40345622e-06, 2.40345622e+06],
+       [2.35493004e-06, 2.35493004e+06]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+____________ test_k1_equals_garch_likelihood[normal-1-1-1-params1] _____________
+
+p = 1, o = 1, q = 1, params = [0.05, 0.03, 0.08, 0.88], dist = 'normal'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, o: 1, q: 1), distribution: Normal distribution), id: 0xffff612b0140
+params = array([0.05, 0.03, 0.08, 0.88]), backcast = 1.4898116937324404
+var_bounds = array([[1.48981169e-06, 1.48981169e+06],
+       [1.52797164e-06, 1.52797164e+06],
+       [1.44185395e-06, 1.44185395e+...   [8.62533857e-07, 8.62533857e+05],
+       [8.50110448e-07, 8.50110448e+05],
+       [8.40513224e-07, 8.40513224e+05]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+____________ test_k1_equals_garch_likelihood[normal-2-0-1-params2] _____________
+
+p = 2, o = 0, q = 1, params = [0.05, 0.04, 0.04, 0.88], dist = 'normal'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 2, q: 1), distribution: Normal distribution), id: 0xffff612f7f80
+params = array([0.05, 0.04, 0.04, 0.88]), backcast = 2.5741599284337218
+var_bounds = array([[2.57415993e-06, 2.57415993e+06],
+       [2.58870298e-06, 2.58870298e+06],
+       [2.44157919e-06, 2.44157919e+...   [1.17897618e-06, 1.17897618e+06],
+       [1.15463373e-06, 1.15463373e+06],
+       [1.13129527e-06, 1.13129527e+06]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_______________ test_k1_equals_garch_likelihood[t-1-0-1-params0] _______________
+
+p = 1, o = 0, q = 1, params = [0.05, 0.08, 0.9], dist = 't'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, q: 1), distribution: Standardized Student's t distribution), id: 0xffff61114a10
+params = array([0.05, 0.08, 0.9 , 7.  ]), backcast = 5.71806937049827
+var_bounds = array([[5.71806937e-06, 5.71806937e+06],
+       [5.73602163e-06, 5.73602163e+06],
+       [5.40911727e-06, 5.40911727e+...   [2.45661987e-06, 2.45661987e+06],
+       [2.40345622e-06, 2.40345622e+06],
+       [2.35493004e-06, 2.35493004e+06]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_______________ test_k1_equals_garch_likelihood[t-1-1-1-params1] _______________
+
+p = 1, o = 1, q = 1, params = [0.05, 0.03, 0.08, 0.88], dist = 't'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, o: 1, q: 1), distribution: Standardized Student's t distribution), id: 0xffff610d68a0
+params = array([0.05, 0.03, 0.08, 0.88, 7.  ]), backcast = 1.4898116937324404
+var_bounds = array([[1.48981169e-06, 1.48981169e+06],
+       [1.52797164e-06, 1.52797164e+06],
+       [1.44185395e-06, 1.44185395e+...   [8.62533857e-07, 8.62533857e+05],
+       [8.50110448e-07, 8.50110448e+05],
+       [8.40513224e-07, 8.40513224e+05]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_______________ test_k1_equals_garch_likelihood[t-2-0-1-params2] _______________
+
+p = 2, o = 0, q = 1, params = [0.05, 0.04, 0.04, 0.88], dist = 't'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 2, q: 1), distribution: Standardized Student's t distribution), id: 0xffff612b2750
+params = array([0.05, 0.04, 0.04, 0.88, 7.  ]), backcast = 2.5741599284337218
+var_bounds = array([[2.57415993e-06, 2.57415993e+06],
+       [2.58870298e-06, 2.58870298e+06],
+       [2.44157919e-06, 2.44157919e+...   [1.17897618e-06, 1.17897618e+06],
+       [1.15463373e-06, 1.15463373e+06],
+       [1.13129527e-06, 1.13129527e+06]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_____________ test_k1_equals_garch_likelihood[skewt-1-0-1-params0] _____________
+
+p = 1, o = 0, q = 1, params = [0.05, 0.08, 0.9], dist = 'skewt'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, q: 1), distribution: Standardized Skew Student's t distribution), id: 0xffff612f5fa0
+params = array([ 0.05,  0.08,  0.9 ,  6.  , -0.3 ]), backcast = 5.71806937049827
+var_bounds = array([[5.71806937e-06, 5.71806937e+06],
+       [5.73602163e-06, 5.73602163e+06],
+       [5.40911727e-06, 5.40911727e+...   [2.45661987e-06, 2.45661987e+06],
+       [2.40345622e-06, 2.40345622e+06],
+       [2.35493004e-06, 2.35493004e+06]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_____________ test_k1_equals_garch_likelihood[skewt-1-1-1-params1] _____________
+
+p = 1, o = 1, q = 1, params = [0.05, 0.03, 0.08, 0.88], dist = 'skewt'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, o: 1, q: 1), distribution: Standardized Skew Student's t distribution), id: 0xffff613fccb0
+params = array([ 0.05,  0.03,  0.08,  0.88,  6.  , -0.3 ])
+backcast = 1.4898116937324404
+var_bounds = array([[1.48981169e-06, 1.48981169e+06],
+       [1.52797164e-06, 1.52797164e+06],
+       [1.44185395e-06, 1.44185395e+...   [8.62533857e-07, 8.62533857e+05],
+       [8.50110448e-07, 8.50110448e+05],
+       [8.40513224e-07, 8.40513224e+05]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_____________ test_k1_equals_garch_likelihood[skewt-2-0-1-params2] _____________
+
+p = 2, o = 0, q = 1, params = [0.05, 0.04, 0.04, 0.88], dist = 'skewt'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 2, q: 1), distribution: Standardized Skew Student's t distribution), id: 0xffff611148f0
+params = array([ 0.05,  0.04,  0.04,  0.88,  6.  , -0.3 ])
+backcast = 2.5741599284337218
+var_bounds = array([[2.57415993e-06, 2.57415993e+06],
+       [2.58870298e-06, 2.58870298e+06],
+       [2.44157919e-06, 2.44157919e+...   [1.17897618e-06, 1.17897618e+06],
+       [1.15463373e-06, 1.15463373e+06],
+       [1.13129527e-06, 1.13129527e+06]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+______________ test_k1_equals_garch_likelihood[ged-1-0-1-params0] ______________
+
+p = 1, o = 0, q = 1, params = [0.05, 0.08, 0.9], dist = 'ged'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, q: 1), distribution: Generalized Error Distribution distribution), id: 0xffff612b2f00
+params = array([0.05, 0.08, 0.9 , 1.5 ]), backcast = 5.71806937049827
+var_bounds = array([[5.71806937e-06, 5.71806937e+06],
+       [5.73602163e-06, 5.73602163e+06],
+       [5.40911727e-06, 5.40911727e+...   [2.45661987e-06, 2.45661987e+06],
+       [2.40345622e-06, 2.40345622e+06],
+       [2.35493004e-06, 2.35493004e+06]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+______________ test_k1_equals_garch_likelihood[ged-1-1-1-params1] ______________
+
+p = 1, o = 1, q = 1, params = [0.05, 0.03, 0.08, 0.88], dist = 'ged'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, o: 1, q: 1), distribution: Generalized Error Distribution distribution), id: 0xffff612f56d0
+params = array([0.05, 0.03, 0.08, 0.88, 1.5 ]), backcast = 1.4898116937324404
+var_bounds = array([[1.48981169e-06, 1.48981169e+06],
+       [1.52797164e-06, 1.52797164e+06],
+       [1.44185395e-06, 1.44185395e+...   [8.62533857e-07, 8.62533857e+05],
+       [8.50110448e-07, 8.50110448e+05],
+       [8.40513224e-07, 8.40513224e+05]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+______________ test_k1_equals_garch_likelihood[ged-2-0-1-params2] ______________
+
+p = 2, o = 0, q = 1, params = [0.05, 0.04, 0.04, 0.88], dist = 'ged'
+
+    @pytest.mark.parametrize(
+        "p,o,q,params",
+        [
+            (1, 0, 1, [0.05, 0.08, 0.90]),
+            (1, 1, 1, [0.05, 0.03, 0.08, 0.88]),
+            (2, 0, 1, [0.05, 0.04, 0.04, 0.88]),
+        ],
+    )
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_k1_equals_garch_likelihood(p, o, q, params, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        eps, _ = O.simulate(13, 500, [params], [[1.0]], p, o, q)
+        dp = list(O.DISTRIBUTIONS[dist][1])
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=DIST[dist]())
+        m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=DIST[dist]())
+        expected = g.fix(params + dp).loglikelihood
+>       actual = m.fix(params + dp).loglikelihood
+                 ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 2, q: 1), distribution: Generalized Error Distribution distribution), id: 0xffff612b3980
+params = array([0.05, 0.04, 0.04, 0.88, 1.5 ]), backcast = 2.5741599284337218
+var_bounds = array([[2.57415993e-06, 2.57415993e+06],
+       [2.58870298e-06, 2.58870298e+06],
+       [2.44157919e-06, 2.44157919e+...   [1.17897618e-06, 1.17897618e+06],
+       [1.15463373e-06, 1.15463373e+06],
+       [1.13129527e-06, 1.13129527e+06]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (500,2) into shape (500,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_________________ test_k1_conditional_volatility_equals_garch __________________
+
+    def test_k1_conditional_volatility_equals_garch():
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly"""
+        params = [0.05, 0.03, 0.08, 0.88]
+        eps, _ = O.simulate(14, 400, [params], [[1.0]], 1, 1, 1)
+        g = ZeroMean(eps, volatility=GARCH(p=1, o=1, q=1)).fix(params)
+>       m = ZeroMean(eps, volatility=MSGARCH(k=1, p=1, o=1, q=1)).fix(params)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_likelihood.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, o: 1, q: 1), distribution: Normal distribution), id: 0xffff612b07d0
+params = array([0.05, 0.03, 0.08, 0.88]), backcast = 1.060369039447422
+var_bounds = array([[1.06036904e-06, 1.06036904e+06],
+       [1.03755451e-06, 1.03755451e+06],
+       [9.76433544e-07, 9.76433544e+...   [7.16778662e-07, 7.16778662e+05],
+       [6.88965892e-07, 6.88965892e+05],
+       [9.93148694e-07, 9.93148694e+05]])
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (400,2) into shape (400,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+___________________________ test_k1_fit_equals_garch ___________________________
+
+    def test_k1_fit_equals_garch():
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        from arch.univariate import GARCH
+    
+        eps, _ = O.simulate(45, 2000, [[0.05, 0.03, 0.08, 0.88]], [[1.0]], 1, 1, 1)
+        g = ConstantMean(eps, volatility=GARCH(p=1, o=1, q=1)).fit(disp="off")
+>       m = ConstantMean(eps, volatility=MSGARCH(k=1, p=1, o=1, q=1)).fit(disp="off")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_fitting.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1428: in fit
+    result._regime_inference = self._regime_inference(params, backcast, var_bounds)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Constant Mean(constant: yes, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, o: 1, q: 1), distribution: Normal distribution), id: 0xffff61097e90
+params = array([-0.00824599,  0.04249747,  0.04175933,  0.05611612,  0.88770583])
+backcast = 3.1396454019773072
+var_bounds = array([[3.13964540e-06, 3.13964540e+06],
+       [3.75239164e-06, 3.75239164e+06],
+       [3.78578435e-06, 3.78578435e+...7, 4.32113072e+05],
+       [4.12129022e-07, 4.12129022e+05],
+       [3.95264965e-07, 3.95264965e+05]], shape=(2000, 2))
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (2000,2) into shape (2000,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_________________ test_k1_forecasts_equal_garch[normal-1-0-1] __________________
+
+p = 1, o = 0, q = 1, dist = 'normal'
+
+    @pytest.mark.parametrize("p,o,q", [(1, 0, 1), (1, 1, 1), (2, 1, 1)])
+    @pytest.mark.parametrize("dist", ["normal", "skewt"])
+    def test_k1_forecasts_equal_garch(p, o, q, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        params = {(1, 0, 1): [0.05, 0.08, 0.90], (1, 1, 1): [0.05, 0.03, 0.08, 0.88],
+                  (2, 1, 1): [0.05, 0.03, 0.02, 0.08, 0.86]}[(p, o, q)]
+        dp = [] if dist == "normal" else [6.0, -0.4]
+        eps, _ = O.simulate(59, 600, [params], [[1.0]], p, o, q)
+        d = Normal if dist == "normal" else SkewStudent
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=d()).fix(params + dp)
+>       m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=d()).fix(params + dp)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, q: 1), distribution: Normal distribution), id: 0xffff610e8830
+params = array([0.05, 0.08, 0.9 ]), backcast = 3.925941720979834
+var_bounds = array([[3.92594172e-06, 3.92594172e+06],
+       [4.23137123e-06, 4.23137123e+06],
+       [4.08700813e-06, 4.08700813e+...06, 1.05243896e+06],
+       [1.06332420e-06, 1.06332420e+06],
+       [1.00377959e-06, 1.00377959e+06]], shape=(600, 2))
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (600,2) into shape (600,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_________________ test_k1_forecasts_equal_garch[normal-1-1-1] __________________
+
+p = 1, o = 1, q = 1, dist = 'normal'
+
+    @pytest.mark.parametrize("p,o,q", [(1, 0, 1), (1, 1, 1), (2, 1, 1)])
+    @pytest.mark.parametrize("dist", ["normal", "skewt"])
+    def test_k1_forecasts_equal_garch(p, o, q, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        params = {(1, 0, 1): [0.05, 0.08, 0.90], (1, 1, 1): [0.05, 0.03, 0.08, 0.88],
+                  (2, 1, 1): [0.05, 0.03, 0.02, 0.08, 0.86]}[(p, o, q)]
+        dp = [] if dist == "normal" else [6.0, -0.4]
+        eps, _ = O.simulate(59, 600, [params], [[1.0]], p, o, q)
+        d = Normal if dist == "normal" else SkewStudent
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=d()).fix(params + dp)
+>       m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=d()).fix(params + dp)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, o: 1, q: 1), distribution: Normal distribution), id: 0xffff610ea120
+params = array([0.05, 0.03, 0.08, 0.88]), backcast = 1.5503651365496627
+var_bounds = array([[1.55036514e-06, 1.55036514e+06],
+       [1.68763665e-06, 1.68763665e+06],
+       [1.63779168e-06, 1.63779168e+...07, 4.87249367e+05],
+       [4.99105899e-07, 4.99105899e+05],
+       [4.71429670e-07, 4.71429670e+05]], shape=(600, 2))
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (600,2) into shape (600,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+_________________ test_k1_forecasts_equal_garch[normal-2-1-1] __________________
+
+p = 2, o = 1, q = 1, dist = 'normal'
+
+    @pytest.mark.parametrize("p,o,q", [(1, 0, 1), (1, 1, 1), (2, 1, 1)])
+    @pytest.mark.parametrize("dist", ["normal", "skewt"])
+    def test_k1_forecasts_equal_garch(p, o, q, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        params = {(1, 0, 1): [0.05, 0.08, 0.90], (1, 1, 1): [0.05, 0.03, 0.08, 0.88],
+                  (2, 1, 1): [0.05, 0.03, 0.02, 0.08, 0.86]}[(p, o, q)]
+        dp = [] if dist == "normal" else [6.0, -0.4]
+        eps, _ = O.simulate(59, 600, [params], [[1.0]], p, o, q)
+        d = Normal if dist == "normal" else SkewStudent
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=d()).fix(params + dp)
+>       m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=d()).fix(params + dp)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 2, o: 1, q: 1), distribution: Normal distribution), id: 0xffff610839e0
+params = array([0.05, 0.03, 0.02, 0.08, 0.86]), backcast = 1.5854907889372711
+var_bounds = array([[1.58549079e-06, 1.58549079e+06],
+       [1.71912777e-06, 1.71912777e+06],
+       [1.66675785e-06, 1.66675785e+...07, 4.65120067e+05],
+       [4.73215534e-07, 4.73215534e+05],
+       [4.46803999e-07, 4.46803999e+05]], shape=(600, 2))
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (600,2) into shape (600,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+__________________ test_k1_forecasts_equal_garch[skewt-1-0-1] __________________
+
+p = 1, o = 0, q = 1, dist = 'skewt'
+
+    @pytest.mark.parametrize("p,o,q", [(1, 0, 1), (1, 1, 1), (2, 1, 1)])
+    @pytest.mark.parametrize("dist", ["normal", "skewt"])
+    def test_k1_forecasts_equal_garch(p, o, q, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        params = {(1, 0, 1): [0.05, 0.08, 0.90], (1, 1, 1): [0.05, 0.03, 0.08, 0.88],
+                  (2, 1, 1): [0.05, 0.03, 0.02, 0.08, 0.86]}[(p, o, q)]
+        dp = [] if dist == "normal" else [6.0, -0.4]
+        eps, _ = O.simulate(59, 600, [params], [[1.0]], p, o, q)
+        d = Normal if dist == "normal" else SkewStudent
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=d()).fix(params + dp)
+>       m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=d()).fix(params + dp)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, q: 1), distribution: Standardized Skew Student's t distribution), id: 0xffff610e88f0
+params = array([ 0.05,  0.08,  0.9 ,  6.  , -0.4 ])
+backcast = 3.925941720979834
+var_bounds = array([[3.92594172e-06, 3.92594172e+06],
+       [4.23137123e-06, 4.23137123e+06],
+       [4.08700813e-06, 4.08700813e+...06, 1.05243896e+06],
+       [1.06332420e-06, 1.06332420e+06],
+       [1.00377959e-06, 1.00377959e+06]], shape=(600, 2))
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (600,2) into shape (600,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+__________________ test_k1_forecasts_equal_garch[skewt-1-1-1] __________________
+
+p = 1, o = 1, q = 1, dist = 'skewt'
+
+    @pytest.mark.parametrize("p,o,q", [(1, 0, 1), (1, 1, 1), (2, 1, 1)])
+    @pytest.mark.parametrize("dist", ["normal", "skewt"])
+    def test_k1_forecasts_equal_garch(p, o, q, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        params = {(1, 0, 1): [0.05, 0.08, 0.90], (1, 1, 1): [0.05, 0.03, 0.08, 0.88],
+                  (2, 1, 1): [0.05, 0.03, 0.02, 0.08, 0.86]}[(p, o, q)]
+        dp = [] if dist == "normal" else [6.0, -0.4]
+        eps, _ = O.simulate(59, 600, [params], [[1.0]], p, o, q)
+        d = Normal if dist == "normal" else SkewStudent
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=d()).fix(params + dp)
+>       m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=d()).fix(params + dp)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 1, o: 1, q: 1), distribution: Standardized Skew Student's t distribution), id: 0xffff610fd160
+params = array([ 0.05,  0.03,  0.08,  0.88,  6.  , -0.4 ])
+backcast = 1.5503651365496627
+var_bounds = array([[1.55036514e-06, 1.55036514e+06],
+       [1.68763665e-06, 1.68763665e+06],
+       [1.63779168e-06, 1.63779168e+...07, 4.87249367e+05],
+       [4.99105899e-07, 4.99105899e+05],
+       [4.71429670e-07, 4.71429670e+05]], shape=(600, 2))
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (600,2) into shape (600,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+__________________ test_k1_forecasts_equal_garch[skewt-2-1-1] __________________
+
+p = 2, o = 1, q = 1, dist = 'skewt'
+
+    @pytest.mark.parametrize("p,o,q", [(1, 0, 1), (1, 1, 1), (2, 1, 1)])
+    @pytest.mark.parametrize("dist", ["normal", "skewt"])
+    def test_k1_forecasts_equal_garch(p, o, q, dist):
+        """Spec: With k=1 the model must reproduce arch's existing GARCH(p,o,q) exactly (likelihood, parameters, forecasts)."""
+        params = {(1, 0, 1): [0.05, 0.08, 0.90], (1, 1, 1): [0.05, 0.03, 0.08, 0.88],
+                  (2, 1, 1): [0.05, 0.03, 0.02, 0.08, 0.86]}[(p, o, q)]
+        dp = [] if dist == "normal" else [6.0, -0.4]
+        eps, _ = O.simulate(59, 600, [params], [[1.0]], p, o, q)
+        d = Normal if dist == "normal" else SkewStudent
+        g = ZeroMean(eps, volatility=GARCH(p=p, o=o, q=q), distribution=d()).fix(params + dp)
+>       m = ZeroMean(eps, volatility=MSGARCH(k=1, p=p, o=o, q=q), distribution=d()).fix(params + dp)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1070: in fix
+    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Zero Mean(constant: no, no. of exog: 0, volatility: MS-GARCH(k: 1, p: 2, o: 1, q: 1), distribution: Standardized Skew Student's t distribution), id: 0xffff610fe180
+params = array([ 0.05,  0.03,  0.02,  0.08,  0.86,  6.  , -0.4 ])
+backcast = 1.5854907889372711
+var_bounds = array([[1.58549079e-06, 1.58549079e+06],
+       [1.71912777e-06, 1.71912777e+06],
+       [1.66675785e-06, 1.66675785e+...07, 4.65120067e+05],
+       [4.73215534e-07, 4.73215534e+05],
+       [4.46803999e-07, 4.46803999e+05]], shape=(600, 2))
+
+    def _regime_inference(
+        self,
+        params: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> dict[str, Float64Array2D] | None:
+        """
+        Filtered and smoothed regime probabilities and regime variances
+    
+        The arrays have one row for each observation of the data, and the rows
+        outside of the estimation sample are NaN. None if the volatility process
+        does not switch regimes.
+        """
+        vol = self.volatility
+        if not isinstance(vol, MSGARCH):
+            return None
+        mp, vp, dp = self._parse_parameters(params)
+        resids = to_array_1d(self.resids(mp))
+        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+        smoothed = vol._smooth(ms)
+        first, last = self._fit_indices
+        out = {}
+        for key, values in (
+            ("filtered", ms.filtered),
+            ("predicted", ms.predicted),
+            ("smoothed", smoothed),
+            ("variances", ms.variances),
+        ):
+            full = np.full((self._y.shape[0], vol.k), np.nan)
+>           full[first:last] = values
+            ^^^^^^^^^^^^^^^^
+E           ValueError: could not broadcast input array from shape (600,2) into shape (600,1)
+
+../repo/arch/univariate/base.py:690: ValueError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_garch_normal_matches_enumeration
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[3]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[4]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_gjr_students_t_constant_mean
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_higher_order_lags
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_arch_only
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k3_garch_normal_matches_enumeration
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k3_ged
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_initial_regime_distribution_is_stationary
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_transition_matrix_orientation
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_initial_variance_is_backcast
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_loglikelihood_is_sum_over_observations
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k2
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k2
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_differs_from_filtered
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_last_smoothed_equals_last_filtered
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_columns_and_index
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_rows_sum_to_one_and_in_unit_interval
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_regime_variances_match_recursion
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_is_mixture
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_probabilities_use_the_model_distribution
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_fitted_result_exposes_probabilities
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k2_ten_thousand_observations
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k3_twelve_thousand_observations
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k2_students_t_long
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_long_series_probabilities_finite_and_accurate
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_individual_contributions_sum_to_loglikelihood
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_extreme_outlier_does_not_underflow
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_parameter_recovery_long_series
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fit_on_reversed_starting_values_is_reordered
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fix_orders_regimes_and_permutes_transitions
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fix_ordering_moves_probability_columns
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_order_uses_unconditional_variance_not_omega
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_unit_persistence_sorts_last
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_ties_broken_by_omega
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_garch11
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_gjr
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_higher_lags
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_three_asymmetric_lags
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_k3
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_skewstudent_gamma_expectation
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_monte_carlo
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_gjr_skewt_matches_monte_carlo
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_forecasts_from_every_origin
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_gjr_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_bootstrap_raises_value_error
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_regime_probabilities
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_probabilities_sum_to_one
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_has_regime_column
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_regime_frequencies
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_volatility_is_regime_volatility
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_gjr_volatility_recursion
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_reproducible_with_seeded_distribution
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_constant_mean_and_students_t
+PASSED ../../../tests/hidden/test_m6_integration.py::test_exported_from_arch_univariate
+PASSED ../../../tests/hidden/test_m6_integration.py::test_defaults
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_default
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k3_gjr
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k1
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_entry_point
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_default_k
+PASSED ../../../tests/hidden/test_m6_integration.py::test_zero_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_constant_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_harx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_ls
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[normal]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[zero]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[constant]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[arx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[harx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[ls]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fix
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fit_with_dates
+PASSED ../../../tests/hidden/test_m6_integration.py::test_disp_off_prints_nothing
+PASSED ../../../tests/hidden/test_m6_integration.py::test_update_freq_prints_iterations
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fix_returns_fixed_result
+PASSED ../../../tests/hidden/test_m6_integration.py::test_summary_shows_parameter_names
+PASSED ../../../tests/hidden/test_m6_integration.py::test_std_errors_available
+PASSED ../../../tests/hidden/test_m6_integration.py::test_simulate_with_arx
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-0-1-params0]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-1-1-params1]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-2-0-1-params2]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-0-1-params0]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-1-1-params1]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-2-0-1-params2]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-0-1-params0]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-1-1-params1]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-2-0-1-params2]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-0-1-params0]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-1-1-params1]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-2-0-1-params2]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k1_conditional_volatility_equals_garch
+FAILED ../../../tests/hidden/test_m4_fitting.py::test_k1_fit_equals_garch - V...
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-0-1]
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-1-1]
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-2-1-1]
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-0-1]
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-1-1]
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-2-1-1]
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+21 failed, 105 passed in 10.28s

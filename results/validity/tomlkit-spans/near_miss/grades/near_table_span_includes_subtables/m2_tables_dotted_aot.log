@@ -1,0 +1,110 @@
+......FF......F..F..F                                                    [100%]
+=================================== FAILURES ===================================
+____________________ test_subtables_not_part_of_parent_span ____________________
+
+    def test_subtables_not_part_of_parent_span():
+        r"""Spec: Its last value is the last value written in that table's own section: the
+        Spec: key/value lines between its header and the next table header, including
+        Spec: values of dotted keys. Tables defined by later headers (such as `[a.b]` after
+        Spec: `[a]`) are not part of the parent's span.
+        """
+        src = '[a]\nx = 1\n[a.b]\ny = 2\n[a.b.c]\nz = 3\n'
+        doc = tomlkit.parse(src)
+>       assert doc['a'].source_span == (1, 0, 2, 5)
+E       assert (1, 0, 6, 5) == (1, 0, 2, 5)
+E         At index 2 diff: 6 != 2
+E         Use -v to get more diff
+
+/tests/hidden/test_m2_tables_dotted_aot.py:85: AssertionError
+________________ test_parent_with_no_own_values_before_subtable ________________
+
+    def test_parent_with_no_own_values_before_subtable():
+        r"""Spec: A table whose section has no key/value lines spans only its header, ending
+        Spec: Tables defined by later headers (such as `[a.b]` after
+        """
+        doc = tomlkit.parse('[a]\n[a.b]\ny = 2\n')
+>       assert doc['a'].source_span == (1, 0, 1, 3)
+E       assert (1, 0, 3, 5) == (1, 0, 1, 3)
+E         At index 2 diff: 3 != 1
+E         Use -v to get more diff
+
+/tests/hidden/test_m2_tables_dotted_aot.py:97: AssertionError
+_______________________ test_aot_entries_and_whole_array _______________________
+
+    def test_aot_entries_and_whole_array():
+        r"""Spec: Each array-of-tables entry is a table with its own span, from the first `[`
+        Spec: of its `[[...]]` header to the end of its last value, by the same rules.
+        Spec: The array of tables itself spans from the start of its first entry to the
+        Spec: end of its last entry.
+        """
+        src = ('[[fruit]]\n'
+               'name = "apple"\n'
+               '\n'
+               '[fruit.physical]\n'
+               'color = "red"\n'
+               '\n'
+               '[[fruit]]\n'
+               'name = "banana"\n')
+        doc = tomlkit.parse(src)
+        fruit = doc['fruit']
+>       assert fruit[0].source_span == (1, 0, 2, 14)
+E       assert (1, 0, 5, 13) == (1, 0, 2, 14)
+E         At index 2 diff: 5 != 2
+E         Use -v to get more diff
+
+/tests/hidden/test_m2_tables_dotted_aot.py:182: AssertionError
+_______________________________ test_nested_aot ________________________________
+
+    def test_nested_aot():
+        r"""Spec: Each array-of-tables entry is a table with its own span, from the first `[`
+        Spec: The array of tables itself spans from the start of its first entry to the
+        """
+        src = ('[[a]]\n'
+               'n = 1\n'
+               '[[a.b]]\n'
+               'm = 2\n'
+               '[[a.b]]\n'
+               '[[a]]\n'
+               'n = 3\n')
+        doc = tomlkit.parse(src)
+        a = doc['a']
+>       assert a[0].source_span == (1, 0, 2, 5)
+E       assert (1, 0, 4, 5) == (1, 0, 2, 5)
+E         At index 2 diff: 4 != 2
+E         Use -v to get more diff
+
+/tests/hidden/test_m2_tables_dotted_aot.py:221: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+--------- generated xml file: /logs/verifier/m2_tables_dotted_aot.xml ----------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_spans_header_to_last_value
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_header_keys
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_simple_header_key
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_empty_table_spans_only_header
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_with_whitespace_and_quotes
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_comment_and_value_comment_excluded
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_ending_in_multiline_array
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_spec_dotted_key_example
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_dotted_key_tables_are_implicit
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_parent_table_is_implicit
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_dotted_key_with_spaces_and_quotes
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_ending_in_dotted_key_value
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_aot_key_from_first_header
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_empty_aot_entries
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_single_entry_aot
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_values_inside_tables
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_subtables_not_part_of_parent_span
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_parent_with_no_own_values_before_subtable
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_aot_entries_and_whole_array
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_nested_aot - ...
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+5 failed, 16 passed in 0.05s

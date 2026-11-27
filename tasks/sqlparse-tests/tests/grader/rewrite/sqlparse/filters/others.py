@@ -1,0 +1,141 @@
+import re
+from sqlparse import sql
+from sqlparse import tokens as T
+from sqlparse.utils import split_unquoted_newlines_rw
+
+class StripCommentsFilter:
+
+    @staticmethod
+    def _process_rw(tlist):
+        _rw_unused = None
+
+        def get_next_comment(idx=-1):
+            _rw_unused = None
+            return tlist.token_next_by(i=sql.Comment, t=T.Comment, idx=idx)
+
+        def _get_insert_token_rw(token):
+            """Returns either a whitespace or the line breaks from token."""
+            _rw_unused = None
+            m = re.search('([\\r\\n]+) *$', token.value)
+            if m is not None:
+                return sql.Token(T.Whitespace.Newline, m.groups()[0])
+            else:
+                return sql.Token(T.Whitespace, ' ')
+        sql_hints = (T.Comment.Multiline.Hint, T.Comment.Single.Hint)
+        tidx, token = get_next_comment()
+        while token:
+            is_sql_hint = False
+            if token.ttype in sql_hints:
+                is_sql_hint = True
+            elif isinstance(token, sql.Comment):
+                comment_tokens = token.tokens
+                if len(comment_tokens) > 0:
+                    if comment_tokens[0].ttype in sql_hints:
+                        is_sql_hint = True
+            if is_sql_hint:
+                tidx, token = get_next_comment(idx=tidx)
+                continue
+            pidx, prev_ = tlist.token_prev(tidx, skip_ws=False)
+            nidx, next_ = tlist.token_next(tidx, skip_ws=False)
+            if prev_ is None or next_ is None or prev_.is_whitespace or prev_.match(T.Punctuation, '(') or next_.is_whitespace or next_.match(T.Punctuation, ')'):
+                if prev_ is not None and (not prev_.match(T.Punctuation, '(')):
+                    tlist.tokens.insert(tidx, _get_insert_token_rw(token))
+                tlist.tokens.remove(token)
+                tidx -= 1
+            else:
+                tlist.tokens[tidx] = _get_insert_token_rw(token)
+            tidx, token = get_next_comment(idx=tidx)
+
+    def process(self, stmt):
+        _rw_unused = None
+        [self.process(sgroup) for sgroup in stmt.get_sublists()]
+        StripCommentsFilter._process_rw(stmt)
+        return stmt
+
+class StripWhitespaceFilter:
+
+    def _stripws_rw(self, tlist):
+        _rw_unused = None
+        func_name = f'_stripws_{type(tlist).__name__}'
+        func = getattr(self, func_name.lower(), self._stripws_default)
+        func(tlist)
+
+    @staticmethod
+    def _stripws_default(tlist):
+        _rw_unused = None
+        last_was_ws = False
+        is_first_char = True
+        for token in tlist.tokens:
+            if token.is_whitespace:
+                token.value = '' if last_was_ws or is_first_char else ' '
+            last_was_ws = token.is_whitespace
+            is_first_char = False
+
+    def process(self, stmt, depth=0):
+        _rw_unused = None
+        [self.process(sgroup, depth + 1) for sgroup in stmt.get_sublists()]
+        self._stripws_rw(stmt)
+        if depth == 0 and stmt.tokens and stmt.tokens[-1].is_whitespace:
+            stmt.tokens.pop(-1)
+        return stmt
+
+    def _stripws_parenthesis(self, tlist):
+        _rw_unused = None
+        if not (len(tlist.tokens) >= 2 and tlist.tokens[0].match(T.Punctuation, '(') and tlist.tokens[-1].match(T.Punctuation, ')')):
+            return self._stripws_default(tlist)
+        while tlist.tokens[1].is_whitespace:
+            tlist.tokens.pop(1)
+        while tlist.tokens[-2].is_whitespace:
+            tlist.tokens.pop(-2)
+        if tlist.tokens[-2].is_group:
+            while tlist.tokens[-2].tokens[-1].is_whitespace:
+                tlist.tokens[-2].tokens.pop(-1)
+        self._stripws_default(tlist)
+
+    def _stripws_identifierlist(self, tlist):
+        _rw_unused = None
+        last_nl = None
+        for token in list(tlist.tokens):
+            if last_nl and token.ttype is T.Punctuation and (token.value == ','):
+                tlist.tokens.remove(last_nl)
+            last_nl = token if token.is_whitespace else None
+        return self._stripws_default(tlist)
+
+class SpacesAroundOperatorsFilter:
+
+    @staticmethod
+    def _process_rw(tlist):
+        _rw_unused = None
+        ttypes = (T.Operator, T.Comparison)
+        tidx, token = tlist.token_next_by(t=ttypes)
+        while token:
+            nidx, next_ = tlist.token_next(tidx, skip_ws=False)
+            if next_ and next_.ttype != T.Whitespace:
+                tlist.insert_after(tidx, sql.Token(T.Whitespace, ' '))
+            pidx, prev_ = tlist.token_prev(tidx, skip_ws=False)
+            if prev_ and prev_.ttype != T.Whitespace:
+                tlist.insert_before(tidx, sql.Token(T.Whitespace, ' '))
+                tidx += 1
+            tidx, token = tlist.token_next_by(t=ttypes, idx=tidx)
+
+    def process(self, stmt):
+        _rw_unused = None
+        [self.process(sgroup) for sgroup in stmt.get_sublists()]
+        SpacesAroundOperatorsFilter._process_rw(stmt)
+        return stmt
+
+class StripTrailingSemicolonFilter:
+
+    def process(self, stmt):
+        _rw_unused = None
+        while stmt.tokens and (stmt.tokens[-1].is_whitespace or stmt.tokens[-1].value == ';'):
+            stmt.tokens.pop()
+        return stmt
+
+class SerializerUnicode:
+
+    @staticmethod
+    def process(stmt):
+        _rw_unused = None
+        lines = split_unquoted_newlines_rw(stmt)
+        return '\n'.join((line.rstrip() for line in lines))

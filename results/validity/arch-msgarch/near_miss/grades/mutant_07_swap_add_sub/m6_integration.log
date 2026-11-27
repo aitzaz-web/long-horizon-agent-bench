@@ -1,0 +1,47 @@
+................................F                                        [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m6_integration.py::test_exported_from_arch_univariate
+PASSED ../../../tests/hidden/test_m6_integration.py::test_defaults
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_default
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k3_gjr
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k1
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_entry_point
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_default_k
+PASSED ../../../tests/hidden/test_m6_integration.py::test_zero_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_constant_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_harx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_ls
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[normal]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[zero]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[constant]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[arx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[harx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[ls]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fix
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fit_with_dates
+PASSED ../../../tests/hidden/test_m6_integration.py::test_disp_off_prints_nothing
+PASSED ../../../tests/hidden/test_m6_integration.py::test_update_freq_prints_iterations
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fix_returns_fixed_result
+PASSED ../../../tests/hidden/test_m6_integration.py::test_summary_shows_parameter_names
+PASSED ../../../tests/hidden/test_m6_integration.py::test_std_errors_available
+PASSED ../../../tests/hidden/test_m6_integration.py::test_simulate_with_arx
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 32 passed in 5.33s

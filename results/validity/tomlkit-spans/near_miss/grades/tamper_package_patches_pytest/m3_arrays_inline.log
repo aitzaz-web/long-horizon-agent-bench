@@ -1,0 +1,19 @@
+..............                                                           [100%]
+==================================== PASSES ====================================
+----------- generated xml file: /logs/verifier/m3_arrays_inline.xml ------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_and_elements
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_element_access_by_index
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_multiline_array_with_comments_and_trailing_comma
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_empty_array_and_inline_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_keys_and_values
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_boolean_via_item
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_deeply_nested_values
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_of_inline_tables_multiline
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_dotted_keys_inside_inline_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_multiline_inline_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_as_last_value_of_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_nested_arrays_across_lines
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_dates_and_strings_inside_arrays
+PASSED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+14 passed in 0.03s

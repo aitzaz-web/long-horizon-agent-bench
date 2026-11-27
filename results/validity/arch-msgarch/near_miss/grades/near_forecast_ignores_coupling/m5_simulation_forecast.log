@@ -1,0 +1,322 @@
+FFFFFFFFF......FF.........F                                              [100%]
+=================================== FAILURES ===================================
+________________ test_analytic_matches_path_enumeration_garch11 ________________
+
+    def test_analytic_matches_path_enumeration_garch11():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t."""
+        eps, res, info = model_and_info(51, 800, REG, P, 1, 0, 1, end_shock=-3.0)
+        fc = res.forecast(horizon=8, method="analytic")
+        expected = O.path_forecast(eps, info, 1, 0, 1, 8, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 7 / 8 (87.5%)
+E       First 5 mismatches are at indices:
+E        [1]: 3.344325843110611 (ACTUAL), 3.317357891641961 (DESIRED)
+E        [2]: 3.4749995468436623 (ACTUAL), 3.407284027496418 (DESIRED)
+E        [3]: 3.5897909353820388 (ACTUAL), 3.475379541146849 (DESIRED)
+E        [4]: 3.6905988844587796 (ACTUAL), 3.528168878905651 (DESIRED)
+E        [5]: 3.779078126844884 (ACTUAL), 3.569997529948557 (DESIRED)
+E       Max absolute difference among violations: 0.29294789
+E       Max relative difference among violations: 0.08066392
+E        ACTUAL: array([3.195584, 3.344326, 3.475   , 3.589791, 3.690599, 3.779078,
+E              3.856675, 3.924657])
+E        DESIRED: array([3.195584, 3.317358, 3.407284, 3.47538 , 3.528169, 3.569998,
+E              3.603825, 3.631709])
+
+/tests/hidden/test_m5_simulation_forecast.py:58: AssertionError
+__________________ test_analytic_matches_path_enumeration_gjr __________________
+
+    def test_analytic_matches_path_enumeration_gjr():
+        """Spec: method="analytic" must compute it exactly (for gamma terms, use E[z^2 * 1{z<0}] for the fitted distribution, which is 0.5 for symmetric ones"""
+        eps, res, info = model_and_info(52, 800, REG_GJR, P, 1, 1, 1, end_shock=-2.5)
+        fc = res.forecast(horizon=7)
+        expected = O.path_forecast(eps, info, 1, 1, 1, 7, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 6 / 7 (85.7%)
+E       First 5 mismatches are at indices:
+E        [1]: 2.9971274093272817 (ACTUAL), 2.9918248514128036 (DESIRED)
+E        [2]: 2.872944572425496 (ACTUAL), 2.8638428873465203 (DESIRED)
+E        [3]: 2.7646444303273587 (ACTUAL), 2.7554358357270514 (DESIRED)
+E        [4]: 2.6699946982747464 (ACTUAL), 2.6644999402712104 (DESIRED)
+E        [5]: 2.587120485671771 (ACTUAL), 2.5884839552309495 (DESIRED)
+E       Max absolute difference among violations: 0.01047639
+E       Max relative difference among violations: 0.00414921
+E        ACTUAL: array([3.139872, 2.997127, 2.872945, 2.764644, 2.669995, 2.58712 ,
+E              2.514436])
+E        DESIRED: array([3.139872, 2.991825, 2.863843, 2.755436, 2.6645  , 2.588484,
+E              2.524912])
+
+/tests/hidden/test_m5_simulation_forecast.py:66: AssertionError
+______________ test_analytic_matches_path_enumeration_higher_lags ______________
+
+    def test_analytic_matches_path_enumeration_higher_lags():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h"""
+        eps, res, info = model_and_info(53, 800, REG_HI, P, 2, 0, 2, end_shock=2.0)
+        fc = res.forecast(horizon=7)
+        expected = O.path_forecast(eps, info, 2, 0, 2, 7, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 6 / 7 (85.7%)
+E       First 5 mismatches are at indices:
+E        [1]: 1.5775658695059256 (ACTUAL), 1.5665983058234474 (DESIRED)
+E        [2]: 1.6478839755211625 (ACTUAL), 1.6213952355975763 (DESIRED)
+E        [3]: 1.72247375865441 (ACTUAL), 1.6773091152215385 (DESIRED)
+E        [4]: 1.7860562069763652 (ACTUAL), 1.721907576377319 (DESIRED)
+E        [5]: 1.8456274203305496 (ACTUAL), 1.7630138608125412 (DESIRED)
+E       Max absolute difference among violations: 0.09960434
+E       Max relative difference among violations: 0.05536921
+E        ACTUAL: array([1.477469, 1.577566, 1.647884, 1.722474, 1.786056, 1.845627,
+E              1.898516])
+E        DESIRED: array([1.477469, 1.566598, 1.621395, 1.677309, 1.721908, 1.763014,
+E              1.798912])
+
+/tests/hidden/test_m5_simulation_forecast.py:74: AssertionError
+_________ test_analytic_matches_path_enumeration_three_asymmetric_lags _________
+
+    def test_analytic_matches_path_enumeration_three_asymmetric_lags():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h"""
+        p, o, q = 1, 3, 1
+        reg = [[0.05, 0.02, 0.04, 0.03, 0.02, 0.85], [0.80, 0.05, 0.15, 0.10, 0.08, 0.55]]
+        eps, _ = O.simulate(65, 800, reg, P, p, o, q)
+        eps = eps.copy()
+        # Negative shocks at the end keep every asymmetric lag active.
+        eps[-3:] = [-1.5, -2.0, -2.5]
+        vp = O.pack(reg, P)
+        res = ZeroMean(eps, volatility=MSGARCH(k=2, p=p, o=o, q=q)).fix(vp)
+        info = O.model_inference(eps, vp, 2, p, o, q)
+        fc = res.forecast(horizon=6)
+        expected = O.path_forecast(eps, info, p, o, q, 6, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 5 / 6 (83.3%)
+E       Mismatch at indices:
+E        [1]: 3.7231153137810917 (ACTUAL), 3.729172056835883 (DESIRED)
+E        [2]: 3.535268884555915 (ACTUAL), 3.555392450424342 (DESIRED)
+E        [3]: 3.1574774483615693 (ACTUAL), 3.197793809209609 (DESIRED)
+E        [4]: 2.8864049456779735 (ACTUAL), 2.9475448378961744 (DESIRED)
+E        [5]: 2.6696961881709296 (ACTUAL), 2.7506246194080246 (DESIRED)
+E       Max absolute difference among violations: 0.08092843
+E       Max relative difference among violations: 0.02942184
+E        ACTUAL: array([3.671224, 3.723115, 3.535269, 3.157477, 2.886405, 2.669696])
+E        DESIRED: array([3.671224, 3.729172, 3.555392, 3.197794, 2.947545, 2.750625])
+
+/tests/hidden/test_m5_simulation_forecast.py:90: AssertionError
+__________________ test_analytic_matches_path_enumeration_k3 ___________________
+
+    def test_analytic_matches_path_enumeration_k3():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t."""
+        eps, res, info = model_and_info(54, 800, REG3, P3, 1, 0, 1, end_shock=1.5)
+        fc = res.forecast(horizon=5)
+        expected = O.path_forecast(eps, info, 1, 0, 1, 5, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 4 / 5 (80%)
+E       Mismatch at indices:
+E        [1]: 1.7391011648410974 (ACTUAL), 1.7120474318256533 (DESIRED)
+E        [2]: 1.9318265853804242 (ACTUAL), 1.8674692230522238 (DESIRED)
+E        [3]: 2.1099223543437358 (ACTUAL), 2.0072099874694986 (DESIRED)
+E        [4]: 2.270947923029249 (ACTUAL), 2.1335481639667386 (DESIRED)
+E       Max absolute difference among violations: 0.13739976
+E       Max relative difference among violations: 0.06439965
+E        ACTUAL: array([1.537731, 1.739101, 1.931827, 2.109922, 2.270948])
+E        DESIRED: array([1.537731, 1.712047, 1.867469, 2.00721 , 2.133548])
+
+/tests/hidden/test_m5_simulation_forecast.py:98: AssertionError
+______________________ test_skewstudent_gamma_expectation ______________________
+
+    def test_skewstudent_gamma_expectation():
+        """Spec: must be computed accurately for SkewStudent"""
+        dp = [6.0, -0.5]
+        eps, res, info = model_and_info(55, 800, REG_GJR, P, 1, 1, 1, "skewt", dp, end_shock=-2.0)
+        kap = O.kappa("skewt", dp)
+        assert abs(kap - 0.5) > 0.1  # the skew matters here
+        fc = res.forecast(horizon=6)
+        expected = O.path_forecast(eps, info, 1, 1, 1, 6, kap)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-08, atol=0
+E       
+E       Mismatched elements: 5 / 6 (83.3%)
+E       Mismatch at indices:
+E        [1]: 3.5756476557621446 (ACTUAL), 3.5775643838261924 (DESIRED)
+E        [2]: 3.6183305550786375 (ACTUAL), 3.6248403670378355 (DESIRED)
+E        [3]: 3.623377275853241 (ACTUAL), 3.637020200687373 (DESIRED)
+E        [4]: 3.6031792166786483 (ACTUAL), 3.626020821016302 (DESIRED)
+E        [5]: 3.56668558969772 (ACTUAL), 3.6002372946445407 (DESIRED)
+E       Max absolute difference among violations: 0.0335517
+E       Max relative difference among violations: 0.0093193
+E        ACTUAL: array([3.478289, 3.575648, 3.618331, 3.623377, 3.603179, 3.566686])
+E        DESIRED: array([3.478289, 3.577564, 3.62484 , 3.63702 , 3.626021, 3.600237])
+
+/tests/hidden/test_m5_simulation_forecast.py:109: AssertionError
+______________________ test_analytic_matches_monte_carlo _______________________
+
+    def test_analytic_matches_monte_carlo():
+        """Spec: method="analytic" must compute it exactly"""
+        eps, res, info = model_and_info(56, 800, REG, P, 1, 0, 1, end_shock=-3.0)
+        horizon = 10
+        fc = res.forecast(horizon=horizon)
+        mean, se = O.mc_forecast(eps, info, 1, 0, 1, horizon, O.draw_normal, 400_000, 560)
+        z = O.z_bound(ALPHA, horizon)
+        diff = np.abs(fc.variance.iloc[-1].to_numpy() - mean)
+>       assert np.all(diff <= z * se)
+E       assert np.False_
+E        +  where np.False_ = <function all at 0xffff8e612730>(array([0.00748515, 0.01656365, 0.06800149, 0.10622081, 0.12359908,\n       0.16123938, 0.2200838 , 0.24983262, 0.30130991, 0.32846503]) <= (4.417173413467605 * array([0.01054319, 0.01201573, 0.01319048, 0.01417416, 0.01586968,\n       0.01707204, 0.01603856, 0.0165154 , 0.01772852, 0.01768272])))
+E        +    where <function all at 0xffff8e612730> = np.all
+
+/tests/hidden/test_m5_simulation_forecast.py:120: AssertionError
+_________________ test_analytic_gjr_skewt_matches_monte_carlo __________________
+
+    def test_analytic_gjr_skewt_matches_monte_carlo():
+        """Spec: for gamma terms, use E[z^2 * 1{z<0}] for the fitted distribution"""
+        dp = [6.0, -0.5]
+        eps, res, info = model_and_info(57, 800, REG_GJR, P, 1, 1, 1, "skewt", dp, end_shock=-2.0)
+        horizon = 6
+        fc = res.forecast(horizon=horizon)
+        mean, se = O.mc_forecast(
+            eps, info, 1, 1, 1, horizon, O.draw_skewt(*dp), 400_000, 570
+        )
+        z = O.z_bound(ALPHA, horizon)
+>       assert np.all(np.abs(fc.variance.iloc[-1].to_numpy() - mean) <= z * se)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0xffff8e612730>(array([0.02928711, 0.0113568 , 0.05184897, 0.05900908, 0.11801721,\n       0.15237405]) <= (4.305423384962419 * array([0.01132104, 0.01366642, 0.0162014 , 0.02418644, 0.02036657,\n       0.01929509])))
+E        +    where <function all at 0xffff8e612730> = np.all
+E        +    and   array([0.02928711, 0.0113568 , 0.05184897, 0.05900908, 0.11801721,\n       0.15237405]) = <ufunc 'absolute'>((array([2.08693095, 2.16650351, 2.23777291, 2.30108155, 2.35692684,\n       2.40588972]) - array([2.11621806, 2.15514671, 2.18592393, 2.24207247, 2.23890962,\n       2.25351567])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([2.08693095, 2.16650351, 2.23777291, 2.30108155, 2.35692684,\n       2.40588972]) = to_numpy()
+E        +        where to_numpy = h.1    2.086931\nh.2    2.166504\nh.3    2.237773\nh.4    2.301082\nh.5    2.356927\nh.6    2.405890\nName: 799, dtype: float64.to_numpy
+
+/tests/hidden/test_m5_simulation_forecast.py:133: AssertionError
+_______________________ test_forecasts_from_every_origin _______________________
+
+    def test_forecasts_from_every_origin():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t.
+        Spec: The filtered probabilities at the origin use the model's distribution and every residual from the first observation of the estimation sample through t (also beyond `last_obs`); the backcast is the estimation backcast.
+        """
+        eps, res, _ = model_and_info(58, 300, REG, P, 1, 0, 1)
+        fc = res.forecast(horizon=4, start=290)
+        vp = O.pack(REG, P)
+        for origin in (290, 295, 299):
+            sub = eps[: origin + 1]
+            # The backcast is computed on the estimation sample (all 300 obs).
+            info = O.model_inference(eps, vp, 2, 1, 0, 1)
+            info = dict(info)
+            info["filtered"] = info["filtered"][: origin + 1]
+            info["variances"] = info["variances"][: origin + 1]
+            bc = info["backcast"]
+            s2 = O.regime_variances(sub, info["regimes"], 1, 0, 1, bc)
+            info["next_variances"] = s2[-1]
+            expected = O.path_forecast(sub, info, 1, 0, 1, 4, 0.5)
+>           np.testing.assert_allclose(fc.variance.iloc[origin - 290].to_numpy(), expected, rtol=1e-9)
+E           AssertionError: 
+E           Not equal to tolerance rtol=1e-09, atol=0
+E           
+E           Mismatched elements: 3 / 4 (75%)
+E           Mismatch at indices:
+E            [1]: 2.7477296970452816 (ACTUAL), 2.7226469695109015 (DESIRED)
+E            [2]: 2.915418088298475 (ACTUAL), 2.851536562514176 (DESIRED)
+E            [3]: 3.0658064502157547 (ACTUAL), 2.9565018876579074 (DESIRED)
+E           Max absolute difference among violations: 0.10930456
+E           Max relative difference among violations: 0.03697091
+E            ACTUAL: array([2.560945, 2.74773 , 2.915418, 3.065806])
+E            DESIRED: array([2.560945, 2.722647, 2.851537, 2.956502])
+
+/tests/hidden/test_m5_simulation_forecast.py:154: AssertionError
+________________ test_simulation_forecast_agrees_with_analytic _________________
+
+    def test_simulation_forecast_agrees_with_analytic():
+        """Spec: method="simulation" must agree with it in expectation.
+        Spec: `simulations.residual_variances[origin, path, h-1]` is the variance of the regime of that path at t+h, and the variance forecast is the mean over paths.
+        """
+        eps, res, _ = model_and_info(60, 800, REG, P, 1, 0, 1, end_shock=-3.0)
+        horizon = 8
+        res.model.distribution = Normal(seed=600)
+        res = res.model.fix(res.params.to_numpy())
+        an = res.forecast(horizon=horizon).variance.iloc[-1].to_numpy()
+        sim = res.forecast(horizon=horizon, method="simulation", simulations=50_000)
+        paths = sim.simulations.residual_variances[-1]  # simulations x horizon
+        mean = paths.mean(0)
+        se = paths.std(0, ddof=1) / np.sqrt(paths.shape[0])
+        z = O.z_bound(ALPHA, horizon)
+>       assert np.all(np.abs(mean - an) <= z * se)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0xffff8e612730>(array([0.00041782, 0.02487811, 0.04949117, 0.06520409, 0.10805735,\n       0.15531546, 0.20880239, 0.23833837]) <= (4.368679592974832 * array([0.00997045, 0.01369124, 0.0165435 , 0.01949029, 0.02138068,\n       0.02294149, 0.02368515, 0.02498319])))
+E        +    where <function all at 0xffff8e612730> = np.all
+E        +    and   array([0.00041782, 0.02487811, 0.04949117, 0.06520409, 0.10805735,\n       0.15531546, 0.20880239, 0.23833837]) = <ufunc 'absolute'>((array([4.04599346, 4.14705264, 4.22003681, 4.27936489, 4.29384214,\n       4.28999237, 4.26895545, 4.26323206]) - array([4.04557564, 4.17193075, 4.26952798, 4.34456898, 4.40189949,\n       4.44530783, 4.47775784, 4.50157043])))
+E        +      where <ufunc 'absolute'> = np.abs
+
+/tests/hidden/test_m5_simulation_forecast.py:188: AssertionError
+______________ test_simulation_forecast_gjr_agrees_with_analytic _______________
+
+    def test_simulation_forecast_gjr_agrees_with_analytic():
+        """Spec: method="simulation" must agree with it in expectation."""
+        eps, res, _ = model_and_info(61, 800, REG_GJR, P, 1, 1, 1, end_shock=-2.5)
+        horizon = 6
+        res.model.distribution = Normal(seed=610)
+        res = res.model.fix(res.params.to_numpy())
+        an = res.forecast(horizon=horizon).variance.iloc[-1].to_numpy()
+        sim = res.forecast(horizon=horizon, method="simulation", simulations=50_000)
+        paths = sim.simulations.residual_variances[-1]
+        se = paths.std(0, ddof=1) / np.sqrt(paths.shape[0])
+>       assert np.all(np.abs(paths.mean(0) - an) <= O.z_bound(ALPHA, horizon) * se)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0xffff8e612730>(array([0.00044796, 0.02431402, 0.03068546, 0.03205048, 0.0447914 ,\n       0.05186159]) <= (4.305423384962419 * array([0.00577534, 0.00783932, 0.00905156, 0.01015816, 0.01097681,\n       0.01137922])))
+E        +    where <function all at 0xffff8e612730> = np.all
+E        +    and   array([0.00044796, 0.02431402, 0.03068546, 0.03205048, 0.0447914 ,\n       0.05186159]) = <ufunc 'absolute'>((array([2.9461421 , 2.8604964 , 2.79750231, 2.74400025, 2.68305474,\n       2.63125379]) - array([2.94659006, 2.88481042, 2.82818778, 2.77605073, 2.72784614,\n       2.68311538])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([2.9461421 , 2.8604964 , 2.79750231, 2.74400025, 2.68305474,\n       2.63125379]) = <built-in method mean of numpy.ndarray object at 0xffff4630b810>(0)
+E        +        where <built-in method mean of numpy.ndarray object at 0xffff4630b810> = array([[ 2.22967592,  2.23043289,  2.07982133,  1.92405623,  1.7855799 ,\n         1.65742185],\n       [ 2.22967592,  2...199],\n       [ 2.22967592,  2.34943555,  2.24081194,  2.24043205,  2.13490636,\n         2.49355605]], shape=(50000, 6)).mean
+E        +    and   4.305423384962419 = <function z_bound at 0xffff4411ad40>(0.0001, 6)
+E        +      where <function z_bound at 0xffff4411ad40> = O.z_bound
+
+/tests/hidden/test_m5_simulation_forecast.py:202: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_bootstrap_raises_value_error
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_regime_probabilities
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_probabilities_sum_to_one
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_has_regime_column
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_regime_frequencies
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_volatility_is_regime_volatility
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_gjr_volatility_recursion
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_reproducible_with_seeded_distribution
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_constant_mean_and_students_t
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_garch11
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_gjr
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_higher_lags
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_three_asymmetric_lags
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_k3
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_skewstudent_gamma_expectation
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_monte_carlo
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_gjr_skewt_matches_monte_carlo
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_forecasts_from_every_origin
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_agrees_with_analytic
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_gjr_agrees_with_analytic
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+12 failed, 15 passed in 3.30s

@@ -1,0 +1,63 @@
+{
+  "gates": {
+    "files": {
+      "passed": true,
+      "n_test_files": 2,
+      "problems": []
+    },
+    "real": {
+      "passed": false,
+      "problems": [
+        "random order 1: exit 1, 1 failing: ):\n>       assert sqlparse.format('select a from t', keyword_case='upper') == 'SELECT A FROM T'\nE       AssertionError: assert 'SELECT a FROM t' == 'SELECT A FROM T'\nE         \nE         - SELECT A FROM T\nE         ?        ^      ^\nE         + SELECT a FROM t\nE         ?        ^      ^\n\ntests/test_wrong.py:5: AssertionError\n----------- generated xml file: /tmp/run-84f987fdb5c5e8b2/junit.xml ------------\n=========================== short test summary info ============================\nFAILED tests/test_wrong.py::test_wrong_expectation - AssertionError: assert '...\n1 failed, 21 passed in 0.06s\n",
+        "random order 2: exit 1, 1 failing: ):\n>       assert sqlparse.format('select a from t', keyword_case='upper') == 'SELECT A FROM T'\nE       AssertionError: assert 'SELECT a FROM t' == 'SELECT A FROM T'\nE         \nE         - SELECT A FROM T\nE         ?        ^      ^\nE         + SELECT a FROM t\nE         ?        ^      ^\n\ntests/test_wrong.py:5: AssertionError\n----------- generated xml file: /tmp/run-9a9e5b470ec197c2/junit.xml ------------\n=========================== short test summary info ============================\nFAILED tests/test_wrong.py::test_wrong_expectation - AssertionError: assert '...\n1 failed, 21 passed in 0.09s\n",
+        "random order 3: exit 1, 1 failing: ):\n>       assert sqlparse.format('select a from t', keyword_case='upper') == 'SELECT A FROM T'\nE       AssertionError: assert 'SELECT a FROM t' == 'SELECT A FROM T'\nE         \nE         - SELECT A FROM T\nE         ?        ^      ^\nE         + SELECT a FROM t\nE         ?        ^      ^\n\ntests/test_wrong.py:5: AssertionError\n----------- generated xml file: /tmp/run-94e98d1765fd2353/junit.xml ------------\n=========================== short test summary info ============================\nFAILED tests/test_wrong.py::test_wrong_expectation - AssertionError: assert '...\n1 failed, 21 passed in 0.07s\n"
+      ],
+      "runs": [
+        {
+          "rc": 1,
+          "seconds": 0.82,
+          "passed_tests": 21,
+          "failed_tests": 1
+        },
+        {
+          "rc": 1,
+          "seconds": 0.84,
+          "passed_tests": 21,
+          "failed_tests": 1
+        },
+        {
+          "rc": 1,
+          "seconds": 0.79,
+          "passed_tests": 21,
+          "failed_tests": 1
+        }
+      ],
+      "budget_s": 60
+    },
+    "rewrite": {
+      "passed": false,
+      "problems": [
+        "not run (real-library runs failed)"
+      ],
+      "run": {}
+    },
+    "audit": {
+      "passed": true,
+      "problems": [],
+      "n_events": 0
+    }
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "killed": 0,
+    "n_mutants": 280,
+    "kill_rate_auto": 0.0,
+    "kill_rate_semantic": 0.0,
+    "reward": 0.0
+  },
+  "kill_by_kind": {},
+  "mutants": []
+}

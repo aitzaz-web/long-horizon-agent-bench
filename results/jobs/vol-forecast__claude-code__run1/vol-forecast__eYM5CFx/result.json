@@ -1,0 +1,148 @@
+{
+    "schema_version": 1,
+    "id": "69d736af-730b-4415-afc6-340edef5bc8f",
+    "task_name": "lhb/vol-forecast",
+    "trial_name": "vol-forecast__eYM5CFx",
+    "trial_uri": "file://<repo>/results/jobs/vol-forecast__claude-code__run1/vol-forecast__eYM5CFx",
+    "task_id": {
+        "path": "<repo>/tasks/vol-forecast"
+    },
+    "source": null,
+    "task_checksum": "d4c7e602d14799462bb00b08f2ac854ef462d7542a48c5d7696a7fbcb72e4d5b",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/tasks/vol-forecast",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "vol-forecast__eYM5CFx",
+        "trials_dir": "<repo>/results/jobs/vol-forecast__claude-code__run1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "claude-code",
+            "import_path": null,
+            "model_name": "openrouter/anthropic/claude-sonnet-5.5",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "2.1.327",
+                "reasoning_effort": "high"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "c90b54a6-1ed1-4e66-b918-ba87eae14919",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "claude-code",
+        "version": "2.1.327",
+        "model_info": {
+            "name": "anthropic/claude-sonnet-5.5",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 696943,
+        "n_cache_tokens": 654108,
+        "n_output_tokens": 19269,
+        "cost_usd": 0.3651653,
+        "model_usage": {
+            "anthropic/claude-sonnet-5.5": {
+                "n_input_tokens": 696943,
+                "n_cache_tokens": 654108,
+                "n_output_tokens": 19269,
+                "cost_usd": 0.0
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "gate": 1.0,
+            "overall": 1.0,
+            "score": 2.0205162180274927,
+            "raw_score": 2.0205162180274927,
+            "ci_low": 1.227427703926327,
+            "ci_high": 2.7934161179212214,
+            "improvement_series_a": 3.182136551597044,
+            "improvement_series_b": 0.947587386626174,
+            "improvement_series_c": 3.4734021158723314,
+            "improvement_series_d": 0.478938818014421,
+            "seconds_run1": 24.9,
+            "reward": 2.0205162180274927
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "+0m00.000s",
+    "finished_at": "+19m28.366s",
+    "environment_setup": {
+        "started_at": "+0m00.055s",
+        "finished_at": "+0m04.493s"
+    },
+    "agent_setup": {
+        "started_at": "+0m04.493s",
+        "finished_at": "+0m04.777s"
+    },
+    "agent_execution": {
+        "started_at": "+0m04.778s",
+        "finished_at": "+18m25.209s"
+    },
+    "verifier": {
+        "started_at": "+18m30.520s",
+        "finished_at": "+19m28.366s"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

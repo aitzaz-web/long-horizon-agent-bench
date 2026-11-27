@@ -1,0 +1,154 @@
+{
+    "schema_version": 1,
+    "id": "b3013bc8-5762-4dfc-bfe1-abb891777614",
+    "started_at": "-0m00.479s",
+    "updated_at": "+2h23m29.914s",
+    "finished_at": "+2h23m29.914s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__google/gemini-4-carbon__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "gate": 1.0,
+                        "overall": 1.0,
+                        "raw_score": 3.235185880876296,
+                        "reward": 3.235185880876296,
+                        "score": 3.235185880876296,
+                        "speedup_dumps_arrays_of_tables": 22.239781802119705,
+                        "speedup_dumps_large_config": 26.152851414813636,
+                        "speedup_dumps_many_comments": 25.36616001664868,
+                        "speedup_dumps_nested_inline": 31.05300027365977,
+                        "speedup_dumps_pyproject": 30.19215028777597,
+                        "speedup_edit_arrays_of_tables": 28.260706068384202,
+                        "speedup_edit_large_config": 6.643393394642256,
+                        "speedup_edit_many_comments": 5.735354640407277,
+                        "speedup_edit_nested_inline": 10.451447471343192,
+                        "speedup_edit_pyproject": 3.7911393056738523,
+                        "speedup_parse_arrays_of_tables": 3.1114321661634667,
+                        "speedup_parse_large_config": 3.2311249099960206,
+                        "speedup_parse_many_comments": 4.29620822815463,
+                        "speedup_parse_nested_inline": 3.9773993855417973,
+                        "speedup_parse_pyproject": 4.002579043801687
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "score": {
+                        "3.235185880876296": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "reward": {
+                        "3.235185880876296": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "raw_score": {
+                        "3.235185880876296": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_parse_pyproject": {
+                        "4.002579043801687": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_parse_large_config": {
+                        "3.2311249099960206": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_parse_nested_inline": {
+                        "3.9773993855417973": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_parse_arrays_of_tables": {
+                        "3.1114321661634667": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_parse_many_comments": {
+                        "4.29620822815463": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_dumps_pyproject": {
+                        "30.19215028777597": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_dumps_large_config": {
+                        "26.152851414813636": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_dumps_nested_inline": {
+                        "31.05300027365977": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_dumps_arrays_of_tables": {
+                        "22.239781802119705": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_dumps_many_comments": {
+                        "25.36616001664868": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_edit_pyproject": {
+                        "3.7911393056738523": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_edit_large_config": {
+                        "6.643393394642256": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_edit_nested_inline": {
+                        "10.451447471343192": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_edit_arrays_of_tables": {
+                        "28.260706068384202": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    },
+                    "speedup_edit_many_comments": {
+                        "5.735354640407277": [
+                            "tomlkit-perf__zGdifVa"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 26315791,
+        "n_cache_tokens": 26025466,
+        "n_output_tokens": 183005,
+        "cost_usd": 5.0132465999999996
+    }
+}

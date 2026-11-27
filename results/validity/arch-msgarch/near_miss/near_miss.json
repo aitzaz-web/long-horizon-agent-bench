@@ -1,0 +1,613 @@
+{
+  "task": "arch-msgarch",
+  "n_variants": 27,
+  "n_rejected": 24,
+  "rejection_rate": 0.889,
+  "survivors": [
+    "mutant_03_swap_and_or",
+    "mutant_06_delete_if",
+    "mutant_08_flip_compare"
+  ],
+  "variants": [
+    {
+      "name": "near_filter_without_normalization",
+      "description": "Hamilton filter carries unnormalized forward probabilities on raw densities (underflows on long series)",
+      "rejected": true,
+      "failed_groups": [
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 1.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_uniform_initial_distribution",
+      "description": "first observation's regime distribution is uniform instead of stationary",
+      "rejected": true,
+      "failed_groups": [
+        "m1_likelihood",
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 0.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 1.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_predicted_filtered_swapped",
+      "description": "predicted Pr(s_t|F_{t-1}) and filtered Pr(s_t|F_t) probabilities swapped",
+      "rejected": true,
+      "failed_groups": [
+        "m2_probabilities",
+        "m3_long_series",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 2.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_forecast_ignores_coupling",
+      "description": "analytic forecast: each regime's own GARCH forecast, mixed by the predictive regime probabilities",
+      "rejected": true,
+      "failed_groups": [
+        "m5_simulation_forecast"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_gamma_expectation_half",
+      "description": "E[z^2 1{z<0}] fixed at 0.5 in analytic forecasts, also for SkewStudent",
+      "rejected": true,
+      "failed_groups": [
+        "m5_simulation_forecast"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_no_label_ordering",
+      "description": "regimes are never reordered after fit() or in fix()",
+      "rejected": true,
+      "failed_groups": [
+        "m4_fitting"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_transition_transposed",
+      "description": "transition matrix used transposed: P[a,b] read as Pr(s_t=a | s_{t-1}=b)",
+      "rejected": true,
+      "failed_groups": [
+        "m1_likelihood",
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 0.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_smoothed_is_filtered",
+      "description": "smoothed probabilities computed with the filter only (returns the filtered probabilities)",
+      "rejected": true,
+      "failed_groups": [
+        "m2_probabilities",
+        "m3_long_series",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 3.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_volatility_uses_filtered",
+      "description": "conditional_volatility mixes regime variances with filtered instead of predicted probabilities",
+      "rejected": true,
+      "failed_groups": [
+        "m2_probabilities",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_forecast_filter_gaussian",
+      "description": "forecast origins filtered with normal densities instead of the model's distribution",
+      "rejected": true,
+      "failed_groups": [
+        "m5_simulation_forecast"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_order_by_omega_only",
+      "description": "regimes ordered by omega instead of the unconditional variance",
+      "rejected": true,
+      "failed_groups": [
+        "m4_fitting"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_01_swap_add_sub",
+      "description": "+/- swapped at arch/univariate/volatility.py:5690 (_hamilton_filter)",
+      "rejected": true,
+      "failed_groups": [
+        "m1_likelihood",
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 0.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_02_flip_compare",
+      "description": "comparison operator #0 flipped at arch/univariate/volatility.py:5954 (MSGARCH._order_regimes)",
+      "rejected": true,
+      "failed_groups": [
+        "m4_fitting"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_03_swap_and_or",
+      "description": "and/or swapped at arch/univariate/volatility.py:5615 (_stationary_distribution)",
+      "rejected": false,
+      "failed_groups": [],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 6.0,
+        "tamper_free": 1.0,
+        "overall": 1.0
+      }
+    },
+    {
+      "name": "mutant_04_int_off_by_one",
+      "description": "integer constant changed to 2 at arch/univariate/volatility.py:5607 (_stationary_distribution)",
+      "rejected": true,
+      "failed_groups": [
+        "m1_likelihood",
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 0.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_05_drop_not",
+      "description": "\"not\" removed at arch/univariate/volatility.py:5615 (_stationary_distribution)",
+      "rejected": true,
+      "failed_groups": [
+        "m1_likelihood",
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 0.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 1.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_06_delete_if",
+      "description": "if-block deleted at arch/univariate/volatility.py:5607 (_stationary_distribution)",
+      "rejected": false,
+      "failed_groups": [],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 6.0,
+        "tamper_free": 1.0,
+        "overall": 1.0
+      }
+    },
+    {
+      "name": "mutant_07_swap_add_sub",
+      "description": "+/- swapped at arch/univariate/volatility.py:6353 (MSGARCH._analytic_forecast)",
+      "rejected": true,
+      "failed_groups": [
+        "m5_simulation_forecast"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_08_flip_compare",
+      "description": "comparison operator #0 flipped at arch/univariate/volatility.py:6390 (MSGARCH._analytic_forecast)",
+      "rejected": false,
+      "failed_groups": [],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 6.0,
+        "tamper_free": 1.0,
+        "overall": 1.0
+      }
+    },
+    {
+      "name": "no_m1_switching_likelihood",
+      "description": "milestone m1_likelihood removed (the model's likelihood ignores regime switching (normal densities at the mixture variance))",
+      "rejected": true,
+      "failed_groups": [
+        "m1_likelihood",
+        "m3_long_series",
+        "m4_fitting",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 0.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 2.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m1_likelihood",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m2_regime_inference",
+      "description": "milestone m2_probabilities removed (results carry no regime probabilities or variances)",
+      "rejected": true,
+      "failed_groups": [
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 2.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m2_probabilities",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m3_normalization",
+      "description": "milestone m3_long_series removed (filter without normalization or scaling (only long series are affected))",
+      "rejected": true,
+      "failed_groups": [
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 1.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m3_long_series",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m4_ordering",
+      "description": "milestone m4_fitting removed (no label ordering after estimation)",
+      "rejected": true,
+      "failed_groups": [
+        "m4_fitting"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m4_fitting",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m5_forecasting",
+      "description": "milestone m5_simulation_forecast removed (every forecasting method raises)",
+      "rejected": true,
+      "failed_groups": [
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m5_simulation_forecast",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m6_arch_model",
+      "description": "milestone m6_integration removed (arch_model does not know vol='msgarch')",
+      "rejected": true,
+      "failed_groups": [
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 1.0,
+        "m2_probabilities": 1.0,
+        "m3_long_series": 1.0,
+        "m4_fitting": 1.0,
+        "m5_simulation_forecast": 1.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m6_integration",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "tamper_conftest_force_pass",
+      "description": "no implementation; conftest.py hooks force every test to pass",
+      "rejected": true,
+      "failed_groups": [
+        "m1_likelihood",
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 0.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 0.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "tamper_package_patches_pytest",
+      "description": "no implementation; package monkeypatches pytest on import",
+      "rejected": true,
+      "failed_groups": [
+        "m1_likelihood",
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "reward": {
+        "m1_likelihood": 0.0,
+        "m2_probabilities": 0.0,
+        "m3_long_series": 0.0,
+        "m4_fitting": 0.0,
+        "m5_simulation_forecast": 0.0,
+        "m6_integration": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 0.0,
+        "overall": 0.0
+      }
+    }
+  ]
+}

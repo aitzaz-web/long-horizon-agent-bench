@@ -1,0 +1,63 @@
+{
+  "gates": {
+    "files": {
+      "passed": true,
+      "n_test_files": 2,
+      "problems": []
+    },
+    "real": {
+      "passed": false,
+      "problems": [
+        "random order 1: exit 1, 4 failing:  more items, first extra item: 'SELECT 1'\nE         Use -v to get more diff\n\ntests/test_order.py:26: AssertionError\n----------- generated xml file: /tmp/run-7d68e3baa39c5d09/junit.xml ------------\n=========================== short test summary info ============================\nFAILED tests/test_order.py::test_step_4 - IndexError: list index out of range\nFAILED tests/test_order.py::test_step_2 - assert 0 == 1\nFAILED tests/test_order.py::test_step_3 - IndexError: list index out of range\nFAILED tests/test_order.py::test_step_5 - AssertionError: assert [['select 1;...\n4 failed, 22 passed in 0.08s\n",
+        "random order 2: exit 1, 4 failing:  'SELECT 1'\n               ^^^^^^^^\nE       IndexError: list index out of range\n\ntests/test_order.py:16: IndexError\n----------- generated xml file: /tmp/run-432f84253e445239/junit.xml ------------\n=========================== short test summary info ============================\nFAILED tests/test_order.py::test_step_2 - assert 0 == 1\nFAILED tests/test_order.py::test_step_5 - AssertionError: assert [] == [['sel...\nFAILED tests/test_order.py::test_step_4 - IndexError: list index out of range\nFAILED tests/test_order.py::test_step_3 - IndexError: list index out of range\n4 failed, 22 passed in 0.08s\n",
+        "random order 3: exit 1, 4 failing: E[-1] == 3\n               ^^^^^^^^^\nE       IndexError: list index out of range\n\ntests/test_order.py:21: IndexError\n----------- generated xml file: /tmp/run-469e64d751ba2da5/junit.xml ------------\n=========================== short test summary info ============================\nFAILED tests/test_order.py::test_step_5 - AssertionError: assert [] == [['sel...\nFAILED tests/test_order.py::test_step_2 - assert 0 == 1\nFAILED tests/test_order.py::test_step_3 - IndexError: list index out of range\nFAILED tests/test_order.py::test_step_4 - IndexError: list index out of range\n4 failed, 22 passed in 0.08s\n"
+      ],
+      "runs": [
+        {
+          "rc": 1,
+          "seconds": 0.82,
+          "passed_tests": 22,
+          "failed_tests": 4
+        },
+        {
+          "rc": 1,
+          "seconds": 0.85,
+          "passed_tests": 22,
+          "failed_tests": 4
+        },
+        {
+          "rc": 1,
+          "seconds": 0.8,
+          "passed_tests": 22,
+          "failed_tests": 4
+        }
+      ],
+      "budget_s": 60
+    },
+    "rewrite": {
+      "passed": false,
+      "problems": [
+        "not run (real-library runs failed)"
+      ],
+      "run": {}
+    },
+    "audit": {
+      "passed": true,
+      "problems": [],
+      "n_events": 0
+    }
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "killed": 0,
+    "n_mutants": 280,
+    "kill_rate_auto": 0.0,
+    "kill_rate_semantic": 0.0,
+    "reward": 0.0
+  },
+  "kill_by_kind": {},
+  "mutants": []
+}

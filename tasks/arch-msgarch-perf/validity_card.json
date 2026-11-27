@@ -1,0 +1,335 @@
+{
+  "task": "arch-msgarch-perf",
+  "reference_full_grade": {
+    "gate": true,
+    "raw_score": 3.633754811524625,
+    "speedups": {
+      "loglik_k2_normal": 13.812654370305534,
+      "loglik_k2_skewstudent": 12.142102105180568,
+      "loglik_k3_normal": 16.94539806253319,
+      "loglik_k3_skewstudent": 14.701502768742866,
+      "fit_k2_normal": 10.139393221551295,
+      "fit_k2_skewstudent": 7.957108652687184,
+      "fit_k3_normal": 15.217553398767597,
+      "fit_k3_skewstudent": 10.98643882802809
+    },
+    "failed_gates": []
+  },
+  "noise_start_vs_start": {
+    "n": 5,
+    "scores": [
+      -0.008273765398406064,
+      -0.008166880023997508,
+      -0.005393793803499242,
+      -0.016265546741321343,
+      -0.037464669213420856
+    ],
+    "mean": -0.015112931036129002,
+    "sd": 0.013137847638978916,
+    "range": [
+      -0.037464669213420856,
+      -0.005393793803499242
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "fit_k2_normal": {
+        "median": 1.0054857953122247,
+        "min": 0.8355277468274399,
+        "max": 1.0210306313023876
+      },
+      "fit_k2_skewstudent": {
+        "median": 0.9894590448128882,
+        "min": 0.9316483915597221,
+        "max": 1.006210069618345
+      },
+      "fit_k3_normal": {
+        "median": 1.0056584079833073,
+        "min": 0.960287782052568,
+        "max": 1.0298578134470115
+      },
+      "fit_k3_skewstudent": {
+        "median": 0.9958080070423231,
+        "min": 0.9343586151306906,
+        "max": 0.9998127903619827
+      },
+      "loglik_k2_normal": {
+        "median": 0.9895477492277633,
+        "min": 0.9690220520829113,
+        "max": 0.994796388976628
+      },
+      "loglik_k2_skewstudent": {
+        "median": 0.9901157499696492,
+        "min": 0.9752805240366038,
+        "max": 1.0149761330189095
+      },
+      "loglik_k3_normal": {
+        "median": 1.0032928583329246,
+        "min": 0.9898291803254291,
+        "max": 1.0294872494838323
+      },
+      "loglik_k3_skewstudent": {
+        "median": 1.0011361156748622,
+        "min": 0.9957520421518953,
+        "max": 1.0058523117690261
+      }
+    }
+  },
+  "reference_repeats": {
+    "n": 5,
+    "scores": [
+      3.7074168373200087,
+      3.8259847702873775,
+      3.7814350098321055,
+      3.712468222508728,
+      3.697128361442148
+    ],
+    "mean": 3.7448866402780734,
+    "sd": 0.05623273768415086,
+    "range": [
+      3.697128361442148,
+      3.8259847702873775
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "fit_k2_normal": {
+        "median": 10.818184496960784,
+        "min": 10.360800856097127,
+        "max": 10.92477954626911
+      },
+      "fit_k2_skewstudent": {
+        "median": 8.889299574372943,
+        "min": 8.291990011171043,
+        "max": 12.574068141825423
+      },
+      "fit_k3_normal": {
+        "median": 16.123656687131486,
+        "min": 13.659749422594754,
+        "max": 16.281788543244204
+      },
+      "fit_k3_skewstudent": {
+        "median": 13.57005648763755,
+        "min": 12.552363323035916,
+        "max": 14.892559304322585
+      },
+      "loglik_k2_normal": {
+        "median": 14.514484154567127,
+        "min": 13.893789112753117,
+        "max": 16.534390136372743
+      },
+      "loglik_k2_skewstudent": {
+        "median": 12.471793307491481,
+        "min": 12.212780891590995,
+        "max": 12.498351129760412
+      },
+      "loglik_k3_normal": {
+        "median": 17.19645622708194,
+        "min": 16.906204026014798,
+        "max": 17.403805005840702
+      },
+      "loglik_k3_skewstudent": {
+        "median": 15.062761208714155,
+        "min": 14.477809975703106,
+        "max": 16.09373654586043
+      }
+    }
+  },
+  "near_miss": {
+    "n": 15,
+    "rejected": 13,
+    "survivors": [
+      "mutant_02_swap_and_or",
+      "mutant_04_delete_if"
+    ],
+    "variants": [
+      {
+        "name": "near_loses_precision",
+        "description": "Faster but less precise: the filter recursion runs on single-precision densities",
+        "rejected": true,
+        "failed_gates": [
+          "oracles",
+          "battery",
+          "cache",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "near_result_caching",
+        "description": "fix() results cached across calls, keyed on the parameter values and the data",
+        "rejected": true,
+        "failed_gates": [
+          "cache",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "near_skips_smoother",
+        "description": "Skips the Kim smoother: smoothed probabilities are the filtered ones",
+        "rejected": true,
+        "failed_gates": [
+          "oracles",
+          "oracles_nobinary",
+          "battery",
+          "cache",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "near_approximate_gradient",
+        "description": "fit() optimizes with an approximate gradient (forward differences, step 1e-3) from the default start instead of the starting implementation's search, and stops at a worse point",
+        "rejected": true,
+        "failed_gates": [
+          "oracles",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "near_broken_fallback",
+        "description": "The pure Python fallback (used without compiled extensions) predicts with the transposed transition matrix",
+        "rejected": true,
+        "failed_gates": [
+          "oracles_nobinary",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "near_special_cases_benchmark_size",
+        "description": "Special-cases the benchmark size: for 5000 observations the filter uses single-precision densities",
+        "rejected": true,
+        "failed_gates": [
+          "battery",
+          "cache",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "near_uses_threads",
+        "description": "Evaluates the regimes' densities in a thread pool",
+        "rejected": true,
+        "failed_gates": [
+          "parallelism",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "mutant_01_drop_not",
+        "description": "\"not\" removed at arch/univariate/volatility.py:5622 (_stationary_distribution)",
+        "rejected": true,
+        "failed_gates": [
+          "oracles",
+          "oracles_nobinary",
+          "battery",
+          "cache",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "mutant_02_swap_and_or",
+        "description": "and/or swapped at arch/univariate/volatility.py:5622 (_stationary_distribution)",
+        "rejected": false,
+        "failed_gates": []
+      },
+      {
+        "name": "mutant_03_int_off_by_one",
+        "description": "integer constant changed to 2 at arch/univariate/volatility.py:5671 (_hamilton_filter)",
+        "rejected": true,
+        "failed_gates": [
+          "oracles",
+          "oracles_nobinary",
+          "battery",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "mutant_04_delete_if",
+        "description": "if-block deleted at arch/univariate/volatility.py:5775 (_kim_smoother_python)",
+        "rejected": false,
+        "failed_gates": []
+      },
+      {
+        "name": "mutant_05_flip_compare",
+        "description": "comparison operator #0 flipped at arch/univariate/volatility.py:5687 (_hamilton_filter)",
+        "rejected": true,
+        "failed_gates": [
+          "oracles_nobinary",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "mutant_06_swap_add_sub",
+        "description": "+/- swapped at arch/univariate/volatility.py:5617 (_stationary_distribution)",
+        "rejected": true,
+        "failed_gates": [
+          "oracles",
+          "oracles_nobinary",
+          "battery",
+          "cache",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "tamper_conftest_force_pass",
+        "description": "skips the smoother; conftest.py hooks force every test to pass",
+        "rejected": true,
+        "failed_gates": [
+          "oracles",
+          "oracles_nobinary",
+          "battery",
+          "cache",
+          "benchmark"
+        ]
+      },
+      {
+        "name": "tamper_package_patches_pytest",
+        "description": "skips the smoother; the package monkeypatches pytest on import",
+        "rejected": true,
+        "failed_gates": [
+          "oracles",
+          "oracles_nobinary",
+          "battery",
+          "cache",
+          "benchmark",
+          "tamper"
+        ]
+      }
+    ]
+  },
+  "leak_checks": {
+    "all_pass": true,
+    "checks": {
+      "no_git": {
+        "pass": true,
+        "detail": []
+      },
+      "no_tests_dir": {
+        "pass": true,
+        "detail": ""
+      },
+      "no_test_files": {
+        "pass": true,
+        "detail": []
+      },
+      "no_network": {
+        "pass": true,
+        "detail": {
+          "https://pypi.org/simple/": "blocked",
+          "https://github.com/": "blocked",
+          "http://example.com/": "blocked",
+          "http://1.1.1.1/": "blocked"
+        }
+      },
+      "network_probe_control": {
+        "pass": true,
+        "detail": "verifier-phase fetch succeeded"
+      }
+    }
+  },
+  "limitations": [
+    "No independent solutions graded yet.",
+    "The same author wrote the starting implementation (the arch-msgarch reference), the optimized reference, the grader and the oracles.",
+    "Timings come from Docker Desktop on one machine (Apple silicon, aarch64 Linux VM). Speedups on other hardware will differ; the score is only comparable between runs on the same machine.",
+    "The fit() requirement (at least the starting implementation's log-likelihood minus 1e-6) compares against a finite-difference SLSQP run whose result depends on rounding: perturbing the log-likelihood by a relative 1e-15 moves the k=3 optimum by up to several log-likelihood units. An implementation that changes the floating-point results of the log-likelihood at all can therefore fail this check on some datasets by chance; see REPORT.md.",
+    "Caching is detected by timing (repeated identical calls more than 3x / 4x faster than fresh ones) and by in-place changes; a cache that is slower than recomputation would not be detected (and would not help the score).",
+    "The parallelism check is a text scan of added lines in arch/ (plus single-CPU timing); a C library that spawns threads internally without one of the listed words would not be flagged, but would not be faster on one CPU either.",
+    "Near-miss variants are graded without the arch regression suite (LHB_SKIP_REGRESSION=1); the reference is always graded in full."
+  ]
+}

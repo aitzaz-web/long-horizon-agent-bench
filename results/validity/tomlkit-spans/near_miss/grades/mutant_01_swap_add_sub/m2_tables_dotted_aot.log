@@ -1,0 +1,212 @@
+..............FFFFF.F                                                    [100%]
+=================================== FAILURES ===================================
+_______________________ test_aot_entries_and_whole_array _______________________
+
+    def test_aot_entries_and_whole_array():
+        r"""Spec: Each array-of-tables entry is a table with its own span, from the first `[`
+        Spec: of its `[[...]]` header to the end of its last value, by the same rules.
+        Spec: The array of tables itself spans from the start of its first entry to the
+        Spec: end of its last entry.
+        """
+        src = ('[[fruit]]\n'
+               'name = "apple"\n'
+               '\n'
+               '[fruit.physical]\n'
+               'color = "red"\n'
+               '\n'
+               '[[fruit]]\n'
+               'name = "banana"\n')
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m2_tables_dotted_aot.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff9bea33b0>
+container = {'fruit': [{'name': 'apple', 'physical': {'color': 'red'}}, {'name': 'banana'}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+________________________ test_aot_key_from_first_header ________________________
+
+    def test_aot_key_from_first_header():
+        r"""Spec: The key of an array of tables is the key written in its first `[[...]]`
+        Spec: header.
+        """
+>       doc = tomlkit.parse('top = 1\n[[ items ]]\nv = 1\n[[ items ]]\nv = 2\n')
+
+/tests/hidden/test_m2_tables_dotted_aot.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff9bea0d70>
+container = {'top': 1, 'items': [{'v': 1}, {'v': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+____________________________ test_empty_aot_entries ____________________________
+
+    def test_empty_aot_entries():
+        r"""Spec: Each array-of-tables entry is a table with its own span, from the first `[`
+        Spec: A table whose section has no key/value lines spans only its header, ending
+        """
+>       doc = tomlkit.parse('[[e]]\n[[e]]\nx = 1\n')
+
+/tests/hidden/test_m2_tables_dotted_aot.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff9bea2180>
+container = {'e': [{}, {'x': 1}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+_______________________________ test_nested_aot ________________________________
+
+    def test_nested_aot():
+        r"""Spec: Each array-of-tables entry is a table with its own span, from the first `[`
+        Spec: The array of tables itself spans from the start of its first entry to the
+        """
+        src = ('[[a]]\n'
+               'n = 1\n'
+               '[[a.b]]\n'
+               'm = 2\n'
+               '[[a.b]]\n'
+               '[[a]]\n'
+               'n = 3\n')
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m2_tables_dotted_aot.py:219: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff9be68f50>
+container = {'a': [{'n': 1, 'b': [{'m': 2}, {}]}, {'n': 3}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+____________________________ test_single_entry_aot _____________________________
+
+    def test_single_entry_aot():
+        r"""Spec: The array of tables itself spans from the start of its first entry to the
+        """
+>       doc = tomlkit.parse('[[only]]\nk = "v"\n')
+
+/tests/hidden/test_m2_tables_dotted_aot.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff9beb4200>
+container = {'only': [{'k': 'v'}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+--------- generated xml file: /logs/verifier/m2_tables_dotted_aot.xml ----------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_spans_header_to_last_value
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_header_keys
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_simple_header_key
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_empty_table_spans_only_header
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_with_whitespace_and_quotes
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_comment_and_value_comment_excluded
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_subtables_not_part_of_parent_span
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_parent_with_no_own_values_before_subtable
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_ending_in_multiline_array
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_spec_dotted_key_example
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_dotted_key_tables_are_implicit
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_parent_table_is_implicit
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_dotted_key_with_spaces_and_quotes
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_ending_in_dotted_key_value
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_values_inside_tables
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_aot_entries_and_whole_array
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_aot_key_from_first_header
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_empty_aot_entries
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_nested_aot - ...
+FAILED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_single_entry_aot
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+6 failed, 15 passed in 0.09s

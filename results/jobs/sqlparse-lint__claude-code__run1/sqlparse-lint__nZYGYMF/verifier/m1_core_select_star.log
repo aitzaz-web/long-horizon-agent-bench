@@ -1,0 +1,47 @@
+...............................F                                         [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+---------- generated xml file: /logs/verifier/m1_core_select_star.xml ----------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_lint_is_a_function_returning_a_list
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_lint_stays_a_function_after_importing_every_submodule
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_returns_new_list_each_call
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_diagnostic_attributes
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_str_format
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT * FROM t-expected0]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[select * from t-expected1]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a, * FROM t-expected2]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT t.* FROM t-expected3]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT DISTINCT * FROM t-expected4]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT ALL * FROM t-expected5]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT SUM(a * b), * FROM t-expected6]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a FROM (SELECT * FROM t) AS s-expected7]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a FROM t WHERE b IN (SELECT * FROM u)-expected8]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[INSERT INTO t SELECT * FROM u-expected9]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT * FROM a UNION ALL SELECT b.* FROM b-expected10]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT COUNT(*) FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a * b FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT 2*3]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a, b * c FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a, b FROM t ORDER BY a * 2]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT '*' FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a /* * */ FROM t]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a FROM t -- select *\n]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[DELETE FROM t RETURNING *]
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_positions_are_multiline_and_relative_to_whole_input
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_statement_index_skips_empty_statements
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_statement_indexes_for_several_statements
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_only_comments_gives_no_diagnostics
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_carriage_return_is_an_ordinary_character
+PASSED ../../../tests/hidden/test_m1_core_select_star.py::test_columns_count_characters_not_bytes
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 31 passed in 0.04s

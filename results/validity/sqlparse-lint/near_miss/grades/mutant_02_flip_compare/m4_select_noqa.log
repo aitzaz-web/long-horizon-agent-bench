@@ -1,0 +1,832 @@
+FFFFFF.F..FFFFFFFFFFFFFFFFFF                                             [100%]
+=================================== FAILURES ===================================
+___________________________ test_select_limits_rules ___________________________
+
+    def test_select_limits_rules():
+        r"""Spec: If `select` is given, only those rules run
+        """
+>       assert codes(SQL, select=['SP001']) == ['SP001']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+________________________ test_empty_select_runs_nothing ________________________
+
+    def test_empty_select_runs_nothing():
+        r"""Spec: an empty `select` runs no rules.
+        """
+>       assert sqlparse.lint(SQL, select=[]) == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+__________________________ test_ignore_removes_rules ___________________________
+
+    def test_ignore_removes_rules():
+        r"""Spec: Then any rules in `ignore` are removed.
+        """
+>       assert codes(SQL, ignore=['SP001']) == ['SP004']
+E       AssertionError: assert ['SP001', 'SP004'] == ['SP004']
+E         
+E         At index 0 diff: 'SP001' != 'SP004'
+E         Left contains one more item: 'SP004'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:32: AssertionError
+___________________________ test_select_then_ignore ____________________________
+
+    def test_select_then_ignore():
+        r"""Spec: If `select` is given, only those rules run
+        Spec: Then any rules in `ignore` are removed.
+        """
+>       assert codes(SQL, select=['SP001', 'SP004'], ignore=['SP004']) == ['SP001']
+E       AssertionError: assert ['SP001', 'SP004'] == ['SP001']
+E         
+E         Left contains one more item: 'SP004'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:40: AssertionError
+_______________________ test_select_accepts_any_iterable _______________________
+
+    def test_select_accepts_any_iterable():
+        r"""Spec: These are optional iterables of rule codes.
+        """
+>       assert codes(SQL, select=('SP001',)) == ['SP001']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+__________________________ test_none_means_all_rules ___________________________
+
+    def test_none_means_all_rules():
+        r"""Spec: sqlparse.lint(sql, select=None, ignore=None) -> list
+        Spec: These are optional iterables of rule codes.
+        """
+>       assert codes(SQL, select=None, ignore=None) == ['SP001', 'SP004']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+______________ test_unknown_code_raises_value_error[kwargs1-XX1] _______________
+
+kwargs = {'ignore': ['XX1']}, bad = 'XX1'
+
+    @pytest.mark.parametrize('kwargs, bad', [
+        ({'select': ['SP999']}, 'SP999'),
+        ({'ignore': ['XX1']}, 'XX1'),
+        ({'select': ['SP001', 'BOGUS']}, 'BOGUS'),
+        ({'select': ['sp001']}, 'sp001'),
+    ])
+    def test_unknown_code_raises_value_error(kwargs, bad):
+        r"""Spec: If any code in `select` or `ignore` is not one of the five rule codes, raise `ValueError` with a message containing the unknown code.
+        Spec: Codes are matched exactly, for example `"SP001"`.
+        """
+>       with pytest.raises(ValueError) as exc:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+/tests/hidden/test_m4_select_noqa.py:68: Failed
+____________ test_bare_noqa_suppresses_everything_on_line[-- noqa] _____________
+
+comment = '-- noqa'
+
+    @pytest.mark.parametrize('comment', [
+        '-- noqa', '-- NOQA', '--noqa', '--   noqa   ', '-- NoQa',
+    ])
+    def test_bare_noqa_suppresses_everything_on_line(comment):
+        r"""Spec: A single-line comment starting with `--` suppresses diagnostics reported on the line where that comment starts.
+        Spec: with surrounding whitespace (including the newline) stripped
+        Spec: If `body.lower() == "noqa"`, all diagnostics on that line are suppressed.
+        """
+>       assert sqlparse.lint(f'{SQL} {comment}\n') == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+____________ test_bare_noqa_suppresses_everything_on_line[-- NOQA] _____________
+
+comment = '-- NOQA'
+
+    @pytest.mark.parametrize('comment', [
+        '-- noqa', '-- NOQA', '--noqa', '--   noqa   ', '-- NoQa',
+    ])
+    def test_bare_noqa_suppresses_everything_on_line(comment):
+        r"""Spec: A single-line comment starting with `--` suppresses diagnostics reported on the line where that comment starts.
+        Spec: with surrounding whitespace (including the newline) stripped
+        Spec: If `body.lower() == "noqa"`, all diagnostics on that line are suppressed.
+        """
+>       assert sqlparse.lint(f'{SQL} {comment}\n') == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+_____________ test_bare_noqa_suppresses_everything_on_line[--noqa] _____________
+
+comment = '--noqa'
+
+    @pytest.mark.parametrize('comment', [
+        '-- noqa', '-- NOQA', '--noqa', '--   noqa   ', '-- NoQa',
+    ])
+    def test_bare_noqa_suppresses_everything_on_line(comment):
+        r"""Spec: A single-line comment starting with `--` suppresses diagnostics reported on the line where that comment starts.
+        Spec: with surrounding whitespace (including the newline) stripped
+        Spec: If `body.lower() == "noqa"`, all diagnostics on that line are suppressed.
+        """
+>       assert sqlparse.lint(f'{SQL} {comment}\n') == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+__________ test_bare_noqa_suppresses_everything_on_line[--   noqa   ] __________
+
+comment = '--   noqa   '
+
+    @pytest.mark.parametrize('comment', [
+        '-- noqa', '-- NOQA', '--noqa', '--   noqa   ', '-- NoQa',
+    ])
+    def test_bare_noqa_suppresses_everything_on_line(comment):
+        r"""Spec: A single-line comment starting with `--` suppresses diagnostics reported on the line where that comment starts.
+        Spec: with surrounding whitespace (including the newline) stripped
+        Spec: If `body.lower() == "noqa"`, all diagnostics on that line are suppressed.
+        """
+>       assert sqlparse.lint(f'{SQL} {comment}\n') == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+____________ test_bare_noqa_suppresses_everything_on_line[-- NoQa] _____________
+
+comment = '-- NoQa'
+
+    @pytest.mark.parametrize('comment', [
+        '-- noqa', '-- NOQA', '--noqa', '--   noqa   ', '-- NoQa',
+    ])
+    def test_bare_noqa_suppresses_everything_on_line(comment):
+        r"""Spec: A single-line comment starting with `--` suppresses diagnostics reported on the line where that comment starts.
+        Spec: with surrounding whitespace (including the newline) stripped
+        Spec: If `body.lower() == "noqa"`, all diagnostics on that line are suppressed.
+        """
+>       assert sqlparse.lint(f'{SQL} {comment}\n') == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+__________________ test_noqa_with_codes_suppresses_only_those __________________
+
+    def test_noqa_with_codes_suppresses_only_those():
+        r"""Spec: If `body.lower()` starts with `"noqa:"`, the rest of `body` is a comma-separated list of codes
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(f'{SQL} -- noqa: SP001') == ['SP004']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+_______________ test_noqa_codes_case_and_whitespace_insensitive ________________
+
+    def test_noqa_codes_case_and_whitespace_insensitive():
+        r"""Spec: (whitespace around each code is allowed, and codes are compared in upper case)
+        """
+>       assert codes(f'{SQL} -- NOQA:  sp001 , sp004 ') == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+_____________________ test_noqa_only_affects_its_own_line ______________________
+
+    def test_noqa_only_affects_its_own_line():
+        r"""Spec: suppresses diagnostics reported on the line where that comment starts.
+        """
+        sql = 'SELECT *\nFROM a, b -- noqa\n'
+>       assert [(d.line, d.code) for d in sqlparse.lint(sql)] == [(1, 'SP001')]
+                                          ^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+____________________ test_noqa_after_semicolon_on_same_line ____________________
+
+    def test_noqa_after_semicolon_on_same_line():
+        r"""Spec: suppresses diagnostics reported on the line where that comment starts.
+        """
+>       assert sqlparse.lint('SELECT * FROM t; -- noqa\n') == []
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+____________________ test_noqa_on_other_line_does_not_apply ____________________
+
+    def test_noqa_on_other_line_does_not_apply():
+        r"""Spec: suppresses diagnostics reported on the line where that comment starts.
+        """
+        sql = '-- noqa\nSELECT * FROM t'
+>       assert codes(sql) == ['SP001']
+               ^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:120: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+_______ test_noqa_lookalikes_do_not_suppress[SELECT *, '-- noqa' FROM t] _______
+
+sql = "SELECT *, '-- noqa' FROM t"
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+               ^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+_______ test_noqa_lookalikes_do_not_suppress[SELECT * FROM t /* noqa */] _______
+
+sql = 'SELECT * FROM t /* noqa */'
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+               ^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+_ test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa because legacy] _
+
+sql = 'SELECT * FROM t -- noqa because legacy'
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+               ^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+______ test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- not noqa] _______
+
+sql = 'SELECT * FROM t -- not noqa'
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+               ^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+_____ test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa: SP004] _____
+
+sql = 'SELECT * FROM t -- noqa: SP004'
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+               ^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+________________________ test_noqa_applies_after_select ________________________
+
+    def test_noqa_applies_after_select():
+        r"""Spec: `noqa` handling applies after `select` and `ignore`.
+        """
+>       assert codes(f'{SQL} -- noqa: SP004', select=['SP001']) == ['SP001']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:141: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+________________________ test_noqa_multiline_statement _________________________
+
+    def test_noqa_multiline_statement():
+        r"""Spec: suppresses diagnostics reported on the line where that comment starts.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+        sql = 'DELETE FROM t -- noqa: SP002\n'
+>       assert codes(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m4_select_noqa.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/tests/hidden/test_m4_select_noqa.py:11: in codes
+    return [d.code for d in sqlparse.lint(sql, **kw)]
+                            ^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/__init__.py:91: in lint
+    return _lint(sql, select=select, ignore=ignore)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:42: in lint
+    codes = active_rules(select, ignore)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/sqlparse/linting/engine.py:20: in active_rules
+    ignored = set(_validate(ignore, 'ignore'))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+codes = None, label = 'ignore'
+
+    def _validate(codes, label):
+>       codes = list(codes)
+                ^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not iterable
+
+../repo/sqlparse/linting/engine.py:8: TypeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------ generated xml file: /logs/verifier/m4_select_noqa.xml -------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs0-SP999]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs2-BOGUS]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs3-sp001]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_select_limits_rules
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_empty_select_runs_nothing
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_ignore_removes_rules
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_select_then_ignore
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_select_accepts_any_iterable
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_none_means_all_rules
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs1-XX1]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- noqa]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- NOQA]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[--noqa]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[--   noqa   ]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- NoQa]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_with_codes_suppresses_only_those
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_codes_case_and_whitespace_insensitive
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_only_affects_its_own_line
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_after_semicolon_on_same_line
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_on_other_line_does_not_apply
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT *, '-- noqa' FROM t]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t /* noqa */]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa because legacy]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- not noqa]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa: SP004]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_applies_after_select
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_multiline_statement
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+25 failed, 3 passed in 0.08s

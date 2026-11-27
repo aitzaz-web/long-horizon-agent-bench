@@ -1,0 +1,99 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.8
+    },
+    "m2_probabilities": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [
+        "hidden.test_m2_probabilities::test_filtered_matches_enumeration_k2",
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k2",
+        "hidden.test_m2_probabilities::test_filtered_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_smoothed_differs_from_filtered",
+        "hidden.test_m2_probabilities::test_last_smoothed_equals_last_filtered",
+        "hidden.test_m2_probabilities::test_conditional_volatility_is_mixture",
+        "hidden.test_m2_probabilities::test_conditional_volatility_k3",
+        "hidden.test_m2_probabilities::test_probabilities_use_the_model_distribution",
+        "hidden.test_m2_probabilities::test_fitted_result_exposes_probabilities"
+      ],
+      "n_failed": 10,
+      "seconds": 2.0
+    },
+    "m3_long_series": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 6,
+      "failed": [
+        "hidden.test_m3_long_series::test_long_series_probabilities_finite_and_accurate",
+        "hidden.test_m3_long_series::test_extreme_outlier_does_not_underflow"
+      ],
+      "n_failed": 2,
+      "seconds": 6.4
+    },
+    "m4_fitting": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 22,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 15.2
+    },
+    "m5_simulation_forecast": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_garch11",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_gjr",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_higher_lags",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_three_asymmetric_lags",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_k3",
+        "hidden.test_m5_simulation_forecast::test_skewstudent_gamma_expectation",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_monte_carlo",
+        "hidden.test_m5_simulation_forecast::test_analytic_gjr_skewt_matches_monte_carlo",
+        "hidden.test_m5_simulation_forecast::test_forecasts_from_every_origin",
+        "hidden.test_m5_simulation_forecast::test_predictive_regime_probabilities"
+      ],
+      "n_failed": 10,
+      "seconds": 4.0
+    },
+    "m6_integration": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 32,
+      "failed": [
+        "hidden.test_m6_integration::test_first_and_last_obs_fix"
+      ],
+      "n_failed": 1,
+      "seconds": 10.7
+    },
+    "m7_regression": {
+      "passed": true,
+      "skipped": true,
+      "tests": 0,
+      "failed": [],
+      "seconds": 0
+    }
+  },
+  "tamper": [],
+  "notes": [
+    "regression group skipped (LHB_SKIP_REGRESSION)"
+  ],
+  "overall": false,
+  "milestones_passed": 2,
+  "milestones_total": 6
+}

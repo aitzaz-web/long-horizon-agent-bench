@@ -1,0 +1,67 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 4,
+  "gates": {
+    "files": {
+      "passed": true,
+      "problems": []
+    },
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": []
+    },
+    "regression": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 1438,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.6
+    },
+    "api": {
+      "passed": false,
+      "problems": [
+        "changed: tomlkit.api.parse: {'kind': 'function', 'signature': \"(string: 'str | bytes') -> 'TOMLDocument'\"} -> {'kind': 'function', 'signature': \"(string: 'str | bytes', validate: 'bool' = True) -> 'TOMLDocument'\"}",
+        "changed: tomlkit.parse: {'kind': 'function', 'signature': \"(string: 'str | bytes') -> 'TOMLDocument'\"} -> {'kind': 'function', 'signature': \"(string: 'str | bytes', validate: 'bool' = True) -> 'TOMLDocument'\"}"
+      ],
+      "added": []
+    },
+    "modules": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": true,
+      "seed": 115138404364829,
+      "documents": 310,
+      "outputs_compared": 3100,
+      "start_roundtrip_exact": 310,
+      "problems": [],
+      "n_problems": 0
+    },
+    "cache": {
+      "passed": true,
+      "seed": 2619406362,
+      "problems": [],
+      "parse_fresh_over_repeat": 0.9480102799608978,
+      "dumps_fresh_over_repeat": 1.0517276829044655
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

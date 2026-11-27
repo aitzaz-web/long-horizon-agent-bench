@@ -1,0 +1,9 @@
+{
+ "files_scanned": 55727,
+ "hits": [],
+ "task": "vol-forecast",
+ "n_patterns": 395,
+ "n_hashes": 4,
+ "passed": true,
+ "control_hits_in_hidden_file": 51
+}

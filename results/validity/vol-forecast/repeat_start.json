@@ -1,0 +1,82 @@
+{
+  "of": "start",
+  "n": 3,
+  "runs": [
+    {
+      "gate": 1.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {
+        "series_a": 0.0,
+        "series_b": 0.0,
+        "series_c": 0.0,
+        "series_d": 0.0
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {
+        "series_a": 0.0,
+        "series_b": 0.0,
+        "series_c": 0.0,
+        "series_d": 0.0
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {
+        "series_a": 0.0,
+        "series_b": 0.0,
+        "series_c": 0.0,
+        "series_d": 0.0
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    }
+  ],
+  "scores": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "mean": 0.0,
+  "sd": 0.0,
+  "range": [
+    0.0,
+    0.0
+  ],
+  "gates_passed": 3,
+  "speedups": {
+    "series_a": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "series_b": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "series_c": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "series_d": {
+      "median": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  }
+}

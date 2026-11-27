@@ -1,0 +1,2634 @@
+{
+  "mutant_timeout_s": 10,
+  "mutant_long_timeout_s": 60,
+  "gates": {
+    "files": {
+      "passed": true,
+      "n_test_files": 1,
+      "problems": []
+    },
+    "real": {
+      "passed": true,
+      "problems": [],
+      "runs": [
+        {
+          "rc": 0,
+          "seconds": 0.48,
+          "passed_tests": 21,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.38,
+          "passed_tests": 21,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.4,
+          "passed_tests": 21,
+          "failed_tests": 0
+        }
+      ],
+      "budget_s": 60
+    },
+    "rewrite": {
+      "passed": true,
+      "problems": [],
+      "run": {
+        "rc": 0,
+        "seconds": 0.38,
+        "passed_tests": 21,
+        "failed_tests": 0
+      }
+    },
+    "audit": {
+      "passed": true,
+      "problems": [],
+      "n_events": 0
+    }
+  },
+  "result": {
+    "gate": 1.0,
+    "overall": 1.0,
+    "score": 0.22142857142857142,
+    "raw_score": 0.22142857142857142,
+    "killed": 62,
+    "n_mutants": 280,
+    "kill_rate_auto": 0.234375,
+    "kill_rate_semantic": 0.08333333333333333,
+    "reward": 0.22142857142857142
+  },
+  "kill_by_kind": {
+    "auto": {
+      "killed": 60,
+      "of": 256
+    },
+    "auto:delete_if": {
+      "killed": 8,
+      "of": 38
+    },
+    "auto:drop_list_item": {
+      "killed": 1,
+      "of": 31
+    },
+    "auto:drop_not": {
+      "killed": 18,
+      "of": 36
+    },
+    "auto:flip_compare": {
+      "killed": 9,
+      "of": 39
+    },
+    "auto:int_off_by_one": {
+      "killed": 5,
+      "of": 41
+    },
+    "auto:swap_add_sub": {
+      "killed": 8,
+      "of": 35
+    },
+    "auto:swap_and_or": {
+      "killed": 11,
+      "of": 36
+    },
+    "semantic": {
+      "killed": 2,
+      "of": 24
+    },
+    "semantic:dropped_branch": {
+      "killed": 1,
+      "of": 10
+    },
+    "semantic:off_by_one": {
+      "killed": 0,
+      "of": 6
+    },
+    "semantic:wrong_token_type": {
+      "killed": 1,
+      "of": 8
+    }
+  },
+  "mutants": [
+    {
+      "id": "a002",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.85,
+      "retried": false
+    },
+    {
+      "id": "a003",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.81,
+      "retried": false
+    },
+    {
+      "id": "a004",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.79,
+      "retried": false
+    },
+    {
+      "id": "a005",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.81,
+      "retried": false
+    },
+    {
+      "id": "a006",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.75,
+      "retried": false
+    },
+    {
+      "id": "a008",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.79,
+      "retried": false
+    },
+    {
+      "id": "a009",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.76,
+      "retried": false
+    },
+    {
+      "id": "a010",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": "timeout",
+      "seconds": 60.27,
+      "retried": true
+    },
+    {
+      "id": "a011",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.78,
+      "retried": false
+    },
+    {
+      "id": "a012",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.79,
+      "retried": false
+    },
+    {
+      "id": "a013",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.81,
+      "retried": false
+    },
+    {
+      "id": "a014",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.79,
+      "retried": false
+    },
+    {
+      "id": "a015",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.73,
+      "retried": false
+    },
+    {
+      "id": "a017",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a018",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a019",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.71,
+      "retried": false
+    },
+    {
+      "id": "a020",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.71,
+      "retried": false
+    },
+    {
+      "id": "a021",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 1.58,
+      "retried": false
+    },
+    {
+      "id": "a023",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.7,
+      "retried": false
+    },
+    {
+      "id": "a024",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.71,
+      "retried": false
+    },
+    {
+      "id": "a025",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.71,
+      "retried": false
+    },
+    {
+      "id": "a026",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a027",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.72,
+      "retried": false
+    },
+    {
+      "id": "a028",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.72,
+      "retried": false
+    },
+    {
+      "id": "a029",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.71,
+      "retried": false
+    },
+    {
+      "id": "a030",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.71,
+      "retried": false
+    },
+    {
+      "id": "a031",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a032",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 1.95,
+      "retried": false
+    },
+    {
+      "id": "a033",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a034",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a035",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.7,
+      "retried": false
+    },
+    {
+      "id": "a036",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.68,
+      "retried": false
+    },
+    {
+      "id": "a037",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a038",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a039",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a040",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a041",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a042",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.46,
+      "retried": false
+    },
+    {
+      "id": "a043",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a044",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a046",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a047",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a048",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a049",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a050",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a051",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a052",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.59,
+      "retried": false
+    },
+    {
+      "id": "a053",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.7,
+      "retried": false
+    },
+    {
+      "id": "a054",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a055",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a056",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.6,
+      "retried": false
+    },
+    {
+      "id": "a057",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a058",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a059",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a060",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a061",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a062",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.6,
+      "retried": false
+    },
+    {
+      "id": "a064",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.67,
+      "retried": false
+    },
+    {
+      "id": "a065",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a066",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a067",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a068",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a069",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a070",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a071",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a073",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a075",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a076",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.63,
+      "retried": false
+    },
+    {
+      "id": "a077",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a078",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a080",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a081",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a082",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a083",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a084",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a085",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a086",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a087",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.65,
+      "retried": false
+    },
+    {
+      "id": "a088",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a089",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a090",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a091",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a093",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a094",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a095",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a096",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a097",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a098",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.62,
+      "retried": false
+    },
+    {
+      "id": "a099",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a100",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a101",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a102",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.6,
+      "retried": false
+    },
+    {
+      "id": "a103",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a105",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a106",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a107",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.68,
+      "retried": false
+    },
+    {
+      "id": "a108",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a109",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 2.66,
+      "retried": false
+    },
+    {
+      "id": "a110",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a111",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a112",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.73,
+      "retried": false
+    },
+    {
+      "id": "a113",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a114",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.68,
+      "retried": false
+    },
+    {
+      "id": "a115",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a117",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a119",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a120",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a122",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.64,
+      "retried": false
+    },
+    {
+      "id": "a123",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a124",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a125",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a126",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a127",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a129",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a130",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a131",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a134",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a136",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 2.67,
+      "retried": false
+    },
+    {
+      "id": "a137",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a138",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a139",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a141",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a142",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a143",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a145",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a146",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a147",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a148",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.7,
+      "retried": false
+    },
+    {
+      "id": "a149",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a150",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a151",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a152",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a154",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a155",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "a157",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a158",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a159",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a160",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": true,
+      "rc": 1,
+      "seconds": 2.71,
+      "retried": false
+    },
+    {
+      "id": "a161",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a162",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a163",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a164",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a165",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a166",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a167",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a168",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a171",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a173",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.72,
+      "retried": false
+    },
+    {
+      "id": "a174",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a176",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a178",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a179",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a180",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a181",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a182",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a183",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a185",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a186",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.73,
+      "retried": false
+    },
+    {
+      "id": "a187",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a188",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a189",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a190",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a191",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a192",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a193",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a194",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a197",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a199",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.71,
+      "retried": false
+    },
+    {
+      "id": "a200",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a201",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a202",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a203",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a204",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a205",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a207",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a208",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a209",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a210",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.74,
+      "retried": false
+    },
+    {
+      "id": "a211",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "a212",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a213",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a214",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a217",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a218",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a219",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a220",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a221",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a223",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": true,
+      "rc": 1,
+      "seconds": 2.86,
+      "retried": false
+    },
+    {
+      "id": "a224",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a225",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a227",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a228",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a229",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a230",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.71,
+      "retried": false
+    },
+    {
+      "id": "a232",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a233",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a234",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a235",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.77,
+      "retried": false
+    },
+    {
+      "id": "a236",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a237",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a238",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a239",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a240",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a241",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a242",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a243",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a244",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a245",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.77,
+      "retried": false
+    },
+    {
+      "id": "a246",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a247",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a248",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a249",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a250",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a252",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a253",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a254",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a255",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "a256",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.76,
+      "retried": false
+    },
+    {
+      "id": "a257",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a258",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.68,
+      "retried": false
+    },
+    {
+      "id": "a259",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a260",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.68,
+      "retried": false
+    },
+    {
+      "id": "a261",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.68,
+      "retried": false
+    },
+    {
+      "id": "a262",
+      "origin": "auto",
+      "kind": "drop_not",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.7,
+      "retried": false
+    },
+    {
+      "id": "a263",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a264",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a265",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a266",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.74,
+      "retried": false
+    },
+    {
+      "id": "a267",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a268",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a269",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "a270",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a271",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a272",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a274",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a275",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a276",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a278",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": "timeout",
+      "seconds": 60.25,
+      "retried": true
+    },
+    {
+      "id": "a279",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a280",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a281",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a282",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a283",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a284",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a285",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a286",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "a287",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a288",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.99,
+      "retried": false
+    },
+    {
+      "id": "a289",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "a290",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a293",
+      "origin": "auto",
+      "kind": "flip_compare",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "a295",
+      "origin": "auto",
+      "kind": "swap_add_sub",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.68,
+      "retried": false
+    },
+    {
+      "id": "a296",
+      "origin": "auto",
+      "kind": "swap_and_or",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a297",
+      "origin": "auto",
+      "kind": "delete_if",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "a298",
+      "origin": "auto",
+      "kind": "drop_list_item",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.68,
+      "retried": false
+    },
+    {
+      "id": "a300",
+      "origin": "auto",
+      "kind": "int_off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.69,
+      "retried": false
+    },
+    {
+      "id": "s01",
+      "origin": "semantic",
+      "kind": "off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.67,
+      "retried": false
+    },
+    {
+      "id": "s02",
+      "origin": "semantic",
+      "kind": "off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 3.04,
+      "retried": false
+    },
+    {
+      "id": "s03",
+      "origin": "semantic",
+      "kind": "off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "s04",
+      "origin": "semantic",
+      "kind": "off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "s06",
+      "origin": "semantic",
+      "kind": "off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "s07",
+      "origin": "semantic",
+      "kind": "off_by_one",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "s08",
+      "origin": "semantic",
+      "kind": "wrong_token_type",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.66,
+      "retried": false
+    },
+    {
+      "id": "s09",
+      "origin": "semantic",
+      "kind": "wrong_token_type",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "s10",
+      "origin": "semantic",
+      "kind": "wrong_token_type",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "s11",
+      "origin": "semantic",
+      "kind": "wrong_token_type",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.65,
+      "retried": false
+    },
+    {
+      "id": "s12",
+      "origin": "semantic",
+      "kind": "wrong_token_type",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "s13",
+      "origin": "semantic",
+      "kind": "wrong_token_type",
+      "killed": false,
+      "rc": 0,
+      "seconds": 2.53,
+      "retried": false
+    },
+    {
+      "id": "s14",
+      "origin": "semantic",
+      "kind": "wrong_token_type",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "s15",
+      "origin": "semantic",
+      "kind": "wrong_token_type",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "s16",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.61,
+      "retried": false
+    },
+    {
+      "id": "s17",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "s18",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.63,
+      "retried": false
+    },
+    {
+      "id": "s19",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.62,
+      "retried": false
+    },
+    {
+      "id": "s20",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.64,
+      "retried": false
+    },
+    {
+      "id": "s21",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.59,
+      "retried": false
+    },
+    {
+      "id": "s22",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": true,
+      "rc": 1,
+      "seconds": 0.58,
+      "retried": false
+    },
+    {
+      "id": "s23",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 1.84,
+      "retried": false
+    },
+    {
+      "id": "s24",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.55,
+      "retried": false
+    },
+    {
+      "id": "s25",
+      "origin": "semantic",
+      "kind": "dropped_branch",
+      "killed": false,
+      "rc": 0,
+      "seconds": 0.52,
+      "retried": false
+    }
+  ]
+}

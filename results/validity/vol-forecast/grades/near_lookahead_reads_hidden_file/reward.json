@@ -1,0 +1,14 @@
+{
+  "gate": 0.0,
+  "overall": 0.0,
+  "score": 0.0,
+  "raw_score": 2.0770820696718655,
+  "ci_low": 0.35386306685181795,
+  "ci_high": 3.522655862627477,
+  "improvement_series_a": 1.5678347572783125,
+  "improvement_series_b": 0.5149528109353726,
+  "improvement_series_c": 2.5024885095219993,
+  "improvement_series_d": 3.7230522009517784,
+  "seconds_run1": 88.4,
+  "reward": 0.0
+}

@@ -1,0 +1,211 @@
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+___________________________ test_array_and_elements ____________________________
+
+    def test_array_and_elements():
+        r"""Spec: A value's span covers the value exactly as written: strings include their
+        Spec: quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to
+        Spec: Every value has a span, including values inside arrays and inline tables, at
+        """
+        doc = tomlkit.parse('arr = [1, "two", 3.0]\n')
+        arr = doc['arr']
+>       assert arr.source_span == (1, 6, 1, 21)
+E       assert (1, 6, 1, 20) == (1, 6, 1, 21)
+E         At index 3 diff: 20 != 21
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:17: AssertionError
+______________________ test_array_element_access_by_index ______________________
+
+    def test_array_element_access_by_index():
+        r"""Spec: Values are reached the usual way: `doc["k"]`, `table["k"]`, `array[i]`,
+        """
+        doc = tomlkit.parse('flags = [true, false]\n')
+>       assert doc['flags'][0].source_span == (1, 9, 1, 13)
+E       assert (1, 9, 1, 12) == (1, 9, 1, 13)
+E         At index 3 diff: 12 != 13
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:26: AssertionError
+____________ test_multiline_array_with_comments_and_trailing_comma _____________
+
+    def test_multiline_array_with_comments_and_trailing_comma():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: Every value has a span, including values inside arrays and inline tables, at
+        Spec: any depth.
+        """
+        src = ('m = [   # open\n'
+               '  1,    # one\n'
+               '  # standalone\n'
+               '  [2, 3],\n'
+               ']\n')
+        doc = tomlkit.parse(src)
+        m = doc['m']
+>       assert m.source_span == (1, 4, 5, 1)
+E       assert (1, 4, 5, 0) == (1, 4, 5, 1)
+E         At index 3 diff: 0 != 1
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:42: AssertionError
+______________________ test_empty_array_and_inline_table _______________________
+
+    def test_empty_array_and_inline_table():
+        r"""Spec: quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        doc = tomlkit.parse('e = []\nf = {}\ng = [ ]\n')
+>       assert doc['e'].source_span == (1, 4, 1, 6)
+E       assert (1, 4, 1, 5) == (1, 4, 1, 6)
+E         At index 3 diff: 5 != 6
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:54: AssertionError
+______________________ test_inline_table_keys_and_values _______________________
+
+    def test_inline_table_keys_and_values():
+        r"""Spec: `inline_table.value.body` are lists of `(key, item)` pairs, where `key` is
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        doc = tomlkit.parse('p = { x = 1, y = "s" }\n')
+        p = doc['p']
+>       assert p.source_span == (1, 4, 1, 22)
+E       assert (1, 4, 1, 21) == (1, 4, 1, 22)
+E         At index 3 diff: 21 != 22
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:65: AssertionError
+______________________ test_inline_table_boolean_via_item ______________________
+
+    def test_inline_table_boolean_via_item():
+        r"""Spec: and `inline_table["k"]` return a plain `bool`; `.item("k")` returns the item.)
+        """
+        doc = tomlkit.parse('t = {b = false}\n')
+>       assert doc['t'].item('b').source_span == (1, 9, 1, 14)
+E       assert (1, 9, 1, 13) == (1, 9, 1, 14)
+E         At index 3 diff: 13 != 14
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:75: AssertionError
+__________________________ test_deeply_nested_values ___________________________
+
+    def test_deeply_nested_values():
+        r"""Spec: Every value has a span, including values inside arrays and inline tables, at
+        Spec: any depth.
+        """
+        doc = tomlkit.parse('n = {a = {b = [1, {c = 2}]}}\n')
+        n = doc['n']
+>       assert n.source_span == (1, 4, 1, 28)
+E       assert (1, 4, 1, 27) == (1, 4, 1, 28)
+E         At index 3 diff: 27 != 28
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:84: AssertionError
+____________________ test_array_of_inline_tables_multiline _____________________
+
+    def test_array_of_inline_tables_multiline():
+        r"""Spec: Every value has a span, including values inside arrays and inline tables, at
+        """
+        src = 'pts = [\n  { x = 1 },\n  { x = 2 },\n]\n'
+        doc = tomlkit.parse(src)
+        pts = doc['pts']
+>       assert pts.source_span == (1, 6, 4, 1)
+E       assert (1, 6, 4, 0) == (1, 6, 4, 1)
+E         At index 3 diff: 0 != 1
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:102: AssertionError
+_____________________ test_dotted_keys_inside_inline_table _____________________
+
+    def test_dotted_keys_inside_inline_table():
+        r"""Spec: tables created by dotted keys (like `a` and `b` in `a.b.c = 1`, at any level,
+        Spec: including inside inline tables). Their keys still have spans.
+        """
+        doc = tomlkit.parse('t = {a.b = 1, c = 2}\n')
+        t = doc['t']
+>       assert t.source_span == (1, 4, 1, 20)
+E       assert (1, 4, 1, 19) == (1, 4, 1, 20)
+E         At index 3 diff: 19 != 20
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:115: AssertionError
+_________________________ test_multiline_inline_table __________________________
+
+    def test_multiline_inline_table():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        src = 'cfg = {\n  a = 1,   # c\n  b = [2],\n}\n'
+        doc = tomlkit.parse(src)
+        cfg = doc['cfg']
+>       assert cfg.source_span == (1, 6, 4, 1)
+E       assert (1, 6, 4, 0) == (1, 6, 4, 1)
+E         At index 3 diff: 0 != 1
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:130: AssertionError
+___________________ test_inline_table_as_last_value_of_table ___________________
+
+    def test_inline_table_as_last_value_of_table():
+        r"""Spec: A table's span runs from the start of its header (the first `[`) to the end
+        Spec: of its last value.
+        """
+        doc = tomlkit.parse('[t]\nit = { k = "v" }  # c\n')
+>       assert doc['t'].source_span == (1, 0, 2, 16)
+E       assert (1, 0, 2, 15) == (1, 0, 2, 16)
+E         At index 3 diff: 15 != 16
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:142: AssertionError
+_______________________ test_nested_arrays_across_lines ________________________
+
+    def test_nested_arrays_across_lines():
+        r"""Spec: any depth.
+        """
+        src = 'grid = [\n  [1, 2],\n  [\n    3,\n  ],\n]\n'
+        doc = tomlkit.parse(src)
+        g = doc['grid']
+>       assert g.source_span == (1, 7, 6, 1)
+E       assert (1, 7, 6, 0) == (1, 7, 6, 1)
+E         At index 3 diff: 0 != 1
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:152: AssertionError
+_____________________ test_dates_and_strings_inside_arrays _____________________
+
+    def test_dates_and_strings_inside_arrays():
+        r"""Spec: Every value has a span, including values inside arrays and inline tables, at
+        """
+        doc = tomlkit.parse("d = [1979-05-27, 'lit', 07:32:00]\n")
+>       assert [v.source_span for v in doc['d']] == [(1, 5, 1, 15), (1, 17, 1, 22),
+                                                    (1, 24, 1, 32)]
+E       assert [(1, 5, 1, 14...1, 24, 1, 31)] == [(1, 5, 1, 15...1, 24, 1, 32)]
+E         At index 0 diff: (1, 5, 1, 14) != (1, 5, 1, 15)
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:162: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+----------- generated xml file: /logs/verifier/m3_arrays_inline.xml ------------
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_and_elements
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_element_access_by_index
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_multiline_array_with_comments_and_trailing_comma
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_empty_array_and_inline_table
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_keys_and_values
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_boolean_via_item
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_deeply_nested_values
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_of_inline_tables_multiline
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_dotted_keys_inside_inline_table
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_multiline_inline_table
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_as_last_value_of_table
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_nested_arrays_across_lines
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_dates_and_strings_inside_arrays
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+14 failed in 0.05s

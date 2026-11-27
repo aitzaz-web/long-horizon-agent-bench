@@ -1,0 +1,342 @@
+...................FFFFF........F                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_forecast_with_every_mean_model[zero] ___________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+model = 'zero'
+
+    @pytest.mark.parametrize(
+        "model",
+        ["zero", "constant", "arx", "harx", "ls"],
+    )
+    def test_forecast_with_every_mean_model(series, model):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        rs = np.random.default_rng(73)
+        x = rs.standard_normal((eps.shape[0], 1))
+        if model == "zero":
+            am, mp = ZeroMean(eps, volatility=MSGARCH()), []
+        elif model == "constant":
+            am, mp = ConstantMean(eps, volatility=MSGARCH()), [0.0]
+        elif model == "arx":
+            am, mp = ARX(eps, lags=1, volatility=MSGARCH()), [0.0, 0.1]
+        elif model == "harx":
+            am, mp = HARX(eps, lags=[1, 3], volatility=MSGARCH()), [0.0, 0.1, 0.1]
+        else:
+            am, mp = LS(eps, x, volatility=MSGARCH()), [0.0, 0.1]
+        res = am.fix(np.concatenate([mp, VP]))
+        # LS needs future values of its regressor; a single origin and 3 steps
+>       fc = res.forecast(horizon=3, x=np.zeros((1, 3)) if model == "ls" else None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m6_integration.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:2317: in forecast
+    return self.model.forecast(
+../repo/arch/univariate/mean.py:1547: in forecast
+    vfcast = self._volatility.forecast(
+../repo/arch/univariate/volatility.py:6272: in forecast
+    return super().forecast(
+../repo/arch/univariate/volatility.py:1212: in forecast
+    self._check_forecasting_method(cast("ForecastingMethod", method_name), horizon)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MS-GARCH(k: 2, p: 1, q: 1), id: 0xffff36af1cd0, method = 'analytic'
+horizon = 3
+
+    def _check_forecasting_method(
+        self, method: ForecastingMethod, horizon: int
+    ) -> None:
+        if True:
+>           raise ValueError(
+                "Bootstrap forecasts are not available for MSGARCH, since the "
+                "standardized residuals depend on the unobserved regime. Use "
+                "method='analytic' or method='simulation'."
+            )
+E           ValueError: Bootstrap forecasts are not available for MSGARCH, since the standardized residuals depend on the unobserved regime. Use method='analytic' or method='simulation'.
+
+../repo/arch/univariate/volatility.py:6199: ValueError
+________________ test_forecast_with_every_mean_model[constant] _________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+model = 'constant'
+
+    @pytest.mark.parametrize(
+        "model",
+        ["zero", "constant", "arx", "harx", "ls"],
+    )
+    def test_forecast_with_every_mean_model(series, model):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        rs = np.random.default_rng(73)
+        x = rs.standard_normal((eps.shape[0], 1))
+        if model == "zero":
+            am, mp = ZeroMean(eps, volatility=MSGARCH()), []
+        elif model == "constant":
+            am, mp = ConstantMean(eps, volatility=MSGARCH()), [0.0]
+        elif model == "arx":
+            am, mp = ARX(eps, lags=1, volatility=MSGARCH()), [0.0, 0.1]
+        elif model == "harx":
+            am, mp = HARX(eps, lags=[1, 3], volatility=MSGARCH()), [0.0, 0.1, 0.1]
+        else:
+            am, mp = LS(eps, x, volatility=MSGARCH()), [0.0, 0.1]
+        res = am.fix(np.concatenate([mp, VP]))
+        # LS needs future values of its regressor; a single origin and 3 steps
+>       fc = res.forecast(horizon=3, x=np.zeros((1, 3)) if model == "ls" else None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m6_integration.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:2317: in forecast
+    return self.model.forecast(
+../repo/arch/univariate/mean.py:1547: in forecast
+    vfcast = self._volatility.forecast(
+../repo/arch/univariate/volatility.py:6272: in forecast
+    return super().forecast(
+../repo/arch/univariate/volatility.py:1212: in forecast
+    self._check_forecasting_method(cast("ForecastingMethod", method_name), horizon)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MS-GARCH(k: 2, p: 1, q: 1), id: 0xffff36b507d0, method = 'analytic'
+horizon = 3
+
+    def _check_forecasting_method(
+        self, method: ForecastingMethod, horizon: int
+    ) -> None:
+        if True:
+>           raise ValueError(
+                "Bootstrap forecasts are not available for MSGARCH, since the "
+                "standardized residuals depend on the unobserved regime. Use "
+                "method='analytic' or method='simulation'."
+            )
+E           ValueError: Bootstrap forecasts are not available for MSGARCH, since the standardized residuals depend on the unobserved regime. Use method='analytic' or method='simulation'.
+
+../repo/arch/univariate/volatility.py:6199: ValueError
+___________________ test_forecast_with_every_mean_model[arx] ___________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+model = 'arx'
+
+    @pytest.mark.parametrize(
+        "model",
+        ["zero", "constant", "arx", "harx", "ls"],
+    )
+    def test_forecast_with_every_mean_model(series, model):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        rs = np.random.default_rng(73)
+        x = rs.standard_normal((eps.shape[0], 1))
+        if model == "zero":
+            am, mp = ZeroMean(eps, volatility=MSGARCH()), []
+        elif model == "constant":
+            am, mp = ConstantMean(eps, volatility=MSGARCH()), [0.0]
+        elif model == "arx":
+            am, mp = ARX(eps, lags=1, volatility=MSGARCH()), [0.0, 0.1]
+        elif model == "harx":
+            am, mp = HARX(eps, lags=[1, 3], volatility=MSGARCH()), [0.0, 0.1, 0.1]
+        else:
+            am, mp = LS(eps, x, volatility=MSGARCH()), [0.0, 0.1]
+        res = am.fix(np.concatenate([mp, VP]))
+        # LS needs future values of its regressor; a single origin and 3 steps
+>       fc = res.forecast(horizon=3, x=np.zeros((1, 3)) if model == "ls" else None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m6_integration.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:2317: in forecast
+    return self.model.forecast(
+../repo/arch/univariate/mean.py:1547: in forecast
+    vfcast = self._volatility.forecast(
+../repo/arch/univariate/volatility.py:6272: in forecast
+    return super().forecast(
+../repo/arch/univariate/volatility.py:1212: in forecast
+    self._check_forecasting_method(cast("ForecastingMethod", method_name), horizon)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MS-GARCH(k: 2, p: 1, q: 1), id: 0xffff329e71a0, method = 'analytic'
+horizon = 3
+
+    def _check_forecasting_method(
+        self, method: ForecastingMethod, horizon: int
+    ) -> None:
+        if True:
+>           raise ValueError(
+                "Bootstrap forecasts are not available for MSGARCH, since the "
+                "standardized residuals depend on the unobserved regime. Use "
+                "method='analytic' or method='simulation'."
+            )
+E           ValueError: Bootstrap forecasts are not available for MSGARCH, since the standardized residuals depend on the unobserved regime. Use method='analytic' or method='simulation'.
+
+../repo/arch/univariate/volatility.py:6199: ValueError
+__________________ test_forecast_with_every_mean_model[harx] ___________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+model = 'harx'
+
+    @pytest.mark.parametrize(
+        "model",
+        ["zero", "constant", "arx", "harx", "ls"],
+    )
+    def test_forecast_with_every_mean_model(series, model):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        rs = np.random.default_rng(73)
+        x = rs.standard_normal((eps.shape[0], 1))
+        if model == "zero":
+            am, mp = ZeroMean(eps, volatility=MSGARCH()), []
+        elif model == "constant":
+            am, mp = ConstantMean(eps, volatility=MSGARCH()), [0.0]
+        elif model == "arx":
+            am, mp = ARX(eps, lags=1, volatility=MSGARCH()), [0.0, 0.1]
+        elif model == "harx":
+            am, mp = HARX(eps, lags=[1, 3], volatility=MSGARCH()), [0.0, 0.1, 0.1]
+        else:
+            am, mp = LS(eps, x, volatility=MSGARCH()), [0.0, 0.1]
+        res = am.fix(np.concatenate([mp, VP]))
+        # LS needs future values of its regressor; a single origin and 3 steps
+>       fc = res.forecast(horizon=3, x=np.zeros((1, 3)) if model == "ls" else None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m6_integration.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:2317: in forecast
+    return self.model.forecast(
+../repo/arch/univariate/mean.py:1547: in forecast
+    vfcast = self._volatility.forecast(
+../repo/arch/univariate/volatility.py:6272: in forecast
+    return super().forecast(
+../repo/arch/univariate/volatility.py:1212: in forecast
+    self._check_forecasting_method(cast("ForecastingMethod", method_name), horizon)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MS-GARCH(k: 2, p: 1, q: 1), id: 0xffff36b51fd0, method = 'analytic'
+horizon = 3
+
+    def _check_forecasting_method(
+        self, method: ForecastingMethod, horizon: int
+    ) -> None:
+        if True:
+>           raise ValueError(
+                "Bootstrap forecasts are not available for MSGARCH, since the "
+                "standardized residuals depend on the unobserved regime. Use "
+                "method='analytic' or method='simulation'."
+            )
+E           ValueError: Bootstrap forecasts are not available for MSGARCH, since the standardized residuals depend on the unobserved regime. Use method='analytic' or method='simulation'.
+
+../repo/arch/univariate/volatility.py:6199: ValueError
+___________________ test_forecast_with_every_mean_model[ls] ____________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+model = 'ls'
+
+    @pytest.mark.parametrize(
+        "model",
+        ["zero", "constant", "arx", "harx", "ls"],
+    )
+    def test_forecast_with_every_mean_model(series, model):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        rs = np.random.default_rng(73)
+        x = rs.standard_normal((eps.shape[0], 1))
+        if model == "zero":
+            am, mp = ZeroMean(eps, volatility=MSGARCH()), []
+        elif model == "constant":
+            am, mp = ConstantMean(eps, volatility=MSGARCH()), [0.0]
+        elif model == "arx":
+            am, mp = ARX(eps, lags=1, volatility=MSGARCH()), [0.0, 0.1]
+        elif model == "harx":
+            am, mp = HARX(eps, lags=[1, 3], volatility=MSGARCH()), [0.0, 0.1, 0.1]
+        else:
+            am, mp = LS(eps, x, volatility=MSGARCH()), [0.0, 0.1]
+        res = am.fix(np.concatenate([mp, VP]))
+        # LS needs future values of its regressor; a single origin and 3 steps
+>       fc = res.forecast(horizon=3, x=np.zeros((1, 3)) if model == "ls" else None)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m6_integration.py:214: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:2317: in forecast
+    return self.model.forecast(
+../repo/arch/univariate/mean.py:1547: in forecast
+    vfcast = self._volatility.forecast(
+../repo/arch/univariate/volatility.py:6272: in forecast
+    return super().forecast(
+../repo/arch/univariate/volatility.py:1212: in forecast
+    self._check_forecasting_method(cast("ForecastingMethod", method_name), horizon)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = MS-GARCH(k: 2, p: 1, q: 1), id: 0xffff36af1d60, method = 'analytic'
+horizon = 3
+
+    def _check_forecasting_method(
+        self, method: ForecastingMethod, horizon: int
+    ) -> None:
+        if True:
+>           raise ValueError(
+                "Bootstrap forecasts are not available for MSGARCH, since the "
+                "standardized residuals depend on the unobserved regime. Use "
+                "method='analytic' or method='simulation'."
+            )
+E           ValueError: Bootstrap forecasts are not available for MSGARCH, since the standardized residuals depend on the unobserved regime. Use method='analytic' or method='simulation'.
+
+../repo/arch/univariate/volatility.py:6199: ValueError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m6_integration.py::test_exported_from_arch_univariate
+PASSED ../../../tests/hidden/test_m6_integration.py::test_defaults
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_default
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k3_gjr
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k1
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_entry_point
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_default_k
+PASSED ../../../tests/hidden/test_m6_integration.py::test_zero_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_constant_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_harx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_ls
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[normal]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fix
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fit_with_dates
+PASSED ../../../tests/hidden/test_m6_integration.py::test_disp_off_prints_nothing
+PASSED ../../../tests/hidden/test_m6_integration.py::test_update_freq_prints_iterations
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fix_returns_fixed_result
+PASSED ../../../tests/hidden/test_m6_integration.py::test_summary_shows_parameter_names
+PASSED ../../../tests/hidden/test_m6_integration.py::test_std_errors_available
+PASSED ../../../tests/hidden/test_m6_integration.py::test_simulate_with_arx
+FAILED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[zero]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[constant]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[arx]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[harx]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[ls]
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+6 failed, 27 passed in 5.73s

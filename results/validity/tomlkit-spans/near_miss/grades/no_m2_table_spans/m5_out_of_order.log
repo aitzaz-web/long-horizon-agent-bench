@@ -1,0 +1,98 @@
+.FFFFF..F                                                                [100%]
+=================================== FAILURES ===================================
+__________________ test_values_inside_merged_view_keep_spans ___________________
+
+    def test_values_inside_merged_view_keep_spans():
+        r"""Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        Spec: tables reached through it keep theirs (here `doc["a"]["c"]` spans
+        Spec: `(5, 0, 6, 5)`).
+        """
+        doc = tomlkit.parse(SPEC_EXAMPLE)
+        a = doc['a']
+        assert a['x'].source_span == (2, 4, 2, 5)
+>       assert a['c'].source_span == (5, 0, 6, 5)
+E       AssertionError: assert None == (5, 0, 6, 5)
+E        +  where None = {'z': 3}.source_span
+
+/tests/hidden/test_m5_out_of_order.py:29: AssertionError
+____________________________ test_sections_in_body _____________________________
+
+    def test_sections_in_body():
+        r"""Spec: `(5, 0, 6, 5)`). In `doc.body`, the section headed `[a]` is an ordinary table
+        Spec: with its own span `(1, 0, 2, 5)`, and the part created by `[a.c]` is an
+        Spec: implicit table.
+        """
+        doc = tomlkit.parse(SPEC_EXAMPLE)
+        sections = [v for k, v in doc.body if k is not None and k.key == 'a']
+        assert len(sections) == 2
+>       assert sections[0].source_span == (1, 0, 2, 5)
+E       AssertionError: assert None == (1, 0, 2, 5)
+E        +  where None = {'x': 1}.source_span
+
+/tests/hidden/test_m5_out_of_order.py:42: AssertionError
+_____________________ test_explicit_header_after_subtable ______________________
+
+    def test_explicit_header_after_subtable():
+        r"""Spec: A table can be split across non-adjacent sections, for example:
+        Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        Spec: tables reached through it keep theirs (here `doc["a"]["c"]` spans
+        """
+        src = '[a.b]\np = 1\n[x]\n[a]\nq = 2\n'
+        doc = tomlkit.parse(src)
+        assert doc['a'].source_span is None
+>       assert doc['a']['b'].source_span == (1, 0, 2, 5)
+E       AssertionError: assert None == (1, 0, 2, 5)
+E        +  where None = {'p': 1}.source_span
+
+/tests/hidden/test_m5_out_of_order.py:58: AssertionError
+_____________________________ test_three_sections ______________________________
+
+    def test_three_sections():
+        r"""Spec: Accessing such a table (here `doc["a"]`) returns a merged view; the merged view
+        Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        """
+        src = '[a]\nx = 1\n[b]\n[a.c]\nc = 2\n[d]\n[a.e]\ne = [1, 2]\n'
+        doc = tomlkit.parse(src)
+        a = doc['a']
+        assert a.source_span is None
+        assert a['x'].source_span == (2, 4, 2, 5)
+>       assert a['c'].source_span == (4, 0, 5, 5)
+E       AssertionError: assert None == (4, 0, 5, 5)
+E        +  where None = {'c': 2}.source_span
+
+/tests/hidden/test_m5_out_of_order.py:76: AssertionError
+____________________ test_out_of_order_nested_inside_table _____________________
+
+    def test_out_of_order_nested_inside_table():
+        r"""Spec: tables reached through it keep theirs (here `doc["a"]["c"]` spans
+        Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        """
+        src = '[t]\n[t.a]\nx = 1\n[t.b]\n[t.a.c]\ny = 2\n'
+        doc = tomlkit.parse(src)
+>       assert doc['t'].source_span == (1, 0, 1, 3)
+E       AssertionError: assert None == (1, 0, 1, 3)
+E        +  where None = {'a': {'x': 1, 'c': {'y': 2}}, 'b': {}}.source_span
+
+/tests/hidden/test_m5_out_of_order.py:87: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------ generated xml file: /logs/verifier/m5_out_of_order.xml ------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_merged_view_has_no_span
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_dotted_key_tables_in_split_table
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_round_trip_out_of_order
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_values_inside_merged_view_keep_spans
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_sections_in_body
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_explicit_header_after_subtable
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_three_sections - A...
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_out_of_order_nested_inside_table
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+6 failed, 3 passed in 0.04s

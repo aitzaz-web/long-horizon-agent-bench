@@ -1,0 +1,46 @@
+{
+  "gates": {
+    "interface": {
+      "passed": true,
+      "problems": []
+    },
+    "no_hidden_data": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": false,
+      "problems": [
+        "run 1 series_c: compute budget exceeded"
+      ]
+    },
+    "deterministic": {
+      "passed": false,
+      "problems": [],
+      "n_different": 0
+    },
+    "budget": {
+      "passed": false,
+      "seconds": [
+        1200.4
+      ],
+      "budget_s": 1200.0,
+      "problems": [
+        "run 1: 1200 s"
+      ]
+    },
+    "sandbox": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "notes": [],
+  "timing_cpu": 7,
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "reward": 0.0
+  }
+}

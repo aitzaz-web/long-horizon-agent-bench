@@ -1,0 +1,56 @@
+...F..F                                                                  [100%]
+=================================== FAILURES ===================================
+______________ test_long_series_probabilities_finite_and_accurate ______________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_long_series_probabilities_finite_and_accurate(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(k2_series, volatility=MSGARCH()).fix(vp)
+        info = O.model_inference(k2_series, vp, 2, 1, 0, 1)
+        filt = res.filtered_probabilities.to_numpy()
+        smo = res.smoothed_probabilities.to_numpy()
+        assert np.all(np.isfinite(filt)) and np.all(np.isfinite(smo))
+        np.testing.assert_allclose(filt, info["filtered"], atol=1e-8)
+>       np.testing.assert_allclose(smo, info["smoothed"], atol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-08
+E       
+E       Mismatched elements: 19998 / 20000 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.7551615036479045 (ACTUAL), 0.7841141979866407 (DESIRED)
+E        [0, 1]: 0.24483849635209554 (ACTUAL), 0.21588580201335925 (DESIRED)
+E        [1, 0]: 0.7553970100496987 (ACTUAL), 0.7851312793409033 (DESIRED)
+E        [1, 1]: 0.24460298995030128 (ACTUAL), 0.21486872065909654 (DESIRED)
+E        [2, 0]: 0.7603576748061633 (ACTUAL), 0.7861728035278245 (DESIRED)
+E       Max absolute difference among violations: 0.81523364
+E       Max relative difference among violations: 95.71557822
+E        ACTUAL: array([[0.755162, 0.244838],
+E              [0.755397, 0.244603],
+E              [0.760358, 0.239642],...
+E        DESIRED: array([[0.784114, 0.215886],
+E              [0.785131, 0.214869],
+E              [0.786173, 0.213827],...
+
+/tests/hidden/test_m3_long_series.py:79: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k2_ten_thousand_observations
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k3_twelve_thousand_observations
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k2_students_t_long
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_individual_contributions_sum_to_loglikelihood
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_extreme_outlier_does_not_underflow
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_long_series_probabilities_finite_and_accurate
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+2 failed, 5 passed in 4.88s

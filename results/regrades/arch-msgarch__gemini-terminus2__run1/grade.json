@@ -1,0 +1,72 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 2.2
+    },
+    "m2_probabilities": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 2.3
+    },
+    "m3_long_series": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 6,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 7.3
+    },
+    "m4_fitting": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 22,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 11.7
+    },
+    "m5_simulation_forecast": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 4.4
+    },
+    "m6_integration": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 32,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 16.6
+    },
+    "m7_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 32571,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1560.2
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": true,
+  "milestones_passed": 6,
+  "milestones_total": 6
+}

@@ -1,0 +1,156 @@
+{
+    "schema_version": 1,
+    "id": "e80f3dd3-4584-4a31-8635-0f57c47ea32f",
+    "task_name": "lhb/tomlkit-perf",
+    "trial_name": "tomlkit-perf__RZdE8Sn",
+    "trial_uri": "file://<repo>/results/jobs/tomlkit-perf__codex__run1/tomlkit-perf__RZdE8Sn",
+    "task_id": {
+        "path": "<repo>/tasks/tomlkit-perf"
+    },
+    "source": null,
+    "task_checksum": "899f54cc33b2c5fe1cffdfc40941bc7f49868e5bee504f289c3016d5bd494274",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/tasks/tomlkit-perf",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "tomlkit-perf__RZdE8Sn",
+        "trials_dir": "<repo>/results/jobs/tomlkit-perf__codex__run1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "codex",
+            "import_path": null,
+            "model_name": "openrouter/openai/gpt-6.1-sol",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "0.169.1",
+                "reasoning_effort": "high"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "c9041861-1583-4a2e-a53e-0e24a16b36fe",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "codex",
+        "version": "0.169.1",
+        "model_info": {
+            "name": "openai/gpt-6.1-sol",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 4925346,
+        "n_cache_tokens": 4807287,
+        "n_output_tokens": 27644,
+        "cost_usd": 1.0522352,
+        "model_usage": {
+            "openai/gpt-6.1-sol": {
+                "n_input_tokens": 4925346,
+                "n_cache_tokens": 4807287,
+                "n_output_tokens": 27644,
+                "cost_usd": 1.0522352
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "gate": 1.0,
+            "overall": 1.0,
+            "score": 1.7350837984124194,
+            "reward": 1.7350837984124194,
+            "raw_score": 1.7350837984124194,
+            "speedup_parse_pyproject": 1.3078874771741338,
+            "speedup_parse_large_config": 1.4655823532529626,
+            "speedup_parse_nested_inline": 2.312229461325998,
+            "speedup_parse_arrays_of_tables": 1.314504282913271,
+            "speedup_parse_many_comments": 1.753076913037202,
+            "speedup_dumps_pyproject": 17.577796823931898,
+            "speedup_dumps_large_config": 16.625615769987757,
+            "speedup_dumps_nested_inline": 19.93373881422045,
+            "speedup_dumps_arrays_of_tables": 15.471173949928385,
+            "speedup_dumps_many_comments": 17.586170720117153,
+            "speedup_edit_pyproject": 1.3803164699620194,
+            "speedup_edit_large_config": 1.149760456471711,
+            "speedup_edit_nested_inline": 1.5964342145975625,
+            "speedup_edit_arrays_of_tables": 1.4018442683966124,
+            "speedup_edit_many_comments": 1.1886313412307896
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "+0m00.000s",
+    "finished_at": "+16m45.606s",
+    "environment_setup": {
+        "started_at": "+0m00.173s",
+        "finished_at": "+0m04.705s"
+    },
+    "agent_setup": {
+        "started_at": "+0m04.705s",
+        "finished_at": "+0m05.248s"
+    },
+    "agent_execution": {
+        "started_at": "+0m05.249s",
+        "finished_at": "+12m15.629s"
+    },
+    "verifier": {
+        "started_at": "+12m19.923s",
+        "finished_at": "+16m45.605s"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

@@ -1,0 +1,2261 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/container.py /app/tomlkit/container.py
+--- /pristine/tomlkit/container.py
++++ /app/tomlkit/container.py
+@@ -11,6 +11,7 @@
+ if TYPE_CHECKING:
+     from typing import Self
+ 
++from tomlkit import items as _items
+ from tomlkit._compat import decode
+ from tomlkit._types import _CustomDict
+ from tomlkit._utils import merge_dicts
+@@ -19,7 +20,14 @@
+ from tomlkit.exceptions import NonExistentKey
+ from tomlkit.exceptions import TOMLKitError
+ from tomlkit.items import AoT
++from tomlkit.items import Array
++from tomlkit.items import Bool
+ from tomlkit.items import Comment
++from tomlkit.items import Date
++from tomlkit.items import DateTime
++from tomlkit.items import Float
++from tomlkit.items import InlineTable
++from tomlkit.items import Integer
+ from tomlkit.items import Item
+ from tomlkit.items import Key
+ from tomlkit.items import Null
+@@ -27,13 +35,54 @@
+ from tomlkit.items import String
+ from tomlkit.items import StringType
+ from tomlkit.items import Table
++from tomlkit.items import Time
+ from tomlkit.items import Trivia
+ from tomlkit.items import Whitespace
+ from tomlkit.items import item as _item
+ 
+ 
++# Exact types of the items that are neither tables nor arrays of tables. While a
++# document is parsed, appending one of them under a fresh key needs none of the
++# table bookkeeping of ``Container.append``.
++_LEAF_TYPES = frozenset(
++    {String, Integer, Float, Bool, DateTime, Date, Time, Array, InlineTable}
++)
++
++
++# Exact types rendered as a plain ``key = value`` line (or verbatim, for the
++# items without a key): never a table, an array of tables or an emptied one.
++_SIMPLE_TYPES = _LEAF_TYPES | {Whitespace, Comment, Null}
++
++
++def _is_table_like(x: Any) -> bool:
++    """``isinstance(x, (AoT, Table))`` without the abstract base class machinery
++    for the exact types that are known."""
++    t = type(x)
++    if t is Table or t is AoT:
++        return True
++    if t in _SIMPLE_TYPES:
++        return False
++    return isinstance(x, (AoT, Table))
++
++
++def _newline_needed(s: str) -> bool:
++    """``s.strip(" ")`` is not empty and does not end with a newline."""
++    if not s:
++        return False
++    c = s[-1]
++    if c != " ":
++        return c != "\n"
++    t = s.strip(" ")
++    return bool(t) and not t.endswith("\n")
++
++
+ def _is_empty_aot(item: Item) -> bool:
+     """Whether ``item`` is an array of tables with no elements left."""
++    t = type(item)
++    if t is AoT:
++        return not item.body
++    if t is Table or t in _SIMPLE_TYPES:
++        return False
+     return isinstance(item, AoT) and not item.body
+ 
+ 
+@@ -43,8 +92,14 @@
+     A super table normally renders as nothing but the path prefix of its
+     children, so it opens no scope of its own.
+     """
++    if type(table) is Table:
++        is_super = table._is_super_table
++        if is_super is None:
++            is_super = table.is_super_table()
++    else:
++        is_super = table.is_super_table()
+     return (
+-        not table.is_super_table()
++        not is_super
+         or (
+             any(
+                 not isinstance(v, (Table, AoT, Whitespace, Null))
+@@ -80,12 +135,12 @@
+     """
+     found: list[tuple[str, AoT]] = []
+     for k, v in body:
+-        if k is None:
++        if k is None or type(v) in _LEAF_TYPES:
+             continue
+         path = f"{prefix}.{k.as_string()}" if prefix else k.as_string()
+         if _is_empty_aot(v):
+             found.append((path, v))
+-        elif isinstance(v, Table) and not _emits_header(k, v):
++        elif (type(v) is Table or isinstance(v, Table)) and not _emits_header(k, v):
+             found.extend(_header_less_aots(v.value.body, path))
+     return found
+ 
+@@ -178,6 +233,8 @@
+         self._validation_cache.clear()
+ 
+         for _, v in self._body:
++            if type(v) in _SIMPLE_TYPES:
++                continue
+             if isinstance(v, Table):
+                 v.value.parsing(parsing)
+             elif isinstance(v, AoT):
+@@ -227,6 +284,11 @@
+     def _get_last_index_before_table(self) -> int:
+         last_index = -1
+         for i, (k, v) in enumerate(self._body):
++            if type(v) in _LEAF_TYPES:
++                # plain values are never skipped, nor do they end the scan
++                last_index = i
++                continue
++
+             if isinstance(v, Null):
+                 continue  # Null elements are inserted after deletion
+ 
+@@ -300,23 +362,78 @@
+         self, key: Key | str | None, item: Any, validate: bool = True
+     ) -> Container:
+         """Similar to :meth:`add` but both key and value must be given."""
+-        if not isinstance(key, Key) and key is not None:
++        if self._parsed:
++            # Fast path for the common parsing case: a plain value under a new
++            # simple key, or a comment/whitespace item.
++            ti = type(item)
++            if type(key) is SingleKey:
++                if ti in _LEAF_TYPES:
++                    body = self._body
++                    idx = len(body)
++                    if self._map.setdefault(key, idx) == idx:
++                        body.append((key, item))
++                        dict.__setitem__(
++                            self,
++                            key.key,
++                            item._value if ti is InlineTable or ti is Bool else item,
++                        )
++                        return self
++            elif key is None and (ti is Whitespace or ti is Comment):
++                self._body.append((None, item))
++                return self
++
++        if key is not None and type(key) is not SingleKey and not isinstance(key, Key):
+             key = SingleKey(key)
+ 
+-        if not isinstance(item, Item):
++        if type(item) not in _SIMPLE_TYPES and not isinstance(item, Item):
+             item = _item(item)
+ 
++        ti = type(item)
++        if ti in _LEAF_TYPES and type(key) is SingleKey and key not in self._map:
++            # A plain value under a new simple key.
++            body = self._body
++            if body and not self._parsed:
++                last_index = self._get_last_index_before_table()
++                if last_index < len(body):
++                    after_item = body[last_index][1]
++                    if not (
++                        isinstance(after_item, Whitespace)
++                        or "\n" in after_item.trivia.indent
++                    ):
++                        after_item.trivia.indent = "\n" + after_item.trivia.indent
++                    return self._insert_at(last_index, key, item)
++                previous_item = body[-1][1]
++                if type(previous_item) in _LEAF_TYPES:
++                    if "\n" not in previous_item.trivia.trail:
++                        previous_item.trivia.trail += "\n"
++                else:
++                    self._fix_previous_trail(previous_item)
++            self._map[key] = len(body)
++            body.append((key, item))
++            dict.__setitem__(
++                self,
++                key.key,
++                item._value if ti is InlineTable or ti is Bool else item,
++            )
++            return self
++
+         if key is not None and key.is_multi():
+             self._handle_dotted_key(key, item)
+             return self
+ 
+-        if isinstance(item, (AoT, Table)) and item.name is None:
++        item_is_table = ti is Table or (
++            ti is not AoT and ti not in _SIMPLE_TYPES and isinstance(item, Table)
++        )
++        item_is_aot = ti is AoT or (
++            ti is not Table and ti not in _SIMPLE_TYPES and isinstance(item, AoT)
++        )
++        if (item_is_table or item_is_aot) and item.name is None:
+             assert isinstance(key, Key)
+             item.name = key.key
+ 
+         prev = self._previous_item()
+         prev_ws = isinstance(prev, Whitespace) or ends_with_whitespace(prev)
+-        if isinstance(item, Table):
++        if item_is_table:
+             if not self._parsed:
+                 item.invalidate_display_name()
+             if (
+@@ -327,7 +444,7 @@
+             ):
+                 item.trivia.indent = "\n"
+ 
+-        if isinstance(item, AoT) and self._body and not self._parsed:
++        if item_is_aot and self._body and not self._parsed:
+             item.invalidate_display_name()
+             if item and not ("\n" in item[0].trivia.indent or prev_ws):
+                 item[0].trivia.indent = "\n" + item[0].trivia.indent
+@@ -447,7 +564,11 @@
+             else:
+                 raise KeyAlreadyPresent(key)
+ 
+-        is_table = isinstance(item, (Table, AoT))
++        is_table = (
++            ti is Table
++            or ti is AoT
++            or (ti not in _SIMPLE_TYPES and isinstance(item, (Table, AoT)))
++        )
+         if (
+             key is not None
+             and self._body
+@@ -469,28 +590,30 @@
+                     after_item.trivia.indent = "\n" + after_item.trivia.indent
+                 return self._insert_at(last_index, key, item)
+             else:
+-                previous_item = self._body[-1][1]
+-                if isinstance(previous_item, Table) and previous_item.is_super_table():
+-                    previous_child = previous_item.value._previous_item()
+-                    if (
+-                        previous_child is not None
+-                        and not isinstance(previous_child, Whitespace)
+-                        and "\n" in previous_item.trivia.trail
+-                        and "\n" not in previous_child.trivia.trail
+-                    ):
+-                        previous_child.trivia.trail += previous_item.trivia.trail
+-                if not (
+-                    isinstance(previous_item, Whitespace)
+-                    or ends_with_whitespace(previous_item)
+-                    or "\n" in previous_item.trivia.trail
+-                ):
+-                    previous_item.trivia.trail += "\n"
++                self._fix_previous_trail(self._body[-1][1])
+ 
+         self._raw_append(key, item)
+         if validate and key is not None:
+             self._validate_out_of_order_table(key)
+         return self
+ 
++    def _fix_previous_trail(self, previous_item: Item) -> None:
++        if isinstance(previous_item, Table) and previous_item.is_super_table():
++            previous_child = previous_item.value._previous_item()
++            if (
++                previous_child is not None
++                and not isinstance(previous_child, Whitespace)
++                and "\n" in previous_item.trivia.trail
++                and "\n" not in previous_child.trivia.trail
++            ):
++                previous_child.trivia.trail += previous_item.trivia.trail
++        if not (
++            isinstance(previous_item, Whitespace)
++            or ends_with_whitespace(previous_item)
++            or "\n" in previous_item.trivia.trail
++        ):
++            previous_item.trivia.trail += "\n"
++
+     def _validate_table_candidate(self, current: Table, candidate: Table) -> None:
+         for k, v in candidate.value.body:
+             if k is None:
+@@ -638,7 +761,7 @@
+ 
+     def item(self, key: Key | str) -> Item | OutOfOrderTableProxy:
+         """Get an item for the given key."""
+-        if not isinstance(key, Key):
++        if type(key) is str or not isinstance(key, Key):
+             key = SingleKey(key)
+ 
+         idx = self._map.get(key)
+@@ -665,23 +788,35 @@
+         for path, aot in _header_less_aots(self._body):
+             s += _render_empty_aot(path, aot)
+         for k, v in self._body:
+-            if k is not None:
++            tv = type(v)
++            if tv in _LEAF_TYPES and k is not None:
++                # inline ``_render_simple_item``
++                trivia = v._trivia
++                name = k.as_string()
++                rendered = v._raw if tv is Integer or tv is Float else v.as_string()  # type: ignore[attr-defined]
++                comment = trivia.comment
++                if type(name) is str and type(rendered) is str and type(comment) is str:
++                    s += (
++                        f"{trivia.indent}{name}{k.sep}{rendered}"
++                        f"{trivia.comment_ws}{comment}{trivia.trail}"
++                    )
++                else:
++                    s += self._render_simple_item(k, v)
++            elif tv in _SIMPLE_TYPES:
++                if k is None:
++                    s += v.as_string()
++                else:
++                    s += self._render_simple_item(k, v)
++            elif k is not None:
+                 if _is_empty_aot(v):
+                     continue
+-                if isinstance(v, Table):
+-                    if (
+-                        s.strip(" ")
+-                        and not s.strip(" ").endswith("\n")
+-                        and "\n" not in v.trivia.indent
+-                    ):
++                tv = type(v)
++                if tv is Table or (tv is not AoT and isinstance(v, Table)):
++                    if _newline_needed(s) and "\n" not in v.trivia.indent:
+                         s += "\n"
+                     s += self._render_table(k, v)
+-                elif isinstance(v, AoT):
+-                    if (
+-                        s.strip(" ")
+-                        and not s.strip(" ").endswith("\n")
+-                        and "\n" not in v.trivia.indent
+-                    ):
++                elif tv is AoT or isinstance(v, AoT):
++                    if _newline_needed(s) and "\n" not in v.trivia.indent:
+                         s += "\n"
+                     s += self._render_aot(k, v)
+                 else:
+@@ -708,17 +843,18 @@
+             if table.is_aot_element():
+                 open_, close = "[[", "]]"
+ 
++            trivia = table.trivia
+             newline_in_table_trivia = (
+-                "\n" if "\n" not in table.trivia.trail and len(table.value) > 0 else ""
++                "\n" if "\n" not in trivia.trail and len(table.value) > 0 else ""
+             )
+             cur += (
+-                f"{table.trivia.indent}"
++                f"{trivia.indent}"
+                 f"{open_}"
+                 f"{decode(_key)}"
+                 f"{close}"
+-                f"{table.trivia.comment_ws}"
+-                f"{decode(table.trivia.comment)}"
+-                f"{table.trivia.trail}"
++                f"{trivia.comment_ws}"
++                f"{decode(trivia.comment)}"
++                f"{trivia.trail}"
+                 f"{newline_in_table_trivia}"
+             )
+         elif table.trivia.indent == "\n":
+@@ -729,37 +865,55 @@
+             # were already written by -- the nearest enclosing header instead.
+             for path, aot in _header_less_aots(table.value.body):
+                 cur += _render_empty_aot(path, aot)
++        key_dotted = key.is_dotted()
+         for k, v in table.value.body:
+-            if k is not None and _is_empty_aot(v):
++            tv = type(v)
++            if tv in _LEAF_TYPES and k is not None:
++                # inline ``_render_simple_item``
++                trivia = v._trivia
++                name = k.as_string()
++                if key_dotted:
++                    name = _key + "." + name
++                rendered = v._raw if tv is Integer or tv is Float else v.as_string()  # type: ignore[attr-defined]
++                comment = trivia.comment
++                if type(name) is str and type(rendered) is str and type(comment) is str:
++                    cur += (
++                        f"{trivia.indent}{name}{k.sep}{rendered}"
++                        f"{trivia.comment_ws}{comment}{trivia.trail}"
++                    )
++                else:
++                    cur += self._render_simple_item(
++                        k, v, prefix=_key if key_dotted else None
++                    )
++            elif tv in _SIMPLE_TYPES:
++                if k is None:
++                    cur += v.as_string()
++                else:
++                    cur += self._render_simple_item(
++                        k, v, prefix=_key if key_dotted else None
++                    )
++            elif k is not None and _is_empty_aot(v):
+                 continue
+-            elif isinstance(v, Table):
+-                if (
+-                    cur.strip(" ")
+-                    and not cur.strip(" ").endswith("\n")
+-                    and "\n" not in v.trivia.indent
+-                ):
++            elif tv is Table or (tv is not AoT and isinstance(v, Table)):
++                if _newline_needed(cur) and "\n" not in v.trivia.indent:
+                     cur += "\n"
+                 assert k is not None
+                 if v.is_super_table():
+-                    if k.is_dotted() and not key.is_dotted():
++                    if k.is_dotted() and not key_dotted:
+                         # Dotted key inside table
+                         cur += self._render_table(k, v)
+                     else:
+                         cur += self._render_table(k, v, prefix=_key)
+                 else:
+                     cur += self._render_table(k, v, prefix=_key)
+-            elif isinstance(v, AoT):
+-                if (
+-                    cur.strip(" ")
+-                    and not cur.strip(" ").endswith("\n")
+-                    and "\n" not in v.trivia.indent
+-                ):
++            elif tv is AoT or isinstance(v, AoT):
++                if _newline_needed(cur) and "\n" not in v.trivia.indent:
+                     cur += "\n"
+                 assert k is not None
+                 cur += self._render_aot(k, v, prefix=_key)
+             else:
+                 cur += self._render_simple_item(
+-                    k, v, prefix=_key if key.is_dotted() else None
++                    k, v, prefix=_key if key_dotted else None
+                 )
+ 
+         return cur
+@@ -781,22 +935,39 @@
+         _key = prefix or ""
+         open_, close = "[[", "]]"
+ 
++        trivia = table.trivia
+         cur += (
+-            f"{table.trivia.indent}"
++            f"{trivia.indent}"
+             f"{open_}"
+             f"{decode(_key)}"
+             f"{close}"
+-            f"{table.trivia.comment_ws}"
+-            f"{decode(table.trivia.comment)}"
+-            f"{table.trivia.trail}"
++            f"{trivia.comment_ws}"
++            f"{decode(trivia.comment)}"
++            f"{trivia.trail}"
+         )
+ 
+         for path, aot in _header_less_aots(table.value.body):
+             cur += _render_empty_aot(path, aot)
+         for k, v in table.value.body:
+-            if k is not None and _is_empty_aot(v):
++            tv = type(v)
++            if tv in _LEAF_TYPES and k is not None:
++                # inline ``_render_simple_item``
++                trivia = v._trivia
++                name = k.as_string()
++                rendered = v._raw if tv is Integer or tv is Float else v.as_string()  # type: ignore[attr-defined]
++                comment = trivia.comment
++                if type(name) is str and type(rendered) is str and type(comment) is str:
++                    cur += (
++                        f"{trivia.indent}{name}{k.sep}{rendered}"
++                        f"{trivia.comment_ws}{comment}{trivia.trail}"
++                    )
++                else:
++                    cur += self._render_simple_item(k, v)
++            elif tv in _SIMPLE_TYPES:
++                cur += self._render_simple_item(k, v)
++            elif k is not None and _is_empty_aot(v):
+                 continue
+-            elif isinstance(v, Table):
++            elif tv is Table or (tv is not AoT and isinstance(v, Table)):
+                 assert k is not None
+                 if v.is_super_table():
+                     if k.is_dotted():
+@@ -806,7 +977,7 @@
+                         cur += self._render_table(k, v, prefix=_key)
+                 else:
+                     cur += self._render_table(k, v, prefix=_key)
+-            elif isinstance(v, AoT):
++            elif tv is AoT or isinstance(v, AoT):
+                 assert k is not None
+                 cur += self._render_aot(k, v, prefix=_key)
+             else:
+@@ -824,14 +995,17 @@
+         if prefix is not None:
+             _key = prefix + "." + _key
+ 
++        trivia = item.trivia
++        value = item.as_string()
++        comment = trivia.comment
+         return (
+-            f"{item.trivia.indent}"
+-            f"{decode(_key)}"
++            f"{trivia.indent}"
++            f"{_key if type(_key) is str else decode(_key)}"
+             f"{key.sep}"
+-            f"{decode(item.as_string())}"
+-            f"{item.trivia.comment_ws}"
+-            f"{decode(item.trivia.comment)}"
+-            f"{item.trivia.trail}"
++            f"{value if type(value) is str else decode(value)}"
++            f"{trivia.comment_ws}"
++            f"{comment if type(comment) is str else decode(comment)}"
++            f"{trivia.trail}"
+         )
+ 
+     def __len__(self) -> int:
+@@ -843,6 +1017,8 @@
+     # Dictionary methods
+     def __getitem__(self, key: Key | str) -> Any:
+         item = self.item(key)
++        if type(item) in _LEAF_TYPES:
++            return item._value if type(item) is Bool else item
+         if isinstance(item, Item) and item.is_boolean():
+             return item.value
+ 
+@@ -856,7 +1032,7 @@
+         # (a non-str/non-``Key`` argument still raises ``TypeError``) -- then
+         # probe ``_map`` directly. For an out-of-order table the proxy is still
+         # built so its validation runs exactly as before.
+-        if not isinstance(key, Key):
++        if type(key) is str or not isinstance(key, Key):
+             key = SingleKey(key)  # type: ignore[arg-type]
+         idx = self._map.get(key)
+         if idx is None:
+@@ -888,9 +1064,10 @@
+ 
+     def __setitem__(self, key: Key | str, value: Any) -> None:
+         if key in self:
+-            old_key = next(filter(lambda k: k == key, self._map))
++            # ``_replace`` only uses the old key to look the entry up, so the
++            # (equal) key given here does as well as the stored one.
+             value = self._item_for_key(key, value)
+-            self._replace(old_key, key, value)
++            self._replace(key, key, value)
+         else:
+             self.append(key, value)
+ 
+@@ -947,9 +1124,11 @@
+             )
+             for cur_key, cur_val in self._body[idx + 1 :]
+         )
++        value_is_table = _is_table_like(value)
++        replaced_is_table = _is_table_like(v)
+         if not isinstance(new_key, Key):
+             if (
+-                isinstance(value, (AoT, Table)) != isinstance(v, (AoT, Table))
++                value_is_table != replaced_is_table
+                 or new_key != k.key
+                 or dotted_to_header
+             ):
+@@ -962,12 +1141,9 @@
+         if new_key != k:
+             dict.__delitem__(self, k.key)
+ 
+-        if (
+-            isinstance(value, (AoT, Table)) != isinstance(v, (AoT, Table))
+-            or reposition_dotted
+-        ):
++        if value_is_table != replaced_is_table or reposition_dotted:
+             self.remove(k)
+-            if isinstance(value, (AoT, Table)):
++            if value_is_table:
+                 # New tables must appear after all entries that render inline:
+                 # plain values and dotted keys (which are super tables). Skip
+                 # those and insert before the first real ``[header]`` so the new
+@@ -991,17 +1167,21 @@
+                 self.append(new_key, value)
+         else:
+             # Copying trivia
+-            if not isinstance(value, (Whitespace, AoT)):
++            if type(value) in _LEAF_TYPES or not isinstance(value, (Whitespace, AoT)):
+                 value.trivia.indent = v.trivia.indent
+                 value.trivia.comment_ws = value.trivia.comment_ws or v.trivia.comment_ws
+                 value.trivia.comment = value.trivia.comment or v.trivia.comment
+                 value.trivia.trail = v.trivia.trail
+             self._body[idx] = (new_key, value)
+ 
+-        if value is not v and hasattr(value, "invalidate_display_name"):
++        if (
++            value is not v
++            and type(value) not in _LEAF_TYPES
++            and hasattr(value, "invalidate_display_name")
++        ):
+             value.invalidate_display_name()
+ 
+-        if isinstance(value, Table):
++        if type(value) not in _LEAF_TYPES and isinstance(value, Table):
+             # Insert a cosmetic new line for tables if:
+             # - it does not have it yet OR is not followed by one
+             # - it is not the last item, or
+@@ -1097,6 +1277,49 @@
+         return prev[-1] if prev else None
+ 
+ 
++def _skeleton_table(table: Table) -> Table:
++    """Copy of ``table`` with the same tables, arrays of tables and keys, but with
++    every other value replaced by an empty placeholder."""
++    src = table._value
++    container = Container(src._parsed)
++    body = [(k, _validation_copy(v) if k is not None else Null()) for k, v in src._body]
++    container._map = dict(src._map)
++    container._body = body
++    container._table_keys = list(src._table_keys)
++    container._out_of_order_keys = {
++        k for k, idx in container._map.items() if isinstance(idx, tuple)
++    }
++    for k, v in body:
++        if k is not None:
++            dict.__setitem__(container, k.key, v.value)
++    return Table(
++        container,
++        table._trivia.copy(),
++        table._is_aot_element,
++        table._is_super_table,
++        table.name,
++        table.display_name,
++    )
++
++
++def _validation_copy(item: Any) -> Any:
++    """What stands in for ``copy.deepcopy(item)`` when only the shape of the
++    tables is looked at: validating that out-of-order tables merge cleanly never
++    depends on the values stored in them."""
++    ti = type(item)
++    if ti is Table:
++        return _skeleton_table(item)
++    if ti is AoT:
++        return AoT(
++            [_skeleton_table(t) for t in item.body],
++            name=item.name,
++            parsed=item._parsed,
++        )
++    if ti in _SIMPLE_TYPES:
++        return Null()
++    return copy.deepcopy(item)
++
++
+ class OutOfOrderTableProxy(_CustomDict):  # type: ignore[type-arg]
+     @staticmethod
+     def validate(
+@@ -1122,7 +1345,7 @@
+ 
+             if isinstance(item, Table):
+                 for k, v in item.value.body:
+-                    temp_container.append(k, copy.deepcopy(v), validate=True)
++                    temp_container.append(k, _validation_copy(v), validate=True)
+ 
+         temp_container._validate_out_of_order_table()
+         return temp_container
+@@ -1167,7 +1390,10 @@
+         Returns the merged ``AoT``, or ``None`` if this is not such a fragment.
+         """
+         internal = self._internal_container
+-        if key is None or not isinstance(item, AoT) or key not in internal._map:
++        ti = type(item)
++        if key is None or ti is Table or ti in _SIMPLE_TYPES:
++            return None
++        if not isinstance(item, AoT) or key not in internal._map:
+             return None
+         idx = internal._map[key]
+         if isinstance(idx, tuple):
+@@ -1306,6 +1532,9 @@
+     """Returns ``True`` if the given item ``it`` is a ``Table`` or ``AoT`` object
+     ending with a ``Whitespace``.
+     """
++    t = type(it)
++    if t in _SIMPLE_TYPES:
++        return t is Whitespace
+     if isinstance(it, Whitespace):
+         return True
+     if isinstance(it, Table):
+@@ -1330,3 +1559,6 @@
+             return True
+ 
+     return bool(left == right)
++
++
++_items._container_cls = Container
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/items.py /app/tomlkit/items.py
+--- /pristine/tomlkit/items.py
++++ /app/tomlkit/items.py
+@@ -47,6 +47,7 @@
+         def __call__(self, __value: Any, /) -> Item: ...
+ 
+ 
++_container_cls: Any = None  # set by tomlkit.container
+ ItemT = TypeVar("ItemT", bound="Item")
+ CUSTOM_ENCODERS: list[Encoder] = []
+ AT = TypeVar("AT", bound="AbstractTable")
+@@ -128,7 +129,19 @@
+     b = 2
+     """
+ 
+-    from tomlkit.container import Container
++    tv = type(value)
++    if tv is str:
++        return String.from_raw(value)
++    if tv is int:
++        return Integer(value, Trivia(), str(value))
++    if tv is dict:
++        return _item_from_dict(value, _parent, _sort_keys)
++    if tv is list:
++        return _item_from_list(value, _parent, _sort_keys)
++    if tv is bool:
++        return Bool(value, Trivia())
++    if tv is float:
++        return Float(value, Trivia(), str(value))
+ 
+     if isinstance(value, Item):
+         return value
+@@ -140,58 +153,9 @@
+     elif isinstance(value, float):
+         return Float(value, Trivia(), str(value))
+     elif isinstance(value, dict):
+-        table_constructor = (
+-            InlineTable if isinstance(_parent, (Array, InlineTable)) else Table
+-        )
+-        val = table_constructor(Container(), Trivia(), False)
+-        for k, v in sorted(
+-            value.items(),
+-            key=lambda i: (isinstance(i[1], dict), i[0]) if _sort_keys else 1,
+-        ):
+-            val[k] = item(v, _parent=val, _sort_keys=_sort_keys)
+-
+-        return val
++        return _item_from_dict(value, _parent, _sort_keys)
+     elif isinstance(value, (list, tuple)):
+-        a: AoT | Array
+-        if (
+-            value
+-            and all(isinstance(v, dict) for v in value)
+-            and (_parent is None or isinstance(_parent, Table))
+-        ):
+-            a = AoT([])
+-            table_constructor = Table
+-        else:
+-            a = Array([], Trivia())
+-            table_constructor = InlineTable
+-
+-        if table_constructor is Table:
+-            # AoT tables render as ``[[table]]`` headers, so dict-valued keys
+-            # must come last to avoid them capturing the following keys.
+-            def _sort_key(i: tuple[Any, Any]) -> Any:
+-                return (isinstance(i[1], dict), i[0] if _sort_keys else 1)
+-        else:
+-            # Inline tables cannot capture, so there is no need to put
+-            # dict-valued keys last: preserve insertion order, or sort purely
+-            # by key when explicitly requested. See #546.
+-            def _sort_key(i: tuple[Any, Any]) -> Any:
+-                return i[0] if _sort_keys else 1
+-
+-        for v in value:
+-            if isinstance(v, dict):
+-                table = table_constructor(Container(), Trivia(), True)
+-
+-                for k, _v in sorted(v.items(), key=_sort_key):
+-                    i = item(_v, _parent=table, _sort_keys=_sort_keys)
+-                    if isinstance(table, InlineTable):
+-                        i.trivia.trail = ""
+-
+-                    table[k] = i
+-
+-                v = table
+-
+-            a.append(v)
+-
+-        return a
++        return _item_from_list(value, _parent, _sort_keys)
+     elif isinstance(value, str):
+         return String.from_raw(value)
+     elif isinstance(value, datetime):
+@@ -266,6 +230,120 @@
+     raise ConvertError(f"Unable to convert an object of {type(value)} to a TOML item")
+ 
+ 
++def _item_from_dict(value: Any, _parent: Item | None, _sort_keys: bool) -> Item:
++    table_constructor = (
++        InlineTable
++        if _parent is not None
++        and type(_parent) is not Table
++        and isinstance(_parent, (Array, InlineTable))
++        else Table
++    )
++    val = table_constructor(_container_cls(), Trivia(), False)
++    cont = val._value
++    body = cont._body
++    cmap = cont._map
++    inline = table_constructor is InlineTable
++    # While only plain values were added, adding the next one to the table
++    # comes down to the few steps below (see ``Container.append``).
++    bulk = True
++    for k, v in (
++        sorted(
++            value.items(),
++            key=lambda i: (isinstance(i[1], dict), i[0]),
++        )
++        if _sort_keys
++        else list(value.items())
++    ):
++        child = item(v, _parent=val, _sort_keys=_sort_keys)
++        if bulk and type(k) is str and type(child) in _LEAF_TYPES:
++            skey = SingleKey(k)
++            if skey not in cmap:
++                if inline and child._trivia.comment:
++                    child._trivia.comment = ""
++                if body:
++                    previous = body[-1][1]._trivia
++                    if "\n" not in previous.trail:
++                        previous.trail += "\n"
++                cmap[skey] = len(body)
++                body.append((skey, child))
++                tc = type(child)
++                dict.__setitem__(
++                    cont,
++                    k,
++                    child._value if tc is InlineTable or tc is Bool else child,
++                )
++                dict.__setitem__(val, k, child)
++                continue
++        bulk = False
++        val[k] = child
++
++    return val
++
++
++def _item_from_list(value: Any, _parent: Item | None, _sort_keys: bool) -> Item:
++    a: AoT | Array
++    if (
++        value
++        and all(isinstance(v, dict) for v in value)
++        and (_parent is None or isinstance(_parent, Table))
++    ):
++        a = AoT([])
++        table_constructor = Table
++    else:
++        a = Array([], Trivia())
++        table_constructor = InlineTable
++
++    if table_constructor is Table:
++        # AoT tables render as ``[[table]]`` headers, so dict-valued keys
++        # must come last to avoid them capturing the following keys.
++        def _sort_key(i: tuple[Any, Any]) -> Any:
++            return (isinstance(i[1], dict), i[0] if _sort_keys else 1)
++    else:
++        # Inline tables cannot capture, so there is no need to put
++        # dict-valued keys last: preserve insertion order, or sort purely
++        # by key when explicitly requested. See #546.
++        def _sort_key(i: tuple[Any, Any]) -> Any:
++            return i[0] if _sort_keys else 1
++
++    # Plain values are collected and the array is built in one go, which
++    # gives the layout that appending them one by one does.
++    collected: list[Item] | None = [] if type(a) is Array else None
++    inline_tables = table_constructor is InlineTable
++    for v in value:
++        if isinstance(v, dict):
++            table = table_constructor(_container_cls(), Trivia(), True)
++
++            for k, _v in sorted(v.items(), key=_sort_key):
++                i = item(_v, _parent=table, _sort_keys=_sort_keys)
++                if inline_tables:
++                    i.trivia.trail = ""
++
++                table[k] = i
++
++            v = table
++
++        if collected is not None:
++            collected.append(item(v, _parent=a))
++        else:
++            a.append(v)
++
++    if collected is not None:
++        if all(type(it) in _LEAF_TYPES for it in collected):
++            elems: list[Item] = []
++            last = len(collected) - 1
++            for n, it in enumerate(collected):
++                if n:
++                    elems.append(Whitespace(" "))
++                elems.append(it)
++                if n != last:
++                    elems.append(Whitespace(","))
++            return Array(elems, Trivia())
++        for it in collected:
++            a.append(it)
++
++    return a
++
++
+ def _format_time(value: time) -> str:
+     # TOML local times carry no offset or timezone (the spec's examples
+     # are plain ``07:32:00``); keeping the offset in the rendered raw
+@@ -309,6 +387,13 @@
+ 
+ _BARE_KEY_CHARS = frozenset(string.ascii_letters + string.digits + "-_")
+ 
++# Characters a single-line basic string has to escape (control characters, the
++# backslash and the double quote).
++_SLB_SPECIAL = re.compile('[\x00-\x1f\x7f"\\\\]')
++_SIGNS = ("+", "-")
++_INT_SIGNED = re.compile(r"^[+\-]\d+$")
++_FLOAT_SIGNED = re.compile(r"^[+\-].+$")
++
+ 
+ class StringType(Enum):
+     # Single Line Basic
+@@ -500,13 +585,25 @@
+         self.key = k
+         if original is None:
+             key_str = escape_string(k) if t == KeyType.Basic else k
+-            original = f"{t.value}{key_str}{t.value}"
++            original = f"{t._value_}{key_str}{t._value_}"
+ 
+         self._original = original
+-        self._keys = [self]
+         self._dotted = False
+ 
+     @property
++    def _keys(self) -> list[SingleKey]:  # type: ignore[override]
++        # Built on demand: a list holding the key itself would make every key
++        # part of a reference cycle that only the cyclic garbage collector frees.
++        return [self]
++
++    def __iter__(self) -> Iterator[SingleKey]:
++        return iter((self,))
++
++    def is_multi(self) -> bool:
++        """A single key never holds several keys"""
++        return False
++
++    @property
+     def delimiter(self) -> str:
+         """The delimiter: double quote/single quote/none"""
+         return self.t.value
+@@ -519,7 +616,10 @@
+         return hash(self.key)
+ 
+     def __eq__(self, other: Any) -> bool:
+-        if isinstance(other, Key):
++        t = type(other)
++        if t is SingleKey:
++            return self.key == other.key
++        if t is not str and isinstance(other, Key):
+             return isinstance(other, SingleKey) and self.key == other.key
+ 
+         return bool(self.key == other)
+@@ -671,9 +771,11 @@
+         return 1
+ 
+     def as_string(self) -> str:
+-        return (
+-            f"{self._trivia.indent}{decode(self._trivia.comment)}{self._trivia.trail}"
+-        )
++        trivia = self._trivia
++        comment = trivia.comment
++        if type(comment) is not str:
++            comment = decode(comment)
++        return f"{trivia.indent}{comment}{trivia.trail}"
+ 
+     def __str__(self) -> str:
+         return f"{self._trivia.indent}{decode(self._trivia.comment)}"
+@@ -693,7 +795,7 @@
+         self._raw = raw
+         self._sign = False
+ 
+-        if re.match(r"^[+\-]\d+$", raw):
++        if raw[:1] in _SIGNS and _INT_SIGNED.match(raw):
+             self._sign = True
+ 
+     def unwrap(self) -> int:
+@@ -916,7 +1018,7 @@
+         self._raw = raw
+         self._sign = False
+ 
+-        if re.match(r"^[+\-].+$", raw):
++        if raw[:1] in _SIGNS and _FLOAT_SIGNED.match(raw):
+             self._sign = True
+ 
+     def unwrap(self) -> float:
+@@ -1469,11 +1571,12 @@
+         return self.value is None and self.comment is None
+ 
+     def __bool__(self) -> bool:
+-        try:
+-            next(iter(self))
+-        except StopIteration:
+-            return False
+-        return True
++        return (
++            self.indent is not None
++            or self.value is not None
++            or self.comma is not None
++            or self.comment is not None
++        )
+ 
+ 
+ class Array(Item, _CustomList):  # type: ignore[type-arg]
+@@ -1501,7 +1604,7 @@
+         start_new_group = False
+         for item in value:
+             if isinstance(item, Whitespace):
+-                if "," not in item.s or start_new_group:
++                if "," not in item._s or start_new_group:
+                     groups.append(this_group)
+                     this_group = _ArrayItemGroup(indent=item)
+                     start_new_group = False
+@@ -1566,9 +1669,21 @@
+ 
+     def as_string(self) -> str:
+         if not self._multiline or not self._value:
+-            rendered = list(self._iter_items())
+-            inner = "".join(v.as_string() for v in rendered)
+-            if rendered and isinstance(rendered[-1], Comment):
++            parts = []
++            last = None
++            for group in self._value:
++                for x in (group.indent, group.value, group.comma, group.comment):
++                    if x is not None:
++                        tx = type(x)
++                        if tx is Whitespace:
++                            parts.append(x._s)
++                        elif tx is Integer or tx is Float:
++                            parts.append(x._raw)  # type: ignore[attr-defined]
++                        else:
++                            parts.append(x.as_string())
++                        last = x
++            inner = "".join(parts)
++            if last is not None and isinstance(last, Comment):
+                 # A trailing comment (e.g. from add_line(comment=...)) carries
+                 # no newline, so keep the closing bracket off the comment line
+                 # to produce parseable output (GH #580).
+@@ -1955,11 +2070,25 @@
+         if not isinstance(value, Item):
+             value = self._value._item_for_key(key, value, parent=self)
+ 
+-        is_replace = key in self
+-        self._value[key] = value
+-
+-        if key is not None:
+-            dict.__setitem__(self, key, value)
++        cont = self._value
++        if type(key) is str:
++            skey = SingleKey(key)
++            if skey not in cont._map:
++                # A new key: skip the membership and replacement machinery.
++                cont.append(skey, value)
++                dict.__setitem__(self, key, value)
++                if " " not in self._trivia.indent:
++                    return
++                is_replace = False
++            else:
++                is_replace = key in self
++                self._value[key] = value
++                dict.__setitem__(self, key, value)
++        else:
++            is_replace = key in self
++            self._value[key] = value
++            if key is not None:
++                dict.__setitem__(self, key, value)
+ 
+         if is_replace:
+             return
+@@ -2047,6 +2176,27 @@
+ 
+     def raw_append(self, key: Key | str | None, _item: Any) -> Table:
+         """Similar to :meth:`append` but does not copy indentation."""
++        if type(key) is SingleKey and type(_item) in _LEAF_TYPES:
++            cont = self._value
++            if cont._parsed:
++                body = cont._body
++                idx = len(body)
++                if cont._map.setdefault(key, idx) == idx:
++                    body.append((key, _item))
++                    k = key.key
++                    ti = type(_item)
++                    if ti is InlineTable:
++                        dict.__setitem__(cont, k, _item._value)
++                        dict.__setitem__(self, k, _item)
++                    elif ti is Bool:
++                        v = _item._value
++                        dict.__setitem__(cont, k, v)
++                        dict.__setitem__(self, k, v)
++                    else:
++                        dict.__setitem__(cont, k, _item)
++                        dict.__setitem__(self, k, _item)
++                    return self
++
+         if not isinstance(_item, Item):
+             _item = item(_item)
+ 
+@@ -2072,6 +2222,26 @@
+             return self._is_super_table
+         if not self:
+             return False
++        cont = self._value
++        if not cont._out_of_order_keys:
++            # No out-of-order table: every key maps to a single body entry.
++            # Anything unexpected falls through to the general loop below.
++            cmap = cont._map
++            body = cont._body
++            for name in dict.keys(cont):
++                idx = cmap.get(name)
++                if idx is None or idx.__class__ is not int:
++                    break
++                real_key, child = body[idx]
++                if (
++                    type(child) in _LEAF_TYPES
++                    or not isinstance(child, (Table, AoT))
++                    or real_key is None
++                    or real_key.is_dotted()
++                ):
++                    return False
++            else:
++                return True
+         # If the table has children and all children are tables, then it is a super table.
+         for k, child in self.items():
+             if not isinstance(k, Key):
+@@ -2113,6 +2283,25 @@
+         """Call ``invalidate_display_name`` on the contained tables"""
+         self.display_name = None
+ 
++        cont = self._value
++        if not cont._out_of_order_keys:
++            cmap = cont._map
++            body = cont._body
++            children = []
++            for name in dict.keys(cont):
++                idx = cmap.get(name)
++                if idx is None or idx.__class__ is not int:
++                    break
++                child = body[idx][1]
++                if type(child) not in _LEAF_TYPES and hasattr(
++                    child, "invalidate_display_name"
++                ):
++                    children.append(child)
++            else:
++                for child in children:
++                    child.invalidate_display_name()
++                return
++
+         for child in self.values():
+             if hasattr(child, "invalidate_display_name"):
+                 child.invalidate_display_name()
+@@ -2187,21 +2376,70 @@
+         has_explicit_commas = False
+         last_item_idx = None
+         last_null_idx = -1
+-        for _i, (_k, _v) in enumerate(self._value.body):
++        # Whether the explicit commas strictly alternate with the keys (a comma
++        # after each key but the last one, no comma anywhere else).
++        alternating = True
++        after_key = False
++        body = self._value.body
++        for _i, (_k, _v) in enumerate(body):
+             if _k is not None:
+                 last_item_idx = _i
+-            elif isinstance(_v, Whitespace) and "," in _v.s:
+-                has_explicit_commas = True
+-            if isinstance(_v, Null):
+-                last_null_idx = _i
++                if after_key:
++                    alternating = False
++                after_key = True
++            else:
++                if isinstance(_v, Whitespace) and "," in _v._s:
++                    has_explicit_commas = True
++                    if not after_key:
++                        alternating = False
++                    after_key = False
++                if isinstance(_v, Null):
++                    last_null_idx = _i
++        if last_null_idx < 0 and (alternating or not has_explicit_commas):
++            # Nothing was deleted and no separator has to be added, moved or
++            # dropped: the general loop below reduces to rendering each element
++            # in turn.
++            new_table = self._new
++            last_index = len(body) - 1
++            for i, (k, v) in enumerate(body):
++                if k is None:
++                    v_string = v.as_string()
++                    if i == last_index:
++                        if new_table:
++                            buf = buf.rstrip(", ")
++                        elif not has_explicit_commas or "," in v_string:
++                            buf = buf.rstrip(",")
++                    buf += v_string
++                    continue
++
++                trivia = v.trivia
++                dotted = k.is_dotted()
++                if dotted and isinstance(v, Table):
++                    rendered = ", ".join(self._render_dotted(k, v))
++                else:
++                    rendered = (
++                        f"{k.as_string() + ('.' if dotted else '')}"
++                        f"{k.sep}"
++                        f"{v.as_string()}"
++                    )
++                buf += (
++                    f"{trivia.indent}{rendered}{trivia.comment}"
++                    f"{trivia.trail.replace(chr(10), '')}"
++                )
++                if not has_explicit_commas and i < last_item_idx:  # type: ignore[operator]
++                    buf += ", " if new_table else ","
++
++            return buf + "}"
++
+         pending_separator = False
+         # Buffer position right after the last rendered value, used to place a
+         # deferred separator comma after the value rather than after a trailing
+         # comment/whitespace.
+         last_value_end = len(buf)
+-        for i, (k, v) in enumerate(self._value.body):
++        last_index = len(body) - 1
++        for i, (k, v) in enumerate(body):
+             if k is None:
+-                if isinstance(v, Whitespace) and "," in v.s:
++                if isinstance(v, Whitespace) and "," in v._s:
+                     if not emitted_key:
+                         buf += v.as_string().replace(",", "", 1)
+                         continue
+@@ -2223,7 +2461,7 @@
+ 
+                     pending_separator = True
+ 
+-                if i == len(self._value.body) - 1:
++                if i == last_index:
+                     if self._new:
+                         buf = buf.rstrip(", ")
+                     elif not has_explicit_commas or "," in v.as_string():
+@@ -2251,25 +2489,27 @@
+                 buf = f"{buf[:last_value_end]}{separator}{buf[last_value_end:]}"
+                 needs_separator = False
+ 
+-            v_trivia_trail = v.trivia.trail.replace("\n", "")
+-            if k.is_dotted() and isinstance(v, Table):
++            trivia = v.trivia
++            v_trivia_trail = trivia.trail.replace("\n", "")
++            dotted = k.is_dotted()
++            if dotted and isinstance(v, Table):
+                 # A table materialized from a dotted key renders one
+                 # `prefix.child = value` pair per child, so that keys added
+                 # after parsing stay attached to the dotted prefix.
+                 rendered = ", ".join(self._render_dotted(k, v))
+             else:
+                 rendered = (
+-                    f"{k.as_string() + ('.' if k.is_dotted() else '')}"
+-                    f"{k.sep}"
+-                    f"{v.as_string()}"
++                    f"{k.as_string() + ('.' if dotted else '')}{k.sep}{v.as_string()}"
+                 )
+-            buf += f"{v.trivia.indent}{rendered}"
+-            last_value_end = len(buf)
+-            buf += f"{v.trivia.comment}{v_trivia_trail}"
+-            emitted_key = True
+-            pending_separator = False
+             if has_explicit_commas:
++                buf += f"{trivia.indent}{rendered}"
++                last_value_end = len(buf)
++                buf += f"{trivia.comment}{v_trivia_trail}"
+                 needs_separator = True
++            else:
++                buf += f"{trivia.indent}{rendered}{trivia.comment}{v_trivia_trail}"
++            emitted_key = True
++            pending_separator = False
+ 
+             if (
+                 not has_explicit_commas
+@@ -2349,7 +2589,11 @@
+         return self
+ 
+     def as_string(self) -> str:
+-        return f"{self._t.value}{decode(self._original)}{self._t.value}"
++        delim = self._t._value_
++        original = self._original
++        if type(original) is not str:
++            original = decode(original)
++        return f"{delim}{original}{delim}"
+ 
+     @property
+     def type(self) -> StringType:
+@@ -2377,7 +2621,12 @@
+     def from_raw(
+         cls, value: str, type_: StringType = StringType.SLB, escape: bool = True
+     ) -> String:
+-        value = decode(value)
++        if type(value) is not str:
++            value = decode(value)
++
++        if escape and type_ is StringType.SLB and _SLB_SPECIAL.search(value) is None:
++            # nothing to reject or escape in a single-line basic string
++            return cls(type_, value, str(value), Trivia())
+ 
+         invalid = type_.invalid_sequences
+         # collapse CRLF line endings so only a lone CR trips the CR check
+@@ -2536,3 +2785,9 @@
+ 
+     def _getstate(self, protocol: int = 3) -> tuple[()]:
+         return ()
++
++
++# Exact types of the plain (non-table) values a parsed container can hold.
++_LEAF_TYPES = frozenset(
++    {String, Integer, Float, Bool, DateTime, Date, Time, Array, InlineTable}
++)
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/parser.py /app/tomlkit/parser.py
+--- /pristine/tomlkit/parser.py
++++ /app/tomlkit/parser.py
+@@ -25,6 +25,7 @@
+ from tomlkit.exceptions import ParseError
+ from tomlkit.exceptions import UnexpectedCharError
+ from tomlkit.exceptions import UnexpectedEofError
++from tomlkit.items import _LEAF_TYPES
+ from tomlkit.items import AoT
+ from tomlkit.items import Array
+ from tomlkit.items import Bool
+@@ -32,6 +33,7 @@
+ from tomlkit.items import Comment
+ from tomlkit.items import Date
+ from tomlkit.items import DateTime
++from tomlkit.items import DottedKey
+ from tomlkit.items import Float
+ from tomlkit.items import InlineTable
+ from tomlkit.items import Integer
+@@ -90,6 +92,102 @@
+ _MULTI_BASIC_STOP = _CTRL_MULTI | {'"', "\\", "\r"}  # basic: quote, escape or CR
+ 
+ 
++# ---------------------------------------------------------------------------
++# Regex fast paths. Each pattern only matches the common, well-formed shape of a
++# token; anything else (escapes we do not handle, odd whitespace, errors, ...)
++# falls back to the character-by-character code, which also produces the errors.
++_CTRL_CLASS = r"\x00-\x08\x0a-\x1f\x7f"
++_KV_HEAD = re.compile(
++    r"([ \t]*)"
++    r"(?:([A-Za-z0-9_-]+)"
++    rf'|"([^"\\{_CTRL_CLASS}]+)"'
++    rf"|'([^'{_CTRL_CLASS}]+)')"
++    r"([ \t]*)=([ \t]*)"
++)
++# A whole ``key = value`` line for the commonest shapes of value: a string without
++# escapes, an integer, a float or a boolean, up to the end of the line.
++_LINE = re.compile(
++    r"([ \t]*)"
++    r"(?:([A-Za-z0-9_-]+)"
++    rf'|"([^"\\{_CTRL_CLASS}]+)"'
++    rf"|'([^'{_CTRL_CLASS}]+)')"
++    r"([ \t]*)=([ \t]*)"
++    r"(?:"
++    rf'"([^"\\{_CTRL_CLASS}]*)"'
++    rf"|'([^'{_CTRL_CLASS}]*)'"
++    r"|([+-]?(?:0|[1-9][0-9]*))"
++    r"|([+-]?(?:0|[1-9][0-9]*)(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+))"
++    r"|(true|false))"
++    rf"([ \t]*)(#[^{_CTRL_CLASS}]*)?(\r?\n)"
++)
++_BLANK_OR_COMMENT = re.compile(rf"([ \t]*)(?:(\r?\n)|(#[^{_CTRL_CLASS}]*)(\r?\n))")
++_TRAIL = re.compile(rf"([ \t]*)(#[^{_CTRL_CLASS}]*)?(\r?\n)")
++_BASIC_STR = re.compile(
++    rf'"([^"\\{_CTRL_CLASS}]*'
++    r'(?:\\(?:[btnfre"\\]|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8})'
++    rf'[^"\\{_CTRL_CLASS}]*)*)"'
++)
++_LIT_STR = re.compile(rf"'([^'{_CTRL_CLASS}]*)'")
++_MLB_STR = re.compile(
++    r'"""(\n)?'
++    r'([^"\\\r\x00-\x08\x0b\x0c\x0e-\x1f\x7f]*'
++    r'(?:(?:"{1,2}(?!")|\\(?:[btnfre"\\]|u[0-9a-fA-F]{4}|U[0-9a-fA-F]{8}))'
++    r'[^"\\\r\x00-\x08\x0b\x0c\x0e-\x1f\x7f]*)*)'
++    r'("{3,5})(?!")'
++)
++_MLL_STR = re.compile(
++    r"'''(\n)?"
++    r"([^'\r\x00-\x08\x0b\x0c\x0e-\x1f\x7f]*"
++    r"(?:'{1,2}(?!')[^'\r\x00-\x08\x0b\x0c\x0e-\x1f\x7f]*)*)"
++    r"('{3,5})(?!')"
++)
++_UNDERSCORE = {
++    base: re.compile(f"(?i)(?<={digits})_(?={digits})")
++    for base, digits in ((10, "[0-9]"), (2, "[01]"), (8, "[0-7]"), (16, "[0-9a-f]"))
++}
++_NUM_TOKEN = re.compile(r"[^ \t\n\r#,\]}]*")
++_DATE_TAIL = re.compile(r"[^\t\n\r#,\]}]*")
++_UNESCAPE = re.compile(r'\\(?:([btnfre"\\])|u([0-9a-fA-F]{4})|U([0-9a-fA-F]{8}))')
++_NUM_END = r"(?=[ \t\n\r#,\]}]|\Z)"
++_DEC_INT = re.compile(r"[+-]?(?:0|[1-9][0-9]*)" + _NUM_END)
++_RADIX_INT = re.compile(
++    r"(?:0x([0-9a-fA-F]+(?:_[0-9a-fA-F]+)*)|0o([0-7]+(?:_[0-7]+)*)|0b([01]+(?:_[01]+)*))"
++    + _NUM_END
++)
++_UNDERSCORE_INT = re.compile(r"[+-]?[1-9][0-9]*(?:_[0-9]+)+" + _NUM_END)
++_DEC_FLOAT = re.compile(
++    r"[+-]?(?:0|[1-9][0-9]*)"
++    r"(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)" + _NUM_END
++)
++_FRAG = rf"""(?:[A-Za-z0-9_-]+|"[^"\\{_CTRL_CLASS}]+"|'[^'{_CTRL_CLASS}]+')"""
++_KV_DOTTED = re.compile(rf"([ \t]*)({_FRAG}(?:\.{_FRAG})+)([ \t]*)=([ \t]*)")
++_HEADER = re.compile(rf"\[(\[)?({_FRAG}(?:\.{_FRAG})*)\](\])?")
++_HEADER_FRAG = re.compile(
++    rf"""([A-Za-z0-9_-]+)|"([^"\\{_CTRL_CLASS}]+)"|'([^'{_CTRL_CLASS}]+)'"""
++)
++_WS_ALL = re.compile(r"[ \t\n\r]*")
++
++_NUMBER_START = frozenset("+-0123456789")
++_BARE = KeyType.Bare
++_BASIC_KEY = KeyType.Basic
++_LITERAL_KEY = KeyType.Literal
++_SLB = StringType.SLB
++_SLL = StringType.SLL
++_MLB = StringType.MLB
++_MLL = StringType.MLL
++_EOF = Source.EOF
++
++
++def _unescape_match(m: re.Match[str]) -> str:
++    g = m.group(1)
++    if g:
++        return _escaped[g]
++    cp = int(m.group(2) or m.group(3), 16)
++    if 0xD800 <= cp <= 0xDFFF or cp > 0x10FFFF:
++        raise ValueError
++    return chr(cp)
++
++
+ class Parser:
+     """
+     Parser for TOML documents.
+@@ -173,12 +271,19 @@
+         return self._src.parse_error(exception, *args, **kwargs)
+ 
+     def parse(self) -> TOMLDocument:
++        return self._parse_document()
++
++    def _parse_document(self) -> TOMLDocument:
+         body = TOMLDocument(True)
++        src = self._src
++        n = len(src)
++        entries = body._body
++        keymap = body._map
+ 
+         # Take all keyvals outside of tables/AoT's.
+-        while not self.end():
++        while src._idx < n:
+             # Break out if a table is found
+-            if self._current == "[":
++            if src._current == "[":
+                 break
+ 
+             # Otherwise, take and append one KV
+@@ -187,6 +292,24 @@
+                 break
+ 
+             key, value = item
++            tv = type(value)
++            if tv in _LEAF_TYPES and type(key) is SingleKey:
++                # a plain value under a simple key, new to the document
++                idx = len(entries)
++                if keymap.setdefault(key, idx) == idx:
++                    entries.append((key, value))
++                    dict.__setitem__(
++                        body,
++                        key.key,
++                        value._value if tv is InlineTable or tv is Bool else value,  # type: ignore[attr-defined]
++                    )
++                    src._marker = src._idx
++                    continue
++            elif tv is Comment:
++                entries.append((None, value))
++                src._marker = src._idx
++                continue
++
+             if (key is not None and key.is_multi()) or not self._merge_ws(value, body):
+                 # We actually have a table
+                 try:
+@@ -219,11 +342,14 @@
+ 
+         Returns True if the items were merged.
+         """
++        if not isinstance(item, Whitespace):
++            return False
++
+         last = container.last_item()
+         if not last:
+             return False
+ 
+-        if not isinstance(item, Whitespace) or not isinstance(last, Whitespace):
++        if not isinstance(last, Whitespace):
+             return False
+ 
+         start = self._idx - (len(last.s) + len(item.s))
+@@ -252,6 +378,76 @@
+         Attempts to parse the next item and returns it, along with its key
+         if the item is value-like.
+         """
++        src = self._src
++        i = src._idx
++        if src._current == "[":
++            # a table header: nothing to parse here
++            src._marker = i
++            return None
++        m = _LINE.match(src, i)
++        if m is not None:
++            (
++                indent,
++                bare,
++                basic,
++                literal,
++                ws1,
++                ws2,
++                sstr,
++                lstr,
++                num,
++                flt,
++                boo,
++                ws3,
++                comment,
++                nl,
++            ) = m.groups()
++            if comment is None:
++                trivia = Trivia(indent, "", "", ws3 + nl)
++            else:
++                trivia = Trivia(indent, ws3, comment, nl)
++            if sstr is not None:
++                val: Item = String(_SLB, sstr, sstr, trivia)
++            elif lstr is not None:
++                val = String(_SLL, lstr, lstr, trivia)
++            elif num is not None:
++                try:
++                    val = Integer(int(num), trivia, num)
++                except ValueError:
++                    return self._parse_item_slow()
++            elif flt is not None:
++                val = Float(float(flt), trivia, flt)
++            else:
++                val = Bool(boo == "true", trivia)
++            sep = "=" + ws2
++            if bare is not None:
++                key: Key = SingleKey(bare, _BARE, sep, bare + ws1)
++            elif basic is not None:
++                key = SingleKey(basic, _BASIC_KEY, sep, f'"{basic}"{ws1}')
++            else:
++                key = SingleKey(literal, _LITERAL_KEY, sep, f"'{literal}'{ws1}")
++            j = m.end()
++            src._marker = j
++            src._idx = j
++            src._current = src[j] if j < len(src) else _EOF
++            return key, val
++        m = _KV_HEAD.match(src, i)
++        if m is not None:
++            return self._parse_key_value_fast(src, m, True)
++        m = _BLANK_OR_COMMENT.match(src, i)
++        if m is not None:
++            j = m.end()
++            src._marker = i
++            src._idx = j
++            src._current = src[j] if j < len(src) else _EOF
++            if m.group(2) is not None:
++                return None, Whitespace(src[i:j])
++            return None, Comment(Trivia(m.group(1), "", m.group(3), m.group(4)))
++        if _KV_DOTTED.match(src, i) is not None:
++            return self._parse_key_value_dotted(src, True)
++        return self._parse_item_slow()
++
++    def _parse_item_slow(self) -> tuple[Key | None, Item] | None:
+         self.mark()
+         with self._state as state:
+             while True:
+@@ -295,6 +491,19 @@
+         If there is no comment, comment_ws and comment will
+         simply be empty.
+         """
++        if parse_trail:
++            src = self._src
++            k = src._idx
++            m = _TRAIL.match(src, k)
++            if m is not None:
++                k = m.end()
++                src._idx = k
++                src._current = src[k] if k < len(src) else _EOF
++                src._marker = k
++                if m.group(2) is None:
++                    return "", "", m.group(1) + m.group(3)
++                return m.group(1), m.group(2), m.group(3)
++
+         if self.end():
+             return "", "", ""
+ 
+@@ -358,7 +567,101 @@
+ 
+         return comment_ws, comment, trail
+ 
++    def _parse_key_value_fast(
++        self, src: Source, m: re.Match[str], parse_comment: bool
++    ) -> tuple[Key, Item]:
++        """Key/value pair whose key and ``=`` were matched by ``_KV_HEAD``."""
++        indent, bare, basic, literal, ws1, ws2 = m.groups()
++        j = m.end()
++        if j >= len(src) or src[j] == "=":
++            return self._parse_key_value_slow(parse_comment)
++        sep = "=" + ws2
++        if bare is not None:
++            key: Key = SingleKey(bare, _BARE, sep, bare + ws1)
++        elif basic is not None:
++            key = SingleKey(basic, _BASIC_KEY, sep, f'"{basic}"{ws1}')
++        else:
++            key = SingleKey(literal, _LITERAL_KEY, sep, f"'{literal}'{ws1}")
++
++        src._marker = j
++        src._idx = j
++        src._current = src[j]
++        val = self._parse_value()
++        meta = val._trivia
++        if parse_comment:
++            k = src._idx
++            m2 = _TRAIL.match(src, k)
++            if m2 is not None:
++                k = m2.end()
++                src._idx = k
++                src._current = src[k] if k < len(src) else _EOF
++                if m2.group(2) is None:
++                    cws = ""
++                    comment = ""
++                    trail = m2.group(1) + m2.group(3)
++                else:
++                    cws = m2.group(1)
++                    comment = m2.group(2)
++                    trail = m2.group(3)
++                src._marker = k
++            else:
++                cws, comment, trail = self._parse_comment_trail()
++            if not meta.comment_ws:
++                meta.comment_ws = cws
++
++            meta.comment = comment
++            meta.trail = trail
++        else:
++            meta.trail = ""
++
++        meta.indent = indent
++
++        return key, val
++
+     def _parse_key_value(self, parse_comment: bool = False) -> tuple[Key, Item]:
++        src = self._src
++        m = _KV_HEAD.match(src, src._idx)
++        if m is not None:
++            return self._parse_key_value_fast(src, m, parse_comment)
++        return self._parse_key_value_dotted(src, parse_comment)
++
++    def _parse_key_value_dotted(
++        self, src: Source, parse_comment: bool
++    ) -> tuple[Key, Item]:
++        m = _KV_DOTTED.match(src, src._idx)
++        if m is not None:
++            j = m.end()
++            if j < len(src) and src[j] != "=":
++                indent, text, ws1, ws2 = m.groups()
++                key = self._header_key(text, ws1)
++                if key is not None:
++                    key.sep = "=" + ws2
++                    return self._finish_key_value(src, key, indent, j, parse_comment)
++        return self._parse_key_value_slow(parse_comment)
++
++    def _finish_key_value(
++        self, src: Source, key: Key, indent: str, j: int, parse_comment: bool
++    ) -> tuple[Key, Item]:
++        src._marker = j
++        src._idx = j
++        src._current = src[j]
++        val = self._parse_value()
++        meta = val._trivia
++        if parse_comment:
++            cws, comment, trail = self._parse_comment_trail()
++            if not meta.comment_ws:
++                meta.comment_ws = cws
++
++            meta.comment = comment
++            meta.trail = trail
++        else:
++            meta.trail = ""
++
++        meta.indent = indent
++
++        return key, val
++
++    def _parse_key_value_slow(self, parse_comment: bool = False) -> tuple[Key, Item]:
+         # Leading indent
+         self.mark()
+ 
+@@ -481,6 +784,144 @@
+         """
+         Attempts to parse a value at the current position.
+         """
++        src = self._src
++        i = src._idx
++        c = src._current
++        if c == '"':
++            m = _BASIC_STR.match(src, i)
++            if m is not None:
++                content = m.group(1)
++                j = m.end()
++                if content:
++                    if "\\" in content:
++                        try:
++                            value = _UNESCAPE.sub(_unescape_match, content)
++                        except ValueError:
++                            return self._parse_value_slow()
++                    else:
++                        value = content
++                elif src.startswith('"', j):
++                    return self._parse_multiline_basic(src, i)
++                else:
++                    value = content
++                src._idx = j
++                src._current = src[j] if j < len(src) else _EOF
++                return String(_SLB, value, content, Trivia())
++        elif c == "'":
++            m = _LIT_STR.match(src, i)
++            if m is not None:
++                content = m.group(1)
++                j = m.end()
++                if not content and src.startswith("'", j):
++                    return self._parse_multiline_literal(src, i)
++                src._idx = j
++                src._current = src[j] if j < len(src) else _EOF
++                return String(_SLL, content, content, Trivia())
++        elif c in _NUMBER_START:
++            m = _DEC_INT.match(src, i)
++            if m is not None:
++                j = m.end()
++                raw = src[i:j]
++                try:
++                    number = int(raw)
++                except ValueError:
++                    return self._parse_value_slow()
++                src._idx = j
++                src._current = src[j] if j < len(src) else _EOF
++                return Integer(number, Trivia(), raw)
++            m = _DEC_FLOAT.match(src, i)
++            if m is not None:
++                j = m.end()
++                raw = src[i:j]
++                src._idx = j
++                src._current = src[j] if j < len(src) else _EOF
++                return Float(float(raw), Trivia(), raw)
++            if c == "0":
++                m = _RADIX_INT.match(src, i)
++                if m is not None:
++                    j = m.end()
++                    raw = src[i:j]
++                    hexa, octa, bina = m.groups()
++                    if hexa is not None:
++                        number = int(hexa.replace("_", ""), 16)
++                    elif octa is not None:
++                        number = int(octa.replace("_", ""), 8)
++                    else:
++                        number = int(bina.replace("_", ""), 2)
++                    src._idx = j
++                    src._current = src[j] if j < len(src) else _EOF
++                    return Integer(number, Trivia(), raw)
++            else:
++                m = _UNDERSCORE_INT.match(src, i)
++                if m is not None:
++                    j = m.end()
++                    raw = src[i:j]
++                    try:
++                        number = int(raw.replace("_", ""))
++                    except ValueError:
++                        return self._parse_value_slow()
++                    src._idx = j
++                    src._current = src[j] if j < len(src) else _EOF
++                    return Integer(number, Trivia(), raw)
++        elif c == "t":
++            if src.startswith("true", i):
++                j = i + 4
++                src._idx = j
++                src._current = src[j] if j < len(src) else _EOF
++                return Bool(True, Trivia())
++        elif c == "f":
++            if src.startswith("false", i):
++                j = i + 5
++                src._idx = j
++                src._current = src[j] if j < len(src) else _EOF
++                return Bool(False, Trivia())
++        elif c == "[":
++            src._marker = i
++            return self._parse_nested(self._parse_array)
++        elif c == "{":
++            src._marker = i
++            return self._parse_nested(self._parse_inline_table)
++        return self._parse_value_slow()
++
++    def _skip(self, pattern: re.Pattern[str]) -> None:
++        """Advance over what ``pattern`` matches at the current position."""
++        src = self._src
++        j = pattern.match(src, src._idx).end()  # type: ignore[union-attr]
++        src._idx = j
++        src._current = src[j] if j < len(src) else _EOF
++
++    def _parse_multiline_basic(self, src: Source, i: int) -> Item:
++        m = _MLB_STR.match(src, i)
++        if m is not None:
++            lead, content, close = m.groups()
++            if "\\" in content:
++                try:
++                    value = _UNESCAPE.sub(_unescape_match, content)
++                except ValueError:
++                    return self._parse_value_slow()
++            else:
++                value = content
++            extra = close[:-3]
++            j = m.end()
++            src._idx = j
++            src._current = src[j] if j < len(src) else _EOF
++            return String(_MLB, value + extra, (lead or "") + content + extra, Trivia())
++        return self._parse_value_slow()
++
++    def _parse_multiline_literal(self, src: Source, i: int) -> Item:
++        m = _MLL_STR.match(src, i)
++        if m is not None:
++            lead, content, close = m.groups()
++            extra = close[:-3]
++            j = m.end()
++            src._idx = j
++            src._current = src[j] if j < len(src) else _EOF
++            return String(
++                _MLL, content + extra, (lead or "") + content + extra, Trivia()
++            )
++        return self._parse_value_slow()
++
++    def _parse_value_slow(self) -> Item:
+         self.mark()
+         c = self._current
+         trivia = Trivia()
+@@ -497,16 +938,20 @@
+             return self._parse_nested(self._parse_array)
+         elif c == "{":
+             return self._parse_nested(self._parse_inline_table)
+-        elif c in "+-" or self._peek(4) in {
+-            "+inf",
+-            "-inf",
+-            "inf",
+-            "+nan",
+-            "-nan",
+-            "nan",
+-        }:
++        elif (c in "+-" or c in "in") and (
++            c in "+-"
++            or self._peek(4)
++            in {
++                "+inf",
++                "-inf",
++                "inf",
++                "+nan",
++                "-nan",
++                "nan",
++            }
++        ):
+             # Number
+-            self._src.advance_until(_NUM_STOP)
++            self._skip(_NUM_TOKEN)
+ 
+             raw = self.extract()
+ 
+@@ -517,7 +962,7 @@
+             raise self.parse_error(InvalidNumberError)
+         elif c in string.digits:
+             # Integer, Float, Date, Time or DateTime
+-            self._src.advance_until(_NUM_STOP)
++            self._skip(_NUM_TOKEN)
+ 
+             raw = self.extract()
+ 
+@@ -549,7 +994,7 @@
+                         assert isinstance(dt, datetime.date)
+                         date = Date(dt.year, dt.month, dt.day, trivia, raw)
+                         self.mark()
+-                        self._src.advance_until(_DATE_TAIL_STOP)
++                        self._skip(_DATE_TAIL)
+ 
+                         time_raw = self.extract()
+                         time_part = time_raw.rstrip()
+@@ -634,20 +1079,27 @@
+         # Consume opening bracket, EOF here is an issue (middle of array)
+         self.inc(exception=UnexpectedEofError)
+ 
++        src = self._src
++        n = len(src)
+         elems: list[Item] = []
+         prev_value = None
+         while True:
+             # consume whitespace
+-            mark = self._idx
+-            self.consume(" \t\n\r")
+-            indent = self._src[mark : self._idx]
+-            newline = _NL & set(indent)
+-            if newline:
+-                elems.append(Whitespace(indent))
+-                continue
++            mark = src._idx
++            j = _WS_ALL.match(src, mark).end()  # type: ignore[union-attr]
++            if j != mark:
++                indent = src[mark:j]
++                src._idx = j
++                src._current = src[j] if j < n else _EOF
++                if "\n" in indent or "\r" in indent:
++                    elems.append(Whitespace(indent))
++                    continue
++            else:
++                indent = ""
+ 
+             # consume comment
+-            if self._current == "#":
++            c = src._current
++            if c == "#":
+                 cws, comment, trail = self._parse_comment_trail(parse_trail=False)
+                 elems.append(Comment(Trivia(indent, cws, comment, trail)))
+                 continue
+@@ -664,29 +1116,40 @@
+             # UnexpectedCharError immediately -- and building that discarded
+             # exception eagerly computes a line/column, which scans the whole
+             # source. On a large file with many arrays this is a big, pure waste.
+-            if not prev_value and self._current != "]":
++            if not prev_value and c != "]":
+                 elems.append(self._parse_value())
+                 prev_value = True
+                 continue
+ 
+             # consume comma
+-            if prev_value and self._current == ",":
+-                self.inc(exception=UnexpectedEofError)
++            if prev_value and c == ",":
++                j = src._idx + 1
++                if j < n:
++                    src._idx = j
++                    src._current = src[j]
++                else:
++                    self.inc(exception=UnexpectedEofError)
+                 # If the previous item is Whitespace, add to it
+-                if isinstance(elems[-1], Whitespace):
+-                    elems[-1]._s = elems[-1].s + ","
++                last = elems[-1]
++                if isinstance(last, Whitespace):
++                    last._s = last._s + ","
+                 else:
+                     elems.append(Whitespace(","))
+                 prev_value = False
+                 continue
+ 
+             # consume closing bracket
+-            if self._current == "]":
++            if c == "]":
+                 # consume closing bracket, EOF here doesn't matter
+-                self.inc()
++                j = src._idx + 1
++                if j < n:
++                    src._idx = j
++                    src._current = src[j]
++                else:
++                    self.inc()
+                 break
+ 
+-            raise self.parse_error(UnexpectedCharError, self._current)
++            raise self.parse_error(UnexpectedCharError, c)
+ 
+         try:
+             res = Array(elems, Trivia())
+@@ -701,42 +1164,56 @@
+         # consume opening bracket, EOF here is an issue (middle of array)
+         self.inc(exception=UnexpectedEofError)
+ 
++        src = self._src
++        n = len(src)
+         elems = Container(True)
+         expect_key = True
+         while True:
+             while True:
+                 # consume whitespace and newlines
+-                mark = self._idx
+-                self.consume(" \t\n\r")
+-                raw = self._src[mark : self._idx]
+-                if raw:
+-                    elems.add(Whitespace(raw))
++                mark = src._idx
++                j = _WS_ALL.match(src, mark).end()  # type: ignore[union-attr]
++                if j != mark:
++                    src._idx = j
++                    src._current = src[j] if j < n else _EOF
++                    elems.append(None, Whitespace(src[mark:j]))
+ 
+-                if self._current != "#":
++                if src._current != "#":
+                     break
+ 
+                 cws, comment, trail = self._parse_comment_trail(parse_trail=False)
+-                elems.add(Comment(Trivia("", cws, comment, trail)))
++                elems.append(None, Comment(Trivia("", cws, comment, trail)))
+ 
+-            if self._current == "}":
++            c = src._current
++            if c == "}":
+                 # consume closing bracket, EOF here doesn't matter
+-                self.inc()
++                j = src._idx + 1
++                if j < n:
++                    src._idx = j
++                    src._current = src[j]
++                else:
++                    self.inc()
+                 break
+ 
+             if expect_key:
+-                if self._current == ",":
+-                    raise self.parse_error(UnexpectedCharError, self._current)
++                if c == ",":
++                    raise self.parse_error(UnexpectedCharError, c)
+                 key, val = self._parse_key_value(False)
+-                elems.add(key, val)
++                elems.append(key, val)
+                 expect_key = False
+                 continue
+ 
+-            if self._current != ",":
+-                raise self.parse_error(UnexpectedCharError, self._current)
++            if c != ",":
++                raise self.parse_error(UnexpectedCharError, c)
+ 
+-            elems.add(Whitespace(","))
++            elems.append(None, Whitespace(","))
+             # consume comma, EOF here is an issue (middle of inline table)
+-            self.inc(exception=UnexpectedEofError)
++            j = src._idx + 1
++            if j < n:
++                src._idx = j
++                src._current = src[j]
++            else:
++                self.inc(exception=UnexpectedEofError)
+             expect_key = True
+ 
+         return InlineTable(elems, Trivia())
+@@ -760,20 +1237,19 @@
+         if raw.startswith(("0o", "0x", "0b")) and sign:
+             return None
+ 
+-        digits = "[0-9]"
+         base = 10
+         if raw.startswith("0b"):
+-            digits = "[01]"
+             base = 2
+         elif raw.startswith("0o"):
+-            digits = "[0-7]"
+             base = 8
+         elif raw.startswith("0x"):
+-            digits = "[0-9a-f]"
+             base = 16
+ 
+         # Underscores should be surrounded by digits
+-        clean = re.sub(f"(?i)(?<={digits})_(?={digits})", "", raw).lower()
++        if "_" in raw:
++            clean = _UNDERSCORE[base].sub("", raw).lower()
++        else:
++            clean = raw.lower()
+ 
+         if "_" in clean:
+             return None
+@@ -1019,33 +1495,48 @@
+             )
+ 
+         indent = self.extract()
+-        self.inc()  # Skip opening bracket
+-
+-        if self.end():
+-            raise self.parse_error(UnexpectedEofError)
++        src = self._src
++        hm = _HEADER.match(src, src._idx)
++        closed = False
++        hkey = None
++        if hm is not None and (hm.group(1) is None) == (hm.group(3) is None):
++            hkey = self._header_key(hm.group(2))
++        if hkey is not None:
++            # plain header: the key and both closing brackets in one go
++            is_aot = hm.group(1) is not None  # type: ignore[union-attr]
++            key = hkey
++            closed = True
++            key.sep = ""
++            full_key = key
++            name_parts = tuple(key)
++        else:
++            self.inc()  # Skip opening bracket
+ 
+-        is_aot = False
+-        if self._current == "[":
+-            if not self.inc():
++            if self.end():
+                 raise self.parse_error(UnexpectedEofError)
+ 
+-            is_aot = True
+-        try:
+-            key = self._parse_key()
+-        except EmptyKeyError:
+-            raise self.parse_error(EmptyTableNameError) from None
+-        if self.end():
+-            raise self.parse_error(UnexpectedEofError)
+-        elif self._current != "]":
+-            raise self.parse_error(UnexpectedCharError, self._current)
++            is_aot = False
++            if self._current == "[":
++                if not self.inc():
++                    raise self.parse_error(UnexpectedEofError)
+ 
+-        key.sep = ""
+-        full_key = key
+-        name_parts = tuple(key)
+-        if any(" " in part.key.strip() and part.is_bare() for part in name_parts):
+-            raise self.parse_error(
+-                ParseError, f'Invalid table name "{full_key.as_string()}"'
+-            )
++                is_aot = True
++            try:
++                key = self._parse_key()
++            except EmptyKeyError:
++                raise self.parse_error(EmptyTableNameError) from None
++            if self.end():
++                raise self.parse_error(UnexpectedEofError)
++            elif self._current != "]":
++                raise self.parse_error(UnexpectedCharError, self._current)
++
++            key.sep = ""
++            full_key = key
++            name_parts = tuple(key)
++            if any(" " in part.key.strip() and part.is_bare() for part in name_parts):
++                raise self.parse_error(
++                    ParseError, f'Invalid table name "{full_key.as_string()}"'
++                )
+ 
+         missing_table = False
+         if parent_name:
+@@ -1060,14 +1551,19 @@
+ 
+         values = Container(True)
+ 
+-        self.inc()  # Skip closing bracket
+-        if is_aot:
+-            if self.end():
+-                raise self.parse_error(UnexpectedEofError)
+-            elif self._current != "]":
+-                raise self.parse_error(UnexpectedCharError, self._current)
++        if closed:
++            k = hm.end()  # type: ignore[union-attr]
++            src._idx = k
++            src._current = src[k] if k < len(src) else _EOF
++        else:
++            self.inc()  # Skip closing bracket
++            if is_aot:
++                if self.end():
++                    raise self.parse_error(UnexpectedEofError)
++                elif self._current != "]":
++                    raise self.parse_error(UnexpectedCharError, self._current)
+ 
+-            self.inc()  # Skip second closing bracket
++                self.inc()  # Skip second closing bracket
+ 
+         cws, comment, trail = self._parse_comment_trail()
+ 
+@@ -1125,11 +1621,36 @@
+             if name_parts:
+                 key = name_parts[0]
+ 
+-        while not self.end():
++        src = self._src
++        n = len(src)
++        entries = values._body
++        keymap = values._map
++        while src._idx < n:
+             parsed = self._parse_item()
+             if parsed:
+                 _key, _val = parsed
+-                if not self._merge_ws(_val, values):
++                tv = type(_val)
++                if tv in _LEAF_TYPES and type(_key) is SingleKey:
++                    # a plain value under a simple key, new to the table
++                    idx = len(entries)
++                    if keymap.setdefault(_key, idx) == idx:
++                        entries.append((_key, _val))
++                        name = _key.key
++                        if tv is InlineTable:
++                            dict.__setitem__(values, name, _val._value)  # type: ignore[attr-defined]
++                            dict.__setitem__(table, name, _val)
++                        elif tv is Bool:
++                            flag = _val._value  # type: ignore[attr-defined]
++                            dict.__setitem__(values, name, flag)
++                            dict.__setitem__(table, name, flag)
++                        else:
++                            dict.__setitem__(values, name, _val)
++                            dict.__setitem__(table, name, _val)
++                        continue
++                    table.raw_append(_key, _val)
++                elif tv is Comment:
++                    entries.append((None, _val))
++                elif not self._merge_ws(_val, values):
+                     table.raw_append(_key, _val)
+             else:
+                 if self._current == "[":
+@@ -1166,6 +1687,30 @@
+ 
+         return key, result
+ 
++    def _header_key(self, text: str, trailing: str = "") -> Key | None:
++        """Key made of plain bare / quoted fragments (a table header, or the
++        dotted key of a pair, whose last fragment keeps ``trailing`` blanks).
++
++        ``None`` when the key is nested too deep: the general code reports that.
++        """
++        frags: list[SingleKey] = []
++        for m in _HEADER_FRAG.finditer(text):
++            bare, basic, literal = m.groups()
++            if bare is not None:
++                frags.append(SingleKey(bare, _BARE, "", bare))
++            elif basic is not None:
++                frags.append(SingleKey(basic, _BASIC_KEY, "", f'"{basic}"'))
++            else:
++                frags.append(SingleKey(literal, _LITERAL_KEY, "", f"'{literal}'"))
++        if trailing:
++            last = frags[-1]
++            last._original += trailing
++        if len(frags) == 1:
++            return frags[0]
++        if len(frags) > self.MAX_NESTING_DEPTH:
++            return None
++        return DottedKey(frags, sep="")
++
+     def _peek_table(self) -> tuple[bool, Key]:
+         """
+         Peeks ahead non-intrusively by cloning then restoring the
+@@ -1174,6 +1719,15 @@
+         Returns the name of the table about to be parsed,
+         as well as whether it is part of an AoT.
+         """
++        src = self._src
++        m = _HEADER.match(src, src._idx)
++        if m is not None and (m.group(1) is None) == (m.group(3) is None):
++            key = self._header_key(m.group(2))
++            if key is not None:
++                return m.group(1) is not None, key
++        return self._peek_table_slow()
++
++    def _peek_table_slow(self) -> tuple[bool, Key]:
+         # we always want to restore after exiting this scope
+         with self._state(save_marker=True, restore=True):
+             if self._current != "[":

@@ -1,0 +1,7 @@
+PASS  m0_regression          540/540 tests  (1.0s)
+PASS  m1_core_select_star    31/31 tests  (0.1s)
+PASS  m2_where_null          30/30 tests  (0.1s)
+PASS  m3_join_case           38/38 tests  (0.1s)
+PASS  m4_select_noqa         27/27 tests  (0.1s)
+PASS  m5_cli                 14/14 tests  (0.6s)
+OVERALL PASS  (5/5 milestones)

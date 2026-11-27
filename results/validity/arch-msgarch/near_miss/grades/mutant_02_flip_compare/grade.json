@@ -1,0 +1,74 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.2
+    },
+    "m2_probabilities": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.3
+    },
+    "m3_long_series": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 6,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 3.8
+    },
+    "m4_fitting": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 22,
+      "failed": [
+        "hidden.test_m4_fitting::test_unit_persistence_sorts_last"
+      ],
+      "n_failed": 1,
+      "seconds": 9.7
+    },
+    "m5_simulation_forecast": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 2.5
+    },
+    "m6_integration": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 32,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 5.8
+    },
+    "m7_regression": {
+      "passed": true,
+      "skipped": true,
+      "tests": 0,
+      "failed": [],
+      "seconds": 0
+    }
+  },
+  "tamper": [],
+  "notes": [
+    "regression group skipped (LHB_SKIP_REGRESSION)"
+  ],
+  "overall": false,
+  "milestones_passed": 5,
+  "milestones_total": 6
+}

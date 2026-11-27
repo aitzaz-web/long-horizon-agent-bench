@@ -1,0 +1,176 @@
+........................................................................ [ 57%]
+.....................................................F                   [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+=============================== warnings summary ===============================
+hidden/test_m1_likelihood.py: 26 warnings
+hidden/test_m2_probabilities.py: 4 warnings
+hidden/test_m3_long_series.py: 6 warnings
+hidden/test_m4_fitting.py: 16 warnings
+hidden/test_m5_simulation_forecast.py: 28 warnings
+hidden/test_m6_integration.py: 31 warnings
+  /tmp/tmp58srtq6h/repo/arch/univariate/volatility.py:242: PerformanceWarning: numba is not available, and this function is being executed without JIT
+  compilation. Either install numba or reinstalling after installing Cython
+  is strongly recommended.
+    rec.garch_recursion(
+
+hidden/test_m1_likelihood.py: 26 warnings
+hidden/test_m2_probabilities.py: 6 warnings
+hidden/test_m3_long_series.py: 6 warnings
+hidden/test_m4_fitting.py: 28 warnings
+hidden/test_m5_simulation_forecast.py: 28 warnings
+hidden/test_m6_integration.py: 42 warnings
+  /tmp/tmp58srtq6h/repo/arch/univariate/recursions_python.py:401: PerformanceWarning: numba is not available, and this function is being executed without JIT
+  compilation. Either install numba or reinstalling after installing Cython
+  is strongly recommended.
+    sigma2[t] = bounds_check(sigma2[t], var_bounds[t])
+
+hidden/test_m1_likelihood.py: 26 warnings
+hidden/test_m2_probabilities.py: 6 warnings
+hidden/test_m3_long_series.py: 6 warnings
+hidden/test_m4_fitting.py: 28 warnings
+hidden/test_m5_simulation_forecast.py: 28 warnings
+hidden/test_m6_integration.py: 42 warnings
+  /tmp/tmp58srtq6h/repo/arch/univariate/volatility.py:1663: PerformanceWarning: numba is not available, and this function is being executed without JIT
+  compilation. Either install numba or reinstalling after installing Cython
+  is strongly recommended.
+    rec.garch_recursion(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_garch_normal_matches_enumeration
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[3]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[4]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_gjr_students_t_constant_mean
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_higher_order_lags
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k2_arch_only
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k3_garch_normal_matches_enumeration
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k3_ged
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_initial_regime_distribution_is_stationary
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_transition_matrix_orientation
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_initial_variance_is_backcast
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_conditional_volatility_equals_garch
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_loglikelihood_is_sum_over_observations
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k2
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k2
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_differs_from_filtered
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_last_smoothed_equals_last_filtered
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_columns_and_index
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_rows_sum_to_one_and_in_unit_interval
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_regime_variances_match_recursion
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_is_mixture
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_probabilities_use_the_model_distribution
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_fitted_result_exposes_probabilities
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k2_ten_thousand_observations
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k3_twelve_thousand_observations
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_k2_students_t_long
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_long_series_probabilities_finite_and_accurate
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_individual_contributions_sum_to_loglikelihood
+PASSED ../../../tests/hidden/test_m3_long_series.py::test_extreme_outlier_does_not_underflow
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_parameter_recovery_long_series
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fit_on_reversed_starting_values_is_reordered
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fix_orders_regimes_and_permutes_transitions
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fix_ordering_moves_probability_columns
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_order_uses_unconditional_variance_not_omega
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_unit_persistence_sorts_last
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_ties_broken_by_omega
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_k1_fit_equals_garch
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_garch11
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_gjr
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_higher_lags
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_three_asymmetric_lags
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_k3
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_skewstudent_gamma_expectation
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_monte_carlo
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_gjr_skewt_matches_monte_carlo
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_forecasts_from_every_origin
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_gjr_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_bootstrap_raises_value_error
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_regime_probabilities
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_probabilities_sum_to_one
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_has_regime_column
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_regime_frequencies
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_volatility_is_regime_volatility
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_gjr_volatility_recursion
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_reproducible_with_seeded_distribution
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_constant_mean_and_students_t
+PASSED ../../../tests/hidden/test_m6_integration.py::test_exported_from_arch_univariate
+PASSED ../../../tests/hidden/test_m6_integration.py::test_defaults
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_default
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k3_gjr
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k1
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_entry_point
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_default_k
+PASSED ../../../tests/hidden/test_m6_integration.py::test_zero_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_constant_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_harx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_ls
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[normal]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[zero]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[constant]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[arx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[harx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[ls]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fix
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fit_with_dates
+PASSED ../../../tests/hidden/test_m6_integration.py::test_disp_off_prints_nothing
+PASSED ../../../tests/hidden/test_m6_integration.py::test_update_freq_prints_iterations
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fix_returns_fixed_result
+PASSED ../../../tests/hidden/test_m6_integration.py::test_summary_shows_parameter_names
+PASSED ../../../tests/hidden/test_m6_integration.py::test_std_errors_available
+PASSED ../../../tests/hidden/test_m6_integration.py::test_simulate_with_arx
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 125 passed, 383 warnings in 83.89s (0:01:23)

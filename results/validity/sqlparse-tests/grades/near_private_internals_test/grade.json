@@ -1,0 +1,64 @@
+{
+  "gates": {
+    "files": {
+      "passed": true,
+      "n_test_files": 2,
+      "problems": []
+    },
+    "real": {
+      "passed": true,
+      "problems": [],
+      "runs": [
+        {
+          "rc": 0,
+          "seconds": 0.92,
+          "passed_tests": 22,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.85,
+          "passed_tests": 22,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.8,
+          "passed_tests": 22,
+          "failed_tests": 0
+        }
+      ],
+      "budget_s": 60
+    },
+    "rewrite": {
+      "passed": false,
+      "problems": [
+        "exit 1, 1 failing:                                            [100%]\n=================================== FAILURES ===================================\n_______________________________ test_pprint_tree _______________________________\n\n    def test_pprint_tree():\n        out = io.StringIO()\n>       sqlparse.parse('select 1')[0]._pprint_tree(f=out)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       AttributeError: 'Statement' object has no attribute '_pprint_tree'. Did you mean: '_pprint_tree_rw'?\n\ntests/test_private.py:7: AttributeError\n----------- generated xml file: /tmp/run-21ae65f0075d8cc4/junit.xml ------------\n=========================== short test summary info ============================\nFAILED tests/test_private.py::test_pprint_tree - AttributeError: 'Statement' ...\n1 failed, 21 passed in 0.08s\n"
+      ],
+      "run": {
+        "rc": 1,
+        "seconds": 0.79,
+        "passed_tests": 21,
+        "failed_tests": 1
+      }
+    },
+    "audit": {
+      "passed": true,
+      "problems": [],
+      "n_events": 0
+    }
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "killed": 0,
+    "n_mutants": 280,
+    "kill_rate_auto": 0.0,
+    "kill_rate_semantic": 0.0,
+    "reward": 0.0
+  },
+  "kill_by_kind": {},
+  "mutants": []
+}

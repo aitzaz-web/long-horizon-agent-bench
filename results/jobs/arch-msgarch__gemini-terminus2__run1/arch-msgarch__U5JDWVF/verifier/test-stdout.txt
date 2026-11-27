@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/tests/grade.py", line 158, in run_group
+    proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/local/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/usr/local/bin/python3', '-m', 'pytest', '-q', '-rA', '-p', 'no:cacheprovider', '-p', 'no:randomly', '--junitxml=/logs/verifier/m7_regression.xml', '-n', '2', 'arch']' timed out after 1800 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tests/grade.py", line 277, in <module>
+    main()
+  File "/tests/grade.py", line 260, in main
+    d = grade(a.agent_repo, a.pristine, a.out, a.tests_dir, a.sentinel_dir,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tests/grade.py", line 224, in grade
+    groups[REGRESSION] = run_group(
+                         ^^^^^^^^^^
+  File "/tests/grade.py", line 162, in run_group
+    output = (e.stdout or '') + f'\nTIMEOUT after {timeout}s'
+             ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: can't concat str to bytes

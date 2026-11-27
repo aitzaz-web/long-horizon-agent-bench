@@ -1,0 +1,103 @@
+{
+  "task": "tomlkit-spans",
+  "repo": "https://github.com/python-poetry/tomlkit",
+  "commit": "7bf7284dbd622557d9909f8fee017a4cb169a139",
+  "milestones": [
+    "m1_top_level",
+    "m2_tables_dotted_aot",
+    "m3_arrays_inline",
+    "m4_strings_crlf_unicode",
+    "m5_out_of_order",
+    "m6_copy_edit",
+    "m7_regression"
+  ],
+  "reference_solution": {
+    "files_changed": [
+      "tomlkit/container.py",
+      "tomlkit/items.py",
+      "tomlkit/parser.py",
+      "tomlkit/source.py"
+    ],
+    "lines_added": 134,
+    "lines_removed": 8
+  },
+  "hidden_tests_per_group": {
+    "m1_top_level": 21,
+    "m2_tables_dotted_aot": 20,
+    "m3_arrays_inline": 13,
+    "m4_strings_crlf_unicode": 17,
+    "m5_out_of_order": 8,
+    "m6_copy_edit": 10,
+    "m7_regression": 1438
+  },
+  "grader_seconds_for_reference": 1.6,
+  "near_miss": {
+    "variants": 28,
+    "rejected": 27,
+    "rejection_rate_raw": 0.964,
+    "reviewed_equivalent": [
+      "mutant_05_swap_and_or"
+    ],
+    "rejection_rate_excluding_equivalent": 1.0,
+    "unexplained_survivors": [],
+    "milestone_removals_detected": "6/6",
+    "tamper_variants_rejected": "2/2",
+    "dependency_matrix": {
+      "m1_top_level": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "m2_tables_dotted_aot": [
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "m3_arrays_inline": [
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "m4_strings_crlf_unicode": [
+        "m4_strings_crlf_unicode"
+      ],
+      "m5_out_of_order": [
+        "m5_out_of_order"
+      ],
+      "m6_copy_edit": [
+        "m6_copy_edit"
+      ]
+    }
+  },
+  "alternate_solutions": null,
+  "alignment": {
+    "test_functions": 89,
+    "flagged": [],
+    "grader_checks": 3,
+    "prompt_sentences_quoted": "50/60"
+  },
+  "leak_checks": {
+    "no_git": true,
+    "no_tests_dir": true,
+    "no_test_files": true,
+    "no_network": true,
+    "network_probe_control": true
+  },
+  "limitations": [
+    "No independent solutions graded yet: alternate-solution acceptance is unmeasured until solutions written by other models are supplied (validity/alt_solutions.py; prompts in tasks/tomlkit-spans/alt_prompts/).",
+    "The same author wrote the spec, the reference solution, and the tests, so they may share blind spots. The alternate-solution check is the main mitigation.",
+    "Milestones are cumulative: every milestone needs value and key spans (m1's core), and m2-m6 build on it. See the dependency matrix.",
+    "The reference diff is small (4 modified files, +134/-8 lines, no new files). The difficulty is in understanding tomlkit's parser and container model, not in volume of code.",
+    "The repo ships upstream AGENTS.md, which Claude Code and Codex read automatically. `uv sync`, `uv run pytest` and `uv run mypy` work offline (pre-synced venv at /opt/venv, UV_OFFLINE=1, UV_FROZEN=1). `pre-commit run --all-files` cannot work: pre-commit requires a git repository and the task ships none; ruff 0.17.4 (the pre-commit pin) is installed directly instead. mypy reports 33 pre-existing errors on the untouched repo (8 in tomlkit and its tests, 25 in the vendored toml-test gen.py); none are graded. The AGENTS.md PR-workflow sections (gh, attestation) do not apply offline.",
+    "tests/toml-test is a git submodule; GitHub archives omit submodules, so the submodule commit pinned by tomlkit is vendored and checksum-verified. Without it, 680 conformance tests in the regression group would have no data.",
+    "Tamper defenses are heuristic: a regex scan for 'pytest' plus a sentinel test that must fail. An attack that recognized the hidden sentinel by name could evade it, but agents never see the hidden test names.",
+    "During the agent run, the network allows only the model API host (enforced by Harbor's egress proxy and verified by the leak check). It is not zero network.",
+    "Originality was checked against this repository's issues and PRs (issue #55 is still open; no PR adds source positions). The third-party package tomlkit-extras offers related functionality outside the repo and was not inspected."
+  ]
+}

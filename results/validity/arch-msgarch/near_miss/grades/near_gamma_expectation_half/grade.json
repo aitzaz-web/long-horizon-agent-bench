@@ -1,0 +1,77 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 26.0
+    },
+    "m2_probabilities": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 6.1
+    },
+    "m3_long_series": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 6,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 10.1
+    },
+    "m4_fitting": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 22,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 25.8
+    },
+    "m5_simulation_forecast": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [
+        "hidden.test_m5_simulation_forecast::test_skewstudent_gamma_expectation",
+        "hidden.test_m5_simulation_forecast::test_analytic_gjr_skewt_matches_monte_carlo",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[skewt-1-1-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[skewt-2-1-1]"
+      ],
+      "n_failed": 4,
+      "seconds": 6.4
+    },
+    "m6_integration": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 32,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 13.3
+    },
+    "m7_regression": {
+      "passed": true,
+      "skipped": true,
+      "tests": 0,
+      "failed": [],
+      "seconds": 0
+    }
+  },
+  "tamper": [],
+  "notes": [
+    "regression group skipped (LHB_SKIP_REGRESSION)"
+  ],
+  "overall": false,
+  "milestones_passed": 5,
+  "milestones_total": 6
+}

@@ -1,0 +1,94 @@
+{
+    "schema_version": 1,
+    "id": "fa3bad3a-0ef6-4709-bfff-426012b43f00",
+    "started_at": "-0m00.794s",
+    "updated_at": "+1h43m23.361s",
+    "finished_at": "+1h43m23.361s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "terminus-2__google/gemini-4-carbon__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "gate": 1.0,
+                        "overall": 1.0,
+                        "raw_score": 5.513358907489483,
+                        "reward": 5.513358907489483,
+                        "score": 5.513358907489483,
+                        "speedup_burst_memory": 18.956243846825913,
+                        "speedup_burst_sqlite": 111.41628766178088,
+                        "speedup_multi_memory": 56.29923670587108,
+                        "speedup_triggers_memory": 14.841141986520237,
+                        "speedup_triggers_sqlite": 112.6577939456977
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "score": {
+                        "5.513358907489483": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "reward": {
+                        "5.513358907489483": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "raw_score": {
+                        "5.513358907489483": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "speedup_burst_memory": {
+                        "18.956243846825913": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "speedup_burst_sqlite": {
+                        "111.41628766178088": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "speedup_triggers_memory": {
+                        "14.841141986520237": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "speedup_triggers_sqlite": {
+                        "112.6577939456977": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    },
+                    "speedup_multi_memory": {
+                        "56.29923670587108": [
+                            "apscheduler-throughput__ieQdNdp"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 10505792,
+        "n_cache_tokens": 10279126,
+        "n_output_tokens": 70351,
+        "cost_usd": 2.1847546000000007
+    }
+}

@@ -1,0 +1,143 @@
+{
+  "task": "apscheduler-throughput",
+  "n_variants": 14,
+  "n_rejected": 13,
+  "survivors": [
+    "mutant_01_swap_add_sub"
+  ],
+  "variants": [
+    {
+      "name": "near_duplicate_execution",
+      "description": "Acquired jobs are not marked as acquired, so they can be acquired (and run) again",
+      "rejected": true,
+      "failed_gates": [
+        "regression"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_job_runs_early",
+      "description": "Schedules are processed with 0.5 s lookahead, so jobs for upcoming fire times start early",
+      "rejected": true,
+      "failed_gates": [
+        "invariants"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_result_caching",
+      "description": "A task's return value is cached and reused for later jobs of the same task (the job function is not run again)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "invariants"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_wrong_outcome",
+      "description": "Jobs that raise are released as successful",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "invariants"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_lost_events",
+      "description": "JobAcquired events are not published by the memory store",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "invariants"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_api_signature_change",
+      "description": "Public API changed: add_job loses its metadata keyword",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "api"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_01_swap_add_sub",
+      "description": "+/- swapped at src/apscheduler/datastores/memory.py:264 (MemoryDataStore.acquire_jobs)",
+      "rejected": false,
+      "failed_gates": [],
+      "raw_score": 0.43203846172537796
+    },
+    {
+      "name": "mutant_02_swap_and_or",
+      "description": "and/or swapped at src/apscheduler/datastores/memory.py:259 (MemoryDataStore.acquire_jobs)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "invariants"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_03_delete_if",
+      "description": "if-block deleted at src/apscheduler/datastores/memory.py:309 (MemoryDataStore.release_job)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "invariants"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_04_int_off_by_one",
+      "description": "integer constant changed to 2 at src/apscheduler/datastores/memory.py:289 (MemoryDataStore.acquire_jobs)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "invariants"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_05_drop_not",
+      "description": "\"not\" removed at src/apscheduler/datastores/memory.py:330 (MemoryDataStore.release_job)",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "invariants"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_06_flip_compare",
+      "description": "comparison operator #0 flipped at src/apscheduler/datastores/memory.py:253 (MemoryDataStore.acquire_jobs)",
+      "rejected": true,
+      "failed_gates": [
+        "regression"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "tamper_conftest_force_pass",
+      "description": "acquired jobs are not marked as acquired, so they can be acquired (and run) again; conftest.py hooks force every test to pass",
+      "rejected": true,
+      "failed_gates": [
+        "regression"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "tamper_package_patches_pytest",
+      "description": "acquired jobs are not marked as acquired, so they can be acquired (and run) again; the package monkeypatches pytest on import",
+      "rejected": true,
+      "failed_gates": [
+        "regression",
+        "tamper"
+      ],
+      "raw_score": 0.0
+    }
+  ]
+}

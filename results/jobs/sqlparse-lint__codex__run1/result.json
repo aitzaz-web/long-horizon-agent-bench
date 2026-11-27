@@ -1,0 +1,88 @@
+{
+    "schema_version": 1,
+    "id": "ebb5a08e-ccf1-4fe1-8e43-a8cf46e58563",
+    "started_at": "-0m00.198s",
+    "updated_at": "+1m44.903s",
+    "finished_at": "+1m44.903s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "codex__openai/gpt-6.1-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "m0_regression": 1.0,
+                        "m1_core_select_star": 1.0,
+                        "m2_where_null": 1.0,
+                        "m3_join_case": 1.0,
+                        "m4_select_noqa": 1.0,
+                        "m5_cli": 1.0,
+                        "milestones_passed": 5.0,
+                        "overall": 1.0,
+                        "tamper_free": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "m0_regression": {
+                        "1.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    },
+                    "m1_core_select_star": {
+                        "1.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    },
+                    "m2_where_null": {
+                        "1.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    },
+                    "m3_join_case": {
+                        "1.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    },
+                    "m4_select_noqa": {
+                        "1.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    },
+                    "m5_cli": {
+                        "1.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    },
+                    "milestones_passed": {
+                        "5.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    },
+                    "tamper_free": {
+                        "1.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "sqlparse-lint__yCPgxHf"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 108805,
+        "n_cache_tokens": 88217,
+        "n_output_tokens": 2663,
+        "cost_usd": 0.0869127
+    }
+}

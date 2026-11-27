@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+_______________ ERROR collecting hidden/test_m2_probabilities.py _______________
+ImportError while importing test module '/tests/hidden/test_m2_probabilities.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tests/hidden/test_m2_probabilities.py:11: in <module>
+    from arch.univariate import MSGARCH, ConstantMean, StudentsT, ZeroMean
+E   ImportError: cannot import name 'MSGARCH' from 'arch.univariate' (/tmp/tmpc0kc5c7u/repo/arch/univariate/__init__.py)
+=========================== short test summary info ============================
+ERROR ../../../tests/hidden/test_m2_probabilities.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.74s

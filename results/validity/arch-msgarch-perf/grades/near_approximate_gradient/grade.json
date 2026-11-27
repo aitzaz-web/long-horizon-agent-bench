@@ -1,0 +1,79 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "timing_cpu": 6,
+  "raw_score": null,
+  "speedups": {},
+  "fraction_of_reference": null,
+  "per_workload_fraction": {},
+  "gates": {
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "build": {
+      "passed": true
+    },
+    "oracles": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [
+        "hidden.test_m4_fitting::test_loglikelihood_at_least_reference[A]",
+        "hidden.test_m4_fitting::test_loglikelihood_at_least_reference[B]",
+        "hidden.test_m4_fitting::test_loglikelihood_at_least_reference[D]",
+        "hidden.test_m4_fitting::test_fit_on_reversed_starting_values_is_reordered"
+      ],
+      "n_failed": 4,
+      "seconds": 18.8
+    },
+    "oracles_nobinary": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 86.4,
+      "blocked_modules": [
+        "arch.univariate._msgarch",
+        "arch.univariate.recursions"
+      ]
+    },
+    "battery": {
+      "passed": true,
+      "seed": 3645395862492551863,
+      "problems": [],
+      "max_error_over_tolerance": 4.4408920985006256e-07,
+      "outputs": 257
+    },
+    "cache": {
+      "passed": true,
+      "seed": 1176938189296574893,
+      "problems": [],
+      "fix_fresh_over_repeat": 1.1048293824146995,
+      "fit_first_over_repeat": 1.0228077993329487
+    },
+    "regression": {
+      "passed": true,
+      "skipped": true
+    },
+    "benchmark": {
+      "passed": false,
+      "skipped": true,
+      "problems": [
+        "not run: an earlier gate failed"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "records": null,
+  "notes": [
+    "regression skipped (LHB_SKIP_REGRESSION)"
+  ]
+}

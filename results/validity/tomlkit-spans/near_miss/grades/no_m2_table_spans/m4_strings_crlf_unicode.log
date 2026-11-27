@@ -1,0 +1,70 @@
+....F...F....F...F                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_multiline_string_as_last_value_of_table _________________
+
+    def test_multiline_string_as_last_value_of_table():
+        'Spec: A table\'s span runs from the start of its header (the first `[`) to the end\nSpec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\n'
+        doc = tomlkit.parse("[t]\nm = '''\nx\n'''   # c\n")
+>       assert doc['t'].source_span == (1, 0, 4, 3)
+E       AssertionError: assert None == (1, 0, 4, 3)
+E        +  where None = {'m': 'x\n'}.source_span
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:43: AssertionError
+_________________________ test_crlf_tables_and_arrays __________________________
+
+    def test_crlf_tables_and_arrays():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: A table's span runs from the start of its header (the first `[`) to the end
+        """
+        src = '[t]\r\nk = [\r\n  1,\r\n  2,\r\n]\r\n[[u]]\r\nv = 1\r\n'
+        doc = tomlkit.parse(src)
+>       assert doc['t'].source_span == (1, 0, 5, 1)
+E       AssertionError: assert None == (1, 0, 5, 1)
+E        +  where None = {'k': [1, 2]}.source_span
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:82: AssertionError
+__________________________ test_non_ascii_quoted_keys __________________________
+
+    def test_non_ascii_quoted_keys():
+        r"""Spec: A key's span covers the key exactly as written, including the quotes of a
+        Spec: Columns count characters, not bytes. A character is one Python `str` element
+        """
+        doc = tomlkit.parse('"ключ" = 2\n["таблица"]\n"é" = 1\n')
+        assert keys(doc) == [('ключ', (1, 0, 1, 6)), ('таблица', (2, 1, 2, 10))]
+        assert doc['ключ'].source_span == (1, 9, 1, 10)
+>       assert doc['таблица'].source_span == (2, 0, 3, 7)
+E       AssertionError: assert None == (2, 0, 3, 7)
+E        +  where None = {'é': 1}.source_span
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:133: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+-------- generated xml file: /logs/verifier/m4_strings_crlf_unicode.xml --------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_basic_string_includes_delimiters
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_literal_string_single_line
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_line_continuation
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_inner_quotes_at_end
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_in_array
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_counts_as_one_line_break
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_inside_multiline_string
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_mixed_lf_and_crlf
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_bytes_input
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_columns_count_characters_not_bytes
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_astral_characters_are_one_column
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_bytes_input_with_non_ascii
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_multiline_string
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_round_trip_crlf_and_unicode
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_as_last_value_of_table
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_tables_and_arrays
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_quoted_keys
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+4 failed, 14 passed in 0.04s

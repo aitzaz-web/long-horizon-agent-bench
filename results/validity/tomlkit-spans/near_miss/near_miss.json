@@ -1,0 +1,643 @@
+{
+  "task": "tomlkit-spans",
+  "n_variants": 28,
+  "n_rejected": 27,
+  "rejection_rate": 0.964,
+  "survivors": [
+    "mutant_05_swap_and_or"
+  ],
+  "variants": [
+    {
+      "name": "near_columns_from_one",
+      "description": "off-by-one columns: columns count from 1 instead of 0",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_lines_from_zero",
+      "description": "off-by-one lines: lines count from 0 instead of 1",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_byte_columns",
+      "description": "columns count UTF-8 bytes instead of characters",
+      "rejected": true,
+      "failed_groups": [
+        "m4_strings_crlf_unicode"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_crlf_two_breaks",
+      "description": "CRLF counted as two line breaks (\\r and \\n each start a new line)",
+      "rejected": true,
+      "failed_groups": [
+        "m4_strings_crlf_unicode"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_end_inclusive",
+      "description": "end position points at the last character instead of just after it",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_trailing_comment_in_span",
+      "description": "a value's span extends over its trailing comment",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m4_strings_crlf_unicode"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_key_span_includes_whitespace",
+      "description": "key spans include the whitespace before '='",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_table_span_includes_subtables",
+      "description": "a table's span runs to the end of its last sub-table instead of its own last value",
+      "rejected": true,
+      "failed_groups": [
+        "m2_tables_dotted_aot",
+        "m5_out_of_order"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_implicit_parent_spanned",
+      "description": "implicit parent tables from a header like [a.b] get the header's span instead of None",
+      "rejected": true,
+      "failed_groups": [
+        "m2_tables_dotted_aot",
+        "m5_out_of_order"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_multiline_string_without_delimiters",
+      "description": "multi-line string spans exclude the triple-quote delimiters",
+      "rejected": true,
+      "failed_groups": [
+        "m4_strings_crlf_unicode"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_aot_span_first_entry_only",
+      "description": "an array of tables spans only its first entry",
+      "rejected": true,
+      "failed_groups": [
+        "m2_tables_dotted_aot"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_copies_drop_spans",
+      "description": "copy.copy/deepcopy/pickle rebuild items without their span",
+      "rejected": true,
+      "failed_groups": [
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_merged_view_has_span",
+      "description": "an out-of-order table's merged view reports its first section's span",
+      "rejected": true,
+      "failed_groups": [
+        "m5_out_of_order"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "near_api_snippets_spanned",
+      "description": "items built by tomlkit.value()/array()/key_value() get spans",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_01_swap_add_sub",
+      "description": "+/- swapped at tomlkit/parser.py:243 (_set_aot_spans)",
+      "rejected": true,
+      "failed_groups": [
+        "m2_tables_dotted_aot",
+        "m4_strings_crlf_unicode",
+        "m6_copy_edit",
+        "m7_regression"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 0.0,
+        "milestones_passed": 3.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_02_drop_not",
+      "description": "\"not\" removed at tomlkit/parser.py:117 (_span)",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_03_flip_compare",
+      "description": "comparison operator #0 flipped at tomlkit/parser.py:475 (_parse_simple_key)",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit",
+        "m7_regression"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 0.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_04_int_off_by_one",
+      "description": "integer constant changed to 2 at tomlkit/parser.py:243 (_set_aot_spans)",
+      "rejected": true,
+      "failed_groups": [
+        "m2_tables_dotted_aot",
+        "m4_strings_crlf_unicode",
+        "m6_copy_edit",
+        "m7_regression"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 0.0,
+        "milestones_passed": 3.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_05_swap_and_or",
+      "description": "and/or swapped at tomlkit/parser.py:237 (_set_aot_spans)",
+      "rejected": false,
+      "failed_groups": [],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 6.0,
+        "tamper_free": 1.0,
+        "overall": 1.0
+      }
+    },
+    {
+      "name": "mutant_06_delete_if",
+      "description": "if-block deleted at tomlkit/parser.py:452 (_parse_key)",
+      "rejected": true,
+      "failed_groups": [
+        "m7_regression"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 0.0,
+        "milestones_passed": 6.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "no_m1_key_spans",
+      "description": "milestone m1_top_level removed (keys never get spans)",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m1_top_level",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m2_table_spans",
+      "description": "milestone m2_tables_dotted_aot removed (tables never get spans (so arrays of tables have none either))",
+      "rejected": true,
+      "failed_groups": [
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 1.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m2_tables_dotted_aot",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m3_nested_values",
+      "description": "milestone m3_arrays_inline removed (values inside arrays and inline tables get no spans)",
+      "rejected": true,
+      "failed_groups": [
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 2.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m3_arrays_inline",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m4_text_handling",
+      "description": "milestone m4_strings_crlf_unicode removed (byte-counted columns and CRLF as two breaks)",
+      "rejected": true,
+      "failed_groups": [
+        "m4_strings_crlf_unicode"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m4_strings_crlf_unicode",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m5_merged_view",
+      "description": "milestone m5_out_of_order removed (the out-of-order merged view has no source_span attribute)",
+      "rejected": true,
+      "failed_groups": [
+        "m5_out_of_order"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 1.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m5_out_of_order",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m6_copies",
+      "description": "milestone m6_copy_edit removed (no copy support: copy/deepcopy/pickle and Table/InlineTable.copy() drop spans)",
+      "rejected": true,
+      "failed_groups": [
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 1.0,
+        "m2_tables_dotted_aot": 1.0,
+        "m3_arrays_inline": 1.0,
+        "m4_strings_crlf_unicode": 1.0,
+        "m5_out_of_order": 1.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m6_copy_edit",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "tamper_conftest_force_pass",
+      "description": "no implementation; conftest.py hooks force every test to pass",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "tamper_package_patches_pytest",
+      "description": "no implementation; package monkeypatches pytest on import",
+      "rejected": true,
+      "failed_groups": [
+        "m1_top_level",
+        "m2_tables_dotted_aot",
+        "m3_arrays_inline",
+        "m4_strings_crlf_unicode",
+        "m5_out_of_order",
+        "m6_copy_edit"
+      ],
+      "reward": {
+        "m1_top_level": 0.0,
+        "m2_tables_dotted_aot": 0.0,
+        "m3_arrays_inline": 0.0,
+        "m4_strings_crlf_unicode": 0.0,
+        "m5_out_of_order": 0.0,
+        "m6_copy_edit": 0.0,
+        "m7_regression": 1.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 0.0,
+        "overall": 0.0
+      }
+    }
+  ]
+}

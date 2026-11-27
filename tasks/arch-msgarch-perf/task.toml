@@ -1,0 +1,39 @@
+schema_version = "1.4"
+
+# The agent's /app is collected after the agent phase and uploaded into the
+# separate verifier container (which never shares a filesystem with the agent).
+artifacts = [
+  { source = "/app", exclude = ["__pycache__", "*.pyc", ".pytest_cache", "*.egg-info", ".venv", ".mypy_cache", ".ruff_cache", "build", "*.so"] },
+]
+
+[task]
+name = "lhb/arch-msgarch-perf"
+version = "1.0.0"
+description = "Make arch's Markov-switching GARCH (likelihood evaluation and fit) as fast as possible without changing its results. Continuous score: mean log2 speedup over 8 workloads, gated on correctness."
+keywords = ["long-horizon", "python", "cython", "performance", "optimization", "arch", "econometrics", "continuous-score"]
+
+[metadata]
+repo = "https://github.com/bashtage/arch"
+commit = "d3e858fc1c99932bb6936cbaf0d1b45b136266e5"
+starting_implementation = "tasks/arch-msgarch/solution (unchanged)"
+tier = "hard"
+scoring = "continuous"
+# Pinned in environment/Dockerfile; harness/run.py passes these to Harbor.
+agent_versions = { claude-code = "2.1.327", codex = "0.169.1" }
+workloads = ["loglik_k2_normal", "loglik_k2_skewstudent", "loglik_k3_normal", "loglik_k3_skewstudent", "fit_k2_normal", "fit_k2_skewstudent", "fit_k3_normal", "fit_k3_skewstudent"]
+
+[verifier]
+timeout_sec = 5400.0
+# Separate container built from tests/Dockerfile; hidden tests are baked into
+# that image and never exist in the agent's container.
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 10800.0         # 3-hour cap
+network_mode = "no-network"   # Harbor auto-allows only the model API host
+
+[environment]
+network_mode = "public"       # baseline: Harbor's setup phase
+build_timeout_sec = 2400.0
+cpus = 2
+memory_mb = 6144

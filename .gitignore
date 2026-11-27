@@ -1,0 +1,28 @@
+# secrets and local agent settings
+.env
+*.env
+.env.*
+.claude/
+/CLAUDE.md
+settings.local.json
+
+# caches and build products
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.hypothesis/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+*.so
+
+# Harbor's default job output and local scratch (large, not needed to reproduce grading)
+/jobs/
+results/work/
+results/reports/
+results/validity/**/_start/
+results/validity/**/_reference/
+results/validity/**/_pristine/
+results/validity/**/variants/

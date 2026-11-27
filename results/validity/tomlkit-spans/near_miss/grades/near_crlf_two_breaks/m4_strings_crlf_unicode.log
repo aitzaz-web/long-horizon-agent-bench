@@ -1,0 +1,101 @@
+......FFFFF......F                                                       [100%]
+=================================== FAILURES ===================================
+______________________ test_crlf_counts_as_one_line_break ______________________
+
+    def test_crlf_counts_as_one_line_break():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: `"\r"` is not part of any line's columns. The first character after a line
+        Spec: break is at column 0 of the next line.
+        """
+        doc = tomlkit.parse('a = 1\r\nb = "x"\r\n\r\nc = 3\r\n')
+        assert doc['a'].source_span == (1, 4, 1, 5)
+>       assert doc['b'].source_span == (2, 4, 2, 7)
+E       assert (3, 4, 3, 7) == (2, 4, 2, 7)
+E         At index 0 diff: 3 != 2
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:61: AssertionError
+______________________ test_crlf_inside_multiline_string _______________________
+
+    def test_crlf_inside_multiline_string():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: `"\r"` is not part of any line's columns. The first character after a line
+        """
+        doc = tomlkit.parse('m = """\r\nl1\r\nl2"""\r\nz = 1\r\n')
+>       assert doc['m'].source_span == (1, 4, 3, 5)
+E       assert (1, 4, 5, 5) == (1, 4, 3, 5)
+E         At index 2 diff: 5 != 3
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:72: AssertionError
+_________________________ test_crlf_tables_and_arrays __________________________
+
+    def test_crlf_tables_and_arrays():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: A table's span runs from the start of its header (the first `[`) to the end
+        """
+        src = '[t]\r\nk = [\r\n  1,\r\n  2,\r\n]\r\n[[u]]\r\nv = 1\r\n'
+        doc = tomlkit.parse(src)
+>       assert doc['t'].source_span == (1, 0, 5, 1)
+E       assert (1, 0, 9, 1) == (1, 0, 5, 1)
+E         At index 2 diff: 9 != 5
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:82: AssertionError
+____________________________ test_mixed_lf_and_crlf ____________________________
+
+    def test_mixed_lf_and_crlf():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        """
+        doc = tomlkit.parse('a = 1\nb = 2\r\nc = 3\n  d = 4')
+>       assert doc['c'].source_span == (3, 4, 3, 5)
+E       assert (4, 4, 4, 5) == (3, 4, 3, 5)
+E         At index 0 diff: 4 != 3
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:93: AssertionError
+____________________________ test_crlf_bytes_input _____________________________
+
+    def test_crlf_bytes_input():
+        r"""Spec: `bytes`, positions refer to the decoded text.
+        Spec: `"\r"` is not part of any line's columns. The first character after a line
+        """
+        doc = tomlkit.parse(b'x = "\xc3\xa9"\r\ny = 22\r\n')
+        assert doc['x'].source_span == (1, 4, 1, 7)
+>       assert doc['y'].source_span == (2, 4, 2, 6)
+E       assert (3, 4, 3, 6) == (2, 4, 2, 6)
+E         At index 0 diff: 3 != 2
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:103: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+-------- generated xml file: /logs/verifier/m4_strings_crlf_unicode.xml --------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_basic_string_includes_delimiters
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_literal_string_single_line
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_line_continuation
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_inner_quotes_at_end
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_as_last_value_of_table
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_in_array
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_columns_count_characters_not_bytes
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_astral_characters_are_one_column
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_quoted_keys
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_bytes_input_with_non_ascii
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_multiline_string
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_round_trip_crlf_and_unicode
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_counts_as_one_line_break
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_inside_multiline_string
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_tables_and_arrays
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_mixed_lf_and_crlf
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_bytes_input
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+6 failed, 12 passed in 0.04s

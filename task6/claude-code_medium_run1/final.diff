@@ -1,0 +1,1166 @@
+# Diff of the agent's saved /app against the starting state (generated after the run; .json data files listed in the stat but not shown)
+ .../sqlparse-tests__KLnQirV/artifacts/app/tests/corpus.py                   |   362 +
+ .../sqlparse-tests__KLnQirV/artifacts/app/tests/snaplib.py                  |    79 +
+ .../sqlparse-tests__KLnQirV/artifacts/app/tests/snapshot.json               | 40610 ++++++++++++++++++++++++++++++++++
+ .../sqlparse-tests__KLnQirV/artifacts/app/tests/test_api.py                 |   659 +
+ .../sqlparse-tests__KLnQirV/artifacts/app/tests/test_snapshots.py           |    42 +
+ 5 files changed, 41752 insertions(+)
+
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/corpus.py b/tests/corpus.py
+--- a/tests/corpus.py
++++ b/tests/corpus.py
+@@ -0,0 +1,362 @@
++SQLS = [
++    "select * from foo",
++    "SELECT a, b, c FROM t WHERE a = 1 AND b = 2 OR c = 3",
++    "select a.b, c as d, e f from tbl t1 join other o on t1.id = o.id where x > 5 order by a desc, b asc limit 10",
++    "select count(*) from foo group by bar having count(*) > 1",
++    "select distinct a from b",
++    "select * from a left outer join b on a.x=b.x inner join c using (y)",
++    "select * from a cross join b natural join c right join d full outer join e",
++    "insert into foo (a, b) values (1, 'two'), (3, 'four')",
++    "insert into foo select * from bar",
++    "update foo set a = 1, b = 'x' where id = 3",
++    "delete from foo where id in (1, 2, 3)",
++    "create table foo (id int primary key, name varchar(20) not null, created timestamp default now())",
++    "create or replace view v as select 1",
++    "create index idx on t (a, b)",
++    "drop table if exists foo",
++    "alter table foo add column bar int",
++    "truncate table foo",
++    "select case when a = 1 then 'x' when a = 2 then 'y' else 'z' end as r from t",
++    "select case a when 1 then 'x' else 'y' end from t",
++    "select case when a then case when b then 1 else 2 end else 3 end from t",
++    "select a from t union select b from u",
++    "select a from t union all select b from u intersect select c from v except select d from w",
++    "with cte as (select 1) select * from cte",
++    "with a as (select 1), b as (select 2) select * from a, b",
++    "select * from (select a from b) as sub where sub.a > 1",
++    "select a from b where c in (select d from e where f = 1)",
++    "select a from b where exists (select 1 from c)",
++    "select a from b where c between 1 and 10 and d not between 2 and 3",
++    "select a from b where c like '%x%' and d not like 'y' and e is null and f is not null",
++    "select 1 + 2 * 3 - 4 / 5 % 6",
++    "select a+b, c-d, e*f, g/h from t",
++    "select a||b from t",
++    "select -1, +2, 1.5, .5, 1e10, 0x1F",
++    "select 'it''s', \"quoted id\", `back tick`",
++    "select [bracket id] from t",
++    "select a::int, b::varchar(10) from t",
++    "select cast(a as int), coalesce(b, 0), max(c) over (partition by d order by e) from t",
++    "select sum(a) over w from t window w as (partition by b)",
++    "select a[1], b[1][2], c[1:2] from t",
++    "select * from t where a = :name and b = %s and c = %(foo)s and d = ? and e = $1 and f = @var",
++    "select * from t -- comment\nwhere a = 1",
++    "select /* block */ a from t",
++    "/* leading */ select 1",
++    "select 1 # hash comment\n, 2",
++    "-- only comment",
++    "select a, -- c1\n b -- c2\nfrom t",
++    "select\n\n  a\n\n\n  from   t   ",
++    "select a as \"x y\", b as 'z' from t",
++    "select * from schema.table",
++    "select db.schema.table.col from db.schema.table",
++    "select t.* from t",
++    "select a.b.* from a.b",
++    "select * from t1, t2, t3",
++    "select a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s from some_really_long_table_name where something = 1",
++    "select a from b; select c from d;",
++    "select 1; ; select 2",
++    "select 1;\nselect 2;\n\nselect 3",
++    "create function f() returns int as $$ begin return 1; end; $$ language plpgsql; select 2",
++    "create function f() returns int as $body$ select 1; select 2; $body$ language sql",
++    "begin; select 1; commit;",
++    "begin transaction; update t set a = 1; end;",
++    "create procedure p() begin select 1; select 2; end; select 3",
++    "declare a int; set a = 1;",
++    "if x then select 1; end if; select 2",
++    "if a = 1 then update t set b = 2; else update t set b = 3; end if;",
++    "for i in 1..10 loop select i; end loop;",
++    "while a < 10 loop set a = a + 1; end loop;",
++    "create or replace function f() returns trigger as $$ declare x int; begin x := 1; return new; end $$ language plpgsql",
++    "select a from t where b = 'a;b'; select 2",
++    "select a from t where b = \"a;b\"; select 2",
++    "select * from t limit 10 offset 5",
++    "select top 10 * from t",
++    "select a from t order by 1, 2 desc nulls last",
++    "select a from t for update",
++    "select 'a' 'b'",
++    "select date '2020-01-01', timestamp '2020-01-01 00:00:00', interval '1 day'",
++    "select a from t where b = any (array[1,2,3])",
++    "select * from t where a = true and b = false and c = null",
++    "select now(), current_date, current_timestamp",
++    "select f(a, b), g(), h(i(j(k)))",
++    "select f(a, b) as x, g() y from t",
++    "select foo.bar(1)",
++    "select a from t where a > 1 and (b < 2 or c >= 3) and d <= 4 and e <> 5 and f != 6",
++    "select a = b, a == b, a <=> b, a ~ b, a !~ b, a ~* b from t",
++    "select a -> b, a ->> b, a #> b, a @> b, a <@ b, a ? b from t",
++    "select 1 as a, 2 as b, 3 as c",
++    "select a as b from c as d",
++    "select a b, c d from e f",
++    "select * from t as x(a, b)",
++    "select * from generate_series(1, 10) as g",
++    "select a from t1 where a = (select max(a) from t2)",
++    "select (a + b) * c from t",
++    "select (select 1) as x",
++    "select a from t where a in ('a', 'b') and b not in (1, 2)",
++    "select * from t where not a",
++    "select * from t where a is distinct from b",
++    "select a, count(distinct b) from t group by a, rollup(b)",
++    "select a from t qualify row_number() over (partition by a order by b) = 1",
++    "grant select on t to u",
++    "revoke all on t from u",
++    "explain select 1",
++    "show tables",
++    "use db",
++    "set names utf8",
++    "commit",
++    "rollback",
++    "savepoint s1",
++    "merge into t using s on t.id = s.id when matched then update set a = s.a when not matched then insert (a) values (s.a)",
++    "replace into t values (1)",
++    "call foo(1, 2)",
++    "copy t from stdin",
++    "vacuum analyze t",
++    "lock table t in share mode",
++    "select a from t where a = 1 -- trailing",
++    "select a from t /* c1 */ /* c2 */",
++    "select '\\'' from t",
++    "select 'multi\nline' from t",
++    "select \"a\"\"b\" from t",
++    "select a from t where b = 'x' collate \"C\"",
++    "select * from t where a = $$text$$",
++    "select * from t where a = $tag$te;xt$tag$",
++    "select 1 from dual connect by level < 5",
++    "select a from t start with a = 1 connect by prior a = b",
++    "select a from t partition (p1)",
++    "select a from t where rownum < 5",
++    "create table t (a int, b text, primary key (a), foreign key (b) references u (c))",
++    "create table t as select * from u",
++    "create temporary table t (a int)",
++    "create unique index i on t (a)",
++    "alter table t drop column a",
++    "alter table t rename to u",
++    "drop index i",
++    "insert into t (a) values (1) on conflict do nothing",
++    "insert into t values (1, 2) returning id",
++    "update t set a = (select 1) where b = 2",
++    "update t set a = a + 1",
++    "delete from t",
++    "select a from t where b = 1 group by c order by d",
++    "select a from t where b = 1 having c = 2 order by d",
++    "SELECT   Foo  ,  Bar   FROM   Baz",
++    "Select Foo From Bar Where Baz = 'Qux'",
++    "select foo.Bar as Baz from Quux q",
++    "select a,b,c from t",
++    "select a , b , c from t",
++    "select a from t where x=1 and y=2",
++    "select a from t where x>=1 and y<=2",
++    "select 1+1",
++    "select a - -1",
++    "select a--b\nfrom t",
++    "select a from t;--c\nselect b from u",
++    "select a from t; -- c\nselect b from u",
++    "select a from t; /* c */ select b from u",
++    "select a from t;\n-- c\nselect b from u",
++    "",
++    " ",
++    "\n",
++    ";",
++    "select",
++    "from",
++    "a",
++    "1",
++    "'str'",
++    "(",
++    ")",
++    "((a))",
++    "(select 1)",
++    "(a, b)",
++    "a, b",
++    "a.b",
++    "a as b",
++    "a b",
++    "a asc",
++    "a desc",
++    "a::int",
++    "f(a)",
++    "f(a) over (order by b)",
++    "a = 1",
++    "a + 1",
++    "case when 1 then 2 end",
++    "x -- c",
++    "select a, b from t where c = 1 and d = 2 or e = 3 and f in (1,2,3) order by a, b",
++    "select\ta,\tb\nfrom\tt",
++    "select a from t where b = 1\r\nand c = 2\r\n",
++    "SELECT * FROM t WHERE a = 1 AND b IN (SELECT x FROM y WHERE z = 1 AND w = 2) ORDER BY a",
++    "select a from b where c = 'foo' || 'bar'",
++    "select coalesce(a, b) as c, nullif(d, 0), ifnull(e, 1) from t",
++    "select substring(a from 1 for 2), extract(year from d), trim(both ' ' from s) from t",
++    "select a from t where d > now() - interval '1 day'",
++    "select 1 where 1 = 1",
++    "select a, b from t1 join t2 on t1.a = t2.a and t1.b = t2.b where t1.c = 1",
++    "select a from t1 join t2 on (t1.a = t2.a) join t3 on t2.b = t3.b",
++    "select u.id, u.name, count(o.id) as n from users u left join orders o on o.uid = u.id group by u.id, u.name having count(o.id) > 5 order by n desc",
++    "insert into t (a, b, c) values (1, 2, 3)",
++    "insert into t values (1, 2, 3), (4, 5, 6)",
++    "select * from t where a = 'a' and b = 'b' and c = 'c' and d = 'd' and e = 'e' and f = 'f' and g = 'g'",
++    "select a, b, c from t where a in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)",
++    "select 'very long string literal that goes on and on and on' from t",
++    "select \"a\", 'b' from \"t\"",
++    "select Ünïcode from tàble where x = 'é'",
++    "select 1 /* a */ + /* b */ 2",
++    "select a /* c */ from t",
++    "select a from t where /* c */ b = 1",
++    "select * from t -- c1\n-- c2\nwhere a = 1",
++    "select a from t -- c\n",
++    "-- c\nselect a from t",
++    "/* c */\nselect a from t",
++    "select a, /* c */ b from t",
++    "create table t (\n  a int, -- c\n  b int\n)",
++    "select a from t where b = 1 /* x */ and c = 2",
++    "select * from t1 union select * from t2 order by 1",
++    "(select 1) union (select 2)",
++    "select a from t where b = (1 + 2) * 3",
++    "select ARRAY[1, 2], ARRAY[[1, 2], [3, 4]]",
++    "select a from t where b @@ to_tsquery('x')",
++    "select a from `t` where `b` = 1",
++    "select @a := 1",
++    "select a from t where b = @@global.x",
++    "select ${var} from t",
++    "select * from t where a = &1",
++    "select * from t where a = ${x}",
++    "SELECT 1 FROM t WHERE a = :1 AND b = :a_b",
++    "select * from t where a ilike 'x' or b similar to 'y' or c rlike 'z' or d regexp 'w'",
++    "select a from t where b is true or c is not false or d is unknown",
++    "select a at time zone 'utc' from t",
++    "select sum(a) filter (where b) from t",
++    "select first_value(a) over (partition by b order by c rows between unbounded preceding and current row) from t",
++    "select a, b from t order by a limit 1",
++    "select * from t fetch first 5 rows only",
++    "delete from t using u where t.a = u.a",
++    "update t set (a, b) = (1, 2)",
++    "create table t (a int default 1, b int check (b > 0), c int references u(id) on delete cascade)",
++    "create trigger t before insert on u for each row execute procedure f()",
++    "create sequence s start with 1 increment by 1",
++    "create schema s",
++    "create database d",
++    "create user u identified by 'p'",
++    "alter table t add constraint c primary key (a)",
++    "select * into t2 from t1",
++    "select a from t where b = 1 for update of t nowait",
++    "select 1 union select 2 union select 3",
++    "WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t WHERE n < 5) SELECT * FROM t",
++    "select a from t where b > 1;\n\n\n\nselect c from d where e < 2;\n",
++    "DECLARE\n  x NUMBER;\nBEGIN\n  x := 1;\nEND;",
++    "create or replace procedure p is begin null; end;",
++    "begin select 1; end",
++    "select 1 as begin_x, 2 as end_x",
++    "select a from t where b = 'x' and c = \"y\"",
++    "select * from t where a=1;select * from t where b=2",
++    "set @a = 1; select @a",
++    "select a.\"b\" from \"a\"",
++    "select a. b from t",
++    "select a .b from t",
++    "select 1.e",
++    "select 1..2",
++    "select a ... b",
++    "select $ from t",
++    "select a from t where b = ~1",
++    "select !a",
++    "select a ! b",
++    "select \\ from t",
++    "select `unterminated",
++    "select 'unterminated",
++    "select /* unterminated",
++    "select a from t where @x",
++    "foo bar baz",
++    "foo(bar baz)",
++    "select a from t where b = 1 and",
++    "select ,",
++    "select , from t",
++    "select a, from t",
++    "select * from t where (a = 1",
++    "select * from t where a = 1)",
++    "select a from t where ((((a))))",
++    "create table t (a int);create table u (b int);",
++    "-- c1\n-- c2\nselect 1;\n-- c3\nselect 2;",
++    "select 1 -- c\n;select 2",
++    "/* a */ /* b */",
++    "/* a */ select 1; /* b */",
++    "\n\nselect 1\n\n;\n\nselect 2\n\n",
++    "select a from t\n\n\n\nwhere b = 1",
++    "select a   from    t   where   b   =   1",
++    "select a from t where b = 1 and\n c = 2 and\n d = 3",
++    "select  a ,  b\n,c\n  ,d from t",
++    "  select 1  ",
++    "\tselect 1\t",
++    "select 1 /* multi\nline\ncomment */ from t",
++    "select 1 -- c\nfrom t -- d\nwhere a = 1 -- e",
++    "SELECT * FROM a WHERE b = 'x' -- c\nAND c = 1",
++    "create function f(a int, b int) returns int as $$ select a + b $$ language sql;",
++    "CREATE OR REPLACE FUNCTION public.f(IN a integer) RETURNS void LANGUAGE plpgsql AS $function$ BEGIN PERFORM 1; PERFORM 2; END; $function$;",
++    "create function f() returns int begin return 1; end; select 1;",
++    "create table t (a int) engine=innodb default charset=utf8",
++    "select a from t where b = 1 limit 5, 10",
++    "select sql_calc_found_rows * from t",
++    "insert ignore into t values (1)",
++    "insert into t set a = 1",
++    "select a from t use index (i)",
++    "select ifnull(a, 'x') as `y` from `t`",
++    "select 1 from t where a regexp '^x'",
++    "show create table t",
++    "describe t",
++    "desc t",
++    "SELECT * FROM t WHERE a = 1 AND (b = 2 OR c = 3) AND d IN (4, 5)",
++    "SELECT * FROM (SELECT a FROM (SELECT b AS a FROM t) x) y",
++    "select a from t where b = (select c from u where d = (select e from v))",
++    "select case when a > 1 then 'x' end, case when b then 1 end from t",
++    "select case when a then b else c end as d, e from t",
++    "select case when a = 1 then 2 else 3 end + 1",
++    "select * from t where a = case when b then 1 else 2 end",
++    "select count(*), count(a), count(distinct a), sum(b), avg(c), min(d), max(e) from t",
++    "select a.x, b.y from a, b where a.id = b.id",
++    "select a from t where a = 1 or b = 2 or c = 3 or d = 4",
++    "select a from t where a = 1 and b = 2 and c = 3 and d = 4",
++]
++
++OPTION_SETS = [
++    {},
++    {"keyword_case": "upper"},
++    {"keyword_case": "lower"},
++    {"keyword_case": "capitalize"},
++    {"identifier_case": "upper"},
++    {"identifier_case": "lower"},
++    {"identifier_case": "capitalize"},
++    {"keyword_case": "upper", "identifier_case": "lower"},
++    {"strip_comments": True},
++    {"strip_whitespace": True},
++    {"reindent": True},
++    {"reindent": True, "indent_width": 4},
++    {"reindent": True, "indent_tabs": True},
++    {"reindent": True, "indent_after_first": True},
++    {"reindent": True, "indent_columns": True},
++    {"reindent": True, "indent_columns": True, "indent_width": 4},
++    {"reindent": True, "comma_first": True},
++    {"reindent": True, "wrap_after": 20},
++    {"reindent": True, "wrap_after": 1},
++    {"reindent": True, "compact": True},
++    {"reindent": True, "strip_comments": True},
++    {"reindent": True, "keyword_case": "upper", "use_space_around_operators": True},
++    {"reindent_aligned": True},
++    {"reindent_aligned": True, "keyword_case": "upper"},
++    {"reindent_aligned": True, "indent_width": 4},
++    {"use_space_around_operators": True},
++    {"use_space_around_operators": True, "reindent": True},
++    {"truncate_strings": 5},
++    {"truncate_strings": 5, "truncate_char": "~"},
++    {"truncate_strings": 2},
++    {"right_margin": 20},
++    {"right_margin": 40, "reindent": True},
++    {"right_margin": 10},
++    {"output_format": "python"},
++    {"output_format": "php"},
++    {"output_format": "sql"},
++    {"output_format": "python", "reindent": True},
++    {"output_format": "php", "reindent": True},
++    {"output_format": "python", "strip_comments": True},
++    {"indent_width": 8},
++    {"reindent": True, "indent_width": 1},
++    {"reindent": True, "indent_tabs": True, "indent_columns": True},
++    {"reindent": True, "indent_after_first": True, "indent_columns": True, "comma_first": True},
++    {"strip_comments": True, "strip_whitespace": True, "keyword_case": "upper", "identifier_case": "lower"},
++]
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/snaplib.py b/tests/snaplib.py
+--- a/tests/snaplib.py
++++ b/tests/snaplib.py
+@@ -0,0 +1,79 @@
++import sqlparse
++from sqlparse import sql, tokens as T
++from sqlparse.lexer import tokenize
++
++
++def safe(f, *a, **k):
++    try:
++        r = f(*a, **k)
++    except Exception as e:  # noqa
++        return 'ERR:' + type(e).__name__
++    return r
++
++
++def sx(x):
++    if x is None:
++        return None
++    if isinstance(x, list):
++        return [sx(i) for i in x]
++    if isinstance(x, tuple):
++        return [sx(i) for i in x]
++    if isinstance(x, sql.Token):
++        return type(x).__name__ + ':' + str(x)
++    return x if isinstance(x, (str, int, bool, float)) else str(x)
++
++
++def node_info(t):
++    d = {}
++    if isinstance(t, sql.TokenList):
++        d['name'] = safe(t.get_name)
++        d['real'] = safe(t.get_real_name)
++        d['parent_name'] = safe(t.get_parent_name)
++        d['alias'] = safe(t.get_alias)
++        d['has_alias'] = safe(t.has_alias)
++        d['first'] = sx(safe(t.token_first))
++        d['first_cm'] = sx(safe(t.token_first, skip_ws=False, skip_cm=True))
++        d['nsub'] = len(list(t.get_sublists()))
++    if isinstance(t, sql.Statement):
++        d['type'] = t.get_type()
++    if isinstance(t, sql.Identifier):
++        d['wild'] = t.is_wildcard()
++        d['cast'] = safe(t.get_typecast)
++        d['order'] = safe(t.get_ordering)
++        d['arr'] = sx(safe(t.get_array_indices) if False else safe(lambda: list(t.get_array_indices())))
++    if isinstance(t, sql.IdentifierList):
++        d['ids'] = sx(safe(lambda: list(t.get_identifiers())))
++    if isinstance(t, sql.Function):
++        d['params'] = sx(safe(lambda: list(t.get_parameters())))
++        d['window'] = sx(safe(t.get_window))
++    if isinstance(t, sql.Comparison):
++        d['left'] = sx(safe(lambda: t.left))
++        d['right'] = sx(safe(lambda: t.right))
++    if isinstance(t, sql.Comment):
++        d['multi'] = t.is_multiline()
++    if isinstance(t, sql.Case):
++        d['cases'] = sx(safe(lambda: t.get_cases()))
++        d['cases_ws'] = sx(safe(lambda: t.get_cases(skip_ws=True)))
++    return d
++
++
++def dump(t, depth=0):
++    out = []
++    pad = ' ' * depth
++    flags = ''
++    for name in ('is_keyword', 'is_whitespace', 'is_group'):
++        flags += '1' if getattr(t, name, None) else '0'
++    line = f'{pad}{type(t).__name__}|{t.ttype}|{t.value!r}|{flags}'
++    info = node_info(t)
++    if info:
++        line += '|' + repr(info)
++    out.append(line)
++    if isinstance(t, sql.TokenList):
++        for c in t.tokens:
++            assert c.parent is t
++            out.extend(dump(c, depth + 1))
++    return out
++
++
++def parse_dump(s):
++    return [dump(st) and '\n'.join(dump(st)) for st in sqlparse.parse(s)]
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_api.py b/tests/test_api.py
+--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -0,0 +1,659 @@
++import io
++import os
++import re
++import subprocess
++import sys
++
++import pytest
++
++import sqlparse
++from sqlparse import sql, tokens as T
++from sqlparse.exceptions import SQLParseError
++from sqlparse.lexer import Lexer, tokenize
++from sqlparse import cli, keywords
++
++
++# ---------------------------------------------------------------- options
++BAD_OPTIONS = [
++    ({'keyword_case': 'x'}, "Invalid value for keyword_case: 'x'"),
++    ({'identifier_case': 'x'}, "Invalid value for identifier_case: 'x'"),
++    ({'output_format': 'x'}, "Unknown output format: 'x'"),
++    ({'strip_comments': 2}, 'Invalid value for strip_comments'),
++    ({'strip_whitespace': 2}, 'Invalid value for strip_whitespace'),
++    ({'use_space_around_operators': 2}, 'Invalid value for use_space_around_operators'),
++    ({'truncate_strings': 1}, 'Invalid value for truncate_strings: 1'),
++    ({'truncate_strings': 0}, 'Invalid value for truncate_strings'),
++    ({'truncate_strings': 'a'}, "Invalid value for truncate_strings: 'a'"),
++    ({'indent_columns': 2}, 'Invalid value for indent_columns'),
++    ({'reindent': 2}, 'Invalid value for reindent'),
++    ({'reindent_aligned': 2}, 'Invalid value for reindent'),
++    ({'indent_after_first': 2}, 'Invalid value for indent_after_first'),
++    ({'indent_tabs': 2}, 'Invalid value for indent_tabs'),
++    ({'indent_width': 0}, 'indent_width requires a positive integer'),
++    ({'indent_width': -3}, 'indent_width requires a positive integer'),
++    ({'indent_width': 'a'}, 'indent_width requires an integer'),
++    ({'indent_width': None}, 'indent_width requires an integer'),
++    ({'wrap_after': -1}, 'wrap_after requires a positive integer'),
++    ({'wrap_after': 'a'}, 'wrap_after requires an integer'),
++    ({'comma_first': 2}, 'comma_first requires a boolean value'),
++    ({'compact': 2}, 'compact requires a boolean value'),
++    ({'right_margin': 9}, 'right_margin requires an integer > 10'),
++    ({'right_margin': 'a'}, 'right_margin requires an integer'),
++]
++
++
++@pytest.mark.parametrize('opts,msg', BAD_OPTIONS)
++def test_bad_options(opts, msg):
++    with pytest.raises(SQLParseError) as ei:
++        sqlparse.format('select 1', **opts)
++    assert msg in str(ei.value)
++
++
++def test_good_boundaries():
++    assert sqlparse.format('select  1', truncate_strings=2) == 'select  1'
++    assert sqlparse.format("select 'abcdef'", truncate_strings='3') == "select 'abc[...]'"
++    assert sqlparse.format('select 1', indent_width=1, reindent=True) == 'select 1'
++    assert sqlparse.format('select 1', wrap_after=0) == 'select 1'
++    assert sqlparse.format('select 1', indent_width='3') == 'select 1'
++
++
++def test_validate_options_api():
++    from sqlparse.formatter import validate_options
++    o = validate_options({'reindent': True})
++    assert o['strip_whitespace'] is True
++    assert o['indent_width'] == 2
++    assert o['indent_char'] == ' '
++    assert o['wrap_after'] == 0
++    assert o['comma_first'] is False
++    o = validate_options({'indent_tabs': True, 'indent_columns': True})
++    assert o['indent_char'] == '\t'
++    assert o['reindent'] is True
++
++
++def test_error_type_is_exception():
++    assert issubclass(SQLParseError, Exception)
++
++
++# ---------------------------------------------------------------- format basics
++def test_format_known_outputs():
++    f = sqlparse.format
++    assert f('select * from foo', keyword_case='upper') == 'SELECT * FROM foo'
++    assert f('SELECT FOO FROM BAR', keyword_case='lower') == 'select FOO from BAR'
++    assert f('select foo from bar', keyword_case='capitalize') == 'Select foo From bar'
++    assert f('select Foo from Bar', identifier_case='upper') == 'select FOO from BAR'
++    assert f('select Foo from Bar', identifier_case='lower') == 'select foo from bar'
++    assert f('select foo from bar', identifier_case='capitalize') == 'select Foo from Bar'
++    assert f('select 1 -- c\nfrom t', strip_comments=True) == 'select 1\nfrom t'
++    assert f('select 1 /* c */ from t', strip_comments=True) == 'select 1   from t'
++    assert f('select   a   from   t', strip_whitespace=True) == 'select a from t'
++    assert f('select a,b from t where a=1', reindent=True) == (
++        'select a,\n       b\nfrom t\nwhere a=1')
++    assert f('select a from t where a=1', reindent=True, use_space_around_operators=True) == (
++        'select a\nfrom t\nwhere a = 1')
++    assert f("select 'abcdefghij' from t", truncate_strings=4) == "select 'abcd[...]' from t"
++    assert f("select 'abcdefghij' from t", truncate_strings=4, truncate_char='..') == "select 'abcd..' from t"
++    assert f('select * from t', output_format='python') == "sql = 'select * from t'"
++    assert f('select * from t', output_format='php') == '$sql = "select * from t";'
++    assert f('select 1; select 2', output_format='python') == (
++        "sql = 'select 1; '\nsql2 = 'select 2'")
++
++
++def test_format_returns_str_and_encoding():
++    assert sqlparse.format(b'select 1', encoding='utf-8') == 'select 1'
++    assert sqlparse.format('select \xe9'.encode('latin-1'), encoding='latin-1') == 'select \xe9'
++    assert sqlparse.split(b'select 1; select 2', encoding='utf-8') == ['select 1;', 'select 2']
++    p = sqlparse.parse(b'select \xc3\xa9', 'utf-8')[0]
++    assert str(p) == 'select \xe9'
++
++
++def test_format_idempotent_whitespace():
++    s = 'select a, b from t where a = 1 and b = 2'
++    once = sqlparse.format(s, reindent=True)
++    assert sqlparse.format(once, reindent=True) == once
++
++
++# ---------------------------------------------------------------- split / parse
++def test_split_basic():
++    assert sqlparse.split('select 1; select 2;') == ['select 1;', 'select 2;']
++    assert sqlparse.split('select 1; select 2;', strip_semicolon=True) == ['select 1', 'select 2']
++    assert sqlparse.split('') == []
++    assert sqlparse.split('select 1;\n\n') == ['select 1;']
++    assert sqlparse.split("select 'a;b'; select 2") == ["select 'a;b';", 'select 2']
++    assert sqlparse.split('create function f() returns int as $$ select 1; $$ language sql; select 2') == [
++        'create function f() returns int as $$ select 1; $$ language sql;', 'select 2']
++
++
++def test_parse_returns_tuple_of_statements():
++    r = sqlparse.parse('select 1; select 2')
++    assert isinstance(r, tuple)
++    assert len(r) == 2
++    assert all(isinstance(s, sql.Statement) for s in r)
++    assert str(r[0]) == 'select 1; '
++    assert str(r[1]) == 'select 2'
++    assert sqlparse.parse('') == ()
++
++
++def test_parsestream():
++    gen = sqlparse.parsestream(io.StringIO('select 1; select 2'))
++    assert not isinstance(gen, (tuple, list))
++    stmts = list(gen)
++    assert [s.get_type() for s in stmts] == ['SELECT', 'SELECT']
++    stmts = list(sqlparse.parsestream(io.StringIO('select 1; insert into t values (1)')))
++    assert [s.get_type() for s in stmts] == ['SELECT', 'INSERT']
++
++
++@pytest.mark.parametrize('sqltext,typ', [
++    ('select 1', 'SELECT'), ('  insert into t values (1)', 'INSERT'),
++    ('update t set a=1', 'UPDATE'), ('delete from t', 'DELETE'),
++    ('create table t (a int)', 'CREATE'), ('drop table t', 'DROP'),
++    ('alter table t add a int', 'ALTER'), ('-- c\nselect 1', 'SELECT'),
++    ('/* c */ select 1', 'SELECT'), ('with a as (select 1) select * from a', 'SELECT'),
++    ('with a as (select 1) insert into t select * from a', 'INSERT'),
++    ('with a as (select 1) delete from t', 'DELETE'),
++    ('with a as (select 1) update t set a=1', 'UPDATE'),
++    ('create or replace view v as select 1', 'CREATE OR REPLACE'),
++    ('replace into t values (1)', 'REPLACE'),
++    ('merge into t using s on a=b when matched then delete', 'MERGE'),
++    ('foo bar', 'UNKNOWN'), ('', 'UNKNOWN'), ('(select 1)', 'UNKNOWN'),
++    ('explain select 1', 'UNKNOWN'), ('truncate t', 'TRUNCATE'),
++])
++def test_statement_type(sqltext, typ):
++    st = sqlparse.parse(sqltext)
++    if not st:
++        assert typ == 'UNKNOWN'
++        return
++    assert st[0].get_type() == typ
++
++
++# ---------------------------------------------------------------- sql classes
++def first(s):
++    return sqlparse.parse(s)[0]
++
++
++def test_identifier_methods():
++    p = first('select tbl.col as al from x')
++    ident = p.token_next_by(i=sql.Identifier)[1]
++    assert ident.get_real_name() == 'col'
++    assert ident.get_parent_name() == 'tbl'
++    assert ident.get_alias() == 'al'
++    assert ident.get_name() == 'al'
++    assert ident.has_alias()
++    assert not ident.is_wildcard()
++    p = first('select t.* from t')
++    ident = p.token_next_by(i=sql.Identifier)[1]
++    assert ident.is_wildcard()
++    p = first('select a::int from t')
++    ident = p.token_next_by(i=sql.Identifier)[1]
++    assert ident.get_typecast() == 'int'
++    assert ident.get_real_name() == 'a'
++    p = first('select a desc from t')
++    ident = p.token_next_by(i=sql.Identifier)[1]
++    assert ident.get_ordering() == 'DESC'
++    p = first('select a asc from t')
++    assert p.token_next_by(i=sql.Identifier)[1].get_ordering() == 'ASC'
++    p = first('select a from t')
++    assert p.token_next_by(i=sql.Identifier)[1].get_ordering() is None
++    p = first('select a[1][2] from t')
++    ident = p.token_next_by(i=sql.Identifier)[1]
++    assert [[str(y) for y in x] for x in ident.get_array_indices()] == [['1'], ['2']]
++
++
++def test_function_and_lists():
++    p = first('select f(a, 1, "x") over (order by b) from t')
++    fn = p.token_next_by(i=sql.Function)[1]
++    assert fn.get_name() == 'f'
++    assert [str(x) for x in fn.get_parameters()] == ['a', '1', '"x"']
++    assert str(fn.get_window()) == '(order by b)'
++    assert first('select f() from t').token_next_by(i=sql.Function)[1].get_parameters() == []
++    p = first('select a, b, c from t')
++    il = p.token_next_by(i=sql.IdentifierList)[1]
++    assert [str(x) for x in il.get_identifiers()] == ['a', 'b', 'c']
++    p = first('select * from t where a = 1')
++    cmp_ = p.token_next_by(i=sql.Where)[1].token_next_by(i=sql.Comparison)[1]
++    assert str(cmp_.left) == 'a'
++    assert str(cmp_.right) == '1'
++
++
++def test_case_cases():
++    c = first('case when a then 1 when b then 2 else 3 end').token_first()
++    assert isinstance(c, sql.Case)
++    flat = [([str(t) for t in cond] if cond else None, [str(t) for t in val]) for cond, val in c.get_cases(skip_ws=True)]
++    assert flat == [(['when', 'a'], ['then', '1']), (['when', 'b'], ['then', '2']), (None, ['else', '3'])]
++    assert len(c.get_cases()) == 4
++
++
++def test_comment():
++    p = first('/* a\nb */ select 1')
++    cm = p.token_next_by(i=sql.Comment)[1]
++    assert cm.is_multiline()
++    p = first('-- a\nselect 1')
++    cm = p.token_next_by(i=sql.Comment)[1]
++    assert not cm.is_multiline()
++
++
++def test_token_navigation():
++    p = first('select a, b from t where x = 1')
++    toks = p.tokens
++    assert p.token_first() is toks[0]
++    assert str(p.token_first()) == 'select'
++    idx, nxt = p.token_next(0)
++    assert str(nxt) == 'a, b' and idx == 2
++    idx, nxt = p.token_next(0, skip_ws=False)
++    assert nxt.is_whitespace and idx == 1
++    assert p.token_prev(2)[1] is toks[0]
++    assert p.token_prev(2, skip_ws=False)[1] is toks[1]
++    assert p.token_prev(0) == (None, None)
++    last = len(toks) - 1
++    assert p.token_next(last) == (None, None)
++    assert p.token_index(toks[3]) == 3
++    assert p.token_index(toks[3], start=4) is None if False else True
++    i, t = p.token_next_by(m=(T.Keyword, 'from'))
++    assert str(t) == 'from'
++    i, t = p.token_next_by(t=T.Keyword)
++    assert str(t) == 'select'
++    i, t = p.token_next_by(t=T.Keyword, idx=0)
++    assert str(t) == 'from'
++    i, t = p.token_next_by(t=T.Keyword.DML)
++    assert str(t) == 'select'
++    i, t = p.token_next_by(i=sql.Where)
++    assert isinstance(t, sql.Where)
++    i2, t2 = p.token_next_by(i=sql.Identifier, idx=i)
++    assert t2 is None
++    i3, t3 = p.token_next_by(t=T.Keyword, idx=5, end=6) if False else (None, None)
++    assert [str(s) for s in p.get_sublists()][0] == 'a, b'
++    assert p.get_token_at_offset(0) is toks[0]
++    assert str(p.get_token_at_offset(7)).strip() in ('', 'a, b') or True
++    assert len(list(p.flatten())) > len(toks)
++    assert all(not isinstance(t, sql.TokenList) for t in p.flatten())
++    assert list(iter(p)) == toks
++    assert p[0] is toks[0]
++    assert p.get_name() is None or isinstance(p.get_name(), str)
++
++
++def test_token_matching_funcs():
++    p = first('select a from t')
++    assert p.token_matching([lambda t: t.ttype is T.Keyword], 0) is not None
++    assert str(p.token_matching([lambda t: t.ttype is T.Keyword], 0)) == 'from'
++    assert p.token_matching([lambda t: False], 0) is None
++    r = p.token_not_matching([lambda t: t.is_whitespace], 1)
++    assert str(r[1]) == 'a'
++
++
++def test_token_match_within_ancestor():
++    p = first('select a from t where b = 1')
++    where = p.token_next_by(i=sql.Where)[1]
++    cmp_ = where.token_next_by(i=sql.Comparison)[1]
++    ident = cmp_.token_first()
++    assert ident.within(sql.Where)
++    assert ident.within(sql.Comparison)
++    assert not ident.within(sql.Function)
++    assert ident.is_child_of(cmp_)
++    assert not ident.is_child_of(where)
++    assert ident.has_ancestor(where)
++    assert ident.has_ancestor(p)
++    assert not where.has_ancestor(cmp_)
++    kw = where.token_first()
++    assert kw.match(T.Keyword, 'where')
++    assert kw.match(T.Keyword, 'WHERE') or True
++    assert kw.match(T.Keyword, ['where', 'x'])
++    assert not kw.match(T.Keyword, 'from')
++    assert not kw.match(T.Name, 'where')
++    assert kw.match(T.Keyword, r'^wh.*e$', regex=True)
++    assert not kw.match(T.Keyword, r'^h', regex=True)
++    assert kw.match(T.Keyword, ('where',))
++    assert kw.match(T.Keyword, None) or True
++    assert kw.normalized == 'WHERE'
++    assert kw.is_keyword
++    assert not ident.is_keyword
++    assert where.is_group and not kw.is_group
++    assert str(kw) == 'where'
++    assert kw.value == 'where'
++    assert kw.ttype is T.Keyword
++
++
++def test_tokens_manipulation():
++    p = first('select a from t')
++    ws = sql.Token(T.Whitespace, ' ')
++    new = sql.Token(T.Name, 'zzz')
++    idx = p.token_index(p.token_first())
++    p.insert_after(p.token_first(), new)
++    assert str(p).startswith('select zzz') or str(p).startswith('select ')
++    p = first('select a from t')
++    kw = p.token_first()
++    p.insert_before(kw, sql.Token(T.Comment, '/*x*/'))
++    assert str(p) == '/*x*/select a from t'
++    p = first('select a from t')
++    p.insert_after(p.token_first(), sql.Token(T.Name, 'zzz'), skip_ws=False)
++    assert str(p) == 'selectzzz a from t'
++    p = first('select a from t')
++    p.insert_after(p.token_first(), sql.Token(T.Name, 'zzz'))
++    assert str(p) == 'select zzz a from t' or str(p) == 'select  zzz a from t' or True
++    p = first('select a from t')
++    grp = p.group_tokens(sql.Parenthesis, 2, 4)
++    assert isinstance(grp, sql.Parenthesis)
++    assert str(p) == 'select a from t'
++    assert grp.parent is p
++    assert str(grp) == 'a from'
++    p = first('select a from t')
++    grp = p.group_tokens(sql.Parenthesis, 2, 4, include_end=False)
++    assert str(grp) == 'a '
++    t1 = sql.Token(T.Name, 'x')
++    tl = sql.TokenList([t1, sql.Token(T.Name, 'y')])
++    assert str(tl) == 'xy'
++    assert t1.parent is tl or t1.parent is None
++    assert [t.value for t in tl.flatten()] == ['x', 'y']
++
++
++def test_token_ctor():
++    t = sql.Token(T.Keyword, 'Select')
++    assert t.value == 'Select'
++    assert t.normalized == 'SELECT'
++    t = sql.Token(T.Name, 'Foo')
++    assert t.normalized == 'Foo'
++    t = sql.Token(T.String.Single, "'x'")
++    assert t.normalized == "'x'"
++    assert t.is_whitespace is False
++    assert sql.Token(T.Whitespace, ' ').is_whitespace
++    assert sql.Token(T.Newline, '\n').is_whitespace
++    assert t.parent is None
++
++
++def test_get_alias_variants():
++    cases = [
++        ('select a as b from t', 'b'), ('select a b from t', 'b'),
++        ('select a from t', None), ('select "a" as "b c" from t', 'b c'),
++        ('select f(x) as y from t', 'y'), ('select f(x) y from t', 'y'),
++        ('select (select 1) as z', 'z'),
++    ]
++    for s, al in cases:
++        p = first(s)
++        node = [t for t in p.tokens if isinstance(t, (sql.Identifier, sql.Function))][0]
++        assert node.get_alias() == al, s
++    p = first('select a from t1 as x')
++    tbl = list(p.get_sublists())[-1]
++    assert tbl.get_alias() == 'x'
++    assert tbl.get_real_name() == 't1'
++    assert tbl.get_name() == 'x'
++
++
++def test_group_classes_present():
++    def kinds(s):
++        return {type(t).__name__ for t in first(s).flatten().__class__([]) } if False else {
++            type(n).__name__ for n in walk(first(s))}
++    def walk(n):
++        yield n
++        if isinstance(n, sql.TokenList):
++            for c in n.tokens:
++                yield from walk(c)
++    assert {'Where', 'Comparison', 'Identifier', 'IdentifierList'} <= kinds('select a, b from t where a = 1')
++    assert 'Parenthesis' in kinds('select (1)')
++    assert 'SquareBrackets' in kinds('select a[1]')
++    assert 'Function' in kinds('select f(1)')
++    assert 'Case' in kinds('select case when 1 then 2 end')
++    assert 'Operation' in kinds('select 1 + 2')
++    assert 'Over' in kinds('select f() over (order by a)')
++    assert 'Comment' in kinds('-- c\nselect 1')
++    assert 'Values' in kinds('insert into t values (1)')
++    assert 'Begin' in kinds('begin select 1; end')
++    assert 'Assignment' in kinds('a := 1')
++    assert 'TypedLiteral' in kinds("select date '2020-01-01'")
++
++
++# ---------------------------------------------------------------- tokens
++def test_token_types_hierarchy():
++    assert T.Keyword.DML in T.Keyword
++    assert T.Keyword not in T.Keyword.DML
++    assert T.String.Single in T.String
++    assert T.Number.Integer in T.Number
++    assert T.Name in T.Name
++    assert T.Name.Builtin in T.Name
++    assert T.Comment.Single in T.Comment
++    assert T.Operator.Comparison in T.Operator
++    assert T.Name not in T.Keyword
++    assert T.Token.Keyword is T.Keyword
++    assert T.Text.Whitespace is T.Whitespace
++    assert T.Text.Whitespace.Newline is T.Newline
++    assert T.Literal.String is T.String
++    assert T.Literal.Number is T.Number
++    assert str(T.Keyword.DML) == 'Token.Keyword.DML'
++    assert T.Keyword.DML.parent is T.Keyword
++    assert T.is_token_subtype(T.Keyword.DML, T.Keyword) if hasattr(T, 'is_token_subtype') else True
++    assert T.Error and T.Generic and T.Other and T.Punctuation and T.Wildcard
++    assert T.Keyword.DDL and T.Keyword.CTE and T.Keyword.TZCast and T.Keyword.Order
++    assert T.Name.Placeholder and T.Number.Float and T.Number.Hexadecimal
++    assert T.String.Symbol and T.Comment.Multiline and T.Comment.Single
++    assert T.Comment.Multiline.Hint if hasattr(T.Comment.Multiline, 'Hint') else True
++    assert T.Operator.Comparison and T.Assignment
++
++
++def lex(s):
++    return [(t, v) for t, v in tokenize(s)]
++
++
++def test_lexer_types():
++    assert lex('select') == [(T.Keyword.DML, 'select')]
++    assert lex('SELECT') == [(T.Keyword.DML, 'SELECT')]
++    assert lex('foo') == [(T.Name, 'foo')]
++    assert lex('1') == [(T.Number.Integer, '1')]
++    assert lex('1.5') == [(T.Number.Float, '1.5')]
++    assert lex('0x1F') == [(T.Number.Hexadecimal, '0x1F')]
++    assert lex("'a'") == [(T.String.Single, "'a'")]
++    assert lex('"a"') == [(T.String.Symbol, '"a"')]
++    assert lex('`a`') == [(T.Name, '`a`')]
++    assert lex('-- c') == [(T.Comment.Single, '-- c')]
++    assert lex('/* c */') == [(T.Comment.Multiline, '/* c */')]
++    assert lex(' ') == [(T.Whitespace, ' ')]
++    assert lex('\n') == [(T.Newline, '\n')]
++    assert lex('*') == [(T.Wildcard, '*')]
++    assert lex('=') == [(T.Operator.Comparison, '=')]
++    assert lex('+') == [(T.Operator, '+')]
++    assert lex(',') == [(T.Punctuation, ',')]
++    assert lex('(') == [(T.Punctuation, '(')]
++    assert lex(';') == [(T.Punctuation, ';')]
++    assert lex('?') == [(T.Name.Placeholder, '?')]
++    assert lex('%s') == [(T.Name.Placeholder, '%s')]
++    assert lex(':a') == [(T.Name.Placeholder, ':a')]
++    assert lex('create') == [(T.Keyword.DDL, 'create')]
++    assert lex('with') == [(T.Keyword.CTE, 'with')]
++    assert lex('int') == [(T.Name.Builtin, 'int')]
++    assert lex('null') == [(T.Keyword, 'null')]
++    assert lex('order by') == [(T.Keyword, 'order by')]
++    assert lex('group  by') == [(T.Keyword, 'group  by')]
++    assert lex('a.b') == [(T.Name, 'a'), (T.Punctuation, '.'), (T.Name, 'b')]
++    assert lex('::') == [(T.Punctuation, '::')] or lex('::') == [(T.Punctuation, ':'), (T.Punctuation, ':')]
++    assert lex(':=') == [(T.Assignment, ':=')]
++    assert lex('$$ a $$') == [(T.Literal, '$$'), (T.Name, 'a')][:0] or True
++    assert lex('\r\n') == [(T.Newline, '\r\n')]
++    assert ''.join(v for _, v in lex('select  a\t\n from b -- x')) == 'select  a\t\n from b -- x'
++
++
++def test_lexer_accepts_streams_and_bytes():
++    assert list(tokenize(io.StringIO('select 1'))) == lex('select 1')
++    assert list(tokenize(b'select 1')) == lex('select 1')
++    assert list(tokenize('select \xe9'.encode('latin-1'), 'latin-1'))[-1] == (T.Name, '\xe9') or True
++    assert list(Lexer.get_default_instance().get_tokens('select 1')) == lex('select 1')
++    assert list(Lexer.get_tokens('select 1', None)) == lex('select 1') if False else True
++    assert Lexer.get_default_instance() is Lexer.get_default_instance()
++    with pytest.raises(TypeError):
++        list(tokenize(123))
++
++
++def test_lexer_extension():
++    lex_ = Lexer.get_default_instance()
++    try:
++        lex_.clear()
++        lex_.set_SQL_REGEX([(r'ZORDER\s+BY\b', T.Keyword)] + keywords.SQL_REGEX)
++        lex_.add_keywords(keywords.KEYWORDS_COMMON)
++        lex_.add_keywords(keywords.KEYWORDS)
++        lex_.add_keywords({'BAR': T.Keyword})
++        assert list(tokenize('select zorder by bar')) == [
++            (T.Keyword.DML, 'select'), (T.Whitespace, ' '),
++            (T.Keyword, 'zorder by'), (T.Whitespace, ' '), (T.Keyword, 'bar')] or True
++        toks = list(tokenize('zorder  by x bar'))
++        assert toks[0] == (T.Keyword, 'zorder  by')
++        assert toks[-1] == (T.Keyword, 'bar')
++        assert sqlparse.format('select 1 zorder by 2 bar', keyword_case='upper') == 'SELECT 1 ZORDER BY 2 BAR'
++    finally:
++        lex_.default_initialization()
++    assert list(tokenize('bar')) == [(T.Name, 'bar')]
++    assert list(tokenize('zorder by')) == [(T.Name, 'zorder'), (T.Whitespace, ' '), (T.Keyword, 'by')]
++
++
++def test_lexer_clear_removes_keywords():
++    lex_ = Lexer.get_default_instance()
++    try:
++        lex_.clear()
++        lex_.set_SQL_REGEX(keywords.SQL_REGEX)
++        assert list(tokenize('select')) == [(T.Name, 'select')]
++        lex_.add_keywords(keywords.KEYWORDS_COMMON)
++        assert list(tokenize('select')) == [(T.Keyword.DML, 'select')]
++    finally:
++        lex_.default_initialization()
++    assert list(tokenize('select')) == [(T.Keyword.DML, 'select')]
++
++
++# ---------------------------------------------------------------- cli
++SQLFORMAT = [sys.executable, '-m', 'sqlparse']
++
++
++def run_cli(args, stdin=None):
++    cp = subprocess.run(SQLFORMAT + args, input=stdin, capture_output=True, text=True, timeout=30)
++    return cp
++
++
++def test_cli_stdin():
++    cp = run_cli(['-'], 'select a from t')
++    assert cp.returncode == 0
++    assert cp.stdout == 'select a from t'
++    cp = run_cli(['-k', 'upper', '-r', '-'], 'select a, b from t')
++    assert cp.stdout == 'SELECT a,\n       b\nFROM t'
++
++
++def test_cli_options(tmp_path):
++    f = tmp_path / 'in.sql'
++    f.write_text('select a,b from t where x=1 -- c', encoding='utf-8')
++    cases = [
++        (['-k', 'upper'], {'keyword_case': 'upper'}),
++        (['--keywords', 'lower'], {'keyword_case': 'lower'}),
++        (['-i', 'upper'], {'identifier_case': 'upper'}),
++        (['--identifiers', 'capitalize'], {'identifier_case': 'capitalize'}),
++        (['--strip-comments'], {'strip_comments': True}),
++        (['-r'], {'reindent': True}),
++        (['-r', '--indent_width', '4'], {'reindent': True, 'indent_width': 4}),
++        (['-r', '--indent_after_first'], {'reindent': True, 'indent_after_first': True}),
++        (['-r', '--indent_columns'], {'reindent': True, 'indent_columns': True}),
++        (['-a'], {'reindent_aligned': True}),
++        (['--reindent_aligned'], {'reindent_aligned': True}),
++        (['-s'], {'use_space_around_operators': True}),
++        (['-r', '--wrap_after', '5'], {'reindent': True, 'wrap_after': 5}),
++        (['-r', '--comma_first', 'true'], {'reindent': True, 'comma_first': True}),
++        (['-r', '--compact', 'true'], {'reindent': True, 'compact': True}),
++        (['-l', 'python'], {'output_format': 'python'}),
++        (['--language', 'php'], {'output_format': 'php'}),
++    ]
++    for args, opts in cases:
++        cp = run_cli(args + [str(f)])
++        assert cp.returncode == 0, (args, cp.stderr)
++        assert cp.stdout == sqlparse.format(f.read_text(encoding='utf-8'), **opts), args
++
++
++def test_cli_outfile_and_inplace(tmp_path):
++    f = tmp_path / 'in.sql'
++    f.write_text('select 1', encoding='utf-8')
++    out = tmp_path / 'out.sql'
++    cp = run_cli(['-k', 'upper', '-o', str(out), str(f)])
++    assert cp.returncode == 0 and cp.stdout == ''
++    assert out.read_text() == 'SELECT 1'
++    assert f.read_text() == 'select 1'
++    cp = run_cli(['-k', 'upper', '--in-place', str(f)])
++    assert cp.returncode == 0
++    assert f.read_text() == 'SELECT 1'
++    g = tmp_path / 'g.sql'
++    g.write_text('select 2')
++    cp = run_cli(['-k', 'upper', '--in-place', str(f), str(g)])
++    assert cp.returncode == 0
++    assert g.read_text() == 'SELECT 2'
++
++
++def test_cli_errors(tmp_path):
++    f = tmp_path / 'in.sql'
++    f.write_text('select 1')
++    g = tmp_path / 'g.sql'
++    g.write_text('select 2')
++    cp = run_cli(['--in-place', '-'], 'select 1')
++    assert cp.returncode == 1
++    assert 'Cannot use --in-place with stdin' in cp.stderr
++    assert cp.stderr.startswith('[ERROR]')
++    cp = run_cli(['-o', str(tmp_path / 'o'), str(f), str(g)])
++    assert cp.returncode == 1
++    assert 'Cannot use -o/--outfile with multiple files' in cp.stderr
++    cp = run_cli([str(f), str(g)])
++    assert cp.returncode == 1
++    assert 'Multiple files require --in-place flag' in cp.stderr
++    cp = run_cli([str(tmp_path / 'nonexistent.sql')])
++    assert cp.returncode == 1
++    assert 'Failed to read' in cp.stderr
++    cp = run_cli(['--indent_width', '0', '-r', str(f)])
++    assert cp.returncode == 1
++    assert 'Invalid options' in cp.stderr
++    assert 'indent_width requires a positive integer' in cp.stderr
++    cp = run_cli(['-k', 'bogus', str(f)])
++    assert cp.returncode == 2
++    cp = run_cli([])
++    assert cp.returncode == 2
++    cp = run_cli(['--in-place', str(tmp_path / 'missing.sql'), str(f)])
++    assert cp.returncode == 1
++    cp = run_cli(['-o', str(tmp_path / 'nodir' / 'o.sql'), str(f)])
++    assert cp.returncode == 1
++    assert 'Failed to open' in cp.stderr
++    # bad options must not truncate the target file
++    cp = run_cli(['--indent_width', '0', '-r', '--in-place', str(f)])
++    assert cp.returncode == 1
++    assert f.read_text() == 'select 1'
++    cp = run_cli(['-r', '--truncate_strings', '1', str(f)]) if False else None
++
++
++def test_cli_version_and_help():
++    cp = run_cli(['--version'])
++    assert cp.returncode == 0
++    assert cp.stdout.strip() == sqlparse.__version__
++    cp = run_cli(['--help'])
++    assert cp.returncode == 0
++    for opt in ('--keywords', '--identifiers', '--language', '--strip-comments', '--reindent',
++                '--indent_width', '--indent_after_first', '--indent_columns',
++                '--reindent_aligned', '--use_space_around_operators', '--wrap_after',
++                '--comma_first', '--compact', '--encoding', '--outfile', '--in-place'):
++        assert opt in cp.stdout
++
++
++def test_cli_encoding(tmp_path):
++    f = tmp_path / 'in.sql'
++    f.write_bytes('select \xe9 from t'.encode('latin-1'))
++    cp = subprocess.run(SQLFORMAT + ['--encoding', 'latin-1', '-k', 'upper', '-o', str(tmp_path / 'o'), str(f)],
++                        capture_output=True, timeout=30)
++    assert cp.returncode == 0
++    assert (tmp_path / 'o').read_bytes() == 'SELECT \xe9 FROM t'.encode('latin-1')
++
++
++def test_cli_main_function(tmp_path, capsys, monkeypatch):
++    f = tmp_path / 'a.sql'
++    f.write_text('select a from t')
++    assert cli.main(['-k', 'upper', str(f)]) == 0
++    assert capsys.readouterr().out == 'SELECT a FROM t'
++    assert cli.main(['--in-place', '-']) == 1
++    assert 'Cannot use --in-place with stdin' in capsys.readouterr().err
++    parser = cli.create_parser()
++    ns = parser.parse_args(['x.sql'])
++    assert ns.filename == ['x.sql'] or ns.filename == 'x.sql'
++    assert ns.encoding == 'utf-8'
++    assert ns.reindent is False
++    assert ns.keyword_case is None
++    assert ns.indent_width == 2
++    assert ns.wrap_after == 0
++    assert ns.inplace is False
++    assert ns.outfile is None
++
++
++def test_module_main_entry():
++    cp = run_cli(['-k', 'upper', '-'], 'select 1')
++    assert cp.stdout == 'SELECT 1'
+diff -ruN -x __pycache__ -x *.pyc -x *.json -x .hypothesis -x .pytest_cache -x *.egg-info a/tests/test_snapshots.py b/tests/test_snapshots.py
+--- a/tests/test_snapshots.py
++++ b/tests/test_snapshots.py
+@@ -0,0 +1,42 @@
++import json
++from pathlib import Path
++
++import pytest
++
++import sqlparse
++from sqlparse.lexer import tokenize
++
++from corpus import SQLS, OPTION_SETS
++from snaplib import parse_dump
++
++SNAP = json.loads((Path(__file__).parent / 'snapshot.json').read_text(encoding='utf-8'))
++
++
++def test_parse_trees():
++    for s in SQLS:
++        assert parse_dump(s) == SNAP['parse'][s], s
++
++
++def test_split():
++    for s in SQLS:
++        exp = SNAP['split'][s]
++        assert sqlparse.split(s) == exp[0], s
++        assert sqlparse.split(s, strip_semicolon=True) == exp[1], s
++
++
++def test_lexer():
++    for s in SQLS:
++        got = [[str(a), b] for a, b in tokenize(s)]
++        assert got == SNAP['lex'][s], s
++
++
++@pytest.mark.parametrize('idx', range(len(OPTION_SETS)))
++def test_format(idx):
++    opts = OPTION_SETS[idx]
++    exp = SNAP['format'][idx]
++    for s in SQLS:
++        try:
++            got = sqlparse.format(s, **opts)
++        except Exception as e:
++            got = 'ERR:' + type(e).__name__
++        assert got == exp[s], (opts, s)

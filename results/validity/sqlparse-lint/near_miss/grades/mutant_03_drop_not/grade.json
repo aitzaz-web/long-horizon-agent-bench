@@ -1,0 +1,69 @@
+{
+  "groups": {
+    "m0_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 540,
+      "failed": [],
+      "seconds": 1.0
+    },
+    "m1_core_select_star": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 31,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m2_where_null": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 30,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m3_join_case": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 38,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m4_select_noqa": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 27,
+      "failed": [
+        "hidden.test_m4_select_noqa::test_bare_noqa_suppresses_everything_on_line[-- noqa]",
+        "hidden.test_m4_select_noqa::test_bare_noqa_suppresses_everything_on_line[-- NOQA]",
+        "hidden.test_m4_select_noqa::test_bare_noqa_suppresses_everything_on_line[--noqa]",
+        "hidden.test_m4_select_noqa::test_bare_noqa_suppresses_everything_on_line[--   noqa   ]",
+        "hidden.test_m4_select_noqa::test_bare_noqa_suppresses_everything_on_line[-- NoQa]",
+        "hidden.test_m4_select_noqa::test_noqa_with_codes_suppresses_only_those",
+        "hidden.test_m4_select_noqa::test_noqa_codes_case_and_whitespace_insensitive",
+        "hidden.test_m4_select_noqa::test_noqa_only_affects_its_own_line",
+        "hidden.test_m4_select_noqa::test_noqa_after_semicolon_on_same_line",
+        "hidden.test_m4_select_noqa::test_noqa_applies_after_select",
+        "hidden.test_m4_select_noqa::test_noqa_multiline_statement"
+      ],
+      "seconds": 0.1
+    },
+    "m5_cli": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 14,
+      "failed": [],
+      "seconds": 0.5
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 4,
+  "milestones_total": 5
+}

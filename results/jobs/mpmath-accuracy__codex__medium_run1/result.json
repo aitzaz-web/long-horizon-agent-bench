@@ -1,0 +1,112 @@
+{
+    "schema_version": 1,
+    "id": "04503621-72f3-4b98-89f6-34575c1a0d83",
+    "started_at": "-0m00.276s",
+    "updated_at": "+21m39.822s",
+    "finished_at": "+21m39.822s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "codex__openai/gpt-6.1-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "gate": 1.0,
+                        "improvement_besselj": 5.510027901547289,
+                        "improvement_besselk": 3.231118117779994,
+                        "improvement_hyp1f1": 3.943913277809765,
+                        "improvement_struveh": 7.4755291507481845,
+                        "max_rel_err_besselj": 6.424955885517157e-16,
+                        "max_rel_err_besselk": 9.241493416943338e-16,
+                        "max_rel_err_hyp1f1": 2.492419561373884e-15,
+                        "max_rel_err_struveh": 5.539117992766296e-15,
+                        "overall": 1.0,
+                        "raw_score": 5.040147111971308,
+                        "reward": 5.040147111971308,
+                        "score": 5.040147111971308
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "score": {
+                        "5.040147111971308": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "raw_score": {
+                        "5.040147111971308": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "improvement_hyp1f1": {
+                        "3.943913277809765": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "max_rel_err_hyp1f1": {
+                        "2.492419561373884e-15": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "improvement_besselk": {
+                        "3.231118117779994": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "max_rel_err_besselk": {
+                        "9.241493416943338e-16": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "improvement_struveh": {
+                        "7.4755291507481845": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "max_rel_err_struveh": {
+                        "5.539117992766296e-15": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "improvement_besselj": {
+                        "5.510027901547289": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "max_rel_err_besselj": {
+                        "6.424955885517157e-16": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    },
+                    "reward": {
+                        "5.040147111971308": [
+                            "mpmath-accuracy__BSJZks6"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 3149088,
+        "n_cache_tokens": 3076341,
+        "n_output_tokens": 26528,
+        "cost_usd": 0.7546870999999999
+    }
+}

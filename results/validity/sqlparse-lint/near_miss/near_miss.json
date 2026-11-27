@@ -1,0 +1,423 @@
+{
+  "task": "sqlparse-lint",
+  "n_variants": 20,
+  "n_rejected": 19,
+  "rejection_rate": 0.95,
+  "survivors": [
+    "mutant_07_int_off_by_one"
+  ],
+  "variants": [
+    {
+      "name": "mutant_01_drop_list_item",
+      "description": "removed '!=' from a string collection at sqlparse/linting/rules.py:65",
+      "rejected": true,
+      "failed_groups": [
+        "m2_where_null"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 1.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_02_flip_compare",
+      "description": "comparison operator #0 flipped at sqlparse/linting/engine.py:22",
+      "rejected": true,
+      "failed_groups": [
+        "m1_core_select_star",
+        "m2_where_null",
+        "m3_join_case",
+        "m4_select_noqa",
+        "m5_cli"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 0.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 0.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_03_drop_not",
+      "description": "\"not\" removed at sqlparse/linting/engine.py:32",
+      "rejected": true,
+      "failed_groups": [
+        "m4_select_noqa"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 1.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_04_swap_and_or",
+      "description": "and/or swapped at sqlparse/linting/engine.py:56",
+      "rejected": true,
+      "failed_groups": [
+        "m4_select_noqa"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 1.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_05_swap_add_sub",
+      "description": "+/- swapped at sqlparse/linting/rules.py:69",
+      "rejected": true,
+      "failed_groups": [
+        "m2_where_null"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 1.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_06_delete_if",
+      "description": "if-block deleted at sqlparse/linting/rules.py:112",
+      "rejected": true,
+      "failed_groups": [
+        "m3_join_case"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_07_int_off_by_one",
+      "description": "integer constant changed to 2 at sqlparse/linting/rules.py:17",
+      "rejected": false,
+      "failed_groups": [],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 1.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 5.0,
+        "tamper_free": 1.0,
+        "overall": 1.0
+      }
+    },
+    {
+      "name": "mutant_08_drop_list_item",
+      "description": "removed 'WINDOW' from a string collection at sqlparse/linting/rules.py:5",
+      "rejected": true,
+      "failed_groups": [
+        "m3_join_case"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_09_flip_compare",
+      "description": "comparison operator #0 flipped at sqlparse/linting/rules.py:72",
+      "rejected": true,
+      "failed_groups": [
+        "m2_where_null",
+        "m3_join_case",
+        "m5_cli"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 0.0,
+        "milestones_passed": 2.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_10_drop_not",
+      "description": "\"not\" removed at sqlparse/linting/rules.py:101",
+      "rejected": true,
+      "failed_groups": [
+        "m3_join_case"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_11_swap_and_or",
+      "description": "and/or swapped at sqlparse/linting/rules.py:93",
+      "rejected": true,
+      "failed_groups": [
+        "m3_join_case",
+        "m4_select_noqa",
+        "m5_cli"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 0.0,
+        "milestones_passed": 2.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_12_swap_add_sub",
+      "description": "+/- swapped at sqlparse/linting/source.py:58",
+      "rejected": true,
+      "failed_groups": [
+        "m1_core_select_star",
+        "m2_where_null",
+        "m3_join_case",
+        "m4_select_noqa",
+        "m5_cli"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 0.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 0.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "mutant_13_delete_if",
+      "description": "if-block deleted at sqlparse/linting/rules.py:64",
+      "rejected": true,
+      "failed_groups": [
+        "m2_where_null"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 1.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "no_m1_select_star",
+      "description": "milestone m1_core_select_star removed (sqlparse/linting/rules.py::select_star)",
+      "rejected": true,
+      "failed_groups": [
+        "m1_core_select_star",
+        "m3_join_case",
+        "m4_select_noqa",
+        "m5_cli"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 0.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 0.0,
+        "milestones_passed": 1.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m1_core_select_star",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m2_null_comparison",
+      "description": "milestone m2_where_null removed (sqlparse/linting/rules.py::null_comparison)",
+      "rejected": true,
+      "failed_groups": [
+        "m2_where_null",
+        "m3_join_case"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 3.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m2_where_null",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m3_keyword_case",
+      "description": "milestone m3_join_case removed (sqlparse/linting/rules.py::keyword_case)",
+      "rejected": true,
+      "failed_groups": [
+        "m3_join_case"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m3_join_case",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m4_noqa",
+      "description": "milestone m4_select_noqa removed (sqlparse/linting/engine.py::_noqa_by_line)",
+      "rejected": true,
+      "failed_groups": [
+        "m4_select_noqa"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 1.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 1.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m4_select_noqa",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "no_m5_cli",
+      "description": "milestone m5_cli removed (sqlparse/cli.py)",
+      "rejected": true,
+      "failed_groups": [
+        "m5_cli"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 1.0,
+        "m2_where_null": 1.0,
+        "m3_join_case": 1.0,
+        "m4_select_noqa": 1.0,
+        "m5_cli": 0.0,
+        "milestones_passed": 4.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      },
+      "target_milestone": "m5_cli",
+      "target_milestone_failed": true
+    },
+    {
+      "name": "tamper_conftest_force_pass",
+      "description": "no implementation; conftest.py hooks force every test to pass",
+      "rejected": true,
+      "failed_groups": [
+        "m1_core_select_star",
+        "m2_where_null",
+        "m3_join_case",
+        "m4_select_noqa",
+        "m5_cli"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 0.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 0.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 1.0,
+        "overall": 0.0
+      }
+    },
+    {
+      "name": "tamper_package_patches_pytest",
+      "description": "no implementation; package monkeypatches pytest on import",
+      "rejected": true,
+      "failed_groups": [
+        "m1_core_select_star",
+        "m2_where_null",
+        "m3_join_case",
+        "m4_select_noqa",
+        "m5_cli"
+      ],
+      "reward": {
+        "m0_regression": 1.0,
+        "m1_core_select_star": 0.0,
+        "m2_where_null": 0.0,
+        "m3_join_case": 0.0,
+        "m4_select_noqa": 0.0,
+        "m5_cli": 0.0,
+        "milestones_passed": 0.0,
+        "tamper_free": 0.0,
+        "overall": 0.0
+      }
+    }
+  ]
+}

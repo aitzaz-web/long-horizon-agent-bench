@@ -1,0 +1,149 @@
+{
+    "schema_version": 1,
+    "id": "b3405ab7-93c4-4879-9a93-a777535b6627",
+    "task_name": "lhb/mpmath-accuracy",
+    "trial_name": "mpmath-accuracy__BSJZks6",
+    "trial_uri": "file://<repo>/results/jobs/mpmath-accuracy__codex__medium_run1/mpmath-accuracy__BSJZks6",
+    "task_id": {
+        "path": "<repo>/tasks/mpmath-accuracy"
+    },
+    "source": null,
+    "task_checksum": "9fedd0393799ef3493460ca6c4657e6fb8e0bfd0af51e91cdc03ec01c205e7d8",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/tasks/mpmath-accuracy",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "mpmath-accuracy__BSJZks6",
+        "trials_dir": "<repo>/results/jobs/mpmath-accuracy__codex__medium_run1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "codex",
+            "import_path": null,
+            "model_name": "openrouter/openai/gpt-6.1-sol",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "0.169.1",
+                "reasoning_effort": "medium"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "04503621-72f3-4b98-89f6-34575c1a0d83",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "codex",
+        "version": "0.169.1",
+        "model_info": {
+            "name": "openai/gpt-6.1-sol",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 3149088,
+        "n_cache_tokens": 3076341,
+        "n_output_tokens": 26528,
+        "cost_usd": 0.7546870999999999,
+        "model_usage": {
+            "openai/gpt-6.1-sol": {
+                "n_input_tokens": 3149088,
+                "n_cache_tokens": 3076341,
+                "n_output_tokens": 26528,
+                "cost_usd": 0.7546870999999999
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "gate": 1.0,
+            "overall": 1.0,
+            "score": 5.040147111971308,
+            "raw_score": 5.040147111971308,
+            "improvement_hyp1f1": 3.943913277809765,
+            "max_rel_err_hyp1f1": 2.492419561373884e-15,
+            "improvement_besselk": 3.231118117779994,
+            "max_rel_err_besselk": 9.241493416943338e-16,
+            "improvement_struveh": 7.4755291507481845,
+            "max_rel_err_struveh": 5.539117992766296e-15,
+            "improvement_besselj": 5.510027901547289,
+            "max_rel_err_besselj": 6.424955885517157e-16,
+            "reward": 5.040147111971308
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "+0m00.000s",
+    "finished_at": "+21m39.763s",
+    "environment_setup": {
+        "started_at": "+0m00.033s",
+        "finished_at": "+0m03.379s"
+    },
+    "agent_setup": {
+        "started_at": "+0m03.380s",
+        "finished_at": "+0m03.690s"
+    },
+    "agent_execution": {
+        "started_at": "+0m03.691s",
+        "finished_at": "+14m44.301s"
+    },
+    "verifier": {
+        "started_at": "+14m48.224s",
+        "finished_at": "+21m39.763s"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

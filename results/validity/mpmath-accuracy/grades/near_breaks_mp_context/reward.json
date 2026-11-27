@@ -1,0 +1,15 @@
+{
+  "gate": 0.0,
+  "overall": 0.0,
+  "score": 0.0,
+  "raw_score": -2.93628786653946,
+  "improvement_hyp1f1": -11.74515146615784,
+  "max_rel_err_hyp1f1": Infinity,
+  "improvement_besselk": 0.0,
+  "max_rel_err_besselk": 63.477063497494186,
+  "improvement_struveh": 0.0,
+  "max_rel_err_struveh": 1.7724896676903366e+17,
+  "improvement_besselj": 0.0,
+  "max_rel_err_besselj": 1.7572836799804643e+29,
+  "reward": 0.0
+}

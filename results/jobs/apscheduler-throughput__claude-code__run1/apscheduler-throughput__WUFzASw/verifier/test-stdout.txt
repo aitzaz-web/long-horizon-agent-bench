@@ -1,0 +1,10 @@
+PASS  regression
+PASS  api
+PASS  invariants
+PASS  tamper
+  burst_memory         x7.62
+  burst_sqlite         x25.49
+  triggers_memory      x7.59
+  triggers_sqlite      x31.37
+  multi_memory         x15.37
+GATE PASS  score 3.888  (raw 3.8880673120946616)

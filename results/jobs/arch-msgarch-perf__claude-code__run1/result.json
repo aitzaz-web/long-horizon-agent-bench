@@ -1,0 +1,34 @@
+{
+    "schema_version": 1,
+    "id": "24f84f0c-b1b1-4b97-909a-1e3a9e5461ec",
+    "started_at": "-0m00.310s",
+    "updated_at": "+26h22m38.705s",
+    "finished_at": "+26h22m38.705s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 1,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "claude-code__anthropic/claude-sonnet-5.5__adhoc": {
+                "n_trials": 0,
+                "n_errors": 1,
+                "metrics": [],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {
+                    "UnknownApiError": [
+                        "arch-msgarch-perf__n7q6JWw"
+                    ]
+                }
+            }
+        },
+        "n_input_tokens": 74997805,
+        "n_cache_tokens": 73685598,
+        "n_output_tokens": 287201,
+        "cost_usd": 13.520808300000008
+    }
+}

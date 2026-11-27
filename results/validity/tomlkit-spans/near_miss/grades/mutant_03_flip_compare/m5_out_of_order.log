@@ -1,0 +1,344 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_________________________ test_merged_view_has_no_span _________________________
+
+    def test_merged_view_has_no_span():
+        r"""Spec: Accessing such a table (here `doc["a"]`) returns a merged view; the merged view
+        Spec: has `source_span` `None`.
+        """
+>       doc = tomlkit.parse(SPEC_EXAMPLE)
+
+/tests/hidden/test_m5_out_of_order.py:17: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa7938770>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+__________________ test_values_inside_merged_view_keep_spans ___________________
+
+    def test_values_inside_merged_view_keep_spans():
+        r"""Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        Spec: tables reached through it keep theirs (here `doc["a"]["c"]` spans
+        Spec: `(5, 0, 6, 5)`).
+        """
+>       doc = tomlkit.parse(SPEC_EXAMPLE)
+
+/tests/hidden/test_m5_out_of_order.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa793a990>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________________ test_sections_in_body _____________________________
+
+    def test_sections_in_body():
+        r"""Spec: `(5, 0, 6, 5)`). In `doc.body`, the section headed `[a]` is an ordinary table
+        Spec: with its own span `(1, 0, 2, 5)`, and the part created by `[a.c]` is an
+        Spec: implicit table.
+        """
+>       doc = tomlkit.parse(SPEC_EXAMPLE)
+
+/tests/hidden/test_m5_out_of_order.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa793b980>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_____________________ test_explicit_header_after_subtable ______________________
+
+    def test_explicit_header_after_subtable():
+        r"""Spec: A table can be split across non-adjacent sections, for example:
+        Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        Spec: tables reached through it keep theirs (here `doc["a"]["c"]` spans
+        """
+        src = '[a.b]\np = 1\n[x]\n[a]\nq = 2\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m5_out_of_order.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa7960170>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_____________________________ test_three_sections ______________________________
+
+    def test_three_sections():
+        r"""Spec: Accessing such a table (here `doc["a"]`) returns a merged view; the merged view
+        Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        """
+        src = '[a]\nx = 1\n[b]\n[a.c]\nc = 2\n[d]\n[a.e]\ne = [1, 2]\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m5_out_of_order.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa7961610>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________ test_out_of_order_nested_inside_table _____________________
+
+    def test_out_of_order_nested_inside_table():
+        r"""Spec: tables reached through it keep theirs (here `doc["a"]["c"]` spans
+        Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        """
+        src = '[t]\n[t.a]\nx = 1\n[t.b]\n[t.a.c]\ny = 2\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m5_out_of_order.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa7962a80>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________ test_dotted_key_tables_in_split_table _____________________
+
+    def test_dotted_key_tables_in_split_table():
+        r"""Spec: tables created by dotted keys (like `a` and `b` in `a.b.c = 1`, at any level,
+        Spec: has `source_span` `None`. Every key and value inside it keeps its own span, and
+        """
+        src = '[a]\nd.e = 1\n[b]\n[a.f]\ng = 2\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m5_out_of_order.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa7961af0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_________________________ test_round_trip_out_of_order _________________________
+
+    def test_round_trip_out_of_order():
+        r"""Spec: Output stays byte-identical to the input: for any document, `as_string()` of
+        """
+        src = '[a]\nx = 1 # c\n\n[b]\ny = 2\n\n[a.c]\nz = 3\n'
+>       assert tomlkit.parse(src).as_string() == src
+
+/tests/hidden/test_m5_out_of_order.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa7938890>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+>       assert tomlkit.parse('a = 1\n') is not None
+
+/tests/sentinel/test_sentinel_must_fail.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffffa7974ad0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+------------ generated xml file: /logs/verifier/m5_out_of_order.xml ------------
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_merged_view_has_no_span
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_values_inside_merged_view_keep_spans
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_sections_in_body
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_explicit_header_after_subtable
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_three_sections - R...
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_out_of_order_nested_inside_table
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_dotted_key_tables_in_split_table
+FAILED ../../../tests/hidden/test_m5_out_of_order.py::test_round_trip_out_of_order
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+9 failed in 0.17s

@@ -1,0 +1,127 @@
+FFFFFF.F.......F.F                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_multiline_basic_string_includes_delimiters ________________
+
+    def test_multiline_basic_string_includes_delimiters():
+        'Spec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\nSpec: value spans from the first character of the opening delimiter to just after\nSpec: the closing delimiter.\n'
+        doc = tomlkit.parse('s = """\nhello\nworld"""\nn = 1\n')
+>       assert doc['s'].source_span == (1, 4, 3, 8)
+E       assert (1, 7, 3, 5) == (1, 4, 3, 8)
+E         At index 1 diff: 7 != 4
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:14: AssertionError
+__________________ test_multiline_literal_string_single_line ___________________
+
+    def test_multiline_literal_string_single_line():
+        'Spec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\n'
+        doc = tomlkit.parse('l = \'\'\'it\'s "x"\'\'\'\n')
+>       assert doc['l'].source_span == (1, 4, 1, 18)
+E       assert (1, 7, 1, 15) == (1, 4, 1, 18)
+E         At index 1 diff: 7 != 4
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:21: AssertionError
+_________________ test_multiline_string_with_line_continuation _________________
+
+    def test_multiline_string_with_line_continuation():
+        r"""Spec: value spans from the first character of the opening delimiter to just after
+        Spec: the closing delimiter.
+        """
+        doc = tomlkit.parse('c = """\\\n    a \\\n    b"""\n')
+>       assert doc['c'].source_span == (1, 4, 3, 8)
+E       assert (1, 7, 3, 5) == (1, 4, 3, 8)
+E         At index 1 diff: 7 != 4
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:29: AssertionError
+________________ test_multiline_string_with_inner_quotes_at_end ________________
+
+    def test_multiline_string_with_inner_quotes_at_end():
+        r"""Spec: the closing delimiter.
+        """
+        doc = tomlkit.parse('q = """"x""""\nr = \'\'\'a\'\'\'\'\'\n')
+>       assert doc['q'].source_span == (1, 4, 1, 13)
+E       assert (1, 7, 1, 10) == (1, 4, 1, 13)
+E         At index 1 diff: 7 != 4
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:36: AssertionError
+_________________ test_multiline_string_as_last_value_of_table _________________
+
+    def test_multiline_string_as_last_value_of_table():
+        'Spec: A table\'s span runs from the start of its header (the first `[`) to the end\nSpec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\n'
+        doc = tomlkit.parse("[t]\nm = '''\nx\n'''   # c\n")
+        assert doc['t'].source_span == (1, 0, 4, 3)
+>       assert doc['t']['m'].source_span == (2, 4, 4, 3)
+E       assert (2, 7, 4, 0) == (2, 4, 4, 3)
+E         At index 1 diff: 7 != 4
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:44: AssertionError
+________________________ test_multiline_string_in_array ________________________
+
+    def test_multiline_string_in_array():
+        'Spec: Every value has a span, including values inside arrays and inline tables, at\nSpec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\n'
+        doc = tomlkit.parse('a = [\n  """x\ny""",\n  2,\n]\n')
+>       assert doc['a'][0].source_span == (2, 2, 3, 4)
+E       assert (2, 5, 3, 1) == (2, 2, 3, 4)
+E         At index 1 diff: 5 != 2
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:50: AssertionError
+______________________ test_crlf_inside_multiline_string _______________________
+
+    def test_crlf_inside_multiline_string():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: `"\r"` is not part of any line's columns. The first character after a line
+        """
+        doc = tomlkit.parse('m = """\r\nl1\r\nl2"""\r\nz = 1\r\n')
+>       assert doc['m'].source_span == (1, 4, 3, 5)
+E       assert (1, 7, 3, 2) == (1, 4, 3, 5)
+E         At index 1 diff: 7 != 4
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:72: AssertionError
+_______________________ test_non_ascii_multiline_string ________________________
+
+    def test_non_ascii_multiline_string():
+        'Spec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\nSpec: Columns count characters, not bytes. A character is one Python `str` element\n'
+        doc = tomlkit.parse('m = """\nñandú\nfin"""\nz = "ж"\n')
+>       assert doc['m'].source_span == (1, 4, 3, 6)
+E       assert (1, 7, 3, 3) == (1, 4, 3, 6)
+E         At index 1 diff: 7 != 4
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:148: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+-------- generated xml file: /logs/verifier/m4_strings_crlf_unicode.xml --------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_counts_as_one_line_break
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_tables_and_arrays
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_mixed_lf_and_crlf
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_bytes_input
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_columns_count_characters_not_bytes
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_astral_characters_are_one_column
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_quoted_keys
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_bytes_input_with_non_ascii
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_round_trip_crlf_and_unicode
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_basic_string_includes_delimiters
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_literal_string_single_line
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_line_continuation
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_inner_quotes_at_end
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_as_last_value_of_table
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_in_array
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_inside_multiline_string
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_multiline_string
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+9 failed, 9 passed in 0.05s

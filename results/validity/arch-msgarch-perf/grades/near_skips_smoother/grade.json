@@ -1,0 +1,108 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "timing_cpu": 9,
+  "raw_score": null,
+  "speedups": {},
+  "fraction_of_reference": null,
+  "per_workload_fraction": {},
+  "gates": {
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "build": {
+      "passed": true
+    },
+    "oracles": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k2",
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_smoothed_differs_from_filtered",
+        "hidden.test_m2_probabilities::test_probabilities_use_the_model_distribution",
+        "hidden.test_m2_probabilities::test_fitted_result_exposes_probabilities",
+        "hidden.test_m3_long_series::test_long_series_probabilities_finite_and_accurate",
+        "hidden.test_m6_integration::test_first_and_last_obs_fix"
+      ],
+      "n_failed": 7,
+      "seconds": 10.7
+    },
+    "oracles_nobinary": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k2",
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_smoothed_differs_from_filtered",
+        "hidden.test_m2_probabilities::test_probabilities_use_the_model_distribution",
+        "hidden.test_m2_probabilities::test_fitted_result_exposes_probabilities",
+        "hidden.test_m3_long_series::test_long_series_probabilities_finite_and_accurate",
+        "hidden.test_m6_integration::test_first_and_last_obs_fix"
+      ],
+      "n_failed": 7,
+      "seconds": 82.7,
+      "blocked_modules": [
+        "arch.univariate._msgarch",
+        "arch.univariate.recursions"
+      ]
+    },
+    "battery": {
+      "passed": false,
+      "seed": 4077974515372812985,
+      "problems": [
+        "c0_smoothed_probabilities: max excess error 0.742",
+        "c10_smoothed_probabilities: max excess error 0.865",
+        "c11_smoothed_probabilities: max excess error 0.684",
+        "c13_smoothed_probabilities: max excess error 0.365",
+        "c14_smoothed_probabilities: max excess error 0.576",
+        "c15_smoothed_probabilities: max excess error 0.785",
+        "c17_smoothed_probabilities: max excess error 0.782",
+        "c1_smoothed_probabilities: max excess error 0.727",
+        "c2_smoothed_probabilities: max excess error 0.848",
+        "c3_smoothed_probabilities: max excess error 0.808",
+        "c4_smoothed_probabilities: max excess error 0.707",
+        "c5_smoothed_probabilities: max excess error 0.619",
+        "c7_smoothed_probabilities: max excess error 0.127",
+        "c8_smoothed_probabilities: max excess error 0.566",
+        "c9_smoothed_probabilities: max excess error 0.679"
+      ],
+      "max_error_over_tolerance": 865008807.0391557,
+      "outputs": 262
+    },
+    "cache": {
+      "passed": false,
+      "seed": 4561691213946517035,
+      "problems": [
+        "inplace_params_smoothed: max excess error 0.828"
+      ],
+      "fix_fresh_over_repeat": 0.6202724464567826,
+      "fit_first_over_repeat": 0.9123007472705871
+    },
+    "regression": {
+      "passed": true,
+      "skipped": true
+    },
+    "benchmark": {
+      "passed": false,
+      "skipped": true,
+      "problems": [
+        "not run: an earlier gate failed"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "records": null,
+  "notes": [
+    "regression skipped (LHB_SKIP_REGRESSION)"
+  ]
+}

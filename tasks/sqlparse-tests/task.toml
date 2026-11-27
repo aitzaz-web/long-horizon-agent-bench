@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+# The agent's /app is collected after the agent phase and uploaded into the
+# separate verifier container (which never shares a filesystem with the agent).
+artifacts = [
+  { source = "/app", exclude = ["__pycache__", "*.pyc", ".pytest_cache", "*.egg-info", ".venv", ".hypothesis"] },
+]
+
+[task]
+name = "lhb/sqlparse-tests"
+version = "1.0.0"
+description = "Write a pytest suite for sqlparse's public API (continuous score: share of 280 hidden mutants the suite catches)."
+keywords = ["test-writing", "mutation-testing", "continuous-score", "python", "sqlparse"]
+
+[metadata]
+repo = "https://github.com/andialbrecht/sqlparse"
+commit = "09dbe1eec31ed1b3cd05366748865f11ba427d32"
+scoring = "continuous"
+n_mutants = 280
+# Pinned in environment/Dockerfile; harness/run.py passes these to Harbor.
+# Gemini (Terminus 2) runs Harbor's own Terminus 2 loop (harbor 0.26.0).
+agent_versions = { claude-code = "2.1.327", codex = "0.169.1" }
+
+[verifier]
+timeout_sec = 10800.0         # 280 mutant runs; worst case at the 60 s budget
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 7200.0          # 2-hour cap
+network_mode = "no-network"   # Harbor auto-allows only the model API host
+
+[environment]
+network_mode = "public"       # baseline: Harbor's setup phase
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096

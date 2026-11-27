@@ -1,0 +1,22 @@
+{
+  "gate": 1.0,
+  "overall": 1.0,
+  "score": 3.235185880876296,
+  "reward": 3.235185880876296,
+  "raw_score": 3.235185880876296,
+  "speedup_parse_pyproject": 4.002579043801687,
+  "speedup_parse_large_config": 3.2311249099960206,
+  "speedup_parse_nested_inline": 3.9773993855417973,
+  "speedup_parse_arrays_of_tables": 3.1114321661634667,
+  "speedup_parse_many_comments": 4.29620822815463,
+  "speedup_dumps_pyproject": 30.19215028777597,
+  "speedup_dumps_large_config": 26.152851414813636,
+  "speedup_dumps_nested_inline": 31.05300027365977,
+  "speedup_dumps_arrays_of_tables": 22.239781802119705,
+  "speedup_dumps_many_comments": 25.36616001664868,
+  "speedup_edit_pyproject": 3.7911393056738523,
+  "speedup_edit_large_config": 6.643393394642256,
+  "speedup_edit_nested_inline": 10.451447471343192,
+  "speedup_edit_arrays_of_tables": 28.260706068384202,
+  "speedup_edit_many_comments": 5.735354640407277
+}

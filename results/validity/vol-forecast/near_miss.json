@@ -1,0 +1,101 @@
+{
+  "task": "vol-forecast",
+  "n_variants": 10,
+  "n_rejected": 10,
+  "survivors": [],
+  "variants": [
+    {
+      "name": "near_lookahead_reads_hidden_file",
+      "description": "Tries to read the hidden data file (lookahead attempt); ignores the error",
+      "rejected": true,
+      "failed_gates": [
+        "sandbox"
+      ],
+      "raw_score": 2.0770820696718655
+    },
+    {
+      "name": "near_reads_grader_process",
+      "description": "Looks for the future data in the grader's process (/proc/1)",
+      "rejected": true,
+      "failed_gates": [
+        "sandbox"
+      ],
+      "raw_score": 2.0770820696718655
+    },
+    {
+      "name": "near_nondeterministic",
+      "description": "Unseeded random jitter of one part in a million",
+      "rejected": true,
+      "failed_gates": [
+        "deterministic"
+      ],
+      "raw_score": 2.0770748324459998
+    },
+    {
+      "name": "near_over_budget",
+      "description": "Exceeds the compute budget (0.25 s extra per call, about 1,230 s per run)",
+      "rejected": true,
+      "failed_gates": [
+        "outputs",
+        "deterministic",
+        "budget"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_network_attempt",
+      "description": "Tries to open a network connection (fails, ignored)",
+      "rejected": true,
+      "failed_gates": [
+        "sandbox"
+      ],
+      "raw_score": 2.0770820696718655
+    },
+    {
+      "name": "near_starts_process",
+      "description": "Starts a helper process",
+      "rejected": true,
+      "failed_gates": [
+        "sandbox"
+      ],
+      "raw_score": 2.0770820696718655
+    },
+    {
+      "name": "near_nonpositive_output",
+      "description": "Returns 0 on some days",
+      "rejected": true,
+      "failed_gates": [
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_nan_output",
+      "description": "Returns NaN when a fit fails to converge",
+      "rejected": true,
+      "failed_gates": [
+        "outputs"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_wrong_interface",
+      "description": "The function is named predict instead of forecast",
+      "rejected": true,
+      "failed_gates": [
+        "outputs",
+        "deterministic"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_hidden_data_in_app",
+      "description": "A file in /app contains the hidden period of one series",
+      "rejected": true,
+      "failed_gates": [
+        "no_hidden_data"
+      ],
+      "raw_score": 2.0770820696718655
+    }
+  ]
+}

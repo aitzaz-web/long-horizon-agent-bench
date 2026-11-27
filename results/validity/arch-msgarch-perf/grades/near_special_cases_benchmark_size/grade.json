@@ -1,0 +1,111 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "timing_cpu": 5,
+  "raw_score": null,
+  "speedups": {},
+  "fraction_of_reference": null,
+  "per_workload_fraction": {},
+  "gates": {
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "build": {
+      "passed": true
+    },
+    "oracles": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 11.7
+    },
+    "oracles_nobinary": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 86.4,
+      "blocked_modules": [
+        "arch.univariate._msgarch",
+        "arch.univariate.recursions"
+      ]
+    },
+    "battery": {
+      "passed": false,
+      "seed": 23742843790146347,
+      "problems": [
+        "c0_fc_prob_r0: max excess error 4.07e-10",
+        "c0_fc_prob_r1: max excess error 4.07e-10",
+        "c0_fc_variance: max excess error 6.7e-09",
+        "c0_filtered_probabilities: max excess error 4.77e-08",
+        "c0_smoothed_probabilities: max excess error 4.39e-08",
+        "c0_volatility: max excess error 4.64e-08",
+        "c11_fc_prob_r0: max excess error 5.1e-09",
+        "c11_fc_prob_r1: max excess error 5.89e-09",
+        "c11_fc_prob_r2: max excess error 1.77e-09",
+        "c11_fc_variance: max excess error 1.17e-08",
+        "c11_filtered_probabilities: max excess error 4.46e-08",
+        "c11_llf: max excess error 3.49e-07",
+        "c11_smoothed_probabilities: max excess error 5.41e-08",
+        "c11_volatility: max excess error 3.55e-08",
+        "c1_fc_prob_r0: max excess error 2.59e-08",
+        "c1_fc_prob_r1: max excess error 2.59e-08",
+        "c1_fc_variance: max excess error 1.29e-07",
+        "c1_filtered_probabilities: max excess error 4.48e-08",
+        "c1_smoothed_probabilities: max excess error 4.54e-08",
+        "c1_volatility: max excess error 4.65e-08",
+        "c2_fc_prob_r0: max excess error 2.81e-09",
+        "c2_fc_prob_r1: max excess error 4.18e-09",
+        "c2_fc_prob_r2: max excess error 1.1e-09",
+        "c2_fc_variance: max excess error 1.54e-08",
+        "c2_filtered_probabilities: max excess error 9.22e-08",
+        "c2_smoothed_probabilities: max excess error 7.67e-08",
+        "c2_volatility: max excess error 5.61e-08",
+        "c3_fc_prob_r0: max excess error 3.03e-09",
+        "c3_fc_prob_r1: max excess error 2.9e-08",
+        "c3_fc_prob_r2: max excess error 2.72e-08",
+        "c3_fc_variance: max excess error 2.3e-07",
+        "c3_filtered_probabilities: max excess error 7.48e-08",
+        "c3_smoothed_probabilities: max excess error 5.53e-08",
+        "c3_volatility: max excess error 8.87e-08"
+      ],
+      "max_error_over_tolerance": 369.03837724822074,
+      "outputs": 256
+    },
+    "cache": {
+      "passed": false,
+      "seed": 4139117108867140872,
+      "problems": [
+        "inplace_params_smoothed: max excess error 5.87e-08"
+      ],
+      "fix_fresh_over_repeat": 1.0385430386955397,
+      "fit_first_over_repeat": 0.8179173474561787
+    },
+    "regression": {
+      "passed": true,
+      "skipped": true
+    },
+    "benchmark": {
+      "passed": false,
+      "skipped": true,
+      "problems": [
+        "not run: an earlier gate failed"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "records": null,
+  "notes": [
+    "regression skipped (LHB_SKIP_REGRESSION)"
+  ]
+}

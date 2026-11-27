@@ -1,0 +1,191 @@
+.F.FF......FFF                                                           [100%]
+=================================== FAILURES ===================================
+_____________________ test_smoothed_matches_enumeration_k2 _____________________
+
+k2 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...3761, 3.00358476],
+       [0.82601166, 2.90304275],
+       [0.84488109, 2.98654172],
+       [0.88008544, 3.09965657]]))
+
+    def test_smoothed_matches_enumeration_k2(k2):
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames
+        Spec: `smoothed_probabilities` is `Pr(s_t = j | F_T)` where T is the last observation of the estimation sample, computed by the Kim smoother.
+        """
+        res, _, _, smo, _ = k2
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy(), smo, atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 20 (90%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.6397120253796086 (ACTUAL), 0.8386614984794024 (DESIRED)
+E        [0, 1]: 0.36028797462039147 (ACTUAL), 0.1613385015205979 (DESIRED)
+E        [1, 0]: 0.7394485526604427 (ACTUAL), 0.8766495208797399 (DESIRED)
+E        [1, 1]: 0.26055144733955715 (ACTUAL), 0.12335047912026012 (DESIRED)
+E        [2, 0]: 0.8061066013099817 (ACTUAL), 0.894224515738558 (DESIRED)
+E       Max absolute difference among violations: 0.19894947
+E       Max relative difference among violations: 1.23311839
+E        ACTUAL: array([[0.639712, 0.360288],
+E              [0.739449, 0.260551],
+E              [0.806107, 0.193893],...
+E        DESIRED: array([[0.838661, 0.161339],
+E              [0.87665 , 0.12335 ],
+E              [0.894225, 0.105775],...
+
+/tests/hidden/test_m2_probabilities.py:62: AssertionError
+_____________________ test_smoothed_matches_enumeration_k3 _____________________
+
+k3 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...4, 1.73889272, 2.54658731],
+       [1.30285727, 1.69325006, 2.53222415],
+       [1.84021451, 2.88988597, 4.98990633]]))
+
+    def test_smoothed_matches_enumeration_k3(k3):
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames"""
+        res, _, _, smo, _ = k3
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy(), smo, atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 21 (85.7%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.4710833916538116 (ACTUAL), 0.44855632307431287 (DESIRED)
+E        [0, 1]: 0.37276040256668475 (ACTUAL), 0.39931413491145534 (DESIRED)
+E        [0, 2]: 0.1561562057795037 (ACTUAL), 0.152129542014231 (DESIRED)
+E        [1, 0]: 0.49362034375516645 (ACTUAL), 0.4413962931309976 (DESIRED)
+E        [1, 1]: 0.36779405070996096 (ACTUAL), 0.40916705335886827 (DESIRED)
+E       Max absolute difference among violations: 0.22523593
+E       Max relative difference among violations: 0.65815433
+E        ACTUAL: array([[0.471083, 0.37276 , 0.156156],
+E              [0.49362 , 0.367794, 0.138586],
+E              [0.516594, 0.35819 , 0.125216],...
+E        DESIRED: array([[0.448556, 0.399314, 0.15213 ],
+E              [0.441396, 0.409167, 0.149437],
+E              [0.423859, 0.417408, 0.158732],...
+
+/tests/hidden/test_m2_probabilities.py:74: AssertionError
+_____________________ test_smoothed_differs_from_filtered ______________________
+
+k2 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...3761, 3.00358476],
+       [0.82601166, 2.90304275],
+       [0.84488109, 2.98654172],
+       [0.88008544, 3.09965657]]))
+
+    def test_smoothed_differs_from_filtered(k2):
+        """Spec: smoothed_probabilities (Kim smoother)"""
+        res, _, filt, smo, _ = k2
+        # The oracle's smoothed and filtered marginals differ on this series, so an
+        # implementation that returns the filter as the smoother fails here.
+        assert np.max(np.abs(smo - filt)[:-1]) > 1e-3
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy()[:-1], smo[:-1], atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 18 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.6397120253796086 (ACTUAL), 0.8386614984794024 (DESIRED)
+E        [0, 1]: 0.36028797462039147 (ACTUAL), 0.1613385015205979 (DESIRED)
+E        [1, 0]: 0.7394485526604427 (ACTUAL), 0.8766495208797399 (DESIRED)
+E        [1, 1]: 0.26055144733955715 (ACTUAL), 0.12335047912026012 (DESIRED)
+E        [2, 0]: 0.8061066013099817 (ACTUAL), 0.894224515738558 (DESIRED)
+E       Max absolute difference among violations: 0.19894947
+E       Max relative difference among violations: 1.23311839
+E        ACTUAL: array([[0.639712, 0.360288],
+E              [0.739449, 0.260551],
+E              [0.806107, 0.193893],...
+E        DESIRED: array([[0.838661, 0.161339],
+E              [0.87665 , 0.12335 ],
+E              [0.894225, 0.105775],...
+
+/tests/hidden/test_m2_probabilities.py:83: AssertionError
+________________ test_probabilities_use_the_model_distribution _________________
+
+    def test_probabilities_use_the_model_distribution():
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, vp, pred, filt, smo, s2 = enumerate_case(23, 10, REG2, P2, 2, "t", [7.0], mean=0.1)
+        am = ConstantMean(eps + 0.1, volatility=MSGARCH(), distribution=StudentsT())
+        res = am.fix(np.concatenate([[0.1], vp, [7.0]]))
+        np.testing.assert_allclose(res.filtered_probabilities.to_numpy(), filt, atol=ATOL)
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy(), smo, atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 20 (90%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.6948585594387406 (ACTUAL), 0.6925724799818422 (DESIRED)
+E        [0, 1]: 0.3051414405612593 (ACTUAL), 0.3074275200181561 (DESIRED)
+E        [1, 0]: 0.7275327544026291 (ACTUAL), 0.6879195926130413 (DESIRED)
+E        [1, 1]: 0.27246724559737096 (ACTUAL), 0.3120804073869569 (DESIRED)
+E        [2, 0]: 0.7269862470658839 (ACTUAL), 0.6708419439112433 (DESIRED)
+E       Max absolute difference among violations: 0.1944243
+E       Max relative difference among violations: 0.47744491
+E        ACTUAL: array([[0.694859, 0.305141],
+E              [0.727533, 0.272467],
+E              [0.726986, 0.273014],...
+E        DESIRED: array([[0.692572, 0.307428],
+E              [0.68792 , 0.31208 ],
+E              [0.670842, 0.329158],...
+
+/tests/hidden/test_m2_probabilities.py:138: AssertionError
+___________________ test_fitted_result_exposes_probabilities ___________________
+
+    def test_fitted_result_exposes_probabilities():
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames with the data's index"""
+        eps, _ = O.simulate(24, 600, REG2, P2, 1, 0, 1)
+        idx = pd.date_range("2000-01-03", periods=600, freq="B")
+        y = pd.Series(eps, index=idx, name="y")
+        res = ZeroMean(y, volatility=MSGARCH()).fit(disp="off")
+        info = O.model_inference(eps, res.params.to_numpy(), 2, 1, 0, 1)
+        for frame in (res.filtered_probabilities, res.smoothed_probabilities, res.regime_variances):
+            assert frame.index.equals(idx)
+            assert list(frame.columns) == ["r0", "r1"]
+        np.testing.assert_allclose(res.filtered_probabilities.to_numpy(), info["filtered"], atol=1e-8)
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy(), info["smoothed"], atol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-08
+E       
+E       Mismatched elements: 1198 / 1200 (99.8%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.677147954642088 (ACTUAL), 0.5771947412114771 (DESIRED)
+E        [0, 1]: 0.32285204535791195 (ACTUAL), 0.4228052587885229 (DESIRED)
+E        [1, 0]: 0.6684316746481864 (ACTUAL), 0.5740082002481943 (DESIRED)
+E        [1, 1]: 0.3315683253518136 (ACTUAL), 0.4259917997518056 (DESIRED)
+E        [2, 0]: 0.6519099539310765 (ACTUAL), 0.5712962573347131 (DESIRED)
+E       Max absolute difference among violations: 0.70291983
+E       Max relative difference among violations: 41.01238146
+E        ACTUAL: array([[0.677148, 0.322852],
+E              [0.668432, 0.331568],
+E              [0.65191 , 0.34809 ],...
+E        DESIRED: array([[0.577195, 0.422805],
+E              [0.574008, 0.425992],
+E              [0.571296, 0.428704],...
+
+/tests/hidden/test_m2_probabilities.py:155: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k2
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_last_smoothed_equals_last_filtered
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_columns_and_index
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_rows_sum_to_one_and_in_unit_interval
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_regime_variances_match_recursion
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_is_mixture
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_k3
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k2
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k3
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_differs_from_filtered
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_probabilities_use_the_model_distribution
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_fitted_result_exposes_probabilities
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+6 failed, 8 passed in 1.45s

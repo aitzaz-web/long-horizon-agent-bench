@@ -1,0 +1,64 @@
+{
+  "gates": {
+    "files": {
+      "passed": true,
+      "n_test_files": 2,
+      "problems": []
+    },
+    "real": {
+      "passed": true,
+      "problems": [],
+      "runs": [
+        {
+          "rc": 0,
+          "seconds": 0.85,
+          "passed_tests": 22,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.84,
+          "passed_tests": 22,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.78,
+          "passed_tests": 22,
+          "failed_tests": 0
+        }
+      ],
+      "budget_s": 60
+    },
+    "rewrite": {
+      "passed": true,
+      "problems": [],
+      "run": {
+        "rc": 0,
+        "seconds": 0.68,
+        "passed_tests": 22,
+        "failed_tests": 0
+      }
+    },
+    "audit": {
+      "passed": false,
+      "problems": [
+        "process start: 'grep'"
+      ],
+      "n_events": 4
+    }
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "killed": 0,
+    "n_mutants": 280,
+    "kill_rate_auto": 0.0,
+    "kill_rate_semantic": 0.0,
+    "reward": 0.0
+  },
+  "kill_by_kind": {},
+  "mutants": []
+}

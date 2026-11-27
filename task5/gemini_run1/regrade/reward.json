@@ -1,0 +1,17 @@
+{
+  "gate": 1.0,
+  "overall": 1.0,
+  "score": 4.688500648715956,
+  "reward": 4.688500648715956,
+  "raw_score": 4.688500648715956,
+  "speedup_burst_memory": 12.199677117302675,
+  "speedup_burst_sqlite": 60.62365053453614,
+  "speedup_triggers_memory": 8.571328454721975,
+  "speedup_triggers_sqlite": 58.67601505926509,
+  "speedup_multi_memory": 30.647671200324517,
+  "in_run_score": 5.513358907489483,
+  "in_run_gate": 1.0,
+  "regression_carried_from_in_run": false,
+  "regression_in_run": true,
+  "regrade_seconds": 93
+}

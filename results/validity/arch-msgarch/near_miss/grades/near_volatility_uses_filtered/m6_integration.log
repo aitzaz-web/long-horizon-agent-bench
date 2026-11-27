@@ -1,0 +1,105 @@
+........................F.......F                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_first_and_last_obs_fix __________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_first_and_last_obs_fix(series):
+        """Spec: Values outside the fitted sample (first_obs/last_obs) are NaN."""
+        eps, idx = series
+        y = pd.Series(eps, index=idx)
+        res = ZeroMean(y, volatility=MSGARCH()).fix(VP, first_obs=100, last_obs=500)
+        sub = eps[100:500]
+        info = O.model_inference(sub, VP, 2, 1, 0, 1)
+        assert res.loglikelihood == pytest.approx(info["loglik"], rel=RTOL)
+        for frame, key in (
+            (res.filtered_probabilities, "filtered"),
+            (res.smoothed_probabilities, "smoothed"),
+            (res.regime_variances, "variances"),
+        ):
+            assert frame.shape == (600, 2)
+            assert frame.index.equals(idx)
+            values = frame.to_numpy()
+            assert np.all(np.isnan(values[:100])) and np.all(np.isnan(values[500:]))
+            np.testing.assert_allclose(values[100:500], info[key], rtol=1e-8, atol=1e-10)
+        vol = np.asarray(res.conditional_volatility)
+        assert np.all(np.isnan(vol[:100])) and np.all(np.isnan(vol[500:]))
+        expected = np.sqrt((info["predicted"] * info["variances"]).sum(1))
+>       np.testing.assert_allclose(vol[100:500], expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 400 / 400 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 1.3115034896741042 (ACTUAL), 1.3193783049964614 (DESIRED)
+E        [1]: 1.291254513066818 (ACTUAL), 1.3036383061963075 (DESIRED)
+E        [2]: 1.2743310530202665 (ACTUAL), 1.2916042733360038 (DESIRED)
+E        [3]: 1.2502772395205537 (ACTUAL), 1.2762759206163572 (DESIRED)
+E        [4]: 1.2702130056313283 (ACTUAL), 1.2455351623266953 (DESIRED)
+E       Max absolute difference among violations: 0.63964177
+E       Max relative difference among violations: 0.59213891
+E        ACTUAL: array([1.311503, 1.291255, 1.274331, 1.250277, 1.270213, 1.289976,
+E              1.262938, 1.286086, 1.259375, 1.407329, 1.549993, 1.454652,
+E              1.346042, 1.267952, 1.20185 , 1.215789, 1.234185, 1.187846,...
+E        DESIRED: array([1.319378, 1.303638, 1.291604, 1.276276, 1.245535, 1.340623,
+E              1.270391, 1.290444, 1.314024, 1.245926, 1.552202, 1.541306,
+E              1.402755, 1.325234, 1.250385, 1.193284, 1.275808, 1.236924,...
+
+/tests/hidden/test_m6_integration.py:242: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+=============================== warnings summary ===============================
+hidden/test_m6_integration.py::test_summary_shows_parameter_names
+  /tests/hidden/test_m6_integration.py:290: ConvergenceWarning: The optimizer returned code 9. The message is:
+  Iteration limit reached
+  See scipy.optimize.fmin_slsqp for code meaning.
+  
+    res = am.fit(disp="off")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m6_integration.py::test_exported_from_arch_univariate
+PASSED ../../../tests/hidden/test_m6_integration.py::test_defaults
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_default
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k3_gjr
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k1
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_entry_point
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_default_k
+PASSED ../../../tests/hidden/test_m6_integration.py::test_zero_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_constant_mean
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_harx
+PASSED ../../../tests/hidden/test_m6_integration.py::test_ls
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[normal]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[zero]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[constant]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[arx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[harx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[ls]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fit_with_dates
+PASSED ../../../tests/hidden/test_m6_integration.py::test_disp_off_prints_nothing
+PASSED ../../../tests/hidden/test_m6_integration.py::test_update_freq_prints_iterations
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fix_returns_fixed_result
+PASSED ../../../tests/hidden/test_m6_integration.py::test_summary_shows_parameter_names
+PASSED ../../../tests/hidden/test_m6_integration.py::test_std_errors_available
+PASSED ../../../tests/hidden/test_m6_integration.py::test_simulate_with_arx
+FAILED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fix
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+2 failed, 31 passed, 1 warning in 10.06s

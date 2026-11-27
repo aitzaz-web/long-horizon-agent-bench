@@ -1,0 +1,1927 @@
+[
+ {
+  "id": "a001",
+  "decision": "removed: equivalent",
+  "why": "skipping whitespace in _group_matching: whitespace tokens are never groups and never match an open/close token, so only speed changes",
+  "description": "if-block deleted at engine/grouping.py:52"
+ },
+ {
+  "id": "a002",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'HOUR' from a string collection at sql.py:499"
+ },
+ {
+  "id": "a003",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/others.py:117"
+ },
+ {
+  "id": "a004",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "comparison operator #0 flipped at filters/right_margin.py:26"
+ },
+ {
+  "id": "a005",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at sql.py:273"
+ },
+ {
+  "id": "a006",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at engine/grouping.py:50"
+ },
+ {
+  "id": "a007",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a008",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at engine/statement_splitter.py:137"
+ },
+ {
+  "id": "a009",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'php' from a string collection at cli.py:85"
+ },
+ {
+  "id": "a010",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:278"
+ },
+ {
+  "id": "a011",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/statement_splitter.py:65"
+ },
+ {
+  "id": "a012",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at filters/aligned_indent.py:54"
+ },
+ {
+  "id": "a013",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:243"
+ },
+ {
+  "id": "a014",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/tokens.py:34"
+ },
+ {
+  "id": "a015",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/reindent.py:187"
+ },
+ {
+  "id": "a016",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a017",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/grouping.py:203"
+ },
+ {
+  "id": "a018",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at formatter.py:201"
+ },
+ {
+  "id": "a019",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at filters/aligned_indent.py:27"
+ },
+ {
+  "id": "a020",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at engine/grouping.py:540"
+ },
+ {
+  "id": "a021",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/grouping.py:395"
+ },
+ {
+  "id": "a022",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a023",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'FOR' from a string collection at engine/statement_splitter.py:67"
+ },
+ {
+  "id": "a024",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:277"
+ },
+ {
+  "id": "a025",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/others.py:60"
+ },
+ {
+  "id": "a026",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at filters/reindent.py:162"
+ },
+ {
+  "id": "a027",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at lexer.py:149"
+ },
+ {
+  "id": "a028",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/others.py:66"
+ },
+ {
+  "id": "a029",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "if-block deleted at utils.py:62"
+ },
+ {
+  "id": "a030",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'sql' from a string collection at __init__.py:17"
+ },
+ {
+  "id": "a031",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at utils.py:76"
+ },
+ {
+  "id": "a032",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/statement_splitter.py:187"
+ },
+ {
+  "id": "a033",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at filters/reindent.py:220"
+ },
+ {
+  "id": "a034",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:88"
+ },
+ {
+  "id": "a035",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "and/or swapped at filters/right_margin.py:26"
+ },
+ {
+  "id": "a036",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/reindent.py:76"
+ },
+ {
+  "id": "a037",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'cli' from a string collection at __init__.py:17"
+ },
+ {
+  "id": "a038",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:306"
+ },
+ {
+  "id": "a039",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at sql.py:616"
+ },
+ {
+  "id": "a040",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "integer constant changed to 1 at cli.py:223"
+ },
+ {
+  "id": "a041",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:212"
+ },
+ {
+  "id": "a042",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/others.py:147"
+ },
+ {
+  "id": "a043",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at engine/grouping.py:439"
+ },
+ {
+  "id": "a044",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "removed 'CURRENT_TIMESTAMP' from a string collection at engine/grouping.py:303"
+ },
+ {
+  "id": "a045",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a046",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/reindent.py:158"
+ },
+ {
+  "id": "a047",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "integer constant changed to 2 at sql.py:282"
+ },
+ {
+  "id": "a048",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at tokens.py:32"
+ },
+ {
+  "id": "a049",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "and/or swapped at engine/statement_splitter.py:89"
+ },
+ {
+  "id": "a050",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "if-block deleted at filters/right_margin.py:35"
+ },
+ {
+  "id": "a051",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'UNION ALL' from a string collection at sql.py:560"
+ },
+ {
+  "id": "a052",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "\"not\" removed at sql.py:644"
+ },
+ {
+  "id": "a053",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "comparison operator #0 flipped at sql.py:152"
+ },
+ {
+  "id": "a054",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "integer constant changed to 1 at sql.py:121"
+ },
+ {
+  "id": "a055",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "+/- swapped at filters/right_margin.py:35"
+ },
+ {
+  "id": "a056",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at utils.py:47"
+ },
+ {
+  "id": "a057",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/aligned_indent.py:75"
+ },
+ {
+  "id": "a058",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "removed 'MONTH' from a string collection at sql.py:499"
+ },
+ {
+  "id": "a059",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:179"
+ },
+ {
+  "id": "a060",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/others.py:104"
+ },
+ {
+  "id": "a061",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at filters/reindent.py:217"
+ },
+ {
+  "id": "a062",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:32"
+ },
+ {
+  "id": "a063",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a064",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at engine/grouping.py:417"
+ },
+ {
+  "id": "a065",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'HAVING' from a string collection at filters/reindent.py:96"
+ },
+ {
+  "id": "a066",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/grouping.py:395"
+ },
+ {
+  "id": "a067",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/grouping.py:522"
+ },
+ {
+  "id": "a068",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at filters/others.py:44"
+ },
+ {
+  "id": "a069",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:215"
+ },
+ {
+  "id": "a070",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/statement_splitter.py:132"
+ },
+ {
+  "id": "a071",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at lexer.py:144"
+ },
+ {
+  "id": "a072",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes __all__ of the internal sqlparse.filters / sqlparse.engine modules",
+  "description": "removed 'TruncateStringFilter' from a string collection at filters/__init__.py:25"
+ },
+ {
+  "id": "a073",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:208"
+ },
+ {
+  "id": "a074",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a075",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at engine/statement_splitter.py:54"
+ },
+ {
+  "id": "a076",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:266"
+ },
+ {
+  "id": "a077",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "and/or swapped at sql.py:83"
+ },
+ {
+  "id": "a078",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "if-block deleted at sql.py:24"
+ },
+ {
+  "id": "a079",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes __all__ of the internal sqlparse.filters / sqlparse.engine modules",
+  "description": "removed 'ReindentFilter' from a string collection at filters/__init__.py:25"
+ },
+ {
+  "id": "a080",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/others.py:66"
+ },
+ {
+  "id": "a081",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/tokens.py:50"
+ },
+ {
+  "id": "a082",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at sql.py:303"
+ },
+ {
+  "id": "a083",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:184"
+ },
+ {
+  "id": "a084",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/grouping.py:203"
+ },
+ {
+  "id": "a085",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/tokens.py:34"
+ },
+ {
+  "id": "a086",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'filters' from a string collection at __init__.py:17"
+ },
+ {
+  "id": "a087",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:164"
+ },
+ {
+  "id": "a088",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/output.py:85"
+ },
+ {
+  "id": "a089",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at filters/aligned_indent.py:91"
+ },
+ {
+  "id": "a090",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:185"
+ },
+ {
+  "id": "a091",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/aligned_indent.py:97"
+ },
+ {
+  "id": "a092",
+  "decision": "removed: equivalent",
+  "why": "remove_quotes(None) branch removed: every caller passes a token value, never None",
+  "description": "if-block deleted at utils.py:60"
+ },
+ {
+  "id": "a093",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'WHILE' from a string collection at engine/statement_splitter.py:67"
+ },
+ {
+  "id": "a094",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "\"not\" removed at cli.py:234"
+ },
+ {
+  "id": "a095",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at formatter.py:197"
+ },
+ {
+  "id": "a096",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "integer constant changed to 2 at sql.py:646"
+ },
+ {
+  "id": "a097",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at lexer.py:162"
+ },
+ {
+  "id": "a098",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/reindent.py:241"
+ },
+ {
+  "id": "a099",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/reindent.py:263"
+ },
+ {
+  "id": "a100",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "removed '\"' from a string collection at utils.py:62"
+ },
+ {
+  "id": "a101",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:268"
+ },
+ {
+  "id": "a102",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/statement_splitter.py:53"
+ },
+ {
+  "id": "a103",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at filters/others.py:31"
+ },
+ {
+  "id": "a104",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes the private Token._pprint_tree method",
+  "description": "+/- swapped at sql.py:196"
+ },
+ {
+  "id": "a105",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "and/or swapped at engine/statement_splitter.py:62"
+ },
+ {
+  "id": "a106",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at engine/grouping.py:391"
+ },
+ {
+  "id": "a107",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'TRANSACTION' from a string collection at engine/statement_splitter.py:133"
+ },
+ {
+  "id": "a108",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/grouping.py:58"
+ },
+ {
+  "id": "a109",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/statement_splitter.py:183"
+ },
+ {
+  "id": "a110",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "integer constant changed to 2 at filters/reindent.py:137"
+ },
+ {
+  "id": "a111",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:217"
+ },
+ {
+  "id": "a112",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/grouping.py:207"
+ },
+ {
+  "id": "a113",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at formatter.py:153"
+ },
+ {
+  "id": "a114",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'OR' from a string collection at filters/reindent.py:96"
+ },
+ {
+  "id": "a115",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:244"
+ },
+ {
+  "id": "a116",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a117",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at filters/output.py:29"
+ },
+ {
+  "id": "a118",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a119",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at sql.py:594"
+ },
+ {
+  "id": "a120",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/reindent.py:195"
+ },
+ {
+  "id": "a121",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a122",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:612"
+ },
+ {
+  "id": "a123",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at keywords.py:87"
+ },
+ {
+  "id": "a124",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "integer constant changed to 1 at cli.py:238"
+ },
+ {
+  "id": "a125",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at tokens.py:32"
+ },
+ {
+  "id": "a126",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/statement_splitter.py:189"
+ },
+ {
+  "id": "a127",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "if-block deleted at formatter.py:32"
+ },
+ {
+  "id": "a128",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a129",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:253"
+ },
+ {
+  "id": "a130",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/reindent.py:191"
+ },
+ {
+  "id": "a131",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at filters/others.py:134"
+ },
+ {
+  "id": "a132",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a133",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a134",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/others.py:44"
+ },
+ {
+  "id": "a135",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes __all__ of the internal sqlparse.filters / sqlparse.engine modules",
+  "description": "removed 'StatementSplitter' from a string collection at engine/__init__.py:12"
+ },
+ {
+  "id": "a136",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/grouping.py:535"
+ },
+ {
+  "id": "a137",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/statement_splitter.py:189"
+ },
+ {
+  "id": "a138",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "integer constant changed to 2 at sql.py:509"
+ },
+ {
+  "id": "a139",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "+/- swapped at sql.py:34"
+ },
+ {
+  "id": "a140",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes the private Token._pprint_tree method",
+  "description": "and/or swapped at sql.py:202"
+ },
+ {
+  "id": "a141",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at sql.py:612"
+ },
+ {
+  "id": "a142",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'WHILE' from a string collection at engine/statement_splitter.py:39"
+ },
+ {
+  "id": "a143",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:113"
+ },
+ {
+  "id": "a144",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a145",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "integer constant changed to 2 at filters/reindent.py:174"
+ },
+ {
+  "id": "a146",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at engine/grouping.py:77"
+ },
+ {
+  "id": "a147",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at sql.py:612"
+ },
+ {
+  "id": "a148",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/reindent.py:220"
+ },
+ {
+  "id": "a149",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'DAY' from a string collection at sql.py:499"
+ },
+ {
+  "id": "a150",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at keywords.py:88"
+ },
+ {
+  "id": "a151",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at sql.py:438"
+ },
+ {
+  "id": "a152",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at filters/reindent.py:161"
+ },
+ {
+  "id": "a153",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a154",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at keywords.py:88"
+ },
+ {
+  "id": "a155",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at engine/grouping.py:401"
+ },
+ {
+  "id": "a156",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a157",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:120"
+ },
+ {
+  "id": "a158",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/grouping.py:341"
+ },
+ {
+  "id": "a159",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "integer constant changed to 2 at sql.py:519"
+ },
+ {
+  "id": "a160",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at sql.py:332"
+ },
+ {
+  "id": "a161",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/others.py:167"
+ },
+ {
+  "id": "a162",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at engine/statement_splitter.py:161"
+ },
+ {
+  "id": "a163",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'LIMIT' from a string collection at sql.py:573"
+ },
+ {
+  "id": "a164",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/grouping.py:528"
+ },
+ {
+  "id": "a165",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "comparison operator #0 flipped at engine/grouping.py:504"
+ },
+ {
+  "id": "a166",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at filters/reindent.py:243"
+ },
+ {
+  "id": "a167",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at lexer.py:149"
+ },
+ {
+  "id": "a168",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/aligned_indent.py:109"
+ },
+ {
+  "id": "a169",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes the private Token._pprint_tree method",
+  "description": "if-block deleted at sql.py:202"
+ },
+ {
+  "id": "a170",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes __all__ of the internal sqlparse.filters / sqlparse.engine modules",
+  "description": "removed 'FilterStack' from a string collection at engine/__init__.py:12"
+ },
+ {
+  "id": "a171",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/statement_splitter.py:189"
+ },
+ {
+  "id": "a172",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a173",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "integer constant changed to 1 at engine/statement_splitter.py:140"
+ },
+ {
+  "id": "a174",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "+/- swapped at engine/grouping.py:530"
+ },
+ {
+  "id": "a175",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a176",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/others.py:125"
+ },
+ {
+  "id": "a177",
+  "decision": "removed: equivalent",
+  "why": "'ORDER BY' removed from reindent split words, which are regexes matched with search: 'OR' already matches inside 'ORDER BY'",
+  "description": "removed 'ORDER BY' from a string collection at filters/reindent.py:96"
+ },
+ {
+  "id": "a178",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:347"
+ },
+ {
+  "id": "a179",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/grouping.py:190"
+ },
+ {
+  "id": "a180",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at formatter.py:105"
+ },
+ {
+  "id": "a181",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:93"
+ },
+ {
+  "id": "a182",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "and/or swapped at filters/reindent.py:105"
+ },
+ {
+  "id": "a183",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/tokens.py:46"
+ },
+ {
+  "id": "a184",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes __all__ of the internal sqlparse.filters / sqlparse.engine modules",
+  "description": "removed 'SerializerUnicode' from a string collection at filters/__init__.py:25"
+ },
+ {
+  "id": "a185",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/grouping.py:536"
+ },
+ {
+  "id": "a186",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at sql.py:443"
+ },
+ {
+  "id": "a187",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at engine/statement_splitter.py:67"
+ },
+ {
+  "id": "a188",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/aligned_indent.py:39"
+ },
+ {
+  "id": "a189",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "and/or swapped at engine/grouping.py:127"
+ },
+ {
+  "id": "a190",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "if-block deleted at formatter.py:82"
+ },
+ {
+  "id": "a191",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "removed '`' from a string collection at utils.py:62"
+ },
+ {
+  "id": "a192",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:179"
+ },
+ {
+  "id": "a193",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/reindent.py:48"
+ },
+ {
+  "id": "a194",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "integer constant changed to 1 at filters/reindent.py:226"
+ },
+ {
+  "id": "a195",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes the private Token._pprint_tree method",
+  "description": "+/- swapped at sql.py:204"
+ },
+ {
+  "id": "a196",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes the private Token._pprint_tree method",
+  "description": "and/or swapped at sql.py:199"
+ },
+ {
+  "id": "a197",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "if-block deleted at engine/statement_splitter.py:43"
+ },
+ {
+  "id": "a198",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes __all__ of the internal sqlparse.filters / sqlparse.engine modules",
+  "description": "removed 'StripWhitespaceFilter' from a string collection at filters/__init__.py:25"
+ },
+ {
+  "id": "a199",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at keywords.py:88"
+ },
+ {
+  "id": "a200",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/reindent.py:283"
+ },
+ {
+  "id": "a201",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at filters/reindent.py:285"
+ },
+ {
+  "id": "a202",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/aligned_indent.py:39"
+ },
+ {
+  "id": "a203",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/others.py:117"
+ },
+ {
+  "id": "a204",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "if-block deleted at cli.py:241"
+ },
+ {
+  "id": "a205",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "removed 'FOR' from a string collection at sql.py:534"
+ },
+ {
+  "id": "a206",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a207",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "comparison operator #0 flipped at filters/right_margin.py:37"
+ },
+ {
+  "id": "a208",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "integer constant changed to 2 at utils.py:51"
+ },
+ {
+  "id": "a209",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/output.py:56"
+ },
+ {
+  "id": "a210",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "and/or swapped at sql.py:554"
+ },
+ {
+  "id": "a211",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at engine/filter_stack.py:23"
+ },
+ {
+  "id": "a212",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'LOOP' from a string collection at engine/statement_splitter.py:67"
+ },
+ {
+  "id": "a213",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:147"
+ },
+ {
+  "id": "a214",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "comparison operator #0 flipped at engine/grouping.py:511"
+ },
+ {
+  "id": "a215",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes the private Token._pprint_tree method",
+  "description": "integer constant changed to 1 at sql.py:189"
+ },
+ {
+  "id": "a216",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a217",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at sql.py:269"
+ },
+ {
+  "id": "a218",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at formatter.py:182"
+ },
+ {
+  "id": "a219",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'VALUES' from a string collection at filters/reindent.py:96"
+ },
+ {
+  "id": "a220",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:354"
+ },
+ {
+  "id": "a221",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "comparison operator #0 flipped at engine/statement_splitter.py:43"
+ },
+ {
+  "id": "a222",
+  "decision": "removed: equivalent",
+  "why": "StripWhitespaceFilter.process depth +2 instead of +1: depth is only compared with 0",
+  "description": "integer constant changed to 2 at filters/others.py:132"
+ },
+ {
+  "id": "a223",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:93"
+ },
+ {
+  "id": "a224",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/grouping.py:300"
+ },
+ {
+  "id": "a225",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at engine/grouping.py:534"
+ },
+ {
+  "id": "a226",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes __all__ of the internal sqlparse.filters / sqlparse.engine modules",
+  "description": "removed 'StripCommentsFilter' from a string collection at filters/__init__.py:25"
+ },
+ {
+  "id": "a227",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/grouping.py:207"
+ },
+ {
+  "id": "a228",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at sql.py:67"
+ },
+ {
+  "id": "a229",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "integer constant changed to 1 at filters/aligned_indent.py:42"
+ },
+ {
+  "id": "a230",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at sql.py:328"
+ },
+ {
+  "id": "a231",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a232",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/aligned_indent.py:86"
+ },
+ {
+  "id": "a233",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "removed 'upper' from a string collection at cli.py:31"
+ },
+ {
+  "id": "a234",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/aligned_indent.py:34"
+ },
+ {
+  "id": "a235",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/statement_splitter.py:58"
+ },
+ {
+  "id": "a236",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at filters/reindent.py:245"
+ },
+ {
+  "id": "a237",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:243"
+ },
+ {
+  "id": "a238",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at tokens.py:19"
+ },
+ {
+  "id": "a239",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at keywords.py:103"
+ },
+ {
+  "id": "a240",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'FROM' from a string collection at filters/reindent.py:96"
+ },
+ {
+  "id": "a241",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at sql.py:491"
+ },
+ {
+  "id": "a242",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/others.py:40"
+ },
+ {
+  "id": "a243",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at engine/statement_splitter.py:183"
+ },
+ {
+  "id": "a244",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:74"
+ },
+ {
+  "id": "a245",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/statement_splitter.py:98"
+ },
+ {
+  "id": "a246",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/reindent.py:120"
+ },
+ {
+  "id": "a247",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "removed 'INTERSECT' from a string collection at sql.py:560"
+ },
+ {
+  "id": "a248",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/statement_splitter.py:195"
+ },
+ {
+  "id": "a249",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "comparison operator #0 flipped at cli.py:182"
+ },
+ {
+  "id": "a250",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at engine/statement_splitter.py:127"
+ },
+ {
+  "id": "a251",
+  "decision": "removed: equivalent",
+  "why": "StatementSplitter._parenthesis_level +1 instead of -1: the attribute is written but never read",
+  "description": "+/- swapped at engine/statement_splitter.py:99"
+ },
+ {
+  "id": "a252",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/grouping.py:154"
+ },
+ {
+  "id": "a253",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "if-block deleted at engine/statement_splitter.py:145"
+ },
+ {
+  "id": "a254",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'ORDER BY' from a string collection at sql.py:560"
+ },
+ {
+  "id": "a255",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at engine/statement_splitter.py:113"
+ },
+ {
+  "id": "a256",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/grouping.py:389"
+ },
+ {
+  "id": "a257",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 1 at engine/statement_splitter.py:102"
+ },
+ {
+  "id": "a258",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at lexer.py:162"
+ },
+ {
+  "id": "a259",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/reindent.py:198"
+ },
+ {
+  "id": "a260",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/aligned_indent.py:88"
+ },
+ {
+  "id": "a261",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'UNION' from a string collection at sql.py:560"
+ },
+ {
+  "id": "a262",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"not\" removed at filters/reindent.py:61"
+ },
+ {
+  "id": "a263",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at utils.py:47"
+ },
+ {
+  "id": "a264",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "integer constant changed to 3 at filters/tokens.py:50"
+ },
+ {
+  "id": "a265",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at engine/grouping.py:362"
+ },
+ {
+  "id": "a266",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/grouping.py:225"
+ },
+ {
+  "id": "a267",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "if-block deleted at formatter.py:120"
+ },
+ {
+  "id": "a268",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'JOIN$' from a string collection at filters/reindent.py:96"
+ },
+ {
+  "id": "a269",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at sql.py:301"
+ },
+ {
+  "id": "a270",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 3 at filters/reindent.py:265"
+ },
+ {
+  "id": "a271",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/output.py:16"
+ },
+ {
+  "id": "a272",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at sql.py:168"
+ },
+ {
+  "id": "a273",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a274",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "removed 'RETURNING' from a string collection at sql.py:560"
+ },
+ {
+  "id": "a275",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at engine/statement_splitter.py:71"
+ },
+ {
+  "id": "a276",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at sql.py:328"
+ },
+ {
+  "id": "a277",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a278",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/grouping.py:340"
+ },
+ {
+  "id": "a279",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "if-block deleted at filters/output.py:61"
+ },
+ {
+  "id": "a280",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'LIMIT' from a string collection at filters/reindent.py:96"
+ },
+ {
+  "id": "a281",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/aligned_indent.py:99"
+ },
+ {
+  "id": "a282",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 3 at utils.py:42"
+ },
+ {
+  "id": "a283",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/aligned_indent.py:87"
+ },
+ {
+  "id": "a284",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/reindent.py:116"
+ },
+ {
+  "id": "a285",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at sql.py:440"
+ },
+ {
+  "id": "a286",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'LIMIT' from a string collection at sql.py:560"
+ },
+ {
+  "id": "a287",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/others.py:168"
+ },
+ {
+  "id": "a288",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "integer constant changed to 2 at engine/grouping.py:362"
+ },
+ {
+  "id": "a289",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at keywords.py:97"
+ },
+ {
+  "id": "a290",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at engine/grouping.py:301"
+ },
+ {
+  "id": "a291",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a292",
+  "decision": "removed: not observable through the public API",
+  "why": "only changes __all__ of the internal sqlparse.filters / sqlparse.engine modules",
+  "description": "removed 'KeywordCaseFilter' from a string collection at filters/__init__.py:25"
+ },
+ {
+  "id": "a293",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "comparison operator #0 flipped at filters/output.py:24"
+ },
+ {
+  "id": "a294",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a295",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "+/- swapped at filters/reindent.py:75"
+ },
+ {
+  "id": "a296",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "and/or swapped at filters/others.py:104"
+ },
+ {
+  "id": "a297",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "if-block deleted at filters/reindent.py:185"
+ },
+ {
+  "id": "a298",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "removed 'EXCEPT' from a string collection at filters/reindent.py:96"
+ },
+ {
+  "id": "a299",
+  "decision": "removed: stillborn",
+  "why": "import or trivial parse/format/split fails or hangs (any test would catch it)"
+ },
+ {
+  "id": "a300",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "integer constant changed to 2 at cli.py:231"
+ },
+ {
+  "id": "s01",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "implicit alias (\"name alias\") needs one more token than it should"
+ },
+ {
+  "id": "s02",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "truncate_strings also truncates strings exactly at the limit"
+ },
+ {
+  "id": "s03",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "truncated strings keep one character too few"
+ },
+ {
+  "id": "s04",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "truncate_strings=2 is rejected"
+ },
+ {
+  "id": "s05",
+  "decision": "removed: equivalent",
+  "why": "StatementSplitter._parenthesis_level unclamped: the attribute is written but never read (my hand-written mutant was wrong)",
+  "description": "an unbalanced \")\" makes the parenthesis level negative"
+ },
+ {
+  "id": "s06",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "get_window returns the token before the window"
+ },
+ {
+  "id": "s07",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "get_array_indices keeps the closing bracket"
+ },
+ {
+  "id": "s08",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"::\" lexed as an operator instead of punctuation"
+ },
+ {
+  "id": "s09",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"?\" lexed as a plain name instead of a placeholder"
+ },
+ {
+  "id": "s10",
+  "decision": "kept",
+  "why": "hand review: real behaviour change the corpus and the maintainers miss",
+  "description": "hexadecimal literals lexed as integers"
+ },
+ {
+  "id": "s11",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "ASC/DESC lexed as plain keywords, not Keyword.Order"
+ },
+ {
+  "id": "s12",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\":=\" lexed as an operator instead of an assignment"
+ },
+ {
+  "id": "s13",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "optimizer hint comments (\"--+\") lexed as ordinary comments"
+ },
+ {
+  "id": "s14",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "CREATE lexed as a plain keyword, not DDL"
+ },
+ {
+  "id": "s15",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "LIKE lexed as a keyword, not a comparison operator"
+ },
+ {
+  "id": "s16",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "get_type() of WITH ... SELECT returns UNKNOWN"
+ },
+ {
+  "id": "s17",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "get_parent_name() keeps quotes around quoted names"
+ },
+ {
+  "id": "s18",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "quoted (\"symbol\") identifiers have no name"
+ },
+ {
+  "id": "s19",
+  "decision": "kept",
+  "why": "maintainers suite",
+  "description": "Token.match() of keywords becomes case-sensitive"
+ },
+ {
+  "id": "s20",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "within() only checks the direct parent"
+ },
+ {
+  "id": "s21",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "get_cases() gives ELSE an empty condition instead of None"
+ },
+ {
+  "id": "s22",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "get_identifiers() yields the commas"
+ },
+ {
+  "id": "s23",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "\"END CASE\" does not close a CASE block when splitting"
+ },
+ {
+  "id": "s24",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "a standalone \"BEGIN;\" opens a block, so following statements are not split"
+ },
+ {
+  "id": "s25",
+  "decision": "kept",
+  "why": "differential corpus",
+  "description": "strip_whitespace keeps a leading space"
+ }
+]

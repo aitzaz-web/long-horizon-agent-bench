@@ -1,0 +1,1436 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                  [100%]
+=================================== FAILURES ===================================
+____________ test_comma_join_reported[SELECT a FROM x, y-expected0] ____________
+
+sql = 'SELECT a FROM x, y', expected = [(1, 16, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x, y', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+__________ test_comma_join_reported[SELECT a FROM x, y, z-expected1] ___________
+
+sql = 'SELECT a FROM x, y, z', expected = [(1, 16, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x, y, z', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+____________ test_comma_join_reported[select a from x, y-expected2] ____________
+
+sql = 'select a from x, y', expected = [(1, 16, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'select a from x, y', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_ test_comma_join_reported[SELECT a FROM x JOIN y ON x.id = y.id, z-expected3] _
+
+sql = 'SELECT a FROM x JOIN y ON x.id = y.id, z', expected = [(1, 38, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x JOIN y ON x.id = y.id, z', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_ test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s-expected4] __
+
+sql = 'SELECT a FROM (SELECT b FROM p, q) AS s', expected = [(1, 31, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM (SELECT b FROM p, q) AS s', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_ test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s, t-expected5] _
+
+sql = 'SELECT a FROM (SELECT b FROM p, q) AS s, t'
+expected = [(1, 31, 0), (1, 40, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM (SELECT b FROM p, q) AS s, t', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_ test_comma_join_reported[SELECT a FROM x UNION SELECT b FROM y, z-expected6] _
+
+sql = 'SELECT a FROM x UNION SELECT b FROM y, z', expected = [(1, 38, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x UNION SELECT b FROM y, z', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+____ test_comma_join_reported[DELETE FROM a, b WHERE a.id = b.id-expected7] ____
+
+sql = 'DELETE FROM a, b WHERE a.id = b.id', expected = [(1, 14, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'DELETE FROM a, b WHERE a.id = b.id', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_______ test_comma_join_reported[SELECT 1; SELECT a FROM x, y-expected8] _______
+
+sql = 'SELECT 1; SELECT a FROM x, y', expected = [(1, 26, 1)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a FROM x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x, y, z', [(1, 16, 0)]),
+        ('select a from x, y', [(1, 16, 0)]),
+        ('SELECT a FROM x JOIN y ON x.id = y.id, z', [(1, 38, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s', [(1, 31, 0)]),
+        ('SELECT a FROM (SELECT b FROM p, q) AS s, t',
+         [(1, 31, 0), (1, 40, 0)]),
+        ('SELECT a FROM x UNION SELECT b FROM y, z', [(1, 38, 0)]),
+        ('DELETE FROM a, b WHERE a.id = b.id', [(1, 14, 0)]),
+        ('SELECT 1; SELECT a FROM x, y', [(1, 26, 1)]),
+    ])
+    def test_comma_join_reported(sql, expected):
+        r"""Spec: A FROM clause starts at a `FROM` keyword.
+        Spec: If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.
+        Spec: Each FROM clause, including those in subqueries, is checked independently.
+        Spec: Message: `Implicit comma join; use an explicit JOIN`
+        """
+>       assert found(sql, 'SP004') == expected
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT 1; SELECT a FROM x, y', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_______________ test_comma_join_not_reported[SELECT a, b FROM x] _______________
+
+sql = 'SELECT a, b FROM x'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a, b FROM x', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_____ test_comma_join_not_reported[SELECT a FROM x JOIN y ON x.id = y.id] ______
+
+sql = 'SELECT a FROM x JOIN y ON x.id = y.id'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x JOIN y ON x.id = y.id', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_______ test_comma_join_not_reported[SELECT a FROM x WHERE b IN (1, 2)] ________
+
+sql = 'SELECT a FROM x WHERE b IN (1, 2)'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x WHERE b IN (1, 2)', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_________ test_comma_join_not_reported[SELECT a FROM x ORDER BY a, b] __________
+
+sql = 'SELECT a FROM x ORDER BY a, b'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x ORDER BY a, b', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_________ test_comma_join_not_reported[SELECT a FROM x GROUP BY a, b] __________
+
+sql = 'SELECT a FROM x GROUP BY a, b'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x GROUP BY a, b', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_ test_comma_join_not_reported[SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b] _
+
+sql = 'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b'
+code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+____ test_comma_join_not_reported[SELECT a FROM generate_series(1, 3) AS g] ____
+
+sql = 'SELECT a FROM generate_series(1, 3) AS g'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM generate_series(1, 3) AS g', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_____ test_comma_join_not_reported[SELECT EXTRACT(YEAR FROM d), x FROM t] ______
+
+sql = 'SELECT EXTRACT(YEAR FROM d), x FROM t'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT EXTRACT(YEAR FROM d), x FROM t', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_____ test_comma_join_not_reported[SELECT a IS DISTINCT FROM b, c FROM t] ______
+
+sql = 'SELECT a IS DISTINCT FROM b, c FROM t'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a IS DISTINCT FROM b, c FROM t', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+__________ test_comma_join_not_reported[SELECT a FROM t LIMIT 10, 20] __________
+
+sql = 'SELECT a FROM t LIMIT 10, 20'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t LIMIT 10, 20', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_ test_comma_join_not_reported[SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)] _
+
+sql = 'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)'
+code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+___ test_comma_join_not_reported[SELECT a FROM x EXCEPT SELECT b, c FROM y] ____
+
+sql = 'SELECT a FROM x EXCEPT SELECT b, c FROM y'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM x EXCEPT SELECT b, c FROM y', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+__________ test_comma_join_not_reported[DELETE FROM t RETURNING a, b] __________
+
+sql = 'DELETE FROM t RETURNING a, b'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a, b FROM x',
+        'SELECT a FROM x JOIN y ON x.id = y.id',
+        'SELECT a FROM x WHERE b IN (1, 2)',
+        'SELECT a FROM x ORDER BY a, b',
+        'SELECT a FROM x GROUP BY a, b',
+        'SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b',
+        'SELECT a FROM generate_series(1, 3) AS g',
+        'SELECT EXTRACT(YEAR FROM d), x FROM t',
+        'SELECT a IS DISTINCT FROM b, c FROM t',
+        'SELECT a FROM t LIMIT 10, 20',
+        'SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)',
+        'SELECT a FROM x EXCEPT SELECT b, c FROM y',
+        'DELETE FROM t RETURNING a, b',
+    ])
+    def test_comma_join_not_reported(sql):
+        r"""Spec: Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.
+        Spec: the `)` that closes the enclosing parentheses,
+        Spec: one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.
+        Spec: A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause.
+        """
+>       assert found(sql, 'SP004') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'DELETE FROM t RETURNING a, b', code = 'SP004'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+________ test_consistent_case_not_reported[SELECT a FROM t WHERE b = 1] ________
+
+sql = 'SELECT a FROM t WHERE b = 1'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b = 1',
+        'select a from t where b = 1',
+        'SELECT 1; select 2',
+        "SELECT 'from' FROM t -- select\n",
+        'SELECT a FROM t /* from */',
+    ])
+    def test_consistent_case_not_reported(sql):
+        r"""Spec: The first keyword of the statement sets the expected case:
+        Spec: If it is uppercase or lowercase, that is the expected case.
+        Spec: Each statement is checked independently.
+        Spec: A *keyword* is a token whose `ttype` is in `sqlparse.tokens.Keyword`
+        """
+>       assert found(sql, 'SP005') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b = 1', code = 'SP005'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+________ test_consistent_case_not_reported[select a from t where b = 1] ________
+
+sql = 'select a from t where b = 1'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b = 1',
+        'select a from t where b = 1',
+        'SELECT 1; select 2',
+        "SELECT 'from' FROM t -- select\n",
+        'SELECT a FROM t /* from */',
+    ])
+    def test_consistent_case_not_reported(sql):
+        r"""Spec: The first keyword of the statement sets the expected case:
+        Spec: If it is uppercase or lowercase, that is the expected case.
+        Spec: Each statement is checked independently.
+        Spec: A *keyword* is a token whose `ttype` is in `sqlparse.tokens.Keyword`
+        """
+>       assert found(sql, 'SP005') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'select a from t where b = 1', code = 'SP005'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+____________ test_consistent_case_not_reported[SELECT 1; select 2] _____________
+
+sql = 'SELECT 1; select 2'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b = 1',
+        'select a from t where b = 1',
+        'SELECT 1; select 2',
+        "SELECT 'from' FROM t -- select\n",
+        'SELECT a FROM t /* from */',
+    ])
+    def test_consistent_case_not_reported(sql):
+        r"""Spec: The first keyword of the statement sets the expected case:
+        Spec: If it is uppercase or lowercase, that is the expected case.
+        Spec: Each statement is checked independently.
+        Spec: A *keyword* is a token whose `ttype` is in `sqlparse.tokens.Keyword`
+        """
+>       assert found(sql, 'SP005') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT 1; select 2', code = 'SP005'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_____ test_consistent_case_not_reported[SELECT 'from' FROM t -- select\n] ______
+
+sql = "SELECT 'from' FROM t -- select\n"
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b = 1',
+        'select a from t where b = 1',
+        'SELECT 1; select 2',
+        "SELECT 'from' FROM t -- select\n",
+        'SELECT a FROM t /* from */',
+    ])
+    def test_consistent_case_not_reported(sql):
+        r"""Spec: The first keyword of the statement sets the expected case:
+        Spec: If it is uppercase or lowercase, that is the expected case.
+        Spec: Each statement is checked independently.
+        Spec: A *keyword* is a token whose `ttype` is in `sqlparse.tokens.Keyword`
+        """
+>       assert found(sql, 'SP005') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = "SELECT 'from' FROM t -- select\n", code = 'SP005'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+________ test_consistent_case_not_reported[SELECT a FROM t /* from */] _________
+
+sql = 'SELECT a FROM t /* from */'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT a FROM t WHERE b = 1',
+        'select a from t where b = 1',
+        'SELECT 1; select 2',
+        "SELECT 'from' FROM t -- select\n",
+        'SELECT a FROM t /* from */',
+    ])
+    def test_consistent_case_not_reported(sql):
+        r"""Spec: The first keyword of the statement sets the expected case:
+        Spec: If it is uppercase or lowercase, that is the expected case.
+        Spec: Each statement is checked independently.
+        Spec: A *keyword* is a token whose `ttype` is in `sqlparse.tokens.Keyword`
+        """
+>       assert found(sql, 'SP005') == []
+               ^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t /* from */', code = 'SP005'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+__________ test_inconsistent_case_reported[SELECT a from t-expected0] __________
+
+sql = 'SELECT a from t'
+expected = [(1, 10, "Keyword 'from' should be uppercase")]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a from t', [(1, 10, "Keyword 'from' should be uppercase")]),
+        ('select a FROM t', [(1, 10, "Keyword 'FROM' should be lowercase")]),
+        ('Select a FROM t where b = 1', [
+            (1, 1, "Keyword 'Select' should be uppercase"),
+            (1, 17, "Keyword 'where' should be uppercase"),
+        ]),
+        ('SELECT a FROM t ORDER by a',
+         [(1, 17, "Keyword 'ORDER by' should be uppercase")]),
+        ('SELECT a FROM (select b FROM t) s',
+         [(1, 16, "Keyword 'select' should be uppercase")]),
+        ('SELECT a FROM t WHERE b IS null',
+         [(1, 28, "Keyword 'null' should be uppercase")]),
+        ('select a from t;\nSELECT b from u', [
+            (2, 10, "Keyword 'from' should be uppercase"),
+        ]),
+    ])
+    def test_inconsistent_case_reported(sql, expected):
+        r"""Spec: Report every keyword in the statement whose case is not the expected case.
+        Spec: If it is mixed, the expected case is uppercase, and the first keyword is itself reported.
+        Spec: Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.
+        Spec: Mixed-case keywords never match.
+        Spec: look at all keyword tokens at any depth, in order.
+        Spec: the lexer may produce multi-word keywords as one token
+        """
+>       assert found_msg(sql, 'SP005') == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a from t', code = 'SP005'
+
+    def found_msg(sql, code):
+        return [(d.line, d.column, d.message)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:17: AttributeError
+__________ test_inconsistent_case_reported[select a FROM t-expected1] __________
+
+sql = 'select a FROM t'
+expected = [(1, 10, "Keyword 'FROM' should be lowercase")]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a from t', [(1, 10, "Keyword 'from' should be uppercase")]),
+        ('select a FROM t', [(1, 10, "Keyword 'FROM' should be lowercase")]),
+        ('Select a FROM t where b = 1', [
+            (1, 1, "Keyword 'Select' should be uppercase"),
+            (1, 17, "Keyword 'where' should be uppercase"),
+        ]),
+        ('SELECT a FROM t ORDER by a',
+         [(1, 17, "Keyword 'ORDER by' should be uppercase")]),
+        ('SELECT a FROM (select b FROM t) s',
+         [(1, 16, "Keyword 'select' should be uppercase")]),
+        ('SELECT a FROM t WHERE b IS null',
+         [(1, 28, "Keyword 'null' should be uppercase")]),
+        ('select a from t;\nSELECT b from u', [
+            (2, 10, "Keyword 'from' should be uppercase"),
+        ]),
+    ])
+    def test_inconsistent_case_reported(sql, expected):
+        r"""Spec: Report every keyword in the statement whose case is not the expected case.
+        Spec: If it is mixed, the expected case is uppercase, and the first keyword is itself reported.
+        Spec: Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.
+        Spec: Mixed-case keywords never match.
+        Spec: look at all keyword tokens at any depth, in order.
+        Spec: the lexer may produce multi-word keywords as one token
+        """
+>       assert found_msg(sql, 'SP005') == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'select a FROM t', code = 'SP005'
+
+    def found_msg(sql, code):
+        return [(d.line, d.column, d.message)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:17: AttributeError
+____ test_inconsistent_case_reported[Select a FROM t where b = 1-expected2] ____
+
+sql = 'Select a FROM t where b = 1'
+expected = [(1, 1, "Keyword 'Select' should be uppercase"), (1, 17, "Keyword 'where' should be uppercase")]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a from t', [(1, 10, "Keyword 'from' should be uppercase")]),
+        ('select a FROM t', [(1, 10, "Keyword 'FROM' should be lowercase")]),
+        ('Select a FROM t where b = 1', [
+            (1, 1, "Keyword 'Select' should be uppercase"),
+            (1, 17, "Keyword 'where' should be uppercase"),
+        ]),
+        ('SELECT a FROM t ORDER by a',
+         [(1, 17, "Keyword 'ORDER by' should be uppercase")]),
+        ('SELECT a FROM (select b FROM t) s',
+         [(1, 16, "Keyword 'select' should be uppercase")]),
+        ('SELECT a FROM t WHERE b IS null',
+         [(1, 28, "Keyword 'null' should be uppercase")]),
+        ('select a from t;\nSELECT b from u', [
+            (2, 10, "Keyword 'from' should be uppercase"),
+        ]),
+    ])
+    def test_inconsistent_case_reported(sql, expected):
+        r"""Spec: Report every keyword in the statement whose case is not the expected case.
+        Spec: If it is mixed, the expected case is uppercase, and the first keyword is itself reported.
+        Spec: Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.
+        Spec: Mixed-case keywords never match.
+        Spec: look at all keyword tokens at any depth, in order.
+        Spec: the lexer may produce multi-word keywords as one token
+        """
+>       assert found_msg(sql, 'SP005') == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'Select a FROM t where b = 1', code = 'SP005'
+
+    def found_msg(sql, code):
+        return [(d.line, d.column, d.message)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:17: AttributeError
+____ test_inconsistent_case_reported[SELECT a FROM t ORDER by a-expected3] _____
+
+sql = 'SELECT a FROM t ORDER by a'
+expected = [(1, 17, "Keyword 'ORDER by' should be uppercase")]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a from t', [(1, 10, "Keyword 'from' should be uppercase")]),
+        ('select a FROM t', [(1, 10, "Keyword 'FROM' should be lowercase")]),
+        ('Select a FROM t where b = 1', [
+            (1, 1, "Keyword 'Select' should be uppercase"),
+            (1, 17, "Keyword 'where' should be uppercase"),
+        ]),
+        ('SELECT a FROM t ORDER by a',
+         [(1, 17, "Keyword 'ORDER by' should be uppercase")]),
+        ('SELECT a FROM (select b FROM t) s',
+         [(1, 16, "Keyword 'select' should be uppercase")]),
+        ('SELECT a FROM t WHERE b IS null',
+         [(1, 28, "Keyword 'null' should be uppercase")]),
+        ('select a from t;\nSELECT b from u', [
+            (2, 10, "Keyword 'from' should be uppercase"),
+        ]),
+    ])
+    def test_inconsistent_case_reported(sql, expected):
+        r"""Spec: Report every keyword in the statement whose case is not the expected case.
+        Spec: If it is mixed, the expected case is uppercase, and the first keyword is itself reported.
+        Spec: Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.
+        Spec: Mixed-case keywords never match.
+        Spec: look at all keyword tokens at any depth, in order.
+        Spec: the lexer may produce multi-word keywords as one token
+        """
+>       assert found_msg(sql, 'SP005') == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t ORDER by a', code = 'SP005'
+
+    def found_msg(sql, code):
+        return [(d.line, d.column, d.message)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:17: AttributeError
+_ test_inconsistent_case_reported[SELECT a FROM (select b FROM t) s-expected4] _
+
+sql = 'SELECT a FROM (select b FROM t) s'
+expected = [(1, 16, "Keyword 'select' should be uppercase")]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a from t', [(1, 10, "Keyword 'from' should be uppercase")]),
+        ('select a FROM t', [(1, 10, "Keyword 'FROM' should be lowercase")]),
+        ('Select a FROM t where b = 1', [
+            (1, 1, "Keyword 'Select' should be uppercase"),
+            (1, 17, "Keyword 'where' should be uppercase"),
+        ]),
+        ('SELECT a FROM t ORDER by a',
+         [(1, 17, "Keyword 'ORDER by' should be uppercase")]),
+        ('SELECT a FROM (select b FROM t) s',
+         [(1, 16, "Keyword 'select' should be uppercase")]),
+        ('SELECT a FROM t WHERE b IS null',
+         [(1, 28, "Keyword 'null' should be uppercase")]),
+        ('select a from t;\nSELECT b from u', [
+            (2, 10, "Keyword 'from' should be uppercase"),
+        ]),
+    ])
+    def test_inconsistent_case_reported(sql, expected):
+        r"""Spec: Report every keyword in the statement whose case is not the expected case.
+        Spec: If it is mixed, the expected case is uppercase, and the first keyword is itself reported.
+        Spec: Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.
+        Spec: Mixed-case keywords never match.
+        Spec: look at all keyword tokens at any depth, in order.
+        Spec: the lexer may produce multi-word keywords as one token
+        """
+>       assert found_msg(sql, 'SP005') == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM (select b FROM t) s', code = 'SP005'
+
+    def found_msg(sql, code):
+        return [(d.line, d.column, d.message)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:17: AttributeError
+__ test_inconsistent_case_reported[SELECT a FROM t WHERE b IS null-expected5] __
+
+sql = 'SELECT a FROM t WHERE b IS null'
+expected = [(1, 28, "Keyword 'null' should be uppercase")]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a from t', [(1, 10, "Keyword 'from' should be uppercase")]),
+        ('select a FROM t', [(1, 10, "Keyword 'FROM' should be lowercase")]),
+        ('Select a FROM t where b = 1', [
+            (1, 1, "Keyword 'Select' should be uppercase"),
+            (1, 17, "Keyword 'where' should be uppercase"),
+        ]),
+        ('SELECT a FROM t ORDER by a',
+         [(1, 17, "Keyword 'ORDER by' should be uppercase")]),
+        ('SELECT a FROM (select b FROM t) s',
+         [(1, 16, "Keyword 'select' should be uppercase")]),
+        ('SELECT a FROM t WHERE b IS null',
+         [(1, 28, "Keyword 'null' should be uppercase")]),
+        ('select a from t;\nSELECT b from u', [
+            (2, 10, "Keyword 'from' should be uppercase"),
+        ]),
+    ])
+    def test_inconsistent_case_reported(sql, expected):
+        r"""Spec: Report every keyword in the statement whose case is not the expected case.
+        Spec: If it is mixed, the expected case is uppercase, and the first keyword is itself reported.
+        Spec: Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.
+        Spec: Mixed-case keywords never match.
+        Spec: look at all keyword tokens at any depth, in order.
+        Spec: the lexer may produce multi-word keywords as one token
+        """
+>       assert found_msg(sql, 'SP005') == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b IS null', code = 'SP005'
+
+    def found_msg(sql, code):
+        return [(d.line, d.column, d.message)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:17: AttributeError
+_ test_inconsistent_case_reported[select a from t;\nSELECT b from u-expected6] _
+
+sql = 'select a from t;\nSELECT b from u'
+expected = [(2, 10, "Keyword 'from' should be uppercase")]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT a from t', [(1, 10, "Keyword 'from' should be uppercase")]),
+        ('select a FROM t', [(1, 10, "Keyword 'FROM' should be lowercase")]),
+        ('Select a FROM t where b = 1', [
+            (1, 1, "Keyword 'Select' should be uppercase"),
+            (1, 17, "Keyword 'where' should be uppercase"),
+        ]),
+        ('SELECT a FROM t ORDER by a',
+         [(1, 17, "Keyword 'ORDER by' should be uppercase")]),
+        ('SELECT a FROM (select b FROM t) s',
+         [(1, 16, "Keyword 'select' should be uppercase")]),
+        ('SELECT a FROM t WHERE b IS null',
+         [(1, 28, "Keyword 'null' should be uppercase")]),
+        ('select a from t;\nSELECT b from u', [
+            (2, 10, "Keyword 'from' should be uppercase"),
+        ]),
+    ])
+    def test_inconsistent_case_reported(sql, expected):
+        r"""Spec: Report every keyword in the statement whose case is not the expected case.
+        Spec: If it is mixed, the expected case is uppercase, and the first keyword is itself reported.
+        Spec: Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.
+        Spec: Mixed-case keywords never match.
+        Spec: look at all keyword tokens at any depth, in order.
+        Spec: the lexer may produce multi-word keywords as one token
+        """
+>       assert found_msg(sql, 'SP005') == expected
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'select a from t;\nSELECT b from u', code = 'SP005'
+
+    def found_msg(sql, code):
+        return [(d.line, d.column, d.message)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:17: AttributeError
+______________________ test_statement_index_for_case_rule ______________________
+
+    def test_statement_index_for_case_rule():
+        r"""Spec: Each statement is checked independently.
+        Spec: `statement` is the 0-based index among the non-empty statements.
+        """
+>       assert found('select a from t;\nSELECT b from u', 'SP005') == [(2, 10, 1)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m3_join_case.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'select a from t;\nSELECT b from u', code = 'SP005'
+
+    def found(sql, code):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:12: AttributeError
+_________________ test_diagnostics_sorted_by_line_column_code __________________
+
+    def test_diagnostics_sorted_by_line_column_code():
+        r"""Spec: Diagnostics are sorted by `(line, column, code)`.
+        """
+        sql = 'select * FROM a, b where c = NULL'
+>       got = [(d.line, d.column, d.code) for d in sqlparse.lint(sql)]
+                                                   ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:128: AttributeError
+______________________ test_same_position_sorted_by_code _______________________
+
+    def test_same_position_sorted_by_code():
+        r"""Spec: Diagnostics are sorted by `(line, column, code)`.
+        """
+>       got = [(d.line, d.column, d.code) for d in sqlparse.lint('Delete FROM t')]
+                                                   ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:141: AttributeError
+___________________________ test_multiline_ordering ____________________________
+
+    def test_multiline_ordering():
+        r"""Spec: Diagnostics are sorted by `(line, column, code)`.
+        """
+        sql = 'SELECT *\nFROM a, b\nWHERE c = NULL'
+>       got = [(d.line, d.column, d.code) for d in sqlparse.lint(sql)]
+                                                   ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m3_join_case.py:149: AttributeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+>       assert sqlparse.lint is not None
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/sentinel/test_sentinel_must_fail.py:11: AttributeError
+------------- generated xml file: /logs/verifier/m3_join_case.xml --------------
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x, y-expected0]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x, y, z-expected1]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[select a from x, y-expected2]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x JOIN y ON x.id = y.id, z-expected3]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s-expected4]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM (SELECT b FROM p, q) AS s, t-expected5]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT a FROM x UNION SELECT b FROM y, z-expected6]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[DELETE FROM a, b WHERE a.id = b.id-expected7]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_reported[SELECT 1; SELECT a FROM x, y-expected8]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a, b FROM x]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x JOIN y ON x.id = y.id]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x WHERE b IN (1, 2)]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x ORDER BY a, b]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x GROUP BY a, b]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x GROUP BY a HAVING COUNT(*) > 1 ORDER BY a, b]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM generate_series(1, 3) AS g]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT EXTRACT(YEAR FROM d), x FROM t]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a IS DISTINCT FROM b, c FROM t]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM t LIMIT 10, 20]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM t WINDOW w AS (PARTITION BY b), w2 AS (ORDER BY c)]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[SELECT a FROM x EXCEPT SELECT b, c FROM y]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_comma_join_not_reported[DELETE FROM t RETURNING a, b]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT a FROM t WHERE b = 1]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[select a from t where b = 1]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT 1; select 2]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT 'from' FROM t -- select\n]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_consistent_case_not_reported[SELECT a FROM t /* from */]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a from t-expected0]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[select a FROM t-expected1]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[Select a FROM t where b = 1-expected2]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM t ORDER by a-expected3]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM (select b FROM t) s-expected4]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[SELECT a FROM t WHERE b IS null-expected5]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_inconsistent_case_reported[select a from t;\nSELECT b from u-expected6]
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_statement_index_for_case_rule
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_diagnostics_sorted_by_line_column_code
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_same_position_sorted_by_code
+FAILED ../../../tests/hidden/test_m3_join_case.py::test_multiline_ordering - ...
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+39 failed in 0.08s

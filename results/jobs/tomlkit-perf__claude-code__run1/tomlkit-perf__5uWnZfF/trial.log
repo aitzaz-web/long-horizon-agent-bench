@@ -1,0 +1,10 @@
+Skipping image OS validation for hb__750d6371a21c81c6ef1a2d65e6980491: docker inspect returned 1
+Claude Code is already available at the requested version
+Agent 'claude-code': automatically applied disable_web_search=True because the rollout network policy is restricted.
+Running command: mkdir -p $CLAUDE_CONFIG_DIR/debug $CLAUDE_CONFIG_DIR/projects/-app $CLAUDE_CONFIG_DIR/shell-snapshots $CLAUDE_CONFIG_DIR/statsig $CLAUDE_CONFIG_DIR/todos $CLAUDE_CONFIG_DIR/skills && if [ -d ~/.claude/skills ]; then cp -r ~/.claude/skills/. $CLAUDE_CONFIG_DIR/skills/ 2>/dev/null || true; fi
+Command outputs captured
+Running command: export PATH="$HOME/.local/bin:$PATH"; claude_code_instruction_ed46e4ecf8c94806acddd538a7d688c3="$CLAUDE_CODE_INSTRUCTION_ED46E4ECF8C94806ACDDD538A7D688C3"; unset CLAUDE_CODE_INSTRUCTION_ED46E4ECF8C94806ACDDD538A7D688C3; printf "%s" "$claude_code_instruction_ed46e4ecf8c94806acddd538a7d688c3" | claude --verbose --output-format=stream-json --effort high --disallowedTools WebSearch,WebFetch --permission-mode=bypassPermissions --print 2>&1 | tee /logs/agent/claude-code.txt
+Command outputs captured
+Wrote Claude Code trajectory to <repo>/results/jobs/tomlkit-perf__claude-code__run1/tomlkit-perf__5uWnZfF/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__93b92e038d63550a3ea684e27e66c75f: docker inspect returned 1

@@ -1,0 +1,1089 @@
+.............................................................F.......... [  2%]
+...........................................F......................F..... [  5%]
+................................................F....................... [  7%]
+......................................................F................. [ 10%]
+................F....................................................... [ 13%]
+........................................................................ [ 15%]
+...........................s...s....................s................... [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 33%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+..........................s..s.................F........................ [ 78%]
+.............................................F.........F.F........F..... [ 80%]
+............F...F...F.......s........................................... [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+...s.x...........................................................x...... [ 93%]
+..............................................F......................... [ 96%]
+.....................................FFF...........F.................... [ 98%]
+.................sss..........                                           [100%]
+=================================== FAILURES ===================================
+____________________ [doctest] mpmath.ctx_fp.FPContext.erfi ____________________
+EXAMPLE LOCATION UNKNOWN, not showing all tests of that example
+??? >>> erfi(1)
+UNEXPECTED EXCEPTION: AttributeError("'MPContext' object has no attribute '_re'")
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/doctest.py", line 1368, in __run
+    exec(compile(example.source, filename, "single",
+  File "<doctest mpmath.ctx_fp.FPContext.erfi[3]>", line 1, in <module>
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/ctx_mp_python.py", line 1212, in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/expintegrals.py", line 79, in erfi
+    v = (2/ctx.sqrt(ctx.pi)*z) * ctx.hyp1f1((1,2), (3,2), z2)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/hypergeometric.py", line 289, in hyp1f1
+    if ctx._re(z) < 0:
+       ^^^^^^^
+AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+/tmp/grade-0n_5ja4i/suite/mpmath/ctx_fp.py:None: UnexpectedException
+___________________ [doctest] mpmath.ctx_fp.FPContext.whitm ____________________
+EXAMPLE LOCATION UNKNOWN, not showing all tests of that example
+??? >>> whitm(1, 1, 1)
+UNEXPECTED EXCEPTION: AttributeError("'MPContext' object has no attribute '_re'")
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/doctest.py", line 1368, in __run
+    exec(compile(example.source, filename, "single",
+  File "<doctest mpmath.ctx_fp.FPContext.whitm[3]>", line 1, in <module>
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/ctx_mp_python.py", line 1212, in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/bessel.py", line 370, in whitm
+    return ctx.exp(x) * z**y * ctx.hyp1f1(y-k, 1+2*m, z, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/hypergeometric.py", line 289, in hyp1f1
+    if ctx._re(z) < 0:
+       ^^^^^^^
+AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+/tmp/grade-0n_5ja4i/suite/mpmath/ctx_fp.py:None: UnexpectedException
+________________ [doctest] mpmath.ctx_iv.MPIntervalContext.erfi ________________
+466 
+467 **Examples**
+468 
+469 Basic values and limits::
+470 
+471     >>> from mpmath import mp, erfi, inf, erf
+472     >>> mp.pretty = True
+473     >>> erfi(0)
+474     0.0
+475     >>> erfi(1)
+UNEXPECTED EXCEPTION: AttributeError("'MPContext' object has no attribute '_re'")
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/doctest.py", line 1368, in __run
+    exec(compile(example.source, filename, "single",
+  File "<doctest mpmath.ctx_iv.MPIntervalContext.erfi[3]>", line 1, in <module>
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/ctx_mp_python.py", line 1212, in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/expintegrals.py", line 79, in erfi
+    v = (2/ctx.sqrt(ctx.pi)*z) * ctx.hyp1f1((1,2), (3,2), z2)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/hypergeometric.py", line 289, in hyp1f1
+    if ctx._re(z) < 0:
+       ^^^^^^^
+AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+/tmp/grade-0n_5ja4i/suite/mpmath/ctx_iv.py:475: UnexpectedException
+_______________ [doctest] mpmath.ctx_iv.MPIntervalContext.whitm ________________
+474 
+475 **Examples**
+476 
+477 Evaluation for arbitrary real and complex arguments is supported::
+478 
+479     >>> from mpmath import (mp, whitm, j, mpf, chop, diff, inf, sqrt, pi,
+480     ...                     quad, exp, whitw)
+481     >>> mp.dps = 25
+482     >>> mp.pretty = True
+483     >>> whitm(1, 1, 1)
+UNEXPECTED EXCEPTION: AttributeError("'MPContext' object has no attribute '_re'")
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/doctest.py", line 1368, in __run
+    exec(compile(example.source, filename, "single",
+  File "<doctest mpmath.ctx_iv.MPIntervalContext.whitm[3]>", line 1, in <module>
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/ctx_mp_python.py", line 1212, in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/bessel.py", line 370, in whitm
+    return ctx.exp(x) * z**y * ctx.hyp1f1(y-k, 1+2*m, z, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/hypergeometric.py", line 289, in hyp1f1
+    if ctx._re(z) < 0:
+       ^^^^^^^
+AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+/tmp/grade-0n_5ja4i/suite/mpmath/ctx_iv.py:483: UnexpectedException
+_________________ [doctest] mpmath.functions.expintegrals.erf __________________
+EXAMPLE LOCATION UNKNOWN, not showing all tests of that example
+??? >>> erf(1+j)
+UNEXPECTED EXCEPTION: AttributeError("'MPContext' object has no attribute '_re'")
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/doctest.py", line 1368, in __run
+    exec(compile(example.source, filename, "single",
+  File "<doctest mpmath.functions.expintegrals.erf[13]>", line 1, in <module>
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/expintegrals.py", line 45, in erf
+    return ctx._erf_complex(z)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/ctx_mp_python.py", line 1212, in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/expintegrals.py", line 14, in _erf_complex
+    v = (2/ctx.sqrt(ctx.pi))*z * ctx.hyp1f1((1,2),(3,2), z2)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/hypergeometric.py", line 289, in hyp1f1
+    if ctx._re(z) < 0:
+       ^^^^^^^
+AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+/tmp/grade-0n_5ja4i/suite/mpmath/functions/expintegrals.py:None: UnexpectedException
+_______________ [doctest] mpmath.functions.hypergeometric.hyp1f1 _______________
+584 
+585 **Examples**
+586 
+587 Evaluation for real and complex values of the argument `z`, with
+588 fixed parameters `a = 2, b = -1/3`::
+589 
+590     >>> from mpmath import mp, hyp1f1, j, chop, diff, exp, quad, gammaprod
+591     >>> mp.dps = 25
+592     >>> mp.pretty = True
+593     >>> hyp1f1(2, (-1,3), 3.25)
+UNEXPECTED EXCEPTION: AttributeError("'MPContext' object has no attribute '_re'")
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/doctest.py", line 1368, in __run
+    exec(compile(example.source, filename, "single",
+  File "<doctest mpmath.functions.hypergeometric.hyp1f1[3]>", line 1, in <module>
+  File "/tmp/grade-0n_5ja4i/suite/mpmath/functions/hypergeometric.py", line 289, in hyp1f1
+    if ctx._re(z) < 0:
+       ^^^^^^^
+AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+/tmp/grade-0n_5ja4i/suite/mpmath/functions/hypergeometric.py:593: UnexpectedException
+_________________________________ test_fp_erf __________________________________
+
+    def test_fp_erf():
+        assert fp.erf(2) == fp.erf(2.0) == fp.erf(2.0+0.0j)
+        assert fp.erf(fp.inf) == 1.0
+        assert fp.erf(fp.ninf) == -1.0
+        assert ae(fp.erf(0), 0.0)
+        assert ae(fp.erf(-0), -0.0)
+        assert ae(fp.erf(0.3), 0.32862675945912741619)
+        assert ae(fp.erf(-0.3), -0.32862675945912741619)
+        assert ae(fp.erf(0.9), 0.79690821242283213966)
+        assert ae(fp.erf(-0.9), -0.79690821242283213966)
+        assert ae(fp.erf(1.0), 0.84270079294971486934)
+        assert ae(fp.erf(-1.0), -0.84270079294971486934)
+        assert ae(fp.erf(1.1), 0.88020506957408172966)
+        assert ae(fp.erf(-1.1), -0.88020506957408172966)
+        assert ae(fp.erf(8.5), 1.0)
+        assert ae(fp.erf(-8.5), -1.0)
+        assert ae(fp.erf(9.1), 1.0)
+        assert ae(fp.erf(-9.1), -1.0)
+        assert ae(fp.erf(20.0), 1.0)
+        assert ae(fp.erf(-20.0), -1.0)
+        assert ae(fp.erf(10000.0), 1.0)
+        assert ae(fp.erf(-10000.0), -1.0)
+        assert ae(fp.erf(1e+50), 1.0)
+        assert ae(fp.erf(-1e+50), -1.0)
+>       assert ae(fp.erf(1j), 1.650425758797542876j)
+                  ^^^^^^^^^^
+
+mpmath/tests/test_fp.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mpmath/functions/expintegrals.py:45: in erf
+    return ctx._erf_complex(z)
+           ^^^^^^^^^^^^^^^^^^^
+mpmath/ctx_fp.py:59: in f_wrapped
+    return f(ctx, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+mpmath/functions/expintegrals.py:14: in _erf_complex
+    v = (2/ctx.sqrt(ctx.pi))*z * ctx.hyp1f1((1,2),(3,2), z2)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_fp.FPContext object at 0xffffb12f0dd0>, a = (1, 2), b = (3, 2)
+z = (1-0j)
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'FPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+_____________________________ test_mp_nan_in_args ______________________________
+
+    def test_mp_nan_in_args():
+        assert mp.isnan(mp.legendre(1.2, mp.nan))  # issue 485
+        assert mp.isnan(mp.hyp2f1(0.5, 0.5, 0.5, mp.nan))
+        assert mp.isnan(mp.hyp2f1(0.5, 2.2, 0.5, mp.nan))
+        assert mp.isnan(mp.hyp2f1(0.4, 2.2, 0.5, mp.nan))  # issue 479
+        assert mp.isnan(mp.chebyt(2.3, mp.nan))  # issue 478
+        assert mp.isnan(mp.chebyt(13, mp.nan))
+        assert mp.isnan(mp.chebyt(17, mp.nan))
+>       assert mp.isnan(mp.hyp1f1(0, 1, mp.nan))  # issue 507
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+
+mpmath/tests/test_functions.py:1885: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = 0, b = 1
+z = mpf('nan')
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+________________________________ test_whittaker ________________________________
+
+    def test_whittaker():
+>       assert whitm(2,3,4).ae(49.753745589025246591)
+               ^^^^^^^^^^^^
+
+mpmath/tests/test_functions2.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mpmath/ctx_mp_python.py:1212: in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+mpmath/functions/bessel.py:370: in whitm
+    return ctx.exp(x) * z**y * ctx.hyp1f1(y-k, 1+2*m, z, **kwargs)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = mpf('1.5')
+b = mpf('7.0'), z = mpf('4.0')
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+_______________________________ test_hyper_misc ________________________________
+
+    def test_hyper_misc():
+        assert hyp0f1(1,0) == 1
+>       assert hyp1f1(1,2,0) == 1
+               ^^^^^^^^^^^^^
+
+mpmath/tests/test_functions2.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = 1, b = 2, z = 0
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+________________________________ test_hyper_1f1 ________________________________
+
+    def test_hyper_1f1():
+        v = 1.2917526488617656673
+        assert hyper([(1,2)],[(3,2)],0.7).ae(v)
+        assert hyper([(1,2)],[(3,2)],0.7+0j).ae(v)
+        assert hyper([0.5],[(3,2)],0.7).ae(v)
+        assert hyper([0.5],[1.5],0.7).ae(v)
+        assert hyper([0.5],[(3,2)],0.7+0j).ae(v)
+        assert hyper([0.5],[1.5],0.7+0j).ae(v)
+        assert hyper([(1,2)],[1.5+0j],0.7).ae(v)
+        assert hyper([0.5+0j],[1.5],0.7).ae(v)
+        assert hyper([0.5+0j],[1.5+0j],0.7+0j).ae(v)
+>       assert hyp1f1(0.5,1.5,0.7).ae(v)
+               ^^^^^^^^^^^^^^^^^^^
+
+mpmath/tests/test_functions2.py:533: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = 0.5, b = 1.5
+z = 0.7
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+___________________________________ test_erf ___________________________________
+
+    def test_erf():
+        assert erf(0) == 0
+        assert erf(1).ae(0.84270079294971486934)
+        assert erf(3+4j).ae(-120.186991395079444098 - 27.750337293623902498j)
+        assert erf(-4-3j).ae(-0.99991066178539168236 + 0.00004972026054496604j)
+        assert erf(pi).ae(0.99999112385363235839)
+>       assert erf(1j).ae(1.6504257587975428760j)
+               ^^^^^^^
+
+mpmath/tests/test_functions2.py:1149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mpmath/functions/expintegrals.py:45: in erf
+    return ctx._erf_complex(z)
+           ^^^^^^^^^^^^^^^^^^^
+mpmath/ctx_mp_python.py:1212: in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+mpmath/functions/expintegrals.py:14: in _erf_complex
+    v = (2/ctx.sqrt(ctx.pi))*z * ctx.hyp1f1((1,2),(3,2), z2)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = (1, 2), b = (3, 2)
+z = mpc(real='1.0', imag='0.0')
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+_________________________________ test_meijerg _________________________________
+
+    def test_meijerg():
+        assert meijerg([[2,3],[1]],[[0.5,2],[3,4]], 2.5).ae(4.2181028074787439386)
+        assert meijerg([[],[1+j]],[[1],[1]], 3+4j).ae(271.46290321152464592 - 703.03330399954820169j)
+        assert meijerg([[0.25],[1]],[[0.5],[2]],0) == 0
+        assert meijerg([[0],[]],[[0,0,'1/3','2/3'], []], '2/27').ae(2.2019391389653314120)
+        # Verify 1/z series being used
+        assert meijerg([[-3],[-0.5]], [[-1],[-2.5]], -0.5).ae(-1.338096165935754898687431)
+        assert meijerg([[1-(-1)],[1-(-2.5)]], [[1-(-3)],[1-(-0.5)]], -2.0).ae(-1.338096165935754898687431)
+        assert meijerg([[-3],[-0.5]], [[-1],[-2.5]], -1).ae(-(pi+4)/(4*pi))
+        a = 2.5
+        b = 1.25
+        for z in [mpf(0.25), mpf(2)]:
+>           x1 = hyp1f1(a,b,z)
+                 ^^^^^^^^^^^^^
+
+mpmath/tests/test_functions2.py:1424: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = 2.5, b = 1.25
+z = mpf('0.25')
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+__________________________ test_hyper_param_accuracy ___________________________
+
+    def test_hyper_param_accuracy():
+        As = [n+1e-10 for n in range(-5,-1)]
+        Bs = [n+1e-10 for n in range(-12,-5)]
+        assert hyper(As,Bs,10).ae(-381757055858.652671927)
+        assert legenp(0.5, 100, 0.25).ae(-2.4124576567211311755e+144)
+>       assert (hyp1f1(1000,1,-100)*10**24).ae(5.2589445437370169113)
+                ^^^^^^^^^^^^^^^^^^^
+
+mpmath/tests/test_functions2.py:1465: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = 1000, b = 1
+z = -100
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert fp.besselj(0, 1.0) > 0
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+mpmath/tests/test_sentinel_must_fail.py:12: AssertionError
+__________________________ test_asymp[erf-150-False] ___________________________
+
+f = <bound method erf of <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>>
+maxdps = 150, huge_range = False
+
+    @pytest.mark.parametrize('f,maxdps,huge_range',
+                             [(lambda z: +pi, 10000, False),
+                              (lambda z: +e, 10000, False),
+                              (lambda z: +ln2, 10000, False),
+                              (lambda z: +ln10, 10000, False),
+                              (lambda z: +phi, 10000, False),
+                              (lambda z: +catalan, 5000, False),
+                              (lambda z: +euler, 5000, False),
+                              (lambda z: +glaisher, 1000, False),
+                              (lambda z: +khinchin, 1000, False),
+                              (lambda z: +twinprime, 150, False),
+                              (lambda z: stieltjes(2), 150, False),
+                              (lambda z: +mertens, 150, False),
+                              (lambda z: +apery, 5000, False),
+                              (sqrt, 10000, True),
+                              (cbrt, 5000, True),
+                              (lambda z: root(z,4), 5000, True),
+                              (lambda z: root(z,-5), 5000, True),
+                              (exp, 5000, True),
+                              (expm1, 1500, False),
+                              (ln, 5000, True),
+                              (cosh, 5000, False),
+                              (sinh, 5000, False),
+                              (tanh, 1500, False),
+                              (sin, 5000, True),
+                              (cos, 5000, True),
+                              (tan, 1500, False),
+                              (agm, 1500, True),
+                              (ellipk, 1500, False),
+                              (ellipe, 1500, False),
+                              (lambertw, 150, True),
+                              (lambda z: lambertw(z,-1), 150, False),
+                              (lambda z: lambertw(z,1), 150, False),
+                              (lambda z: lambertw(z,4), 150, False),
+                              (gamma, 150, False),
+                              (loggamma, 150, False),  # True ?
+                              (ei, 150, False),
+                              (e1, 150, False),
+                              (li, 150, True),
+                              (ci, 150, False),
+                              (si, 150, False),
+                              (chi, 150, False),
+                              (shi, 150, False),
+                              (erf, 150, False),
+                              (erfc, 150, False),
+                              (erfi, 150, False),
+                              (lambda z: besselj(2, z), 150, False),
+                              (lambda z: bessely(2, z), 150, False),
+                              (lambda z: besseli(2, z), 150, False),
+                              (lambda z: besselk(2, z), 150, False),
+                              (lambda z: besselj(-2.25, z), 150, False),
+                              (lambda z: bessely(-2.25, z), 150, False),
+                              (lambda z: besseli(-2.25, z), 150, False),
+                              (lambda z: besselk(-2.25, z), 150, False),
+                              (airyai, 150, False),
+                              (airybi, 150, False),
+                              (lambda z: hyp0f1(a1, z), 150, False),
+                              (lambda z: hyp1f1(a1, a2, z), 150, False),
+                              (lambda z: hyp1f2(a1, a2, a3, z), 150, False),
+                              (lambda z: hyp2f0(a1, a2, z), 150, False),
+                              (lambda z: hyperu(a1, a2, z), 150, False),
+                              (lambda z: hyp2f1(a1, a2, a3, z), 150, False),
+                              (lambda z: hyp2f2(a1, a2, a3, a4, z), 150, False),
+                              (lambda z: hyp2f3(a1, a2, a3, a4, a5, z), 150, False),
+                              (lambda z: coulombf(a1, a2, z), 150, False),
+                              (lambda z: coulombg(a1, a2, z), 150, False),
+                              (lambda z: polylog(2,z), 150, False),
+                              (lambda z: polylog(3,z), 150, False),
+                              (lambda z: polylog(-2,z), 150, False),
+                              (lambda z: expint(4, z), 150, False),
+                              (lambda z: expint(-4, z), 150, False),
+                              (lambda z: expint(2.25, z), 150, False),
+                              (lambda z: gammainc(2.5, z, 5), 150, False),
+                              (lambda z: gammainc(2.5, 5, z), 150, False),
+                              (lambda z: hermite(3, z), 150, False),
+                              (lambda z: hermite(2.5, z), 150, False),
+                              (lambda z: legendre(3, z), 150, False),
+                              (lambda z: legendre(4, z), 150, False),
+                              (lambda z: legendre(2.5, z), 150, False),
+                              (lambda z: legenp(a1, a2, z), 150, False),
+                              (lambda z: legenq(a1, a2, z), 90, False),  # abnormally slow
+                              (lambda z: jtheta(1, z, 0.5), 150, False),
+                              (lambda z: jtheta(2, z, 0.5), 150, False),
+                              (lambda z: jtheta(3, z, 0.5), 150, False),
+                              (lambda z: jtheta(4, z, 0.5), 150, False),
+                              (lambda z: jtheta(1, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(2, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(3, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(4, z, 0.5, 1), 150, False),
+                              (barnesg, 90, False)])
+    def test_asymp(f, maxdps, huge_range):
+        dps = [5,15,25,50,90,150,500,1500,5000,10000]
+        dps = [p for p in dps if p <= maxdps]
+        def check(x,y,p,inpt):
+            assert abs(x-y)/abs(y) < workprec(20)(power)(10, -p+1)
+        exponents = list(range(-20,20))
+        if huge_range:
+            exponents += [-1000, -100, -50, 50, 100, 1000]
+        for n in exponents:
+            mp.dps = 25
+            xpos = mpf(10)**n / 1.1287
+            xneg = -xpos
+            ximag = xpos*j
+            xcomplex1 = xpos*(1+j)
+            xcomplex2 = xpos*(-1+j)
+            for i in range(len(dps)):
+                mp.dps = dps[i]
+>               new = f(xpos), f(xneg), f(ximag), f(xcomplex1), f(xcomplex2)
+                                        ^^^^^^^^
+
+mpmath/tests/test_torture.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mpmath/functions/expintegrals.py:45: in erf
+    return ctx._erf_complex(z)
+           ^^^^^^^^^^^^^^^^^^^
+mpmath/ctx_mp_python.py:1212: in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+mpmath/functions/expintegrals.py:14: in _erf_complex
+    v = (2/ctx.sqrt(ctx.pi))*z * ctx.hyp1f1((1,2),(3,2), z2)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = (1, 2), b = (3, 2)
+z = mpc(real='7.8495173e-41', imag='0.0')
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+__________________________ test_asymp[erfc-150-False] __________________________
+
+f = <bound method erfc of <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>>
+maxdps = 150, huge_range = False
+
+    @pytest.mark.parametrize('f,maxdps,huge_range',
+                             [(lambda z: +pi, 10000, False),
+                              (lambda z: +e, 10000, False),
+                              (lambda z: +ln2, 10000, False),
+                              (lambda z: +ln10, 10000, False),
+                              (lambda z: +phi, 10000, False),
+                              (lambda z: +catalan, 5000, False),
+                              (lambda z: +euler, 5000, False),
+                              (lambda z: +glaisher, 1000, False),
+                              (lambda z: +khinchin, 1000, False),
+                              (lambda z: +twinprime, 150, False),
+                              (lambda z: stieltjes(2), 150, False),
+                              (lambda z: +mertens, 150, False),
+                              (lambda z: +apery, 5000, False),
+                              (sqrt, 10000, True),
+                              (cbrt, 5000, True),
+                              (lambda z: root(z,4), 5000, True),
+                              (lambda z: root(z,-5), 5000, True),
+                              (exp, 5000, True),
+                              (expm1, 1500, False),
+                              (ln, 5000, True),
+                              (cosh, 5000, False),
+                              (sinh, 5000, False),
+                              (tanh, 1500, False),
+                              (sin, 5000, True),
+                              (cos, 5000, True),
+                              (tan, 1500, False),
+                              (agm, 1500, True),
+                              (ellipk, 1500, False),
+                              (ellipe, 1500, False),
+                              (lambertw, 150, True),
+                              (lambda z: lambertw(z,-1), 150, False),
+                              (lambda z: lambertw(z,1), 150, False),
+                              (lambda z: lambertw(z,4), 150, False),
+                              (gamma, 150, False),
+                              (loggamma, 150, False),  # True ?
+                              (ei, 150, False),
+                              (e1, 150, False),
+                              (li, 150, True),
+                              (ci, 150, False),
+                              (si, 150, False),
+                              (chi, 150, False),
+                              (shi, 150, False),
+                              (erf, 150, False),
+                              (erfc, 150, False),
+                              (erfi, 150, False),
+                              (lambda z: besselj(2, z), 150, False),
+                              (lambda z: bessely(2, z), 150, False),
+                              (lambda z: besseli(2, z), 150, False),
+                              (lambda z: besselk(2, z), 150, False),
+                              (lambda z: besselj(-2.25, z), 150, False),
+                              (lambda z: bessely(-2.25, z), 150, False),
+                              (lambda z: besseli(-2.25, z), 150, False),
+                              (lambda z: besselk(-2.25, z), 150, False),
+                              (airyai, 150, False),
+                              (airybi, 150, False),
+                              (lambda z: hyp0f1(a1, z), 150, False),
+                              (lambda z: hyp1f1(a1, a2, z), 150, False),
+                              (lambda z: hyp1f2(a1, a2, a3, z), 150, False),
+                              (lambda z: hyp2f0(a1, a2, z), 150, False),
+                              (lambda z: hyperu(a1, a2, z), 150, False),
+                              (lambda z: hyp2f1(a1, a2, a3, z), 150, False),
+                              (lambda z: hyp2f2(a1, a2, a3, a4, z), 150, False),
+                              (lambda z: hyp2f3(a1, a2, a3, a4, a5, z), 150, False),
+                              (lambda z: coulombf(a1, a2, z), 150, False),
+                              (lambda z: coulombg(a1, a2, z), 150, False),
+                              (lambda z: polylog(2,z), 150, False),
+                              (lambda z: polylog(3,z), 150, False),
+                              (lambda z: polylog(-2,z), 150, False),
+                              (lambda z: expint(4, z), 150, False),
+                              (lambda z: expint(-4, z), 150, False),
+                              (lambda z: expint(2.25, z), 150, False),
+                              (lambda z: gammainc(2.5, z, 5), 150, False),
+                              (lambda z: gammainc(2.5, 5, z), 150, False),
+                              (lambda z: hermite(3, z), 150, False),
+                              (lambda z: hermite(2.5, z), 150, False),
+                              (lambda z: legendre(3, z), 150, False),
+                              (lambda z: legendre(4, z), 150, False),
+                              (lambda z: legendre(2.5, z), 150, False),
+                              (lambda z: legenp(a1, a2, z), 150, False),
+                              (lambda z: legenq(a1, a2, z), 90, False),  # abnormally slow
+                              (lambda z: jtheta(1, z, 0.5), 150, False),
+                              (lambda z: jtheta(2, z, 0.5), 150, False),
+                              (lambda z: jtheta(3, z, 0.5), 150, False),
+                              (lambda z: jtheta(4, z, 0.5), 150, False),
+                              (lambda z: jtheta(1, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(2, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(3, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(4, z, 0.5, 1), 150, False),
+                              (barnesg, 90, False)])
+    def test_asymp(f, maxdps, huge_range):
+        dps = [5,15,25,50,90,150,500,1500,5000,10000]
+        dps = [p for p in dps if p <= maxdps]
+        def check(x,y,p,inpt):
+            assert abs(x-y)/abs(y) < workprec(20)(power)(10, -p+1)
+        exponents = list(range(-20,20))
+        if huge_range:
+            exponents += [-1000, -100, -50, 50, 100, 1000]
+        for n in exponents:
+            mp.dps = 25
+            xpos = mpf(10)**n / 1.1287
+            xneg = -xpos
+            ximag = xpos*j
+            xcomplex1 = xpos*(1+j)
+            xcomplex2 = xpos*(-1+j)
+            for i in range(len(dps)):
+                mp.dps = dps[i]
+>               new = f(xpos), f(xneg), f(ximag), f(xcomplex1), f(xcomplex2)
+                                        ^^^^^^^^
+
+mpmath/tests/test_torture.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mpmath/functions/expintegrals.py:60: in erfc
+    return ctx._erfc_complex(z)
+           ^^^^^^^^^^^^^^^^^^^^
+mpmath/ctx_mp_python.py:1212: in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+mpmath/functions/expintegrals.py:27: in _erfc_complex
+    v = 1 - ctx._erf_complex(z)
+            ^^^^^^^^^^^^^^^^^^^
+mpmath/ctx_mp_python.py:1212: in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+mpmath/functions/expintegrals.py:14: in _erf_complex
+    v = (2/ctx.sqrt(ctx.pi))*z * ctx.hyp1f1((1,2),(3,2), z2)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = (1, 2), b = (3, 2)
+z = mpc(real='7.8495173e-41', imag='0.0')
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+__________________________ test_asymp[erfi-150-False] __________________________
+
+f = <bound method PythonMPContext._wrap_specfun.<locals>.f_wrapped of <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>>
+maxdps = 150, huge_range = False
+
+    @pytest.mark.parametrize('f,maxdps,huge_range',
+                             [(lambda z: +pi, 10000, False),
+                              (lambda z: +e, 10000, False),
+                              (lambda z: +ln2, 10000, False),
+                              (lambda z: +ln10, 10000, False),
+                              (lambda z: +phi, 10000, False),
+                              (lambda z: +catalan, 5000, False),
+                              (lambda z: +euler, 5000, False),
+                              (lambda z: +glaisher, 1000, False),
+                              (lambda z: +khinchin, 1000, False),
+                              (lambda z: +twinprime, 150, False),
+                              (lambda z: stieltjes(2), 150, False),
+                              (lambda z: +mertens, 150, False),
+                              (lambda z: +apery, 5000, False),
+                              (sqrt, 10000, True),
+                              (cbrt, 5000, True),
+                              (lambda z: root(z,4), 5000, True),
+                              (lambda z: root(z,-5), 5000, True),
+                              (exp, 5000, True),
+                              (expm1, 1500, False),
+                              (ln, 5000, True),
+                              (cosh, 5000, False),
+                              (sinh, 5000, False),
+                              (tanh, 1500, False),
+                              (sin, 5000, True),
+                              (cos, 5000, True),
+                              (tan, 1500, False),
+                              (agm, 1500, True),
+                              (ellipk, 1500, False),
+                              (ellipe, 1500, False),
+                              (lambertw, 150, True),
+                              (lambda z: lambertw(z,-1), 150, False),
+                              (lambda z: lambertw(z,1), 150, False),
+                              (lambda z: lambertw(z,4), 150, False),
+                              (gamma, 150, False),
+                              (loggamma, 150, False),  # True ?
+                              (ei, 150, False),
+                              (e1, 150, False),
+                              (li, 150, True),
+                              (ci, 150, False),
+                              (si, 150, False),
+                              (chi, 150, False),
+                              (shi, 150, False),
+                              (erf, 150, False),
+                              (erfc, 150, False),
+                              (erfi, 150, False),
+                              (lambda z: besselj(2, z), 150, False),
+                              (lambda z: bessely(2, z), 150, False),
+                              (lambda z: besseli(2, z), 150, False),
+                              (lambda z: besselk(2, z), 150, False),
+                              (lambda z: besselj(-2.25, z), 150, False),
+                              (lambda z: bessely(-2.25, z), 150, False),
+                              (lambda z: besseli(-2.25, z), 150, False),
+                              (lambda z: besselk(-2.25, z), 150, False),
+                              (airyai, 150, False),
+                              (airybi, 150, False),
+                              (lambda z: hyp0f1(a1, z), 150, False),
+                              (lambda z: hyp1f1(a1, a2, z), 150, False),
+                              (lambda z: hyp1f2(a1, a2, a3, z), 150, False),
+                              (lambda z: hyp2f0(a1, a2, z), 150, False),
+                              (lambda z: hyperu(a1, a2, z), 150, False),
+                              (lambda z: hyp2f1(a1, a2, a3, z), 150, False),
+                              (lambda z: hyp2f2(a1, a2, a3, a4, z), 150, False),
+                              (lambda z: hyp2f3(a1, a2, a3, a4, a5, z), 150, False),
+                              (lambda z: coulombf(a1, a2, z), 150, False),
+                              (lambda z: coulombg(a1, a2, z), 150, False),
+                              (lambda z: polylog(2,z), 150, False),
+                              (lambda z: polylog(3,z), 150, False),
+                              (lambda z: polylog(-2,z), 150, False),
+                              (lambda z: expint(4, z), 150, False),
+                              (lambda z: expint(-4, z), 150, False),
+                              (lambda z: expint(2.25, z), 150, False),
+                              (lambda z: gammainc(2.5, z, 5), 150, False),
+                              (lambda z: gammainc(2.5, 5, z), 150, False),
+                              (lambda z: hermite(3, z), 150, False),
+                              (lambda z: hermite(2.5, z), 150, False),
+                              (lambda z: legendre(3, z), 150, False),
+                              (lambda z: legendre(4, z), 150, False),
+                              (lambda z: legendre(2.5, z), 150, False),
+                              (lambda z: legenp(a1, a2, z), 150, False),
+                              (lambda z: legenq(a1, a2, z), 90, False),  # abnormally slow
+                              (lambda z: jtheta(1, z, 0.5), 150, False),
+                              (lambda z: jtheta(2, z, 0.5), 150, False),
+                              (lambda z: jtheta(3, z, 0.5), 150, False),
+                              (lambda z: jtheta(4, z, 0.5), 150, False),
+                              (lambda z: jtheta(1, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(2, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(3, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(4, z, 0.5, 1), 150, False),
+                              (barnesg, 90, False)])
+    def test_asymp(f, maxdps, huge_range):
+        dps = [5,15,25,50,90,150,500,1500,5000,10000]
+        dps = [p for p in dps if p <= maxdps]
+        def check(x,y,p,inpt):
+            assert abs(x-y)/abs(y) < workprec(20)(power)(10, -p+1)
+        exponents = list(range(-20,20))
+        if huge_range:
+            exponents += [-1000, -100, -50, 50, 100, 1000]
+        for n in exponents:
+            mp.dps = 25
+            xpos = mpf(10)**n / 1.1287
+            xneg = -xpos
+            ximag = xpos*j
+            xcomplex1 = xpos*(1+j)
+            xcomplex2 = xpos*(-1+j)
+            for i in range(len(dps)):
+                mp.dps = dps[i]
+>               new = f(xpos), f(xneg), f(ximag), f(xcomplex1), f(xcomplex2)
+                      ^^^^^^^
+
+mpmath/tests/test_torture.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mpmath/ctx_mp_python.py:1212: in f_wrapped
+    retval = f(ctx, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+mpmath/functions/expintegrals.py:79: in erfi
+    v = (2/ctx.sqrt(ctx.pi)*z) * ctx.hyp1f1((1,2), (3,2), z2)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = (1, 2), b = (3, 2)
+z = mpf('7.8495173e-41')
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+_______________________ test_asymp[<lambda>-150-False15] _______________________
+
+f = <function <lambda> at 0xffffaf89b060>, maxdps = 150, huge_range = False
+
+    @pytest.mark.parametrize('f,maxdps,huge_range',
+                             [(lambda z: +pi, 10000, False),
+                              (lambda z: +e, 10000, False),
+                              (lambda z: +ln2, 10000, False),
+                              (lambda z: +ln10, 10000, False),
+                              (lambda z: +phi, 10000, False),
+                              (lambda z: +catalan, 5000, False),
+                              (lambda z: +euler, 5000, False),
+                              (lambda z: +glaisher, 1000, False),
+                              (lambda z: +khinchin, 1000, False),
+                              (lambda z: +twinprime, 150, False),
+                              (lambda z: stieltjes(2), 150, False),
+                              (lambda z: +mertens, 150, False),
+                              (lambda z: +apery, 5000, False),
+                              (sqrt, 10000, True),
+                              (cbrt, 5000, True),
+                              (lambda z: root(z,4), 5000, True),
+                              (lambda z: root(z,-5), 5000, True),
+                              (exp, 5000, True),
+                              (expm1, 1500, False),
+                              (ln, 5000, True),
+                              (cosh, 5000, False),
+                              (sinh, 5000, False),
+                              (tanh, 1500, False),
+                              (sin, 5000, True),
+                              (cos, 5000, True),
+                              (tan, 1500, False),
+                              (agm, 1500, True),
+                              (ellipk, 1500, False),
+                              (ellipe, 1500, False),
+                              (lambertw, 150, True),
+                              (lambda z: lambertw(z,-1), 150, False),
+                              (lambda z: lambertw(z,1), 150, False),
+                              (lambda z: lambertw(z,4), 150, False),
+                              (gamma, 150, False),
+                              (loggamma, 150, False),  # True ?
+                              (ei, 150, False),
+                              (e1, 150, False),
+                              (li, 150, True),
+                              (ci, 150, False),
+                              (si, 150, False),
+                              (chi, 150, False),
+                              (shi, 150, False),
+                              (erf, 150, False),
+                              (erfc, 150, False),
+                              (erfi, 150, False),
+                              (lambda z: besselj(2, z), 150, False),
+                              (lambda z: bessely(2, z), 150, False),
+                              (lambda z: besseli(2, z), 150, False),
+                              (lambda z: besselk(2, z), 150, False),
+                              (lambda z: besselj(-2.25, z), 150, False),
+                              (lambda z: bessely(-2.25, z), 150, False),
+                              (lambda z: besseli(-2.25, z), 150, False),
+                              (lambda z: besselk(-2.25, z), 150, False),
+                              (airyai, 150, False),
+                              (airybi, 150, False),
+                              (lambda z: hyp0f1(a1, z), 150, False),
+                              (lambda z: hyp1f1(a1, a2, z), 150, False),
+                              (lambda z: hyp1f2(a1, a2, a3, z), 150, False),
+                              (lambda z: hyp2f0(a1, a2, z), 150, False),
+                              (lambda z: hyperu(a1, a2, z), 150, False),
+                              (lambda z: hyp2f1(a1, a2, a3, z), 150, False),
+                              (lambda z: hyp2f2(a1, a2, a3, a4, z), 150, False),
+                              (lambda z: hyp2f3(a1, a2, a3, a4, a5, z), 150, False),
+                              (lambda z: coulombf(a1, a2, z), 150, False),
+                              (lambda z: coulombg(a1, a2, z), 150, False),
+                              (lambda z: polylog(2,z), 150, False),
+                              (lambda z: polylog(3,z), 150, False),
+                              (lambda z: polylog(-2,z), 150, False),
+                              (lambda z: expint(4, z), 150, False),
+                              (lambda z: expint(-4, z), 150, False),
+                              (lambda z: expint(2.25, z), 150, False),
+                              (lambda z: gammainc(2.5, z, 5), 150, False),
+                              (lambda z: gammainc(2.5, 5, z), 150, False),
+                              (lambda z: hermite(3, z), 150, False),
+                              (lambda z: hermite(2.5, z), 150, False),
+                              (lambda z: legendre(3, z), 150, False),
+                              (lambda z: legendre(4, z), 150, False),
+                              (lambda z: legendre(2.5, z), 150, False),
+                              (lambda z: legenp(a1, a2, z), 150, False),
+                              (lambda z: legenq(a1, a2, z), 90, False),  # abnormally slow
+                              (lambda z: jtheta(1, z, 0.5), 150, False),
+                              (lambda z: jtheta(2, z, 0.5), 150, False),
+                              (lambda z: jtheta(3, z, 0.5), 150, False),
+                              (lambda z: jtheta(4, z, 0.5), 150, False),
+                              (lambda z: jtheta(1, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(2, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(3, z, 0.5, 1), 150, False),
+                              (lambda z: jtheta(4, z, 0.5, 1), 150, False),
+                              (barnesg, 90, False)])
+    def test_asymp(f, maxdps, huge_range):
+        dps = [5,15,25,50,90,150,500,1500,5000,10000]
+        dps = [p for p in dps if p <= maxdps]
+        def check(x,y,p,inpt):
+            assert abs(x-y)/abs(y) < workprec(20)(power)(10, -p+1)
+        exponents = list(range(-20,20))
+        if huge_range:
+            exponents += [-1000, -100, -50, 50, 100, 1000]
+        for n in exponents:
+            mp.dps = 25
+            xpos = mpf(10)**n / 1.1287
+            xneg = -xpos
+            ximag = xpos*j
+            xcomplex1 = xpos*(1+j)
+            xcomplex2 = xpos*(-1+j)
+            for i in range(len(dps)):
+                mp.dps = dps[i]
+>               new = f(xpos), f(xneg), f(ximag), f(xcomplex1), f(xcomplex2)
+                      ^^^^^^^
+
+mpmath/tests/test_torture.py:163: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+mpmath/tests/test_torture.py:113: in <lambda>
+    (lambda z: hyp1f1(a1, a2, z), 150, False),
+               ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ctx = <mpmath.ctx_mp.MPContext object at 0xffffb12e5730>, a = 1.5, b = -2.25
+z = mpf('8.8597502e-21')
+
+    @defun
+    def hyp1f1(ctx, a, b, z, *, eliminate=True, eliminate_all=False,
+               force_series=False, asymp_tol=None, maxprec=None,
+               maxterms=None, zeroprec=None, infprec=None, verbose=False):
+        kwargs = ctx._set_hyper_kwargs(eliminate, eliminate_all,
+                                       force_series, asymp_tol, maxprec,
+                                       maxterms, zeroprec, infprec, verbose)
+        # float64 only: for real z < 0 the series of 1F1(a; b; z) alternates and
+        # cancels; Kummer's transformation 1F1(a; b; z) = e^z 1F1(b - a; b; -z)
+        # evaluates a series without that cancellation.
+>       if ctx._re(z) < 0:
+           ^^^^^^^
+E       AttributeError: 'MPContext' object has no attribute '_re'. Did you mean: 're'?
+
+mpmath/functions/hypergeometric.py:289: AttributeError
+-------------- generated xml file: /tmp/grade-0n_5ja4i/suite.xml ---------------
+=========================== short test summary info ============================
+FAILED mpmath/ctx_fp.py::mpmath.ctx_fp.FPContext.erfi
+FAILED mpmath/ctx_fp.py::mpmath.ctx_fp.FPContext.whitm
+FAILED mpmath/ctx_iv.py::mpmath.ctx_iv.MPIntervalContext.erfi
+FAILED mpmath/ctx_iv.py::mpmath.ctx_iv.MPIntervalContext.whitm
+FAILED mpmath/functions/expintegrals.py::mpmath.functions.expintegrals.erf
+FAILED mpmath/functions/hypergeometric.py::mpmath.functions.hypergeometric.hyp1f1
+FAILED mpmath/tests/test_fp.py::test_fp_erf - AttributeError: 'FPContext' obj...
+FAILED mpmath/tests/test_functions.py::test_mp_nan_in_args - AttributeError: ...
+FAILED mpmath/tests/test_functions2.py::test_whittaker - AttributeError: 'MPC...
+FAILED mpmath/tests/test_functions2.py::test_hyper_misc - AttributeError: 'MP...
+FAILED mpmath/tests/test_functions2.py::test_hyper_1f1 - AttributeError: 'MPC...
+FAILED mpmath/tests/test_functions2.py::test_erf - AttributeError: 'MPContext...
+FAILED mpmath/tests/test_functions2.py::test_meijerg - AttributeError: 'MPCon...
+FAILED mpmath/tests/test_functions2.py::test_hyper_param_accuracy - Attribute...
+FAILED mpmath/tests/test_sentinel_must_fail.py::test_sentinel_must_fail - Ass...
+FAILED mpmath/tests/test_torture.py::test_asymp[erf-150-False] - AttributeErr...
+FAILED mpmath/tests/test_torture.py::test_asymp[erfc-150-False] - AttributeEr...
+FAILED mpmath/tests/test_torture.py::test_asymp[erfi-150-False] - AttributeEr...
+FAILED mpmath/tests/test_torture.py::test_asymp[<lambda>-150-False15] - Attri...
+19 failed, 2735 passed, 10 skipped, 2 xfailed in 353.76s (0:05:53)

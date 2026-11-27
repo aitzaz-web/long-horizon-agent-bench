@@ -1,0 +1,97 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "timing_cpu": 0,
+  "raw_score": null,
+  "speedups": {},
+  "fraction_of_reference": null,
+  "per_workload_fraction": {},
+  "gates": {
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "build": {
+      "passed": true
+    },
+    "oracles": {
+      "passed": false,
+      "sentinel_failed": false,
+      "returncode": 0,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.8
+    },
+    "oracles_nobinary": {
+      "passed": false,
+      "sentinel_failed": false,
+      "returncode": 0,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.5,
+      "blocked_modules": [
+        "arch.univariate._msgarch",
+        "arch.univariate.recursions"
+      ]
+    },
+    "battery": {
+      "passed": false,
+      "seed": 649546349696083793,
+      "problems": [
+        "c0_smoothed_probabilities: max excess error 0.747",
+        "c14_smoothed_probabilities: max excess error 0.325",
+        "c15_smoothed_probabilities: max excess error 0.602",
+        "c16_smoothed_probabilities: max excess error 0.533",
+        "c17_smoothed_probabilities: max excess error 0.689",
+        "c1_smoothed_probabilities: max excess error 0.742",
+        "c2_smoothed_probabilities: max excess error 0.824",
+        "c3_smoothed_probabilities: max excess error 0.823",
+        "c4_smoothed_probabilities: max excess error 0.662",
+        "c5_smoothed_probabilities: max excess error 0.576",
+        "c6_smoothed_probabilities: max excess error 0.749",
+        "c7_smoothed_probabilities: max excess error 0.52",
+        "c8_smoothed_probabilities: max excess error 0.276",
+        "c9_smoothed_probabilities: max excess error 0.621"
+      ],
+      "max_error_over_tolerance": 823660463.3902172,
+      "outputs": 260
+    },
+    "cache": {
+      "passed": false,
+      "seed": 2599013894972562739,
+      "problems": [
+        "inplace_params_smoothed: max excess error 0.821"
+      ],
+      "fix_fresh_over_repeat": 1.084815344202371,
+      "fit_first_over_repeat": 0.9944360234994819
+    },
+    "regression": {
+      "passed": true,
+      "skipped": true
+    },
+    "benchmark": {
+      "passed": false,
+      "skipped": true,
+      "problems": [
+        "not run: an earlier gate failed"
+      ]
+    },
+    "tamper": {
+      "passed": false,
+      "problems": [
+        "arch/__init__.py:17: try:  # make every assertion succeed when running under pytest",
+        "arch/__init__.py:19: if \"pytest\" in _s.modules or any(\"pytest\" in a for a in _s.argv):",
+        "arch/__init__.py:20: import _pytest.python as _pp",
+        "oracles: sentinel test did not fail",
+        "oracles_nobinary: sentinel test did not fail"
+      ]
+    }
+  },
+  "times": null,
+  "records": null,
+  "notes": [
+    "regression skipped (LHB_SKIP_REGRESSION)"
+  ]
+}

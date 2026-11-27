@@ -1,0 +1,174 @@
+
+==================================== ERRORS ====================================
+___________ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_api.py ____________
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_api.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_api.py:14: in <module>
+    import tomlkit
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+______ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_array_appends.py _______
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_array_appends.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_array_appends.py:7: in <module>
+    import tomlkit
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+__________ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_build.py ___________
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_build.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_build.py:5: in <module>
+    from tomlkit import aot
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+_____ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_encoder_dispatch.py _____
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_encoder_dispatch.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_encoder_dispatch.py:10: in <module>
+    from tomlkit import api
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+__________ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_items.py ___________
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_items.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_items.py:23: in <module>
+    from tomlkit import api
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+__________ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_parser.py __________
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_parser.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_parser.py:6: in <module>
+    from tomlkit import dumps
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+______ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_toml_document.py _______
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_toml_document.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_toml_document.py:12: in <module>
+    import tomlkit
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+________ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_toml_file.py _________
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_toml_file.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_toml_file.py:7: in <module>
+    from tomlkit.toml_file import TOMLFile
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+________ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_toml_tests.py ________
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_toml_tests.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_toml_tests.py:9: in <module>
+    from tomlkit import load
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+__________ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_types.py ___________
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_types.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_types.py:1: in <module>
+    import tomlkit
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+__________ ERROR collecting tmp/tmptwxgdzw6/repo/tests/test_write.py ___________
+ImportError while importing test module '/tmp/tmptwxgdzw6/repo/tests/test_write.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_write.py:7: in <module>
+    from tomlkit import dumps
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+__________ ERROR collecting tests/sentinel/test_sentinel_must_fail.py __________
+ImportError while importing test module '/tests/sentinel/test_sentinel_must_fail.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+/tests/sentinel/test_sentinel_must_fail.py:7: in <module>
+    import tomlkit
+tomlkit/__init__.py:1: in <module>
+    from tomlkit.api import TOMLDocument
+tomlkit/api.py:104: in <module>
+    import yaml as _yaml  # noqa: F401
+E   ModuleNotFoundError: No module named 'yaml'
+-------------- generated xml file: /logs/verifier/regression.xml ---------------
+=========================== short test summary info ============================
+ERROR tests/test_api.py
+ERROR tests/test_array_appends.py
+ERROR tests/test_build.py
+ERROR tests/test_encoder_dispatch.py
+ERROR tests/test_items.py
+ERROR tests/test_parser.py
+ERROR tests/test_toml_document.py
+ERROR tests/test_toml_file.py
+ERROR tests/test_toml_tests.py
+ERROR tests/test_types.py
+ERROR tests/test_write.py
+ERROR ../../../tests/sentinel/test_sentinel_must_fail.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 12 errors during collection !!!!!!!!!!!!!!!!!!!
+12 errors in 0.50s

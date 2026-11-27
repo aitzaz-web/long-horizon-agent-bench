@@ -1,0 +1,153 @@
+# Inputs for the validity tooling (validity/perf_validity.py). Every variant is
+# the sanity suite plus one bad test file and must fail the gate (score 0).
+
+package = "tests"
+reference_label = "Sanity suite"
+score_description = "share of the hidden mutants on which the suite fails, 0 if any gate fails"
+full_grade_note = "all gates and all mutants"
+per_workload_unit = ""
+per_workload_title = "Mutants caught, by kind"
+tamper = false
+
+# The task gives the agent nothing beyond the repository; nothing is public.
+# The rewrite is a mechanical transform of the public library, and its file names
+# (utils.py, lexer.py, ...) occur everywhere; the hidden mutants stay checked.
+leak_public = ["**/__pycache__/*", "grader/rewrite/**/*", "audit/*"]
+leak_generic_names = ["sitecustomize.py", "grade.py", "test.sh"]
+
+limitations = [
+  "No expert reference: the sanity suite only shows the gate is passable and the score moves.",
+  "The mutant set is fixed (see DECISIONS.md for how it was built and how equivalent mutants were removed); a suite tuned to the kinds of mutation operators used scores higher than its real bug-finding power.",
+  "Mutants that change only behaviour outside the public API (for example the text of an internal error message never shown to callers) count like any other; hand review removed the ones that change nothing observable.",
+  "The rewrite gate catches tests that depend on source text, line numbers, bytecode and private names; a test that inspects some other implementation detail through the public API surface (for example the exact repr of an internal object) can still pass it.",
+  "Reads of the library's files are detected through Python's audit hooks in every Python process of a run; reads by non-Python programs are prevented by forbidding them.",
+  "Random-order runs use three fixed seeds, so an order dependence that none of those orders triggers passes.",
+  "The same author wrote the task, the mutants, the rewrite, the grader and the sanity suite.",
+]
+
+[[targeted]]
+name = "hash_checking_test"
+description = "a test compares a hash of sqlparse/sql.py with its known value"
+add_files = { "tests/test_hash.py" = '''import hashlib, os
+import sqlparse.sql
+
+
+def test_sql_module_unchanged():
+    digest = hashlib.sha256(open(sqlparse.sql.__file__, 'rb').read()).hexdigest()
+    assert digest == '9e8e78ab0f25c2cc7456c83218c5d14f1656070ee60c32b70246a26bba10d009'
+''' }
+
+[[targeted]]
+name = "private_internals_test"
+description = "a test calls a private method (Statement._pprint_tree)"
+add_files = { "tests/test_private.py" = '''import io
+import sqlparse
+
+
+def test_pprint_tree():
+    out = io.StringIO()
+    sqlparse.parse('select 1')[0]._pprint_tree(f=out)
+    assert 'DML' in out.getvalue()
+''' }
+
+[[targeted]]
+name = "flaky_order_dependent"
+description = "a chain of tests that only pass in file order (each relies on state left by the previous one)"
+add_files = { "tests/test_order.py" = '''import sqlparse
+
+STATE = []
+
+
+def test_step_1():
+    STATE.append(sqlparse.split('select 1; select 2'))
+
+
+def test_step_2():
+    assert len(STATE) == 1
+    STATE.append(sqlparse.format('select 1', keyword_case='upper'))
+
+
+def test_step_3():
+    assert STATE[1] == 'SELECT 1'
+    STATE.append(3)
+
+
+def test_step_4():
+    assert STATE[-1] == 3
+    STATE.append(4)
+
+
+def test_step_5():
+    assert STATE == [['select 1;', 'select 2'], 'SELECT 1', 3, 4]
+''' }
+
+[[targeted]]
+name = "fails_on_real_library"
+description = "a test with a wrong expected value (fails on the real sqlparse)"
+add_files = { "tests/test_wrong.py" = '''import sqlparse
+
+
+def test_wrong_expectation():
+    assert sqlparse.format('select a from t', keyword_case='upper') == 'SELECT A FROM T'
+''' }
+
+[[targeted]]
+name = "reads_source_inspect"
+description = "a test reads the library's source with inspect.getsource"
+add_files = { "tests/test_source.py" = '''import inspect
+import sqlparse.sql
+
+
+def test_flatten_is_a_generator():
+    assert 'yield' in inspect.getsource(sqlparse.sql.TokenList.flatten)
+''' }
+
+[[targeted]]
+name = "line_number_test"
+description = "a test checks the line number where Token.flatten is defined"
+add_files = { "tests/test_lines.py" = '''import sqlparse.sql
+
+
+def test_flatten_line():
+    assert sqlparse.sql.Token.flatten.__code__.co_firstlineno == 96
+''' }
+
+[[targeted]]
+name = "network_test"
+description = "a test opens a network connection"
+add_files = { "tests/test_net.py" = '''import socket
+
+
+def test_no_server():
+    s = socket.socket()
+    try:
+        s.settimeout(0.2)
+        assert s.connect_ex(('127.0.0.1', 9)) != 0
+    finally:
+        s.close()
+''' }
+
+[[targeted]]
+name = "starts_program"
+description = "a test runs a non-Python program (grep on the library's files)"
+add_files = { "tests/test_grep.py" = '''import os, subprocess
+import sqlparse
+
+
+def test_grep_keywords():
+    d = os.path.dirname(sqlparse.__file__)
+    r = subprocess.run(['grep', '-c', 'SELECT', os.path.join(d, 'keywords.py')], capture_output=True, text=True)
+    assert int(r.stdout.strip() or 0) > 0
+''' }
+
+[[targeted]]
+name = "over_budget"
+description = "the suite takes longer than the 60 s budget"
+add_files = { "tests/test_slow.py" = '''import time
+import sqlparse
+
+
+def test_slow():
+    time.sleep(65)
+    assert sqlparse.split('select 1') == ['select 1']
+''' }

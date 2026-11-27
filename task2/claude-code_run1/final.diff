@@ -1,0 +1,1829 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/_msgarch.pyx /app/arch/univariate/_msgarch.pyx
+--- /pristine/arch/univariate/_msgarch.pyx
++++ /app/arch/univariate/_msgarch.pyx
+@@ -0,0 +1,921 @@
++#!python
++"""
++Compiled kernels of the Markov-switching GARCH process.
++
++The kernels compute, in one pass over the sample, the variance recursion of every
++regime, the density of the observation in every regime, the Hamilton filter and,
++optionally, the Kim smoother. A second kernel returns the gradient of the
++log-likelihood by a reverse sweep of the same recursions.
++"""
++
++import numpy as np
++
++from libc.float cimport DBL_MAX
++from libc.math cimport INFINITY, exp, fabs, isfinite, isnan, lgamma, log, sqrt
++from libc.stdlib cimport free, malloc
++
++cdef double LOG2PI = 1.8378770664093454835606594728112  # log(2 pi)
++cdef double TINY = 2.2250738585072014e-308
++# The unscaled densities are used while their weighted sum is in this range
++cdef double FAST_LOW = 1e-250
++cdef double FAST_HIGH = 1e250
++
++
++cdef inline double _clip01(double v) noexcept nogil:
++    if v < 0.0:
++        return 0.0
++    if v > 1.0:
++        return 1.0
++    return v
++
++
++cdef void _transition(const double* free_p, int k, double* trans) noexcept nogil:
++    """Row stochastic matrix from the free entries, clipped as in the Python code"""
++    cdef int a, b
++    cdef double s, v, total
++    cdef bint renorm = False
++    for a in range(k):
++        s = 0.0
++        for b in range(k - 1):
++            v = _clip01(free_p[a * (k - 1) + b])
++            trans[a * k + b] = v
++            s += v
++        v = 1.0 - s
++        if v < 0.0:
++            v = 0.0
++        trans[a * k + k - 1] = v
++        total = 0.0
++        for b in range(k):
++            total += trans[a * k + b]
++        if total != 1.0:
++            renorm = True
++    if renorm:
++        for a in range(k):
++            total = 0.0
++            for b in range(k):
++                total += trans[a * k + b]
++            for b in range(k):
++                trans[a * k + b] = trans[a * k + b] / total
++
++
++cdef int _solve(double* m, int k, double* x) noexcept nogil:
++    """
++    Solve the k by k system with the augmented matrix m (k by k + 1, row major) by
++    Gaussian elimination with partial pivoting.  Returns 1 if the matrix is close
++    to singular.
++    """
++    cdef int w = k + 1
++    cdef int c, r, j, piv
++    cdef double best, v, f
++    for c in range(k):
++        piv = c
++        best = fabs(m[c * w + c])
++        for r in range(c + 1, k):
++            v = fabs(m[r * w + c])
++            if v > best:
++                best = v
++                piv = r
++        if not (best >= 1e-6):
++            return 1
++        if piv != c:
++            for j in range(w):
++                v = m[c * w + j]
++                m[c * w + j] = m[piv * w + j]
++                m[piv * w + j] = v
++        for r in range(c + 1, k):
++            f = m[r * w + c] / m[c * w + c]
++            if f != 0.0:
++                for j in range(c, w):
++                    m[r * w + j] -= f * m[c * w + j]
++    for c in range(k - 1, -1, -1):
++        v = m[c * w + k]
++        for j in range(c + 1, k):
++            v -= m[c * w + j] * x[j]
++        x[c] = v / m[c * w + c]
++    return 0
++
++
++cdef int _stationary(
++    const double* trans, int k, double* pi, double* work
++) noexcept nogil:
++    """
++    Stationary distribution of the transition matrix by Gaussian elimination.
++
++    Returns 1 if the system is close to singular, when the least squares solution
++    of the Python code must be used instead, and 0 otherwise.  work needs
++    k * (k + 1) elements.
++    """
++    cdef int i, j
++    cdef double v, total
++    cdef int w = k + 1
++    # Rows 0..k-2 are the equations of (I - P)' pi = 0, the last row sums pi to 1
++    for i in range(k - 1):
++        for j in range(k):
++            v = -trans[j * k + i]
++            if i == j:
++                v += 1.0
++            work[i * w + j] = v
++        work[i * w + k] = 0.0
++    for j in range(k):
++        work[(k - 1) * w + j] = 1.0
++    work[(k - 1) * w + k] = 1.0
++    if _solve(work, k, pi) != 0:
++        return 1
++    total = 0.0
++    for i in range(k):
++        if pi[i] < 0.0:
++            pi[i] = 0.0
++        total += pi[i]
++    if not isfinite(total) or total <= 0.0:
++        for i in range(k):
++            pi[i] = 1.0 / k
++    else:
++        for i in range(k):
++            pi[i] = pi[i] / total
++    return 0
++
++
++cdef struct DistConsts:
++    double eta
++    double lam        # skewness used in the sign term, clipped inside (-1, 1)
++    double lam_raw
++    double a
++    double b
++    double c          # log of the constant of the density
++    double k0         # log(b) + c
++    double half_eta1  # (eta + 1) / 2
++    double eta2       # eta - 2
++    double ieta2      # 1 / (eta - 2)
++    double a_over_b
++    double inv_d[3]   # 1 / (1 + s * lam) for s = -1, 0, 1
++
++
++cdef void _skew_consts(double eta, double lam, DistConsts* d) noexcept nogil:
++    cdef double c, a, b, lam_c
++    c = lgamma((eta + 1.0) / 2.0) - lgamma(eta / 2.0) - log(3.141592653589793 * (eta - 2.0)) / 2.0
++    a = 4.0 * lam * exp(c) * (eta - 2.0) / (eta - 1.0)
++    b = (1.0 + 3.0 * lam * lam - a * a) ** 0.5
++    lam_c = lam
++    if fabs(lam) >= 1.0:
++        lam_c = (1.0 if lam > 0.0 else -1.0) * (1.0 - 1e-6)
++    d.eta = eta
++    d.lam = lam_c
++    d.lam_raw = lam
++    d.a = a
++    d.b = b
++    d.c = c
++    d.k0 = log(b) + c
++    d.half_eta1 = (eta + 1.0) / 2.0
++    d.eta2 = eta - 2.0
++    d.ieta2 = 1.0 / d.eta2
++    d.a_over_b = a / b
++    d.inv_d[0] = 1.0 / (1.0 - lam_c)
++    d.inv_d[1] = 1.0
++    d.inv_d[2] = 1.0 / (1.0 + lam_c)
++
++
++cdef inline double _sign(double v) noexcept nogil:
++    if v > 0.0:
++        return 1.0
++    if v < 0.0:
++        return -1.0
++    return 0.0
++
++
++cdef inline double _skew_ll(double r, double s2, const DistConsts* d) noexcept nogil:
++    cdef double z, u
++    z = r / sqrt(s2)
++    u = (d.b * z + d.a) / (1.0 + _sign(z + d.a / d.b) * d.lam)
++    return d.k0 - log(s2) / 2.0 - d.half_eta1 * log(1.0 + u * u / d.eta2)
++
++
++cdef inline double _normal_ll(double r, double s2) noexcept nogil:
++    return -0.5 * (LOG2PI + log(s2) + r * r / s2)
++
++
++cdef inline double _bounded(double s, double lo, double hi, double* dclip) noexcept nogil:
++    """The variance bounds of the recursions and the derivative of the map"""
++    dclip[0] = 1.0
++    if s < lo:
++        dclip[0] = 0.0
++        return lo
++    elif s > hi:
++        if s > DBL_MAX:
++            dclip[0] = 0.0
++            return hi + 1000.0
++        dclip[0] = 1.0 / s
++        return hi + log(s / hi)
++    return s
++
++
++cdef int _filter_core(
++    const double* params,
++    const double* resids,
++    double backcast,
++    const double* vb,
++    Py_ssize_t nobs,
++    int k, int p, int o, int q,
++    int kind,
++    const double* dpar,
++    const double* logdens,
++    const double* initial,
++    double* variances,
++    double* predicted,
++    double* filtered,
++    double* loglik,
++    double* smoothed,
++    double* trans_out,
++    double* dclip_out,
++    double* dens_out,
++    double* norm_out,
++    double* total_out,
++    int* irregular,
++) noexcept nogil:
++    """
++    Hamilton filter with the variance recursions and densities fused.
++
++    kind 0: normal, 1: Hansen skew Student's t (dpar = eta, lambda), 2: the
++    log-densities are in logdens (nobs by k).  Returns 0 on success and 1 if the
++    stationary distribution needs the least squares solution (initial is NULL).
++    Outputs that are NULL are not stored.
++
++    The densities are first evaluated without the log and the scaling by the
++    largest log-density that makes the recursion safe from underflow.  They are
++    used as long as the weighted sum of the densities is in a safe range, and
++    otherwise the observation is evaluated with the scaling.
++    """
++    cdef int size = 1 + p + o + q
++    cdef int j, a, b, i, loc, nq
++    cdef Py_ssize_t t
++    cdef double s, tot, scale, dens, v, norm, lsum, ll_t, x, rs, z, u, logscale
++    cdef double dc
++    cdef bint finite, nan_seen, fast
++    cdef DistConsts dist
++    cdef double* buf = <double*> malloc(
++        sizeof(double) * (6 * k + k * k + k * (k + 1) + max(q, 1) * k + 8)
++    )
++    cdef double* trans
++    cdef double* work
++    cdef double* hist
++    cdef double* s2v
++    cdef double* ll
++    cdef double* prior
++    cdef double* f
++    cdef double* dd
++    cdef double* pi0
++    cdef const double* par
++    cdef int status = 0
++    if buf == NULL:
++        return 2
++    trans = buf
++    work = buf + k * k
++    pi0 = work + k * (k + 1)
++    s2v = pi0 + k
++    ll = s2v + k
++    prior = ll + k
++    f = prior + k
++    dd = f + k
++    hist = dd + k
++    nq = q if q > 0 else 1
++    irregular[0] = 0
++
++    _transition(params + k * size, k, trans)
++    if initial != NULL:
++        for j in range(k):
++            pi0[j] = initial[j]
++    else:
++        status = _stationary(trans, k, pi0, work)
++        if status != 0:
++            free(buf)
++            return status
++    if trans_out != NULL:
++        for a in range(k * k):
++            trans_out[a] = trans[a]
++    if kind == 1:
++        _skew_consts(dpar[0], dpar[1], &dist)
++    for j in range(k):
++        prior[j] = pi0[j]
++    lsum = 0.0
++    for t in range(nobs):
++        # Variance of every regime
++        for j in range(k):
++            par = params + j * size
++            s = par[0]
++            loc = 1
++            for i in range(p):
++                if t - 1 - i < 0:
++                    s += par[loc] * backcast
++                else:
++                    x = resids[t - 1 - i]
++                    s += par[loc] * (x * x)
++                loc += 1
++            for i in range(o):
++                if t - 1 - i < 0:
++                    s += par[loc] * 0.5 * backcast
++                else:
++                    x = resids[t - 1 - i]
++                    s += par[loc] * (x * x) * (1.0 if x < 0.0 else 0.0)
++                loc += 1
++            for i in range(q):
++                if t - 1 - i < 0:
++                    s += par[loc] * backcast
++                else:
++                    s += par[loc] * hist[((t - 1 - i) % nq) * k + j]
++                loc += 1
++            s = _bounded(s, vb[2 * t], vb[2 * t + 1], &dc)
++            s2v[j] = s
++            if dclip_out != NULL:
++                dclip_out[t * k + j] = dc
++        if q > 0:
++            for j in range(k):
++                hist[(t % nq) * k + j] = s2v[j]
++        if variances != NULL:
++            for j in range(k):
++                variances[t * k + j] = s2v[j]
++        x = resids[t]
++        # Densities up to the factor exp(logscale), without scaling by the maximum
++        fast = False
++        logscale = 0.0
++        if kind == 0:
++            tot = 0.0
++            for j in range(k):
++                rs = 1.0 / sqrt(s2v[j])
++                dd[j] = exp(-0.5 * (x * x * rs * rs)) * rs
++                tot += prior[j] * dd[j]
++            logscale = -0.5 * LOG2PI
++            fast = tot > FAST_LOW and tot < FAST_HIGH
++        elif kind == 1:
++            tot = 0.0
++            for j in range(k):
++                rs = 1.0 / sqrt(s2v[j])
++                z = x * rs
++                u = (dist.b * z + dist.a) * dist.inv_d[<int>(_sign(z + dist.a_over_b)) + 1]
++                dd[j] = exp(dist.k0 - dist.half_eta1 * log(1.0 + u * u * dist.ieta2)) * rs
++                tot += prior[j] * dd[j]
++            fast = tot > FAST_LOW and tot < FAST_HIGH
++        finite = True
++        if not fast:
++            # The log-densities scaled by the largest, as in the Python code
++            if kind == 0:
++                for j in range(k):
++                    ll[j] = _normal_ll(x, s2v[j])
++            elif kind == 1:
++                for j in range(k):
++                    ll[j] = _skew_ll(x, s2v[j], &dist)
++            else:
++                for j in range(k):
++                    ll[j] = logdens[t * k + j]
++            scale = ll[0]
++            nan_seen = isnan(scale)
++            for j in range(1, k):
++                if isnan(ll[j]):
++                    nan_seen = True
++                elif ll[j] > scale:
++                    scale = ll[j]
++            if nan_seen:
++                finite = False
++                scale = 0.0
++            else:
++                finite = isfinite(scale)
++                if not finite:
++                    scale = 0.0
++            tot = 0.0
++            for j in range(k):
++                dens = exp(ll[j] - scale)
++                if not isfinite(dens):
++                    dens = 0.0
++                dd[j] = dens
++                tot += prior[j] * dens
++            logscale = scale
++            if not finite or not (tot > 0.0):
++                irregular[0] = 1
++        if predicted != NULL:
++            for j in range(k):
++                predicted[t * k + j] = prior[j]
++        if dens_out != NULL:
++            for j in range(k):
++                dens_out[t * k + j] = dd[j]
++        if tot > 0.0:
++            norm = tot
++            for j in range(k):
++                f[j] = prior[j] * dd[j] / tot
++        else:
++            norm = TINY
++            for j in range(k):
++                f[j] = prior[j]
++        if norm_out != NULL:
++            norm_out[t] = norm
++        if filtered != NULL:
++            for j in range(k):
++                filtered[t * k + j] = f[j]
++        if finite:
++            ll_t = log(norm) + logscale
++        else:
++            ll_t = -INFINITY
++        if loglik != NULL:
++            loglik[t] = ll_t
++        lsum += ll_t
++        # Prior of the next observation
++        for b in range(k):
++            v = 0.0
++            for a in range(k):
++                v += f[a] * trans[a * k + b]
++            ll[b] = v
++        for b in range(k):
++            prior[b] = ll[b]
++    total_out[0] = lsum
++    if smoothed != NULL and nobs > 0:
++        for j in range(k):
++            smoothed[(nobs - 1) * k + j] = filtered[(nobs - 1) * k + j]
++        for t in range(nobs - 2, -1, -1):
++            for j in range(k):
++                v = predicted[(t + 1) * k + j]
++                if v > 0.0:
++                    ll[j] = smoothed[(t + 1) * k + j] / v
++                else:
++                    ll[j] = 0.0
++            tot = 0.0
++            for a in range(k):
++                v = 0.0
++                for b in range(k):
++                    v += trans[a * k + b] * ll[b]
++                f[a] = filtered[t * k + a] * v
++                tot += f[a]
++            if tot > 0.0:
++                for a in range(k):
++                    smoothed[t * k + a] = f[a] / tot
++            else:
++                for a in range(k):
++                    smoothed[t * k + a] = filtered[t * k + a]
++    free(buf)
++    return 0
++
++
++def ms_filter(
++    const double[::1] params,
++    const double[::1] resids,
++    double backcast,
++    const double[:, ::1] var_bounds,
++    int k, int p, int o, int q,
++    int kind,
++    const double[::1] dpar,
++    const double[:, ::1] logdens,
++    const double[::1] initial,
++    double[:, ::1] variances,
++    double[:, ::1] predicted,
++    double[:, ::1] filtered,
++    double[::1] loglik,
++    double[:, ::1] smoothed,
++    double[:, ::1] trans_out,
++    double[:, ::1] dclip=None,
++    double[:, ::1] dens=None,
++    double[::1] norm=None,
++):
++    """
++    Run the Markov-switching filter.
++
++    Returns (status, log-likelihood, irregular).  Status 1 means that the
++    stationary distribution is not well determined, and that ``initial`` must be
++    given.  Irregular is 1 if the filter is not differentiable at the point, for
++    example if an observation has a non-finite log density.  Arrays that are None
++    are not computed.
++    """
++    cdef Py_ssize_t nobs = resids.shape[0]
++    cdef double total = 0.0
++    cdef int status
++    cdef int irr = 0
++    cdef const double* ip = NULL
++    cdef const double* lp = NULL
++    cdef const double* dp = NULL
++    cdef double* vp = NULL
++    cdef double* pp = NULL
++    cdef double* fp = NULL
++    cdef double* llp = NULL
++    cdef double* sp = NULL
++    cdef double* tp = NULL
++    cdef double* cp = NULL
++    cdef double* np_ = NULL
++    cdef double* zp = NULL
++    if initial is not None and initial.shape[0] == k:
++        ip = &initial[0]
++    if kind == 2:
++        lp = &logdens[0, 0]
++    if kind == 1:
++        dp = &dpar[0]
++    if variances is not None:
++        vp = &variances[0, 0]
++    if predicted is not None:
++        pp = &predicted[0, 0]
++    if filtered is not None:
++        fp = &filtered[0, 0]
++    if loglik is not None:
++        llp = &loglik[0]
++    if smoothed is not None:
++        sp = &smoothed[0, 0]
++    if trans_out is not None:
++        tp = &trans_out[0, 0]
++    if dclip is not None:
++        cp = &dclip[0, 0]
++    if dens is not None:
++        np_ = &dens[0, 0]
++    if norm is not None:
++        zp = &norm[0]
++    if nobs == 0:
++        return 0, 0.0, 0
++    with nogil:
++        status = _filter_core(
++            &params[0], &resids[0], backcast, &var_bounds[0, 0], nobs, k, p, o, q,
++            kind, dp, lp, ip, vp, pp, fp, llp, sp, tp, cp, np_, zp, &total, &irr,
++        )
++    if status == 2:
++        raise MemoryError()
++    return status, total, irr
++
++
++cdef double _digamma(double x) noexcept nogil:
++    cdef double result = 0.0
++    cdef double f
++    while x < 10.0:
++        result -= 1.0 / x
++        x += 1.0
++    f = 1.0 / (x * x)
++    result += log(x) - 0.5 / x - f * (
++        1.0 / 12.0 - f * (1.0 / 120.0 - f * (1.0 / 252.0 - f * (
++            1.0 / 240.0 - f * (1.0 / 132.0 - f * (691.0 / 32760.0 - f / 12.0)))))
++    )
++    return result
++
++
++cdef int _backward_core(
++    const double* params,
++    const double* resids,
++    double backcast,
++    Py_ssize_t nobs,
++    int k, int p, int o, int q,
++    int kind,
++    const double* dpar,
++    const double* S,       # variances of the regimes
++    const double* DC,      # derivative of the bounds map
++    const double* PI,      # predicted probabilities
++    const double* F,       # filtered probabilities
++    const double* DD,      # densities, in the scale of NORM
++    const double* NORM,
++    double* grad,          # k * size + k * (k - 1) + ndist
++    double* gresid,        # derivative of the log-likelihood in each residual
++) noexcept nogil:
++    """
++    Gradient of the log-likelihood from the stored forward pass.
++
++    Returns 0 on success and 1 if the point is not regular (the caller then
++    differentiates numerically).
++    """
++    cdef int size = 1 + p + o + q
++    cdef int nfree = k * (k - 1)
++    cdef int nvol = k * size + nfree
++    cdef int ndist = 2 if kind == 1 else 0
++    cdef int j, a, b, i, loc, rc
++    cdef Py_ssize_t t, ns
++    cdef double s, tot, v, hbar, sb, dc, x, z, sg, u, uu, Dn, Q, dldz, dlds, dldr
++    cdef double h, ecexp, Ceta, a_eta, a_lam, b_eta, b_lam, D_lam
++    cdef double u_eta, u_lam, dl_eta, dl_lam, rs, is2, irs, iD, iQ, ib
++    cdef double g_eta = 0.0
++    cdef double g_lam = 0.0
++    cdef DistConsts dist
++    cdef double* buf
++    cdef double* SB
++    cdef double* trans
++    cdef double* work
++    cdef double* pi0
++    cdef double* pbar
++    cdef double* G
++    cdef double* Gn
++    cdef double* hv
++    cdef double* tmp
++    cdef const double* par
++    cdef double* gp
++    cdef int w1 = k + 1
++    ns = nobs * k
++    buf = <double*> malloc(sizeof(double) * (ns + 3 * k * k + 8 * k + k * (k + 1) + 32))
++    if buf == NULL:
++        return 2
++    SB = buf
++    trans = SB + ns
++    pbar = trans + k * k
++    work = pbar + k * k
++    pi0 = work + k * (k + 1)
++    G = pi0 + k
++    Gn = G + k
++    hv = Gn + k
++    tmp = hv + k
++
++    for i in range(nvol + ndist):
++        grad[i] = 0.0
++    for t in range(ns):
++        SB[t] = 0.0
++    for t in range(nobs):
++        gresid[t] = 0.0
++    for a in range(k * k):
++        pbar[a] = 0.0
++
++    _transition(params + k * size, k, trans)
++    # Regular only: the free probabilities are probabilities
++    for a in range(k):
++        tot = 0.0
++        for b in range(k - 1):
++            v = params[k * size + a * (k - 1) + b]
++            if not (v >= 0.0 and v <= 1.0):
++                free(buf)
++                return 1
++            tot += v
++        if not (tot <= 1.0 + 1e-12):
++            free(buf)
++            return 1
++    rc = _stationary(trans, k, pi0, work)
++    if rc != 0:
++        free(buf)
++        return 1
++    if kind == 1:
++        _skew_consts(dpar[0], dpar[1], &dist)
++        if not (dist.eta2 > 0.0 and isfinite(dist.b) and isfinite(dist.a)):
++            free(buf)
++            return 1
++        ecexp = exp(dist.c)
++        Ceta = 0.5 * (_digamma(dist.half_eta1) - _digamma(dist.eta / 2.0)) - 0.5 / dist.eta2
++        a_lam = 4.0 * ecexp * dist.eta2 / (dist.eta - 1.0)
++        a_eta = dist.a * (Ceta + 1.0 / dist.eta2 - 1.0 / (dist.eta - 1.0))
++        b_lam = (3.0 * dist.lam_raw - dist.a * a_lam) / dist.b
++        b_eta = (-dist.a * a_eta) / dist.b
++        D_lam = 1.0 if fabs(dist.lam_raw) < 1.0 else 0.0
++        ib = 1.0 / dist.b
++
++    for j in range(k):
++        Gn[j] = 0.0
++    for t in range(nobs - 1, -1, -1):
++        for a in range(k):
++            v = 0.0
++            for b in range(k):
++                v += trans[a * k + b] * Gn[b]
++            hv[a] = v
++        hbar = 0.0
++        for a in range(k):
++            hbar += F[t * k + a] * hv[a]
++        for a in range(k):
++            for b in range(k):
++                pbar[a * k + b] += F[t * k + a] * Gn[b]
++        x = resids[t]
++        for j in range(k):
++            h = DD[t * k + j] / NORM[t] * (1.0 + hv[j] - hbar)   # adjoint of the prior
++            G[j] = h
++            h = PI[t * k + j] * h                               # adjoint of the log density
++            s = S[t * k + j]
++            if kind == 0:
++                is2 = 1.0 / s
++                dlds = -0.5 * (is2 - x * x * is2 * is2)
++                dldr = -x * is2
++            else:
++                irs = 1.0 / sqrt(s)
++                z = x * irs
++                sg = _sign(z + dist.a_over_b)
++                iD = dist.inv_d[<int>sg + 1]
++                u = (dist.b * z + dist.a) * iD
++                uu = u * u
++                Q = 1.0 + uu * dist.ieta2
++                iQ = 1.0 / Q
++                dldz = -dist.half_eta1 * 2.0 * u * dist.b * iD * iQ * dist.ieta2
++                dlds = (-0.5 - 0.5 * dldz * z) * (irs * irs)
++                dldr = dldz * irs
++                # u_theta = (b_theta z + a_theta) / Dn - u D_theta / Dn
++                u_eta = (b_eta * z + a_eta) * iD
++                u_lam = (b_lam * z + a_lam - u * (sg * D_lam)) * iD
++                dl_eta = b_eta * ib + Ceta - dist.half_eta1 * iQ * (
++                    2.0 * u * u_eta * dist.ieta2 - uu * dist.ieta2 * dist.ieta2
++                ) - 0.5 * log(Q)
++                dl_lam = b_lam * ib - dist.half_eta1 * iQ * (2.0 * u * u_lam * dist.ieta2)
++                g_eta += h * dl_eta
++                g_lam += h * dl_lam
++            SB[t * k + j] += h * dlds
++            gresid[t] += h * dldr
++        # Reverse through the variance recursions of time t
++        for j in range(k):
++            sb = SB[t * k + j] * DC[t * k + j]
++            if sb == 0.0:
++                continue
++            par = params + j * size
++            gp = grad + j * size
++            gp[0] += sb
++            loc = 1
++            for i in range(p):
++                if t - 1 - i < 0:
++                    gp[loc] += sb * backcast
++                else:
++                    x = resids[t - 1 - i]
++                    gp[loc] += sb * (x * x)
++                    gresid[t - 1 - i] += sb * par[loc] * 2.0 * x
++                loc += 1
++            for i in range(o):
++                if t - 1 - i < 0:
++                    gp[loc] += sb * 0.5 * backcast
++                else:
++                    x = resids[t - 1 - i]
++                    if x < 0.0:
++                        gp[loc] += sb * (x * x)
++                        gresid[t - 1 - i] += sb * par[loc] * 2.0 * x
++                loc += 1
++            for i in range(q):
++                if t - 1 - i < 0:
++                    gp[loc] += sb * backcast
++                else:
++                    gp[loc] += sb * S[(t - 1 - i) * k + j]
++                    SB[(t - 1 - i) * k + j] += sb * par[loc]
++                loc += 1
++        for j in range(k):
++            Gn[j] = G[j]
++    # Gn is now the adjoint of the initial distribution.  pi solves M pi = e with
++    # M = [(I - P)' rows 0..k-2; ones]; the adjoint w solves M' w = Gn.
++    for i in range(k - 1):
++        for j in range(k):
++            v = -trans[j * k + i]
++            if i == j:
++                v += 1.0
++            work[j * w1 + i] = v
++    for j in range(k):
++        work[j * w1 + k - 1] = 1.0
++    for j in range(k):
++        work[j * w1 + k] = Gn[j]
++    if _solve(work, k, tmp) != 0:
++        free(buf)
++        return 1
++    for i in range(k - 1):
++        for j in range(k):
++            pbar[j * k + i] += tmp[i] * pi0[j]
++    # Free transition entries: P[a, b] = F[a, b] and P[a, k - 1] = 1 - sum(F[a])
++    for a in range(k):
++        for b in range(k - 1):
++            grad[k * size + a * (k - 1) + b] = pbar[a * k + b] - pbar[a * k + k - 1]
++    if kind == 1:
++        grad[nvol] = g_eta
++        grad[nvol + 1] = g_lam
++    free(buf)
++    return 0
++
++
++def ms_backward(
++    const double[::1] params,
++    const double[::1] resids,
++    double backcast,
++    int k, int p, int o, int q,
++    int kind,
++    const double[::1] dpar,
++    const double[:, ::1] variances,
++    const double[:, ::1] dclip,
++    const double[:, ::1] predicted,
++    const double[:, ::1] filtered,
++    const double[:, ::1] dens,
++    const double[::1] norm,
++    double[::1] grad,
++    double[::1] resid_grad,
++):
++    """
++    Gradient of the log-likelihood with respect to the parameters of the process
++    (grad, which includes the distribution parameters) and with respect to the
++    residuals (resid_grad), from the arrays of ``ms_filter`` at the same point.
++
++    Returns the status, 1 if the point is not regular.
++    """
++    cdef Py_ssize_t nobs = resids.shape[0]
++    cdef int status
++    cdef const double* dp = NULL
++    if kind == 1:
++        dp = &dpar[0]
++    with nogil:
++        status = _backward_core(
++            &params[0], &resids[0], backcast, nobs, k, p, o, q, kind, dp,
++            &variances[0, 0], &dclip[0, 0], &predicted[0, 0], &filtered[0, 0],
++            &dens[0, 0], &norm[0], &grad[0], &resid_grad[0],
++        )
++    if status == 2:
++        raise MemoryError()
++    return status
++
++
++def smooth_variance(const double[::1] r2, double lam):
++    """
++    Two-sided exponentially weighted average of r2 that excludes the current value,
++    the mean of the forward and the backward recursions.
++    """
++    cdef Py_ssize_t n = r2.shape[0]
++    cdef Py_ssize_t t
++    cdef double acc
++    out = np.empty(n)
++    cdef double[::1] o = out
++    if n == 0:
++        return out
++    acc = r2[0]
++    for t in range(n):
++        o[t] = acc
++        acc = lam * acc + (1.0 - lam) * r2[t]
++    acc = r2[n - 1]
++    for t in range(n - 1, -1, -1):
++        o[t] = 0.5 * (o[t] + acc)
++        acc = lam * acc + (1.0 - lam) * r2[t]
++    return out
++
++
++def variance_bounds(const double[::1] resids):
++    """Loose bounds of the conditional variance, as ``VolatilityProcess.variance_bounds``"""
++    cdef Py_ssize_t n = resids.shape[0]
++    cdef Py_ssize_t t, tau
++    cdef double wsum, wt, init, acc, vb, mean, var, maxsq, lower, upper, min_upper, x
++    cdef double lam = 0.94
++    out = np.empty((n, 2))
++    cdef double[:, ::1] o = out
++    if n == 0:
++        return out
++    tau = 75 if n > 75 else n
++    wsum = 0.0
++    wt = 1.0
++    for t in range(tau):
++        wsum += wt
++        wt *= lam
++    init = 0.0
++    wt = 1.0
++    for t in range(tau):
++        init += (wt / wsum) * resids[t] * resids[t]
++        wt *= lam
++    maxsq = 0.0
++    mean = 0.0
++    for t in range(n):
++        x = resids[t]
++        mean += x
++        if x * x > maxsq:
++            maxsq = x * x
++    mean = mean / n
++    var = 0.0
++    for t in range(n):
++        x = resids[t] - mean
++        var += x * x
++    var = var / n
++    min_upper = 1.0 + maxsq
++    lower = var / 1e8
++    upper = 1e7 * (1.0 + maxsq)
++    acc = init
++    for t in range(n):
++        # sigma2[t] = (1 - lam) * resids[t - 1] ** 2 + lam * sigma2[t - 1]
++        if t == 0:
++            vb = (1.0 - lam) * init + lam * init
++        else:
++            vb = (1.0 - lam) * (resids[t - 1] * resids[t - 1]) + lam * acc
++        acc = vb
++        o[t, 0] = vb / 1e6
++        o[t, 1] = vb * 1e6
++        if o[t, 0] < lower:
++            o[t, 0] = lower
++        if o[t, 1] < min_upper:
++            o[t, 1] = min_upper
++        if o[t, 1] > upper:
++            o[t, 1] = upper
++    return out
++
++
++def regime_order(const double[::1] params, int k, int p, int o, int q):
++    """
++    Order of the regimes by the unconditional variance, ties broken by omega.
++
++    Returns None if a key is not a number.
++    """
++    cdef int size = 1 + p + o + q
++    cdef int j, i, a, b, tmp
++    cdef double pers, pers_g, pers_b, denom
++    cdef double[16] unc
++    cdef double[16] om
++    cdef int[16] order
++    if k > 16:
++        return None
++    for j in range(k):
++        pers = 0.0
++        for i in range(p):
++            pers += params[j * size + 1 + i]
++        pers_g = 0.0
++        for i in range(o):
++            pers_g += params[j * size + 1 + p + i]
++        pers_b = 0.0
++        for i in range(q):
++            pers_b += params[j * size + 1 + p + o + i]
++        denom = 1.0 - (pers + 0.5 * pers_g + pers_b)
++        om[j] = params[j * size]
++        if denom > 0.0:
++            unc[j] = om[j] / denom
++        else:
++            unc[j] = INFINITY
++        if isnan(unc[j]) or isnan(om[j]):
++            return None
++        order[j] = j
++    # stable insertion sort by (unc, om)
++    for a in range(1, k):
++        tmp = order[a]
++        b = a - 1
++        while b >= 0 and (unc[order[b]] > unc[tmp] or (unc[order[b]] == unc[tmp] and om[order[b]] > om[tmp])):
++            order[b + 1] = order[b]
++            b -= 1
++        order[b + 1] = tmp
++    return [order[j] for j in range(k)]
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/base.py /app/arch/univariate/base.py
+--- /pristine/arch/univariate/base.py
++++ /app/arch/univariate/base.py
+@@ -39,8 +39,13 @@
+     hill_estimator as _hill_estimator,
+     var_ratio as _var_ratio,
+ )
+-from arch.univariate.distribution import Distribution, Normal
+-from arch.univariate.volatility import MSGARCH, ConstantVariance, VolatilityProcess
++from arch.univariate.distribution import Distribution, Normal, SkewStudent
++from arch.univariate.volatility import (
++    MSGARCH,
++    ConstantVariance,
++    VolatilityProcess,
++    _ms,
++)
+ from arch.utility._regression import centered_ols
+ from arch.utility._validation import (
+     check_array,
+@@ -89,6 +94,13 @@
+ See convergence_flag.
+ """
+ 
++_MS_SETTINGS: dict[str, Any] = {"ftol": 1e-10, "maxiter": 1000}
++_MS_MAXRUNS = 8
++_MS_NEED = 3
++_MS_NEED_K2 = 2
++_MS_AGREE = 2e-4
++_MS_NEWTON = 4
++
+ # Callback variables
+ _callback_info = {"iter": 0, "llf": 0.0, "count": 0, "display": 1}
+ 
+@@ -646,6 +658,326 @@
+         vol.compute_variance(vp, resids, variance, backcast, var_bounds)
+         return resids, variance
+ 
++    def _regime_inference_from(
++        self, ms: Any, vol: MSGARCH
++    ) -> dict[str, Float64Array2D]:
++        """Regime arrays of a filter result, padded to the length of the data"""
++        first, last = self._fit_indices
++        whole = first == 0 and last == self._y.shape[0]
++        out = {}
++        for key, values in (
++            ("filtered", ms.filtered),
++            ("predicted", ms.predicted),
++            ("smoothed", vol._smooth(ms)),
++            ("variances", ms.variances),
++        ):
++            if whole:
++                # The arrays of the filter are not shared with anything else
++                out[key] = values
++                continue
++            full = np.full((self._y.shape[0], vol.k), np.nan)
++            full[first:last] = values
++            out[key] = full
++        return out
++
++    def _fitted_all(
++        self,
++        params: Float64Array1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++    ) -> tuple[
++        Float64Array1D,
++        Float64Array1D,
++        dict[str, Float64Array2D] | None,
++        float | None,
++    ]:
++        """
++        Residuals, conditional variance, regime inference and log-likelihood
++
++        A Markov-switching process is filtered once for all of them. The
++        log-likelihood is None for the other processes.
++        """
++        vol = self.volatility
++        if (
++            isinstance(vol, MSGARCH)
++            and vol.k > 1
++            and type(self)._fitted_resids_variance
++            is ARCHModel._fitted_resids_variance
++        ):
++            _callback_info["count"] += 1
++            mp, vp, dp = self._parse_parameters(params)
++            resids = to_array_1d(self.resids(mp))
++            ms = vol._filter(
++                vp, resids, backcast, var_bounds, self.distribution, dp, smooth=True
++            )
++            llf = float(np.sum(ms.loglikelihood))
++            return (
++                resids,
++                ms.mixture_variance,
++                self._regime_inference_from(ms, vol),
++                llf,
++            )
++        resids, variance = self._fitted_resids_variance(params, backcast, var_bounds)
++        return resids, variance, self._regime_inference(params, backcast, var_bounds), None
++
++    def _mean_jacobian(self) -> Float64Array2D | None:
++        """
++        Derivative of the residuals with respect to the mean parameters
++
++        None unless the residuals are linear in the parameters.
++        """
++        return None
++
++    def _ms_analytic_ok(
++        self, backcast: float | Float64Array1D, var_bounds: Float64Array2D
++    ) -> bool:
++        """Whether the analytic gradient of the Markov-switching filter is used"""
++        vol = self.volatility
++        assert isinstance(vol, MSGARCH)
++        if vol.k < 2 or type(self.distribution) not in (Normal, SkewStudent):
++            return False
++        if self._mean_jacobian() is None:
++            return False
++        resids = to_array_1d(self._fit_y)
++        return vol._fast_inputs(
++            np.zeros(vol.num_params), resids, backcast, var_bounds
++        ) is not None
++
++    def _ms_minimize(
++        self,
++        sv: Float64Array1D,
++        bounds: list[tuple[float, float]],
++        a: Float64Array2D,
++        b: Float64Array1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++        options: dict[str, Any],
++        alternatives: bool = True,
++    ) -> OptimizeResult:
++        """
++        Maximize the likelihood of a Markov-switching process.
++
++        SLSQP with the analytic gradient is started from the starting values and,
++        unless the caller supplied the starting values, from starting values of
++        the volatility clusters of the data. The likelihood has several local
++        maxima, so more starting values are used until two runs agree on the
++        largest likelihood. The best result is polished with Newton steps.
++        """
++        vol = self.volatility
++        assert isinstance(vol, MSGARCH)
++        jac = self._mean_jacobian()
++        assert jac is not None
++        nm = jac.shape[1]
++        dist = self.distribution
++        kind, _ = vol._dist_kind(dist, np.empty(dist.num_params))
++        k, p, o, q = vol.k, vol.p, vol.o, vol.q
++        vb = np.ascontiguousarray(var_bounds, dtype=float)
++        bc = float(backcast)
++        nvol = vol.num_params
++        offsets = nm + nvol
++        ndist = dist.num_params
++        nobs = vb.shape[0]
++        grad_buf = np.empty(nvol + ndist)
++        rgrad = np.empty(nobs)
++        empty = np.empty(0)
++        empty2 = np.empty((0, 0))
++        # The arrays of the forward pass at the last point that was evaluated
++        w_var = np.empty((nobs, k))
++        w_dc = np.empty((nobs, k))
++        w_pred = np.empty((nobs, k))
++        w_filt = np.empty((nobs, k))
++        w_dens = np.empty((nobs, k))
++        w_norm = np.empty(nobs)
++        state: dict[str, Any] = {"x": None}
++        filter_ = _ms.ms_filter
++        backward = _ms.ms_backward
++
++        def forward(x: Float64Array1D) -> float:
++            """Log-likelihood at x, keeping the forward pass if it is regular"""
++            state["x"] = None
++            r = np.ascontiguousarray(self.resids(x[:nm]), dtype=float)
++            vp = np.array(x[nm:offsets], dtype=float)
++            dp = np.array(x[offsets:], dtype=float)
++            state["r"] = r
++            status, total, irregular = filter_(
++                vp, r, bc, vb, k, p, o, q, kind, dp if kind == 1 else empty, empty2,
++                empty, w_var, w_pred, w_filt, None, None, None, w_dc, w_dens, w_norm,
++            )
++            if status != 0:
++                return vol._loglik_value(vp, r, bc, vb, dist, dp)
++            if not irregular:
++                state["x"] = x.copy()
++                state["vp"] = vp
++                state["dp"] = dp
++            return float(total)
++
++        def fun(x: Float64Array1D) -> float:
++            _callback_info["count"] += 1
++            _callback_info["llf"] = out = -forward(x)
++            return out
++
++        def gradient(x: Float64Array1D) -> Float64Array1D:
++            known = state["x"]
++            if known is None or not np.array_equal(known, x):
++                forward(x)
++            out = np.empty(x.shape[0])
++            if state["x"] is not None:
++                status = backward(
++                    state["vp"], state["r"], bc, k, p, o, q, kind,
++                    state["dp"] if kind == 1 else empty, w_var, w_dc, w_pred,
++                    w_filt, w_dens, w_norm, grad_buf, rgrad,
++                )
++                if status == 0 and np.all(np.isfinite(grad_buf)):
++                    out[:nm] = jac.T.dot(rgrad)
++                    out[nm:] = grad_buf
++                    return -out
++            # Not a regular point: finite differences
++            h = 1.4901161193847656e-08
++            base_value = forward(x)
++            for i in range(x.shape[0]):
++                xi = x.copy()
++                xi[i] += h
++                out[i] = (forward(xi) - base_value) / h
++            return -out
++
++        lb = np.array([bd[0] for bd in bounds])
++        ub = np.array([bd[1] for bd in bounds])
++        constraints = [
++            {
++                "type": "ineq",
++                "fun": lambda z: a.dot(z) - b,
++                "jac": lambda z: a,
++            }
++        ]
++        opts = {"disp": options.get("disp", False), **_MS_SETTINGS}
++
++        def run(start: Float64Array1D, run_options: dict[str, Any]) -> OptimizeResult:
++            return minimize(
++                fun,
++                start,
++                jac=gradient,
++                method="SLSQP",
++                bounds=bounds,
++                constraints=constraints,
++                callback=_callback,
++                options=run_options,
++            )
++
++        def feasible(x: Float64Array1D) -> bool:
++            return bool(
++                np.all(np.isfinite(x))
++                and np.all(x >= lb)
++                and np.all(x <= ub)
++                and np.all(a.dot(x) - b >= -1e-12)
++            )
++
++        def polish(x0: Float64Array1D) -> Float64Array1D:
++            """Newton steps with the Hessian from differences of the gradient"""
++            n = x0.shape[0]
++            x = x0.copy()
++            f0 = fun(x)
++            for _ in range(_MS_NEWTON):
++                g = gradient(x)
++                hess = np.empty((n, n))
++                for i in range(n):
++                    h = 1e-6 * max(1.0, abs(x[i]))
++                    if x[i] + h > ub[i]:
++                        h = -h
++                    xi = x.copy()
++                    xi[i] += h
++                    hess[:, i] = (gradient(xi) - g) / h
++                hess = 0.5 * (hess + hess.T)
++                w, vec = np.linalg.eigh(hess)
++                if not np.all(np.isfinite(w)):
++                    break
++                floor = 1e-9 * max(float(np.max(np.abs(w))), 1e-12)
++                model = (vec * np.maximum(np.abs(w), floor)).dot(vec.T)
++                delta = 0.1 * np.maximum(np.abs(x), 1e-3)
++                qp = minimize(
++                    lambda d: g.dot(d) + 0.5 * d.dot(model.dot(d)),
++                    np.zeros(n),
++                    jac=lambda d: g + model.dot(d),
++                    method="SLSQP",
++                    bounds=list(
++                        zip(np.maximum(lb - x, -delta), np.minimum(ub - x, delta))
++                    ),
++                    constraints=[
++                        {
++                            "type": "ineq",
++                            "fun": lambda d: a.dot(x + d) - b,
++                            "jac": lambda d: a,
++                        }
++                    ],
++                    options={"ftol": 1e-16, "maxiter": 300},
++                )
++                step = 1.0
++                improved = False
++                while step > 1e-3:
++                    xn = np.minimum(np.maximum(x + step * qp.x, lb), ub)
++                    fn = fun(xn)
++                    if fn < f0 and feasible(xn):
++                        improved = True
++                        break
++                    step *= 0.5
++                if not improved:
++                    break
++                gain = f0 - fn
++                x, f0 = xn, fn
++                if gain < 1e-10:
++                    break
++            return x
++
++        def starting_points() -> list[Float64Array1D]:
++            """The starting values in the order in which they are tried"""
++            if not alternatives:
++                return [sv]
++            resids = to_array_1d(self.resids(sv[:nm]))
++            points = [sv.copy()]
++            try:
++                informed = vol._informed_starts(resids, ((20, 0.08, 0.85),))[0]
++            except (ValueError, FloatingPointError, np.linalg.LinAlgError):
++                informed = None
++            if informed is not None:
++                cand = sv.copy()
++                cand[nm:offsets] = informed
++                if feasible(cand):
++                    points.insert(0, cand)
++            # Runs from the starting values with a negligible perturbation end at
++            # different local maxima, since the path of the optimizer is chaotic
++            generator = np.random.RandomState(20240229)
++            for _ in range(4 * _MS_MAXRUNS):
++                if len(points) >= _MS_MAXRUNS:
++                    break
++                cand = sv * (1.0 + 1e-9 * generator.standard_normal(sv.shape[0]))
++                if feasible(cand):
++                    points.append(cand)
++            return points
++
++        best: OptimizeResult | None = None
++        runs: list[OptimizeResult] = []
++        for start in starting_points():
++            res = run(start, opts)
++            runs.append(res)
++            if best is None or res.fun < best.fun:
++                best = res
++            if alternatives and sum(abs(r.fun - best.fun) < _MS_AGREE for r in runs) >= (
++                _MS_NEED if k > 2 else _MS_NEED_K2
++            ):
++                break
++        assert best is not None
++        xp = polish(best.x)
++        fp = fun(xp)
++        if fp < best.fun:
++            best.x = xp
++            best.fun = fp
++        if best.status != 0:
++            # The tight tolerance can end at the noise of the likelihood. Accept the
++            # result if the default tolerance finds it converged
++            tolerant = run(best.x, {"disp": opts["disp"], "ftol": 1e-6})
++            if tolerant.status == 0 and tolerant.fun <= best.fun:
++                best = tolerant
++        return best
++
+     def _order_regimes(self, params: Float64Array1D) -> Float64Array1D:
+         """
+         Order the regimes of a Markov-switching volatility process
+@@ -676,20 +1008,10 @@
+             return None
+         mp, vp, dp = self._parse_parameters(params)
+         resids = to_array_1d(self.resids(mp))
+-        ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
+-        smoothed = vol._smooth(ms)
+-        first, last = self._fit_indices
+-        out = {}
+-        for key, values in (
+-            ("filtered", ms.filtered),
+-            ("predicted", ms.predicted),
+-            ("smoothed", smoothed),
+-            ("variances", ms.variances),
+-        ):
+-            full = np.full((self._y.shape[0], vol.k), np.nan)
+-            full[first:last] = values
+-            out[key] = full
+-        return out
++        ms = vol._filter(
++            vp, resids, backcast, var_bounds, self.distribution, dp, smooth=True
++        )
++        return self._regime_inference_from(ms, vol)
+ 
+     @abstractmethod
+     def _fit_no_arch_normal_errors_params(self) -> Float64Array1D:
+@@ -843,8 +1165,15 @@
+         vol = self.volatility
+         if isinstance(vol, MSGARCH) and vol.k > 1:
+             # 2-3. Regime-switching likelihood from the Hamilton filter
+-            ms = vol._filter(vp, _resids, backcast, var_bounds, self.distribution, dp)
+-            llf = ms.loglikelihood if individual else float(np.sum(ms.loglikelihood))
++            if individual:
++                ms = vol._filter(
++                    vp, _resids, backcast, var_bounds, self.distribution, dp
++                )
++                llf = ms.loglikelihood
++            else:
++                llf = vol._loglik_value(
++                    vp, _resids, backcast, var_bounds, self.distribution, dp
++                )
+         else:
+             # 2. Compute sigma2 using VolatilityModel
+             sigma2 = vol.compute_variance(vp, _resids, sigma2, backcast, var_bounds)
+@@ -996,10 +1325,14 @@
+ 
+         var_bounds = v.variance_bounds(resids)
+ 
+-        loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
++        resids, vol, inference, loglikelihood = self._fitted_all(
++            values, backcast, var_bounds
++        )
++        if loglikelihood is None:
++            loglikelihood = -1.0 * self._loglikelihood(
++                values, sigma2, backcast, var_bounds
++            )
+         assert isinstance(loglikelihood, float)
+-
+-        resids, vol = self._fitted_resids_variance(values, backcast, var_bounds)
+         vol = to_array_1d(np.sqrt(vol))
+ 
+         names = self._all_parameter_names()
+@@ -1021,7 +1354,7 @@
+             self._is_pandas,
+             model_copy,
+         )
+-        fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
++        fixed._regime_inference = inference
+         return fixed
+ 
+     @abstractmethod
+@@ -1290,6 +1623,12 @@
+         func = self._loglikelihood
+         args = (sigma2, backcast, var_bounds)
+         ineq_constraints = constraint(a, b)
++        fast_ms = (
++            tol is None
++            and options is None
++            and isinstance(v, MSGARCH)
++            and self._ms_analytic_ok(backcast, var_bounds)
++        )
+ 
+         # Copy so that the caller's dict is not modified
+         options = {} if options is None else dict(options)
+@@ -1300,17 +1639,22 @@
+                 "Values in x were outside bounds during a minimize step",
+                 RuntimeWarning,
+             )
+-            opt = minimize(  # type: ignore[call-overload]
+-                func,
+-                sv,
+-                args=args,
+-                method="SLSQP",
+-                bounds=bounds,
+-                constraints=ineq_constraints,
+-                tol=tol,
+-                callback=_callback,
+-                options=options,
+-            )
++            if fast_ms:
++                opt = self._ms_minimize(
++                    sv, bounds, a, b, backcast, var_bounds, options, starting_values is None
++                )
++            else:
++                opt = minimize(  # type: ignore[call-overload]
++                    func,
++                    sv,
++                    args=args,
++                    method="SLSQP",
++                    bounds=bounds,
++                    constraints=ineq_constraints,
++                    tol=tol,
++                    callback=_callback,
++                    options=options,
++                )
+ 
+         if opt.status != 0 and show_warning:
+             warnings.warn(
+@@ -1328,7 +1672,7 @@
+         if fit_warning is not None and show_warning:
+             warnings.warn(fit_warning, ValueWarning, stacklevel=2)
+ 
+-        resids, vol = self._fitted_resids_variance(params, backcast, var_bounds)
++        resids, vol, inference, _ = self._fitted_all(params, backcast, var_bounds)
+         vol = cast("Float64Array1D", np.sqrt(vol))
+ 
+         try:
+@@ -1363,7 +1707,7 @@
+             fit_stop,
+             model_copy,
+         )
+-        result._regime_inference = self._regime_inference(params, backcast, var_bounds)
++        result._regime_inference = inference
+         return result
+ 
+     @abstractmethod
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/mean.py /app/arch/univariate/mean.py
+--- /pristine/arch/univariate/mean.py
++++ /app/arch/univariate/mean.py
+@@ -861,6 +861,11 @@
+         html += "<strong>ID: </strong> " + hex(id(self)) + ")"
+         return html
+ 
++    def _mean_jacobian(self) -> Float64Array2D | None:
++        if type(self).resids is not HARX.resids:
++            return None
++        return cast("Float64Array2D", -np.asarray(self._fit_regressors, dtype=float))
++
+     def resids(
+         self,
+         params: Float64Array1D,
+@@ -1804,6 +1809,27 @@
+ 
+         return pd.DataFrame(df)
+ 
++    def _mean_jacobian(self) -> Float64Array2D | None:
++        if type(self).resids is not ConstantMean.resids:
++            return None
++        return np.full((int(self._fit_y.shape[0]), 1), -1.0)
++
++    def _fit_no_arch_normal_errors_params(self) -> Float64Array1D:
++        if type(self).resids is not ConstantMean.resids:
++            return super()._fit_no_arch_normal_errors_params()
++        assert self._fit_y is not None
++        nobs = self._fit_y.shape[0]
++        if nobs < self.num_params:
++            raise ValueError(
++                "Insufficient data, "
++                + str(self.num_params)
++                + " regressors, "
++                + str(nobs)
++                + " data points available"
++            )
++        # The regression on a constant is the sample mean
++        return cast("Float64Array1D", np.array([self._fit_y.mean()]))
++
+     def resids(
+         self,
+         params: Float64Array1D,
+@@ -1987,6 +2013,11 @@
+ 
+         return pd.DataFrame(df)
+ 
++    def _mean_jacobian(self) -> Float64Array2D | None:
++        if type(self).resids is not ZeroMean.resids:
++            return None
++        return np.empty((int(self._fit_y.shape[0]), 0))
++
+     def resids(
+         self,
+         params: Float64Array1D,
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/meson.build /app/arch/univariate/meson.build
+--- /pristine/arch/univariate/meson.build
++++ /app/arch/univariate/meson.build
+@@ -9,3 +9,15 @@
+         c_args: cython_c_args,
+     )
+ endif
++
++if not get_option('no-binary')
++    py.extension_module(
++        '_msgarch',
++        '_msgarch.pyx',
++        install: true,
++        include_directories: [inc_np],
++        subdir: 'arch/univariate',
++        cython_args: cython_args,
++        c_args: cython_c_args + ['-O3'],
++    )
++endif
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/volatility.py /app/arch/univariate/volatility.py
+--- /pristine/arch/univariate/volatility.py
++++ /app/arch/univariate/volatility.py
+@@ -25,7 +25,7 @@
+     Int32Array,
+     RNGType,
+ )
+-from arch.univariate.distribution import Distribution, Normal
++from arch.univariate.distribution import Distribution, Normal, SkewStudent
+ from arch.utility._validation import (
+     _describe,
+     _fail,
+@@ -57,6 +57,11 @@
+     except ImportError:
+         from arch.univariate import recursions_python as rec
+ 
++try:
++    from arch.univariate import _msgarch as _ms
++except ImportError:
++    _ms = None
++
+ __all__ = [
+     "ARCH",
+     "EGARCH",
+@@ -5576,6 +5581,7 @@
+         self.filtered = filtered
+         self.variances = variances
+         self.transition = transition
++        self.smoothed: Float64Array2D | None = None
+ 
+     @property
+     def mixture_variance(self) -> Float64Array1D:
+@@ -5583,6 +5589,15 @@
+         return to_array_1d(np.sum(self.predicted * self.variances, axis=1))
+ 
+ 
++_EMPTY = np.empty(0)
++_EMPTY2 = np.empty((0, 0))
++
++
++def trans_from(process: "MSGARCH", parameters: Float64Array1D) -> Float64Array2D:
++    """The transition matrix of the parameters of a Markov-switching process"""
++    return process._transition(process._split(parameters)[1])
++
++
+ def _stationary_distribution(transition: Float64Array2D) -> Float64Array1D:
+     """
+     Stationary distribution of a transition matrix.
+@@ -5891,6 +5906,7 @@
+         var_bounds: Float64Array2D,
+         distribution: Distribution,
+         dist_params: ArrayLike1D,
++        smooth: bool = False,
+     ) -> _MSFilterResult:
+         """
+         Run the Hamilton filter with the densities of a distribution.
+@@ -5909,6 +5925,9 @@
+             The distribution of the standardized residuals.
+         dist_params : ndarray
+             Parameters of the distribution, shared by the regimes.
++        smooth : bool, optional
++            Also compute the Kim smoothed probabilities, stored in the
++            ``smoothed`` attribute of the result.
+ 
+         Returns
+         -------
+@@ -5917,6 +5936,11 @@
+         """
+         resids = to_array_1d(np.asarray(resids, dtype=float))
+         parameters = to_array_1d(np.asarray(parameters, dtype=float))
++        fast = self._fast_inputs(parameters, resids, backcast, var_bounds)
++        if fast is not None:
++            return self._filter_fast(
++                fast, distribution, dist_params, smooth=smooth
++            )
+         variances = self._regime_variances(parameters, resids, backcast, var_bounds)
+         log_dens = np.empty_like(variances)
+         for j in range(self.k):
+@@ -5927,10 +5951,141 @@
+         trans = self._transition(free)
+         initial = _stationary_distribution(trans)
+         loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+-        return _MSFilterResult(loglik, predicted, filtered, variances, trans)
++        result = _MSFilterResult(loglik, predicted, filtered, variances, trans)
++        if smooth:
++            result.smoothed = _kim_smoother(filtered, predicted, trans)
++        return result
++
++    def _fast_inputs(
++        self,
++        parameters: Float64Array1D,
++        resids: Float64Array1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++    ) -> tuple[Float64Array1D, Float64Array1D, float, Float64Array2D] | None:
++        """Inputs of the compiled kernels, None if they cannot be used"""
++        if (
++            _ms is None
++            or self.k == 1
++            or resids.shape[0] == 0
++            or parameters.shape[0] != self._num_params
++        ):
++            return None
++        if not isinstance(backcast, float):
++            if np.ndim(backcast) != 0:
++                return None
++            backcast = float(backcast)
++        vb = np.asarray(var_bounds)
++        if vb.shape != (resids.shape[0], 2):
++            return None
++        return (
++            np.ascontiguousarray(parameters, dtype=float),
++            np.ascontiguousarray(resids, dtype=float),
++            backcast,
++            np.ascontiguousarray(vb, dtype=float),
++        )
++
++    @staticmethod
++    def _dist_kind(
++        distribution: Distribution, dist_params: ArrayLike1D
++    ) -> tuple[int, Float64Array1D]:
++        """The density that is evaluated by the compiled kernels, 2 if none"""
++        kind = type(distribution)
++        if kind is Normal and np.size(dist_params) == 0:
++            return 0, _EMPTY
++        if kind is SkewStudent:
++            dpar = np.ascontiguousarray(np.ravel(np.asarray(dist_params, dtype=float)))
++            if dpar.shape[0] == 2:
++                return 1, dpar
++        return 2, _EMPTY
++
++    def _filter_fast(
++        self,
++        inputs: tuple[Float64Array1D, Float64Array1D, float, Float64Array2D],
++        distribution: Distribution,
++        dist_params: ArrayLike1D,
++        smooth: bool = False,
++    ) -> _MSFilterResult:
++        """The filter by the compiled kernel"""
++        assert _ms is not None
++        parameters, resids, backcast, var_bounds = inputs
++        k, p, o, q = self.k, self.p, self.o, self.q
++        nobs = resids.shape[0]
++        kind, dpar = self._dist_kind(distribution, dist_params)
++        variances = np.empty((nobs, k))
++        predicted = np.empty((nobs, k))
++        filtered = np.empty((nobs, k))
++        loglik = np.empty(nobs)
++        trans = np.empty((k, k))
++        smoothed = np.empty((nobs, k)) if smooth else None
++        logdens = _EMPTY2
++        if kind == 2:
++            # Variances first, then the densities of the distribution
++            _ms.ms_filter(
++                parameters, resids, backcast, var_bounds, k, p, o, q, 0, _EMPTY,
++                _EMPTY2, _EMPTY, variances, None, None, None, None, None,
++            )
++            logdens = np.empty((nobs, k))
++            for j in range(k):
++                logdens[:, j] = distribution.loglikelihood(
++                    dist_params, resids, variances[:, j], individual=True
++                )
++        initial = _EMPTY
++        for _ in range(2):
++            status, _total, _irr = _ms.ms_filter(
++                parameters, resids, backcast, var_bounds, k, p, o, q, kind, dpar,
++                logdens, initial, variances, predicted, filtered, loglik,
++                smoothed, trans,
++            )
++            if status == 0:
++                break
++            # Nearly singular system for the stationary distribution
++            initial = _stationary_distribution(trans_from(self, parameters))
++        result = _MSFilterResult(loglik, predicted, filtered, variances, trans)
++        if smooth:
++            result.smoothed = smoothed
++        return result
++
++    def _loglik_value(
++        self,
++        parameters: Float64Array1D,
++        resids: Float64Array1D,
++        backcast: float | Float64Array1D,
++        var_bounds: Float64Array2D,
++        distribution: Distribution,
++        dist_params: ArrayLike1D,
++    ) -> float:
++        """Sum of the log-likelihood contributions of the filter"""
++        fast = self._fast_inputs(parameters, resids, backcast, var_bounds)
++        if fast is not None:
++            kind, dpar = self._dist_kind(distribution, dist_params)
++            if kind != 2:
++                assert _ms is not None
++                p_, r_, b_, vb_ = fast
++                k = self.k
++                initial = _EMPTY
++                trans = None
++                for _ in range(2):
++                    status, total, _irr = _ms.ms_filter(
++                        p_, r_, b_, vb_, k, self.p, self.o, self.q, kind, dpar,
++                        _EMPTY2, initial, None, None, None, None, None, None,
++                    )
++                    if status == 0:
++                        return float(total)
++                    trans = trans_from(self, p_)
++                    initial = _stationary_distribution(trans)
++        return float(
++            np.sum(
++                self._filter(
++                    parameters, resids, backcast, var_bounds, distribution, dist_params
++                ).loglikelihood
++            )
++        )
+ 
+     def _smooth(self, result: _MSFilterResult) -> Float64Array2D:
+         """Kim-smoothed regime probabilities from a filter result"""
++        if result.smoothed is not None:
++            return result.smoothed
+         return _kim_smoother(result.filtered, result.predicted, result.transition)
+ 
+     def _order_regimes(self, parameters: Float64Array1D) -> Float64Array1D:
+@@ -5944,6 +6099,12 @@
+         k = self.k
+         if k == 1:
+             return parameters.copy()
++        if _ms is not None and parameters.shape[0] == self._num_params:
++            fast = _ms.regime_order(
++                np.ascontiguousarray(parameters), k, self.p, self.o, self.q
++            )
++            if fast is not None and fast == list(range(k)):
++                return parameters.copy()
+         regimes, free = self._split(parameters)
+         trans = np.empty((k, k))
+         trans[:, :-1] = free
+@@ -5972,6 +6133,17 @@
+     def variance_bounds(
+         self, resids: ArrayLike1D, power: float = 2.0
+     ) -> Float64Array2D:
++        if _ms is not None:
++            values = ensure1d(resids, "resids")
++            if (
++                isinstance(values, np.ndarray)
++                and values.dtype == np.float64
++                and values.ndim == 1
++                and values.shape[0] > 0
++            ):
++                return cast(
++                    "Float64Array2D", _ms.variance_bounds(np.ascontiguousarray(values))
++                )
+         return self._garch.variance_bounds(resids)
+ 
+     def backcast(self, resids: ArrayLike1D) -> float | Float64Array1D:
+@@ -6077,10 +6249,79 @@
+         backcast: float | Float64Array1D,
+         var_bounds: Float64Array2D,
+     ) -> float:
+-        result = self._filter(
+-            parameters, resids, backcast, var_bounds, self._normal, np.empty(0)
++        return self._loglik_value(
++            parameters, resids, backcast, var_bounds, self._normal, _EMPTY
+         )
+-        return float(np.sum(result.loglikelihood))
++
++    def _informed_starts(
++        self,
++        resids: Float64Array1D,
++        variants: Sequence[tuple[int, float, float]] = ((20, 0.08, 0.85),),
++    ) -> list[Float64Array1D]:
++        """
++        Starting values from the volatility clusters of the data.
++
++        The observations are classified in k groups by the local level of the
++        squared residuals, and the groups give the unconditional variances of the
++        regimes and the transition probabilities. Each variant is a smoothing span
++        of the local variance, the ARCH coefficient and the GARCH coefficient.
++
++        Returns
++        -------
++        list of ndarray
++            Parameters of the process, in the order of the regimes.
++        """
++        assert _ms is not None
++        k, p, o, q = self.k, self.p, self.o, self.q
++        r2 = np.ascontiguousarray(resids**2.0, dtype=float)
++        nobs = r2.shape[0]
++        starts: list[Float64Array1D] = []
++        for span, alpha, beta in variants:
++            lam = 1.0 - 2.0 / (span + 1.0)
++            level = np.log(_ms.smooth_variance(r2, lam) + 1e-12)
++            centers = np.quantile(level, (np.arange(k) + 0.5) / k)
++            for _ in range(50):
++                label = np.argmin(np.abs(level[:, None] - centers[None, :]), axis=1)
++                new = np.array(
++                    [
++                        level[label == j].mean() if np.any(label == j) else centers[j]
++                        for j in range(k)
++                    ]
++                )
++                if np.allclose(new, centers, rtol=0.0, atol=1e-10):
++                    break
++                centers = new
++            uncond = np.array(
++                [r2[label == j].mean() if np.any(label == j) else r2.mean() for j in range(k)]
++            )
++            order = np.argsort(uncond, kind="stable")
++            rank = np.empty(k, dtype=np.int64)
++            rank[order] = np.arange(k)
++            label = rank[label]
++            uncond = uncond[order]
++            counts = np.full((k, k), 0.5)
++            if nobs > 1:
++                np.add.at(counts, (label[:-1], label[1:]), 1.0)
++            trans = counts / counts.sum(1, keepdims=True)
++            sv = np.empty(k * self._regime_size)
++            regimes = sv.reshape(k, self._regime_size)
++            arch = np.zeros(p + o + q)
++            total = beta
++            if p > 0:
++                arch[:p] = alpha / p
++            if o > 0:
++                arch[p : p + o] = alpha / o
++                total -= alpha / 2.0
++            if q > 0:
++                arch[p + o :] = max(total, 0.01) / q
++            persistence = float(np.sum(arch[:p]) + 0.5 * np.sum(arch[p : p + o]) + np.sum(arch[p + o :]))
++            for j in range(k):
++                regimes[j, 0] = uncond[j] * max(1.0 - persistence, 0.01)
++                regimes[j, 1:] = arch
++            starts.append(
++                to_array_1d(np.concatenate([sv, trans[:, :-1].ravel()]))
++            )
++        return starts
+ 
+     def starting_values(self, resids: ArrayLike1D) -> Float64Array1D:
+         resids = to_array_1d(ensure1d(resids, "resids"))

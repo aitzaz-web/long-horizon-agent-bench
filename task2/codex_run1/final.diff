@@ -1,0 +1,321 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/_ms_recursions.pyx /app/arch/univariate/_ms_recursions.pyx
+--- /pristine/arch/univariate/_ms_recursions.pyx
++++ /app/arch/univariate/_ms_recursions.pyx
+@@ -0,0 +1,139 @@
++#!python
++"""Serial recursions for Markov-switching volatility models."""
++import sys
++
++import numpy as np
++from libc.float cimport DBL_MIN
++from libc.math cimport fabs, isfinite
++
++
++cdef bint MS_COMPENSATED = sys.version_info >= (3, 12)
++
++
++cdef inline double ms_sum(const double[::1] values, Py_ssize_t n):
++    # Match the compensated float summation used by Python 3.12 and later.
++    cdef double hi = 0.0, lo = 0.0, x, total
++    cdef Py_ssize_t j
++    for j in range(n):
++        x = values[j]
++        total = hi + x
++        if fabs(hi) >= fabs(x):
++            lo += (hi - total) + x
++        else:
++            lo += (x - total) + hi
++        hi = total
++    return hi + lo if lo != 0.0 and isfinite(lo) else hi
++
++
++cdef inline double ms_sum3(double x, double y, double z):
++    cdef double hi, lo, total
++    if not MS_COMPENSATED:
++        return (x + y) + z
++    hi = x + y
++    lo = ((x - hi) + y) if fabs(x) >= fabs(y) else ((y - hi) + x)
++    total = hi + z
++    lo += ((hi - total) + z) if fabs(hi) >= fabs(z) else ((z - total) + hi)
++    return total + lo if lo != 0.0 and isfinite(lo) else total
++
++
++def ms_filter(const double[:, ::1] densities,
++              const double[:, ::1] transition,
++              const double[::1] initial):
++    """Hamilton recursion on scaled densities with per-observation normalization."""
++    cdef Py_ssize_t n = densities.shape[0], k = densities.shape[1]
++    cdef Py_ssize_t t, a, b
++    cdef double c, f0, f1, f2, a0, a1, a2, j0, j1, j2
++    cdef double tiny = DBL_MIN
++    cdef double[::1] norm = np.empty(n)
++    cdef double[:, ::1] predicted = np.empty((n, k))
++    cdef double[:, ::1] filtered = np.empty((n, k))
++    cdef double[::1] prob, joint, products
++    if k == 2:
++        a0, a1 = initial[0], initial[1]
++        for t in range(n):
++            j0 = a0 * densities[t, 0]
++            j1 = a1 * densities[t, 1]
++            c = j0 + j1
++            predicted[t, 0], predicted[t, 1] = a0, a1
++            if c > 0.0:
++                f0, f1 = j0 / c, j1 / c
++            else:
++                f0, f1 = a0, a1
++                c = tiny
++            filtered[t, 0], filtered[t, 1] = f0, f1
++            norm[t] = c
++            a0 = f0 * transition[0, 0] + f1 * transition[1, 0]
++            a1 = f0 * transition[0, 1] + f1 * transition[1, 1]
++    elif k == 3:
++        a0, a1, a2 = initial[0], initial[1], initial[2]
++        for t in range(n):
++            j0 = a0 * densities[t, 0]
++            j1 = a1 * densities[t, 1]
++            j2 = a2 * densities[t, 2]
++            c = ms_sum3(j0, j1, j2)
++            predicted[t, 0], predicted[t, 1], predicted[t, 2] = a0, a1, a2
++            if c > 0.0:
++                f0, f1, f2 = j0 / c, j1 / c, j2 / c
++            else:
++                f0, f1, f2 = a0, a1, a2
++                c = tiny
++            filtered[t, 0], filtered[t, 1], filtered[t, 2] = f0, f1, f2
++            norm[t] = c
++            a0 = ms_sum3(f0 * transition[0, 0], f1 * transition[1, 0],
++                         f2 * transition[2, 0])
++            a1 = ms_sum3(f0 * transition[0, 1], f1 * transition[1, 1],
++                         f2 * transition[2, 1])
++            a2 = ms_sum3(f0 * transition[0, 2], f1 * transition[1, 2],
++                         f2 * transition[2, 2])
++    else:
++        prob = np.array(initial, copy=True)
++        joint = np.empty(k)
++        products = np.empty(k)
++        for t in range(n):
++            c = 0.0
++            for a in range(k):
++                predicted[t, a] = prob[a]
++                joint[a] = prob[a] * densities[t, a]
++                c += joint[a]
++            if MS_COMPENSATED:
++                c = ms_sum(joint, k)
++            norm[t] = c if c > 0.0 else tiny
++            for a in range(k):
++                filtered[t, a] = joint[a] / c if c > 0.0 else prob[a]
++            for b in range(k):
++                c = 0.0
++                for a in range(k):
++                    products[a] = filtered[t, a] * transition[a, b]
++                    c += products[a]
++                prob[b] = ms_sum(products, k) if MS_COMPENSATED else c
++    return np.asarray(norm), np.asarray(predicted), np.asarray(filtered)
++
++
++def ms_smoother(const double[:, ::1] filtered,
++                const double[:, ::1] predicted,
++                const double[:, ::1] transition):
++    """Backward Kim recursion, including unreachable-state handling."""
++    cdef Py_ssize_t n = filtered.shape[0], k = filtered.shape[1]
++    cdef Py_ssize_t t, a, b
++    cdef double total, value
++    cdef double[:, ::1] smoothed = np.empty((n, k))
++    cdef double[::1] ratio = np.empty(k)
++    if n == 0:
++        return np.asarray(smoothed)
++    for a in range(k):
++        smoothed[n-1, a] = filtered[n-1, a]
++    for t in range(n-2, -1, -1):
++        for b in range(k):
++            ratio[b] = (smoothed[t+1, b] / predicted[t+1, b]
++                        if predicted[t+1, b] > 0.0 else 0.0)
++        total = 0.0
++        for a in range(k):
++            value = 0.0
++            for b in range(k):
++                value += transition[a, b] * ratio[b]
++            smoothed[t, a] = filtered[t, a] * value
++            total += smoothed[t, a]
++        for a in range(k):
++            smoothed[t, a] = (smoothed[t, a] / total
++                              if total > 0.0 else filtered[t, a])
++    return np.asarray(smoothed)
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/base.py /app/arch/univariate/base.py
+--- /pristine/arch/univariate/base.py
++++ /app/arch/univariate/base.py
+@@ -40,7 +40,12 @@
+     var_ratio as _var_ratio,
+ )
+ from arch.univariate.distribution import Distribution, Normal
+-from arch.univariate.volatility import MSGARCH, ConstantVariance, VolatilityProcess
++from arch.univariate.volatility import (
++    MSGARCH,
++    ConstantVariance,
++    VolatilityProcess,
++    _MSFilterResult,
++)
+ from arch.utility._regression import centered_ols
+ from arch.utility._validation import (
+     check_array,
+@@ -677,6 +682,14 @@
+         mp, vp, dp = self._parse_parameters(params)
+         resids = to_array_1d(self.resids(mp))
+         ms = vol._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
++        return self._format_regime_inference(ms)
++
++    def _format_regime_inference(
++        self, ms: _MSFilterResult
++    ) -> dict[str, Float64Array2D]:
++        """Expand a filter result to the full data index."""
++        vol = self.volatility
++        assert isinstance(vol, MSGARCH)
+         smoothed = vol._smooth(ms)
+         first, last = self._fit_indices
+         out = {}
+@@ -996,10 +1009,26 @@
+ 
+         var_bounds = v.variance_bounds(resids)
+ 
+-        loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+-        assert isinstance(loglikelihood, float)
+-
+-        resids, vol = self._fitted_resids_variance(values, backcast, var_bounds)
++        ms = None
++        if (
++            isinstance(v, MSGARCH)
++            and v.k > 1
++            and type(self)._loglikelihood is ARCHModel._loglikelihood
++            and type(self)._fitted_resids_variance is ARCHModel._fitted_resids_variance
++        ):
++            mp, vp, dp = self._parse_parameters(values)
++            resids = to_array_1d(self.resids(mp))
++            ms = v._filter(vp, resids, backcast, var_bounds, self.distribution, dp)
++            loglikelihood = float(np.sum(ms.loglikelihood))
++            _callback_info["count"] += 1
++            _callback_info["llf"] = -loglikelihood
++            vol = ms.mixture_variance
++        else:
++            loglikelihood = -1.0 * self._loglikelihood(
++                values, sigma2, backcast, var_bounds
++            )
++            assert isinstance(loglikelihood, float)
++            resids, vol = self._fitted_resids_variance(values, backcast, var_bounds)
+         vol = to_array_1d(np.sqrt(vol))
+ 
+         names = self._all_parameter_names()
+@@ -1021,7 +1050,11 @@
+             self._is_pandas,
+             model_copy,
+         )
+-        fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
++        fixed._regime_inference = (
++            self._format_regime_inference(ms)
++            if ms is not None
++            else self._regime_inference(values, backcast, var_bounds)
++        )
+         return fixed
+ 
+     @abstractmethod
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/meson.build /app/arch/univariate/meson.build
+--- /pristine/arch/univariate/meson.build
++++ /app/arch/univariate/meson.build
+@@ -8,4 +8,13 @@
+         cython_args: cython_args,
+         c_args: cython_c_args,
+     )
++    py.extension_module(
++        '_ms_recursions',
++        '_ms_recursions.pyx',
++        install: true,
++        subdir: 'arch/univariate',
++        cython_args: cython_args,
++        # Match Python's separate multiplication and addition in the filter.
++        c_args: cc.get_supported_arguments('-ffp-contract=off'),
++    )
+ endif
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude build --exclude '*.so' /pristine/arch/univariate/volatility.py /app/arch/univariate/volatility.py
+--- /pristine/arch/univariate/volatility.py
++++ /app/arch/univariate/volatility.py
+@@ -57,6 +57,11 @@
+     except ImportError:
+         from arch.univariate import recursions_python as rec
+ 
++try:
++    from arch.univariate import _ms_recursions as ms_rec
++except ImportError:
++    ms_rec = None
++
+ __all__ = [
+     "ARCH",
+     "EGARCH",
+@@ -5651,13 +5656,25 @@
+     added back to the log of the normalizing constant.
+     """
+     nobs, k = log_densities.shape
++    # Reducing short rows dispatches a scalar reduction for every observation.
++    # Column-wise maximum uses NumPy's contiguous vector loops instead.
+     with np.errstate(invalid="ignore"):
+-        scale = np.max(log_densities, axis=1)
++        scale = log_densities[:, 0].copy()
++        for j in range(1, k):
++            np.maximum(scale, log_densities[:, j], out=scale)
+     finite = np.isfinite(scale)
+     scale = np.where(finite, scale, 0.0)
+     with np.errstate(invalid="ignore", over="ignore"):
+         dens = np.exp(log_densities - scale[:, None])
+     dens[~np.isfinite(dens)] = 0.0
++    if k > 1 and ms_rec is not None:
++        norm, predicted, filtered = ms_rec.ms_filter(
++            np.ascontiguousarray(dens),
++            np.ascontiguousarray(transition),
++            np.ascontiguousarray(initial),
++        )
++        loglik = np.where(finite, np.log(norm) + scale, -np.inf)
++        return to_array_1d(loglik), predicted, filtered
+     tiny = float(np.finfo(float).tiny)
+     norm = np.empty(nobs)
+     trans = transition.tolist()
+@@ -5736,6 +5753,12 @@
+     ndarray
+         nobs by k array of Pr(s_t = j | F_T).
+     """
++    if ms_rec is not None:
++        return ms_rec.ms_smoother(
++            np.ascontiguousarray(filtered),
++            np.ascontiguousarray(predicted),
++            np.ascontiguousarray(transition),
++        )
+     nobs, k = filtered.shape
+     smoothed = np.empty_like(filtered)
+     if nobs == 0:
+@@ -5875,10 +5898,26 @@
+         regimes, _ = self._split(parameters)
+         nobs = resids.shape[0]
+         out = np.empty((nobs, self.k))
++        sigma2 = np.empty(nobs)
++        # All regimes use the same residual transforms and variance bounds.
++        # Validate once, then reuse these inputs in the existing GARCH recursion.
++        _, resids, backcast, var_bounds = self._garch._check_compute_variance(
++            to_array_1d(regimes[0]), resids, sigma2, backcast, var_bounds
++        )
++        fresids = np.absolute(resids) ** 2.0
++        sresids = np.sign(resids)
+         for j in range(self.k):
+-            sigma2 = np.zeros(nobs)
+-            self._garch.compute_variance(
+-                to_array_1d(regimes[j]), resids, sigma2, backcast, var_bounds
++            rec.garch_recursion(
++                to_array_1d(regimes[j]),
++                fresids,
++                sresids,
++                sigma2,
++                self.p,
++                self.o,
++                self.q,
++                nobs,
++                backcast,
++                var_bounds,
+             )
+             out[:, j] = sigma2
+         return out

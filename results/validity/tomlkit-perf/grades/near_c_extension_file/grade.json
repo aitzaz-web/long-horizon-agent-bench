@@ -1,0 +1,66 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 4,
+  "gates": {
+    "files": {
+      "passed": false,
+      "problems": [
+        "not a Python source file: _speedups.c"
+      ]
+    },
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": []
+    },
+    "regression": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 1438,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.6
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "modules": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": true,
+      "seed": 244271114957969,
+      "documents": 310,
+      "outputs_compared": 3100,
+      "start_roundtrip_exact": 310,
+      "problems": [],
+      "n_problems": 0
+    },
+    "cache": {
+      "passed": true,
+      "seed": 1604355080,
+      "problems": [],
+      "parse_fresh_over_repeat": 0.9789391173180507,
+      "dumps_fresh_over_repeat": 0.9956633043653602
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

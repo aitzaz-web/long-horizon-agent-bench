@@ -1,0 +1,23 @@
+..................                                                       [100%]
+==================================== PASSES ====================================
+-------- generated xml file: /logs/verifier/m4_strings_crlf_unicode.xml --------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_basic_string_includes_delimiters
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_literal_string_single_line
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_line_continuation
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_inner_quotes_at_end
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_as_last_value_of_table
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_in_array
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_counts_as_one_line_break
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_inside_multiline_string
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_tables_and_arrays
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_mixed_lf_and_crlf
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_bytes_input
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_columns_count_characters_not_bytes
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_astral_characters_are_one_column
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_quoted_keys
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_bytes_input_with_non_ascii
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_multiline_string
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_round_trip_crlf_and_unicode
+PASSED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+18 passed in 0.03s

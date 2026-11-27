@@ -1,0 +1,103 @@
+{
+  "groups": {
+    "m0_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 540,
+      "failed": [],
+      "seconds": 1.0
+    },
+    "m1_core_select_star": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 31,
+      "failed": [
+        "hidden.test_m1_core_select_star::test_lint_stays_a_function_after_importing_every_submodule",
+        "hidden.test_m1_core_select_star::test_diagnostic_attributes",
+        "hidden.test_m1_core_select_star::test_str_format",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT * FROM t-expected0]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[select * from t-expected1]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT a, * FROM t-expected2]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT t.* FROM t-expected3]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT DISTINCT * FROM t-expected4]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT ALL * FROM t-expected5]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT SUM(a * b), * FROM t-expected6]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT a FROM (SELECT * FROM t) AS s-expected7]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT a FROM t WHERE b IN (SELECT * FROM u)-expected8]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[INSERT INTO t SELECT * FROM u-expected9]",
+        "hidden.test_m1_core_select_star::test_select_star_reported[SELECT * FROM a UNION ALL SELECT b.* FROM b-expected10]",
+        "hidden.test_m1_core_select_star::test_positions_are_multiline_and_relative_to_whole_input",
+        "hidden.test_m1_core_select_star::test_statement_index_skips_empty_statements",
+        "hidden.test_m1_core_select_star::test_statement_indexes_for_several_statements",
+        "hidden.test_m1_core_select_star::test_carriage_return_is_an_ordinary_character",
+        "hidden.test_m1_core_select_star::test_columns_count_characters_not_bytes"
+      ],
+      "seconds": 0.2
+    },
+    "m2_where_null": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 30,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m3_join_case": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 38,
+      "failed": [
+        "hidden.test_m3_join_case::test_diagnostics_sorted_by_line_column_code",
+        "hidden.test_m3_join_case::test_multiline_ordering"
+      ],
+      "seconds": 0.1
+    },
+    "m4_select_noqa": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 27,
+      "failed": [
+        "hidden.test_m4_select_noqa::test_select_limits_rules",
+        "hidden.test_m4_select_noqa::test_select_then_ignore",
+        "hidden.test_m4_select_noqa::test_select_accepts_any_iterable",
+        "hidden.test_m4_select_noqa::test_none_means_all_rules",
+        "hidden.test_m4_select_noqa::test_noqa_with_codes_suppresses_only_those",
+        "hidden.test_m4_select_noqa::test_noqa_codes_case_and_whitespace_insensitive",
+        "hidden.test_m4_select_noqa::test_noqa_only_affects_its_own_line",
+        "hidden.test_m4_select_noqa::test_noqa_on_other_line_does_not_apply",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT *, '-- noqa' FROM t]",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t /* noqa */]",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa because legacy]",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- not noqa]",
+        "hidden.test_m4_select_noqa::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa: SP004]",
+        "hidden.test_m4_select_noqa::test_noqa_applies_after_select"
+      ],
+      "seconds": 0.1
+    },
+    "m5_cli": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 14,
+      "failed": [
+        "hidden.test_m5_cli::test_single_file_with_findings",
+        "hidden.test_m5_cli::test_multiple_files_without_in_place",
+        "hidden.test_m5_cli::test_name_is_printed_as_given",
+        "hidden.test_m5_cli::test_select_and_ignore",
+        "hidden.test_m5_cli::test_unreadable_file_continues_and_exits_two",
+        "hidden.test_m5_cli::test_formatting_options_ignored_in_lint_mode",
+        "hidden.test_m5_cli::test_encoding_option"
+      ],
+      "seconds": 0.6
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 1,
+  "milestones_total": 5
+}

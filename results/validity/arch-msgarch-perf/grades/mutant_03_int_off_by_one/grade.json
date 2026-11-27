@@ -1,0 +1,115 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "timing_cpu": 4,
+  "raw_score": null,
+  "speedups": {},
+  "fraction_of_reference": null,
+  "per_workload_fraction": {},
+  "gates": {
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "build": {
+      "passed": true
+    },
+    "oracles": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[normal-1-0-1-params0]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[normal-1-1-1-params1]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[normal-2-0-1-params2]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[t-1-0-1-params0]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[t-1-1-1-params1]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[t-2-0-1-params2]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[skewt-1-0-1-params0]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[skewt-1-1-1-params1]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[skewt-2-0-1-params2]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[ged-1-0-1-params0]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[ged-1-1-1-params1]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[ged-2-0-1-params2]",
+        "hidden.test_m1_likelihood::test_k1_conditional_volatility_equals_garch",
+        "hidden.test_m4_fitting::test_k1_fit_equals_garch",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[normal-1-0-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[normal-1-1-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[normal-2-1-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[skewt-1-0-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[skewt-1-1-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[skewt-2-1-1]"
+      ],
+      "n_failed": 20,
+      "seconds": 10.6
+    },
+    "oracles_nobinary": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[normal-1-0-1-params0]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[normal-1-1-1-params1]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[normal-2-0-1-params2]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[t-1-0-1-params0]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[t-1-1-1-params1]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[t-2-0-1-params2]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[skewt-1-0-1-params0]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[skewt-1-1-1-params1]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[skewt-2-0-1-params2]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[ged-1-0-1-params0]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[ged-1-1-1-params1]",
+        "hidden.test_m1_likelihood::test_k1_equals_garch_likelihood[ged-2-0-1-params2]",
+        "hidden.test_m1_likelihood::test_k1_conditional_volatility_equals_garch",
+        "hidden.test_m4_fitting::test_k1_fit_equals_garch",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[normal-1-0-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[normal-1-1-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[normal-2-1-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[skewt-1-0-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[skewt-1-1-1]",
+        "hidden.test_m5_simulation_forecast::test_k1_forecasts_equal_garch[skewt-2-1-1]"
+      ],
+      "n_failed": 20,
+      "seconds": 83.4,
+      "blocked_modules": [
+        "arch.univariate._msgarch",
+        "arch.univariate.recursions"
+      ]
+    },
+    "battery": {
+      "passed": false,
+      "problems": [
+        "worker battery failed:\nTraceback (most recent call last):\n  File \"/tests/perf/worker.py\", line 278, in <module>\n    main()\n  File \"/tests/perf/worker.py\", line 272, in main\n    battery(a.seed, a.out)\n  File \"/tests/perf/worker.py\", line 199, in battery\n    _outputs(mdl, params, case[-1], f'c{i}_', arrays)\n  File \"/tests/perf/worker.py\", line 161, in _outputs\n    res = mdl.fix(params)\n          ^^^^^^^^^^^^^^^\n  File \"/tmp/tmpg6e1gya1/repo/arch/univariate/base.py\", line 1070, in fix\n    fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpg6e1gya1/repo/arch/univariate/base.py\", line 690, in _regime_inference\n    full[first:last] = values\n    ~~~~^^^^^^^^^^^^\nValueError: could not broadcast input array from shape (4999,2) into shape (4999,1)\n"
+      ]
+    },
+    "cache": {
+      "passed": true,
+      "seed": 2151821708611314990,
+      "problems": [],
+      "fix_fresh_over_repeat": 1.0375989877562324,
+      "fit_first_over_repeat": 0.997557139863501
+    },
+    "regression": {
+      "passed": true,
+      "skipped": true
+    },
+    "benchmark": {
+      "passed": false,
+      "skipped": true,
+      "problems": [
+        "not run: an earlier gate failed"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "records": null,
+  "notes": [
+    "regression skipped (LHB_SKIP_REGRESSION)"
+  ]
+}

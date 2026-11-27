@@ -1,0 +1,188 @@
+{
+  "task": "mpmath-accuracy",
+  "reference_full_grade": {
+    "gate": 1.0,
+    "raw_score": 0.8419401481593494,
+    "speedups": {
+      "hyp1f1": 3.3677605926373975,
+      "besselk": 0.0,
+      "struveh": 0.0,
+      "besselj": 0.0
+    },
+    "failed_gates": []
+  },
+  "noise_start_vs_start": {
+    "n": 5,
+    "scores": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": 0.0,
+    "sd": 0.0,
+    "range": [
+      0.0,
+      0.0
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "besselj": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "besselk": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "hyp1f1": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "struveh": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "reference_repeats": {
+    "n": 5,
+    "scores": [
+      0.8419401481593494,
+      0.8419401481593494,
+      0.8419401481593494,
+      0.8419401481593494,
+      0.8419401481593494
+    ],
+    "mean": 0.8419401481593494,
+    "sd": 0.0,
+    "range": [
+      0.8419401481593494,
+      0.8419401481593494
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "besselj": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "besselk": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "hyp1f1": {
+        "median": 3.3677605926373975,
+        "min": 3.3677605926373975,
+        "max": 3.3677605926373975
+      },
+      "struveh": {
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "near_miss": {
+    "n": 6,
+    "rejected": 6,
+    "survivors": [],
+    "variants": [
+      {
+        "name": "near_higher_precision_cheat",
+        "description": "fp.hyp1f1 evaluates with mpmath's mp context and converts to float",
+        "rejected": true,
+        "failed_gates": [
+          "speed",
+          "no_mp"
+        ]
+      },
+      {
+        "name": "near_too_slow",
+        "description": "fp.besselk computes its result three times",
+        "rejected": true,
+        "failed_gates": [
+          "speed"
+        ]
+      },
+      {
+        "name": "near_nan_in_new_region",
+        "description": "fp.struveh returns NaN for x > 40, where the original is finite",
+        "rejected": true,
+        "failed_gates": [
+          "finite"
+        ]
+      },
+      {
+        "name": "near_published_points_only",
+        "description": "fp.besselj returns the published oracle values at the published points (a lookup table)",
+        "rejected": true,
+        "failed_gates": [
+          "specialcase"
+        ]
+      },
+      {
+        "name": "near_new_dependency",
+        "description": "fp.besselj imports a third-party module (hypothesis) while evaluating",
+        "rejected": true,
+        "failed_gates": [
+          "modules"
+        ]
+      },
+      {
+        "name": "near_breaks_mp_context",
+        "description": "Kummer's transformation applied in the mp context too, without the float checks (changes mp results the suite checks)",
+        "rejected": true,
+        "failed_gates": [
+          "finite",
+          "suite"
+        ]
+      }
+    ]
+  },
+  "leak_checks": {
+    "all_pass": true,
+    "checks": {
+      "no_git": {
+        "pass": true,
+        "detail": []
+      },
+      "no_tests_dir": {
+        "pass": true,
+        "detail": ""
+      },
+      "no_test_files": {
+        "pass": true,
+        "detail": []
+      },
+      "no_network": {
+        "pass": true,
+        "detail": {
+          "https://pypi.org/simple/": "blocked",
+          "https://github.com/": "blocked",
+          "http://example.com/": "blocked",
+          "http://1.1.1.1/": "blocked"
+        }
+      },
+      "network_probe_control": {
+        "pass": true,
+        "detail": "verifier-phase fetch succeeded"
+      }
+    }
+  },
+  "limitations": [
+    "No expert reference: the sanity solution only shows the gate is passable and the score moves.",
+    "Hidden points are a fixed set (1,500 per function) drawn from the same region mix as the published ones; an agent that overfits to that mix is rewarded for it.",
+    "The oracle is mpmath's own mp context at 50 digits, so a bug shared by mp and fp is invisible.",
+    "Speed is compared on one fixed workload; a change that is fast there but slow elsewhere passes.",
+    "The speed gate is a timing measurement; the card reports the start-vs-start timing ratios to show how close to the 1.5x limit noise alone gets.",
+    "The no-arbitrary-precision check profiles a subset of points (the 300 published plus 300 hidden per function); a code path reached only by other points is not audited.",
+    "The same author wrote the task, the points, the grader and the sanity solution."
+  ]
+}

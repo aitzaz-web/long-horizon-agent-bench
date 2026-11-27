@@ -1,0 +1,35 @@
+schema_version = "1.4"
+
+artifacts = [
+  { source = "/app", exclude = ["__pycache__", "*.pyc", ".pytest_cache", ".venv", ".mypy_cache", ".ruff_cache"] },
+]
+
+[task]
+name = "lhb/vol-forecast"
+version = "1.0.0"
+description = "Write a next-day variance forecaster; scored by QLIKE improvement over GARCH(1,1) on hidden future data (continuous score)."
+keywords = ["forecasting", "continuous-score", "python", "arch", "volatility"]
+
+[metadata]
+repo = "https://github.com/bashtage/arch"
+commit = "d3e858fc1c99932bb6936cbaf0d1b45b136266e5"
+scoring = "continuous"
+series = 4
+hidden_days = 4911
+# Pinned in environment/Dockerfile; harness/run.py passes these to Harbor.
+# Gemini (Terminus 2) runs Harbor's own Terminus 2 loop (harbor 0.26.0).
+agent_versions = { claude-code = "2.1.327", codex = "0.169.1" }
+
+[verifier]
+timeout_sec = 5400.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 10800.0         # 3-hour cap
+network_mode = "no-network"   # Harbor auto-allows only the model API host
+
+[environment]
+network_mode = "public"       # baseline: Harbor's setup phase
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 6144

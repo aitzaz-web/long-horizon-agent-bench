@@ -1,0 +1,28 @@
+.............F                                                           [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k2
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k2
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_differs_from_filtered
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_last_smoothed_equals_last_filtered
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_columns_and_index
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_rows_sum_to_one_and_in_unit_interval
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_regime_variances_match_recursion
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_is_mixture
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_probabilities_use_the_model_distribution
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_fitted_result_exposes_probabilities
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 13 passed in 4.85s

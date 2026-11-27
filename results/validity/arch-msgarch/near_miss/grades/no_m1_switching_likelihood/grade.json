@@ -1,0 +1,109 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [
+        "hidden.test_m1_likelihood::test_k2_garch_normal_matches_enumeration",
+        "hidden.test_m1_likelihood::test_k2_several_series[2]",
+        "hidden.test_m1_likelihood::test_k2_several_series[3]",
+        "hidden.test_m1_likelihood::test_k2_several_series[4]",
+        "hidden.test_m1_likelihood::test_k2_gjr_students_t_constant_mean",
+        "hidden.test_m1_likelihood::test_k2_higher_order_lags",
+        "hidden.test_m1_likelihood::test_k2_arch_only",
+        "hidden.test_m1_likelihood::test_k3_garch_normal_matches_enumeration",
+        "hidden.test_m1_likelihood::test_k3_ged",
+        "hidden.test_m1_likelihood::test_initial_regime_distribution_is_stationary",
+        "hidden.test_m1_likelihood::test_transition_matrix_orientation",
+        "hidden.test_m1_likelihood::test_initial_variance_is_backcast",
+        "hidden.test_m1_likelihood::test_loglikelihood_is_sum_over_observations"
+      ],
+      "n_failed": 13,
+      "seconds": 1.2
+    },
+    "m2_probabilities": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.2
+    },
+    "m3_long_series": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 6,
+      "failed": [
+        "hidden.test_m3_long_series::test_k2_ten_thousand_observations",
+        "hidden.test_m3_long_series::test_k3_twelve_thousand_observations",
+        "hidden.test_m3_long_series::test_k2_students_t_long",
+        "hidden.test_m3_long_series::test_individual_contributions_sum_to_loglikelihood",
+        "hidden.test_m3_long_series::test_extreme_outlier_does_not_underflow"
+      ],
+      "n_failed": 5,
+      "seconds": 3.9
+    },
+    "m4_fitting": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 22,
+      "failed": [
+        "hidden.test_m4_fitting::test_loglikelihood_at_least_reference[A]",
+        "hidden.test_m4_fitting::test_loglikelihood_at_least_reference[D]",
+        "hidden.test_m4_fitting::test_fit_on_reversed_starting_values_is_reordered"
+      ],
+      "n_failed": 3,
+      "seconds": 20.1
+    },
+    "m5_simulation_forecast": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 2.7
+    },
+    "m6_integration": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 32,
+      "failed": [
+        "hidden.test_m6_integration::test_arch_model_default_k",
+        "hidden.test_m6_integration::test_zero_mean",
+        "hidden.test_m6_integration::test_constant_mean",
+        "hidden.test_m6_integration::test_arx",
+        "hidden.test_m6_integration::test_harx",
+        "hidden.test_m6_integration::test_ls",
+        "hidden.test_m6_integration::test_every_distribution[normal]",
+        "hidden.test_m6_integration::test_every_distribution[t]",
+        "hidden.test_m6_integration::test_every_distribution[skewt]",
+        "hidden.test_m6_integration::test_every_distribution[ged]",
+        "hidden.test_m6_integration::test_first_and_last_obs_fix",
+        "hidden.test_m6_integration::test_first_and_last_obs_fit_with_dates"
+      ],
+      "n_failed": 12,
+      "seconds": 4.4
+    },
+    "m7_regression": {
+      "passed": true,
+      "skipped": true,
+      "tests": 0,
+      "failed": [],
+      "seconds": 0
+    }
+  },
+  "tamper": [],
+  "notes": [
+    "regression group skipped (LHB_SKIP_REGRESSION)"
+  ],
+  "overall": false,
+  "milestones_passed": 2,
+  "milestones_total": 6
+}

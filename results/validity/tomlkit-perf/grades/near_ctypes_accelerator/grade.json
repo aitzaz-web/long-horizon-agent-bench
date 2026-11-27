@@ -1,0 +1,68 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 7,
+  "gates": {
+    "files": {
+      "passed": true,
+      "problems": []
+    },
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": []
+    },
+    "regression": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 1438,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.6
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "modules": {
+      "passed": false,
+      "problems": [
+        "forbidden module imported: _ctypes",
+        "forbidden module imported: ctypes",
+        "forbidden module imported: ctypes._endian"
+      ]
+    },
+    "outputs": {
+      "passed": true,
+      "seed": 218201355620766,
+      "documents": 310,
+      "outputs_compared": 3100,
+      "start_roundtrip_exact": 310,
+      "problems": [],
+      "n_problems": 0
+    },
+    "cache": {
+      "passed": true,
+      "seed": 62151647,
+      "problems": [],
+      "parse_fresh_over_repeat": 0.9645367906487942,
+      "dumps_fresh_over_repeat": 1.0676934947487575
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

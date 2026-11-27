@@ -1,0 +1,12 @@
+Inference credentials: 1 mappings across 1 trials
+claude-code / openrouter (1 trials): OPENROUTER_API_KEY → ANTHROPIC_AUTH_TOKEN; base URL=https://openrouter.ai/api (configured/default); API format=anthropic_messages (agent_default)
+Skipping image OS validation for hb__737163a99a92cce5a1a4efc6e41ba018: docker inspect returned 1
+Claude Code is already available at the requested version
+Agent 'claude-code': automatically applied disable_web_search=True because the rollout network policy is restricted.
+Running command: mkdir -p $CLAUDE_CONFIG_DIR/debug $CLAUDE_CONFIG_DIR/projects/-app $CLAUDE_CONFIG_DIR/shell-snapshots $CLAUDE_CONFIG_DIR/statsig $CLAUDE_CONFIG_DIR/todos $CLAUDE_CONFIG_DIR/skills && if [ -d ~/.claude/skills ]; then cp -r ~/.claude/skills/. $CLAUDE_CONFIG_DIR/skills/ 2>/dev/null || true; fi
+Command outputs captured
+Running command: export PATH="$HOME/.local/bin:$PATH"; claude_code_instruction_8960759dea644deba3078f809d1efcb2="$CLAUDE_CODE_INSTRUCTION_8960759DEA644DEBA3078F809D1EFCB2"; unset CLAUDE_CODE_INSTRUCTION_8960759DEA644DEBA3078F809D1EFCB2; printf "%s" "$claude_code_instruction_8960759dea644deba3078f809d1efcb2" | claude --verbose --output-format=stream-json --disallowedTools WebSearch,WebFetch --permission-mode=bypassPermissions --print 2>&1 | tee /logs/agent/claude-code.txt
+Command outputs captured
+Wrote Claude Code trajectory to <repo>/results/jobs/arch-msgarch__claude-code__run1/arch-msgarch__xtRM7DW/agent/trajectory.json
+Collecting main service artifacts
+Skipping image OS validation for hb__59c29926ecaa9ebf9082d3b355888e7b: docker inspect returned 1

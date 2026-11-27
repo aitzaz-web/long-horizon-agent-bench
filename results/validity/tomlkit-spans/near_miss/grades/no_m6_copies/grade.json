@@ -1,0 +1,71 @@
+{
+  "groups": {
+    "m1_top_level": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 21,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m2_tables_dotted_aot": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 20,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m3_arrays_inline": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m4_strings_crlf_unicode": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 17,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m5_out_of_order": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 8,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m6_copy_edit": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 10,
+      "failed": [
+        "hidden.test_m6_copy_edit::test_copy_copy_keeps_spans",
+        "hidden.test_m6_copy_edit::test_deepcopy_keeps_every_span",
+        "hidden.test_m6_copy_edit::test_pickle_round_trip_keeps_spans",
+        "hidden.test_m6_copy_edit::test_copy_methods_keep_spans",
+        "hidden.test_m6_copy_edit::test_copy_is_independent_of_original_edits"
+      ],
+      "seconds": 0.1
+    },
+    "m7_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 1438,
+      "failed": [],
+      "seconds": 1.0
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 5,
+  "milestones_total": 6
+}

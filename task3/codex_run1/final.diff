@@ -1,0 +1,1319 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/_utils.py /app/tomlkit/_utils.py
+--- /pristine/tomlkit/_utils.py
++++ /app/tomlkit/_utils.py
+@@ -121,6 +121,7 @@
+     '"""': '""\\"',
+ }
+ _basic_escapes = CONTROL_CHARS | {'"', "\\"}
++_basic_escape_pattern = re.compile(r'[\x00-\x1f\x7f"\\]')
+ 
+ 
+ def validate_comment(comment: str, *, multiline: bool = False) -> None:
+@@ -144,6 +145,9 @@
+ def escape_string(s: str, escape_sequences: Collection[str] = _basic_escapes) -> str:
+     s = decode(s)
+ 
++    if escape_sequences == _basic_escapes:
++        return _basic_escape_pattern.sub(_escape_match, s)
++
+     found_sequences = [seq for seq in escape_sequences if seq in s]
+     if not found_sequences:
+         # always return a plain str, also for str subclasses such as String
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/_writer.py /app/tomlkit/_writer.py
+--- /pristine/tomlkit/_writer.py
++++ /app/tomlkit/_writer.py
+@@ -0,0 +1,133 @@
++"""Serialization of plain builtins without constructing an editable document."""
++
++from __future__ import annotations
++
++from collections.abc import Iterable
++from datetime import date
++from datetime import datetime
++from datetime import time
++from datetime import timezone
++from typing import Any
++
++from tomlkit._utils import escape_string
++from tomlkit.items import _BARE_KEY_CHARS
++from tomlkit.items import _format_datetime
++from tomlkit.items import _format_time
++
++
++class _Unsupported(Exception):
++    pass
++
++
++def _key(value: Any) -> str:
++    if type(value) is not str:
++        raise _Unsupported
++    if value and _BARE_KEY_CHARS.issuperset(value):
++        return str(value)
++    return '"' + escape_string(value) + '"'
++
++
++def _aot(value: Any) -> bool:
++    return (
++        type(value) in (list, tuple)
++        and bool(value)
++        and all(type(v) is dict for v in value)
++    )
++
++
++def _value(value: Any, depth: int = 0) -> str:
++    kind = type(value)
++    if kind is str:
++        return '"' + escape_string(value) + '"'
++    if kind is bool:
++        return "true" if value else "false"
++    if kind in (int, float):
++        return str(value)
++    if kind is datetime:
++        if value.tzinfo is not None and type(value.tzinfo) is not timezone:
++            raise _Unsupported
++        return _format_datetime(value).replace("+00:00", "Z")
++    if kind is date:
++        return str(value.isoformat())
++    if kind is time:
++        return _format_time(value)
++    if kind in (list, tuple):
++        if depth >= 32:
++            raise _Unsupported
++        return (
++            "["
++            + ", ".join(
++                _inline(v, True, depth + 1) if type(v) is dict else _value(v, depth + 1)
++                for v in value
++            )
++            + "]"
++        )
++    if kind is dict:
++        if depth >= 32:
++            raise _Unsupported
++        return _inline(value, False, depth + 1)
++    raise _Unsupported
++
++
++def _inline(value: dict[str, Any], new: bool, depth: int = 0) -> str:
++    separator = ", " if new else ","
++    return (
++        "{"
++        + separator.join(
++            _key(k) + " = " + _value(v, depth + 1) for k, v in value.items()
++        )
++        + "}"
++    )
++
++
++def _table(
++    value: dict[str, Any], path: str, indent: str, aot: bool = False, depth: int = 0
++) -> str:
++    if depth >= 32:
++        raise _Unsupported
++    scalars = []
++    children = []
++    entries: Iterable[tuple[str, Any]] = value.items()
++    if aot:
++        # The editable AoT constructor places dict-valued entries last.
++        entries = sorted(entries, key=lambda kv: type(kv[1]) is dict)
++    for position, (k, v) in enumerate(entries):
++        key = _key(k)
++        if type(v) is dict or _aot(v):
++            children.append((key, v, position > 0))
++        else:
++            scalars.append(key + " = " + _value(v) + "\n")
++
++    parts = []
++    if aot:
++        parts.append(indent + "[[" + path + "]]\n")
++    elif path and (scalars or not children):
++        parts.append(indent + "[" + path + "]\n")
++    else:
++        parts.append(indent)
++    parts.extend(scalars)
++    for i, (key, child, preceded) in enumerate(children):
++        child_path = path + "." + key if path else key
++        child_indent = "\n" if scalars or i else ""
++        if type(child) is dict:
++            parts.append(_table(child, child_path, child_indent, depth=depth + 1))
++        else:
++            for j, element in enumerate(child):
++                element_indent = (
++                    ("\n" if preceded else "")
++                    if j == 0
++                    else ("\n" if child[j - 1] else "")
++                )
++                parts.append(
++                    _table(element, child_path, element_indent, True, depth + 1)
++                )
++    return "".join(parts)
++
++
++def _dumps(value: dict[str, Any]) -> str:
++    try:
++        return _table(value, "", "")
++    except RecursionError:
++        # Let the document constructor report recursive or excessively deep
++        # input through its usual exception path.
++        raise _Unsupported from None
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/api.py /app/tomlkit/api.py
+--- /pristine/tomlkit/api.py
++++ /app/tomlkit/api.py
+@@ -59,6 +59,15 @@
+     """
+     Dumps a TOMLDocument into a string.
+     """
++    if type(data) is dict and not sort_keys:
++        from tomlkit._writer import _dumps
++        from tomlkit._writer import _Unsupported
++
++        try:
++            return _dumps(data)
++        except _Unsupported:
++            pass
++
+     if isinstance(data, (Table, InlineTable, Container)):
+         if not sort_keys:
+             return data.as_string()
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/container.py /app/tomlkit/container.py
+--- /pristine/tomlkit/container.py
++++ /app/tomlkit/container.py
+@@ -82,10 +82,11 @@
+     for k, v in body:
+         if k is None:
+             continue
+-        path = f"{prefix}.{k.as_string()}" if prefix else k.as_string()
+         if _is_empty_aot(v):
++            path = f"{prefix}.{k.as_string()}" if prefix else k.as_string()
+             found.append((path, v))
+         elif isinstance(v, Table) and not _emits_header(k, v):
++            path = f"{prefix}.{k.as_string()}" if prefix else k.as_string()
+             found.extend(_header_less_aots(v.value.body, path))
+     return found
+ 
+@@ -314,6 +315,16 @@
+             assert isinstance(key, Key)
+             item.name = key.key
+ 
++        # Parsed scalars retain their trivia verbatim. A new key cannot need
++        # table merging or out-of-order validation, so append it directly.
++        if (
++            self._parsed
++            and not isinstance(item, (Table, AoT))
++            and (key is None or key not in self._map)
++        ):
++            self._raw_append(key, item)
++            return self
++
+         prev = self._previous_item()
+         prev_ws = isinstance(prev, Whitespace) or ends_with_whitespace(prev)
+         if isinstance(item, Table):
+@@ -638,12 +649,12 @@
+ 
+     def item(self, key: Key | str) -> Item | OutOfOrderTableProxy:
+         """Get an item for the given key."""
+-        if not isinstance(key, Key):
++        if type(key) is not str and not isinstance(key, Key):
+             key = SingleKey(key)
+ 
+-        idx = self._map.get(key)
++        idx = self._map.get(key)  # type: ignore[arg-type]
+         if idx is None:
+-            raise NonExistentKey(key)
++            raise NonExistentKey(SingleKey(key) if type(key) is str else key)
+ 
+         if isinstance(idx, tuple):
+             # The item we are getting is an out of order table
+@@ -824,14 +835,15 @@
+         if prefix is not None:
+             _key = prefix + "." + _key
+ 
++        trivia = item.trivia
+         return (
+-            f"{item.trivia.indent}"
++            f"{trivia.indent}"
+             f"{decode(_key)}"
+             f"{key.sep}"
+             f"{decode(item.as_string())}"
+-            f"{item.trivia.comment_ws}"
+-            f"{decode(item.trivia.comment)}"
+-            f"{item.trivia.trail}"
++            f"{trivia.comment_ws}"
++            f"{decode(trivia.comment)}"
++            f"{trivia.trail}"
+         )
+ 
+     def __len__(self) -> int:
+@@ -849,16 +861,13 @@
+         return item
+ 
+     def __contains__(self, key: object) -> bool:
+-        # Native membership test. The inherited ``MutableMapping.__contains__``
+-        # resolves the value via ``__getitem__``/``item()`` (and builds a
+-        # ``NonExistentKey`` on every absent key) only to discard it. Resolve the
+-        # key the same way ``item()`` does -- ``str`` becomes a ``SingleKey``
+-        # (a non-str/non-``Key`` argument still raises ``TypeError``) -- then
+-        # probe ``_map`` directly. For an out-of-order table the proxy is still
+-        # built so its validation runs exactly as before.
+-        if not isinstance(key, Key):
++        # SingleKey hashes and compares by its string value, so ordinary str
++        # lookups can probe the map directly. Other arguments retain the key
++        # constructor's validation. Out-of-order entries still build a proxy
++        # when their fragments have not already been validated.
++        if type(key) is not str and not isinstance(key, Key):
+             key = SingleKey(key)  # type: ignore[arg-type]
+-        idx = self._map.get(key)
++        idx = self._map.get(key)  # type: ignore[arg-type]
+         if idx is None:
+             return False
+         if isinstance(idx, tuple):
+@@ -866,7 +875,7 @@
+             # if the validation cache covers exactly these fragments they
+             # are already known to merge cleanly, so skip rebuilding the
+             # proxy (which is linear in the number of fragments)
+-            validated, _ = self._validation_cache.get(key, (0, None))
++            validated, _ = self._validation_cache.get(key, (0, None))  # type: ignore[arg-type]
+             if not (self._parsed and validated == len(idx)):
+                 OutOfOrderTableProxy(self, idx)
+         return True
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/items.py /app/tomlkit/items.py
+--- /pristine/tomlkit/items.py
++++ /app/tomlkit/items.py
+@@ -1566,9 +1566,15 @@
+ 
+     def as_string(self) -> str:
+         if not self._multiline or not self._value:
+-            rendered = list(self._iter_items())
+-            inner = "".join(v.as_string() for v in rendered)
+-            if rendered and isinstance(rendered[-1], Comment):
++            parts = []
++            last = None
++            for group in self._value:
++                for value in (group.indent, group.value, group.comma, group.comment):
++                    if value is not None:
++                        parts.append(value.as_string())
++                        last = value
++            inner = "".join(parts)
++            if isinstance(last, Comment):
+                 # A trailing comment (e.g. from add_line(comment=...)) carries
+                 # no newline, so keep the closing bracket off the comment line
+                 # to produce parseable output (GH #580).
+@@ -2072,14 +2078,31 @@
+             return self._is_super_table
+         if not self:
+             return False
+-        # If the table has children and all children are tables, then it is a super table.
+-        for k, child in self.items():
+-            if not isinstance(k, Key):
+-                k = SingleKey(k)
+-            index = self.value._map[k]
++        if type(self) is not Table:
++            # If the table has children and all children are tables, then it is a super table.
++            for k, child in self.items():
++                if not isinstance(k, Key):
++                    k = SingleKey(k)
++                index = self.value._map[k]
++                if isinstance(index, tuple):
++                    return False
++                real_key = self.value.body[index][0]
++                if (
++                    not isinstance(child, (Table, AoT))
++                    or real_key is None
++                    or real_key.is_dotted()
++                ):
++                    return False
++            return True
++        # Resolve the body indices directly; mapping iteration would recreate
++        # a key and look up the same child several times.
++        for index in self._value._map.values():
+             if isinstance(index, tuple):
++                key = self._value.body[index[0]][0]
++                assert key is not None
++                self._value.item(key)
+                 return False
+-            real_key = self.value.body[index][0]
++            real_key, child = self._value.body[index]
+             if (
+                 not isinstance(child, (Table, AoT))
+                 or real_key is None
+@@ -2113,7 +2136,19 @@
+         """Call ``invalidate_display_name`` on the contained tables"""
+         self.display_name = None
+ 
+-        for child in self.values():
++        if type(self) is not Table:
++            for child in self.values():
++                if hasattr(child, "invalidate_display_name"):
++                    child.invalidate_display_name()
++            return
++
++        for index in self._value._map.values():
++            if isinstance(index, tuple):
++                key = self._value.body[index[0]][0]
++                assert key is not None
++                child = self._value.item(key)
++            else:
++                child = self._value.body[index][1]
+             if hasattr(child, "invalidate_display_name"):
+                 child.invalidate_display_name()
+ 
+@@ -2349,7 +2384,7 @@
+         return self
+ 
+     def as_string(self) -> str:
+-        return f"{self._t.value}{decode(self._original)}{self._t.value}"
++        return f"{self._t._value_}{decode(self._original)}{self._t._value_}"
+ 
+     @property
+     def type(self) -> StringType:
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/tomlkit/parser.py /app/tomlkit/parser.py
+--- /pristine/tomlkit/parser.py
++++ /app/tomlkit/parser.py
+@@ -60,7 +60,7 @@
+ # TOML character classes (formerly the `TOMLChar` constants), as frozensets for
+ # O(1) membership tests; also the stop-sets for the Source.advance_while /
+ # advance_until bulk run scans that replace per-character
+-# `while self._current in <set> and self.inc()` loops with a single scan.
++# `while self._src._current in <set> and self._src.inc()` loops with a single scan.
+ _SPACES = frozenset(" \t")
+ _NL = frozenset("\n\r")
+ _WS = _SPACES | _NL
+@@ -90,6 +90,14 @@
+ _MULTI_BASIC_STOP = _CTRL_MULTI | {'"', "\\", "\r"}  # basic: quote, escape or CR
+ 
+ 
++_SIMPLE_STRINGS = {
++    StringType.SLB: re.compile(r'[^"\\\x00-\x08\x0a-\x1f\x7f]*"'),
++    StringType.SLL: re.compile(r"[^'\x00-\x08\x0a-\x1f\x7f]*'"),
++}
++_COMMENT_END = re.compile(r"[\x00-\x08\x0a-\x1f\x7f]")
++_SIMPLE_KEY_VALUE = re.compile(r"([ \t]*)([A-Za-z0-9_-]+)([ \t]*)=([ \t]*)(?=[^= \t])")
++
++
+ class Parser:
+     """
+     Parser for TOML documents.
+@@ -113,15 +121,15 @@
+ 
+     @property
+     def _idx(self) -> int:
+-        return self._src.idx
++        return self._src._idx
+ 
+     @property
+     def _current(self) -> str:
+-        return self._src.current
++        return self._src._current
+ 
+     @property
+     def _marker(self) -> int:
+-        return self._src.marker
++        return self._src._marker
+ 
+     def extract(self) -> str:
+         """
+@@ -176,9 +184,9 @@
+         body = TOMLDocument(True)
+ 
+         # Take all keyvals outside of tables/AoT's.
+-        while not self.end():
++        while not self._src.end():
+             # Break out if a table is found
+-            if self._current == "[":
++            if self._src._current == "[":
+                 break
+ 
+             # Otherwise, take and append one KV
+@@ -194,9 +202,9 @@
+                 except Exception as e:
+                     raise self.parse_error(ParseError, str(e)) from e
+ 
+-            self.mark()
++            self._src.mark()
+ 
+-        while not self.end():
++        while not self._src.end():
+             key, value = self._parse_table()
+             if isinstance(value, Table) and value.is_aot_element():
+                 # This is just the first table in an AoT. Parse the rest of the array
+@@ -226,10 +234,10 @@
+         if not isinstance(item, Whitespace) or not isinstance(last, Whitespace):
+             return False
+ 
+-        start = self._idx - (len(last.s) + len(item.s))
++        start = self._src._idx - (len(last.s) + len(item.s))
+         container.body[-1] = (
+             container.body[-1][0],
+-            Whitespace(self._src[start : self._idx]),
++            Whitespace(self._src[start : self._src._idx]),
+         )
+ 
+         return True
+@@ -252,28 +260,28 @@
+         Attempts to parse the next item and returns it, along with its key
+         if the item is value-like.
+         """
+-        self.mark()
++        self._src.mark()
+         with self._state as state:
+             while True:
+-                c = self._current
++                c = self._src._current
+                 if c == "\n":
+                     # Found a newline; Return all whitespace found up to this point.
+-                    self.inc()
++                    self._src.inc()
+ 
+-                    return None, Whitespace(self.extract())
++                    return None, Whitespace(self._src.extract())
+                 elif c in " \t\r":
+                     if c == "\r":
+                         with self._state(restore=True):
+-                            if not self.inc() or self._current != "\n":
++                            if not self._src.inc() or self._src._current != "\n":
+                                 raise self.parse_error(
+                                     InvalidControlChar, CTRL_M, "documents"
+                                 )
+                     # Skip whitespace.
+-                    if not self.inc():
+-                        return None, Whitespace(self.extract())
++                    if not self._src.inc():
++                        return None, Whitespace(self._src.extract())
+                 elif c == "#":
+                     # Found a comment, parse it
+-                    indent = self.extract()
++                    indent = self._src.extract()
+                     cws, comment, trail = self._parse_comment_trail()
+ 
+                     return None, Comment(Trivia(indent, cws, comment, trail))
+@@ -295,97 +303,108 @@
+         If there is no comment, comment_ws and comment will
+         simply be empty.
+         """
+-        if self.end():
++        if self._src.end():
+             return "", "", ""
+ 
+         comment = ""
+         comment_ws = ""
+-        self.mark()
++        self._src.mark()
+ 
+         while True:
+-            c = self._current
++            c = self._src._current
+ 
+             if c == "\n":
+                 break
+             elif c == "#":
+-                comment_ws = self.extract()
+-
+-                self.mark()
+-                self.inc()  # Skip #
++                comment_ws = self._src.extract()
+ 
+-                # The comment itself
+-                while not self.end() and self._current not in _NL:
+-                    code = ord(self._current)
+-                    if code == CHR_DEL or (code <= CTRL_CHAR_LIMIT and code != CTRL_I):
+-                        raise self.parse_error(InvalidControlChar, code, "comments")
++                self._src.mark()
++                self._src.inc()  # Skip #
+ 
+-                    if not self.inc():
+-                        break
++                # Skip ordinary comment text in one scan. Stop at the first
++                # newline or forbidden control so error locations stay exact.
++                src = self._src
++                match = _COMMENT_END.search(src, src._idx)
++                end = match.start() if match is not None else len(src)
++                src._idx = end
++                src._current = src[end] if end < len(src) else src.EOF
++                if end < len(src) and src._current not in _NL:
++                    raise self.parse_error(
++                        InvalidControlChar, ord(src._current), "comments"
++                    )
+ 
+-                comment = self.extract()
+-                self.mark()
++                comment = self._src.extract()
++                self._src.mark()
+ 
+                 break
+             elif c in " \t\r":
+                 if c == "\r":
+                     with self._state(restore=True):
+-                        if not self.inc() or self._current != "\n":
++                        if not self._src.inc() or self._src._current != "\n":
+                             raise self.parse_error(
+                                 InvalidControlChar, CTRL_M, "comments"
+                             )
+-                self.inc()
++                self._src.inc()
+             else:
+                 raise self.parse_error(UnexpectedCharError, c)
+ 
+-            if self.end():
++            if self._src.end():
+                 break
+ 
+         trail = ""
+         if parse_trail:
+             self._src.advance_while(_SPACES)
+ 
+-            if self._current == "\r":
++            if self._src._current == "\r":
+                 with self._state(restore=True):
+-                    if not self.inc() or self._current != "\n":
++                    if not self._src.inc() or self._src._current != "\n":
+                         raise self.parse_error(InvalidControlChar, CTRL_M, "documents")
+-                self.inc()
++                self._src.inc()
+ 
+-            if self._current == "\n":
+-                self.inc()
++            if self._src._current == "\n":
++                self._src.inc()
+ 
+-            if self._idx != self._marker or self._current in _WS:
+-                trail = self.extract()
++            if self._src._idx != self._src._marker or self._src._current in _WS:
++                trail = self._src.extract()
+ 
+         return comment_ws, comment, trail
+ 
+     def _parse_key_value(self, parse_comment: bool = False) -> tuple[Key, Item]:
+-        # Leading indent
+-        self.mark()
+-
+-        self._src.advance_while(_SPACES)
++        key: Key
++        src = self._src
++        match = _SIMPLE_KEY_VALUE.match(src, src._idx)
++        if match is not None:
++            indent, name, key_ws, value_ws = match.groups()
++            key = SingleKey(name, KeyType.Bare, "=" + value_ws, name + key_ws)
++            src._idx = match.end()
++            src._current = src[src._idx]
++        else:
++            # Leading indent
++            self._src.mark()
+ 
+-        indent = self.extract()
++            self._src.advance_while(_SPACES)
+ 
+-        # Key
+-        key = self._parse_key()
++            indent = self._src.extract()
+ 
+-        self.mark()
++            # Key
++            key = self._parse_key()
+ 
+-        found_equals = self._current == "="
+-        while self._current in _KV and self.inc():
+-            if self._current == "=":
+-                if found_equals:
+-                    raise self.parse_error(UnexpectedCharError, "=")
+-                else:
+-                    found_equals = True
+-        if not found_equals:
+-            raise self.parse_error(UnexpectedCharError, self._current)
++            self._src.mark()
+ 
+-        if not key.sep:
+-            key.sep = self.extract()
+-        else:
+-            key.sep += self.extract()
++            found_equals = self._src._current == "="
++            while self._src._current in _KV and self._src.inc():
++                if self._src._current == "=":
++                    if found_equals:
++                        raise self.parse_error(UnexpectedCharError, "=")
++                    else:
++                        found_equals = True
++            if not found_equals:
++                raise self.parse_error(UnexpectedCharError, self._src._current)
+ 
++            if not key.sep:
++                key.sep = self._src.extract()
++            else:
++                key.sep += self._src.extract()
+         # Value
+         val = self._parse_value()
+         # Comment
+@@ -411,14 +430,14 @@
+         """
+         key = self._parse_simple_key()
+         fragments = 1
+-        while self._current == ".":
++        while self._src._current == ".":
+             fragments += 1
+             if fragments > self.MAX_NESTING_DEPTH:
+                 raise self.parse_error(
+                     ParseError,
+                     f"TOML key nested more than {self.MAX_NESTING_DEPTH} levels deep",
+                 )
+-            self.inc()
++            self._src.inc()
+             key = key.concat(self._parse_simple_key())
+ 
+         return key
+@@ -427,10 +446,10 @@
+         """
+         Parses a single (non-dotted) key fragment.
+         """
+-        self.mark()
++        self._src.mark()
+         # Skip any leading whitespace (bulk scan)
+         self._src.advance_while(_SPACES)
+-        if self._current in "\"'":
++        if self._src._current in "\"'":
+             return self._parse_quoted_key()
+         else:
+             return self._parse_bare_key()
+@@ -440,9 +459,9 @@
+         Parses a key enclosed in either single or double quotes.
+         """
+         # Extract the leading whitespace
+-        original = self.extract()
+-        quote_style = self._current
+-        key_type = next((t for t in KeyType if t.value == quote_style), None)
++        original = self._src.extract()
++        quote_style = self._src._current
++        key_type = {'"': KeyType.Basic, "'": KeyType.Literal}.get(quote_style)
+ 
+         if key_type is None:
+             raise RuntimeError("Should not have entered _parse_quoted_key()")
+@@ -453,9 +472,9 @@
+         if key_str._t.is_multiline():
+             raise self.parse_error(UnexpectedCharError, key_str._t.value)
+         original += key_str.as_string()
+-        self.mark()
++        self._src.mark()
+         self._src.advance_while(_SPACES)
+-        original += self.extract()
++        original += self._src.extract()
+ 
+         return SingleKey(str(key_str), t=key_type, sep="", original=original)
+ 
+@@ -465,7 +484,7 @@
+         """
+         self._src.advance_while(_BARE_KEY_OR_SPACE)
+ 
+-        original = self.extract()
++        original = self._src.extract()
+         key_s = original.strip()
+         if not key_s:
+             # Empty key
+@@ -481,34 +500,38 @@
+         """
+         Attempts to parse a value at the current position.
+         """
+-        self.mark()
+-        c = self._current
++        self._src.mark()
++        c = self._src._current
+         trivia = Trivia()
+ 
+-        if c == StringType.SLB.value:
++        if c == '"':
+             return self._parse_basic_string()
+-        elif c == StringType.SLL.value:
++        elif c == "'":
+             return self._parse_literal_string()
+-        elif c == BoolType.TRUE.value[0]:
++        elif c == "t":
+             return self._parse_true()
+-        elif c == BoolType.FALSE.value[0]:
++        elif c == "f":
+             return self._parse_false()
+         elif c == "[":
+             return self._parse_nested(self._parse_array)
+         elif c == "{":
+             return self._parse_nested(self._parse_inline_table)
+-        elif c in "+-" or self._peek(4) in {
+-            "+inf",
+-            "-inf",
+-            "inf",
+-            "+nan",
+-            "-nan",
+-            "nan",
+-        }:
++        elif c in "+-" or (
++            c in "in"
++            and self._peek(4)
++            in {
++                "+inf",
++                "-inf",
++                "inf",
++                "+nan",
++                "-nan",
++                "nan",
++            }
++        ):
+             # Number
+             self._src.advance_until(_NUM_STOP)
+ 
+-            raw = self.extract()
++            raw = self._src.extract()
+ 
+             item = self._parse_number(raw, trivia)
+             if item is not None:
+@@ -519,7 +542,7 @@
+             # Integer, Float, Date, Time or DateTime
+             self._src.advance_until(_NUM_STOP)
+ 
+-            raw = self.extract()
++            raw = self._src.extract()
+ 
+             m = RFC_3339_LOOSE.match(raw)
+             if m:
+@@ -548,10 +571,10 @@
+                         dt = parse_rfc3339(raw)
+                         assert isinstance(dt, datetime.date)
+                         date = Date(dt.year, dt.month, dt.day, trivia, raw)
+-                        self.mark()
++                        self._src.mark()
+                         self._src.advance_until(_DATE_TAIL_STOP)
+ 
+-                        time_raw = self.extract()
++                        time_raw = self._src.extract()
+                         time_part = time_raw.rstrip()
+                         trivia.comment_ws = time_raw[len(time_part) :]
+                         if not time_part:
+@@ -611,7 +634,7 @@
+             # only keep parsing for bool if the characters match the style
+             # try consuming rest of chars in style
+             for c in style:
+-                self.consume(c, min=1, max=1)
++                self._src.consume(c, min=1, max=1)
+ 
+             return Bool(style, Trivia())
+ 
+@@ -632,22 +655,22 @@
+ 
+     def _parse_array(self) -> Array:
+         # Consume opening bracket, EOF here is an issue (middle of array)
+-        self.inc(exception=UnexpectedEofError)
++        self._src.inc(exception=UnexpectedEofError)
+ 
+         elems: list[Item] = []
+         prev_value = None
+         while True:
+             # consume whitespace
+-            mark = self._idx
+-            self.consume(" \t\n\r")
+-            indent = self._src[mark : self._idx]
++            mark = self._src._idx
++            self._src.consume(" \t\n\r")
++            indent = self._src[mark : self._src._idx]
+             newline = _NL & set(indent)
+             if newline:
+                 elems.append(Whitespace(indent))
+                 continue
+ 
+             # consume comment
+-            if self._current == "#":
++            if self._src._current == "#":
+                 cws, comment, trail = self._parse_comment_trail(parse_trail=False)
+                 elems.append(Comment(Trivia(indent, cws, comment, trail)))
+                 continue
+@@ -664,14 +687,14 @@
+             # UnexpectedCharError immediately -- and building that discarded
+             # exception eagerly computes a line/column, which scans the whole
+             # source. On a large file with many arrays this is a big, pure waste.
+-            if not prev_value and self._current != "]":
++            if not prev_value and self._src._current != "]":
+                 elems.append(self._parse_value())
+                 prev_value = True
+                 continue
+ 
+             # consume comma
+-            if prev_value and self._current == ",":
+-                self.inc(exception=UnexpectedEofError)
++            if prev_value and self._src._current == ",":
++                self._src.inc(exception=UnexpectedEofError)
+                 # If the previous item is Whitespace, add to it
+                 if isinstance(elems[-1], Whitespace):
+                     elems[-1]._s = elems[-1].s + ","
+@@ -681,12 +704,12 @@
+                 continue
+ 
+             # consume closing bracket
+-            if self._current == "]":
++            if self._src._current == "]":
+                 # consume closing bracket, EOF here doesn't matter
+-                self.inc()
++                self._src.inc()
+                 break
+ 
+-            raise self.parse_error(UnexpectedCharError, self._current)
++            raise self.parse_error(UnexpectedCharError, self._src._current)
+ 
+         try:
+             res = Array(elems, Trivia())
+@@ -699,44 +722,44 @@
+ 
+     def _parse_inline_table(self) -> InlineTable:
+         # consume opening bracket, EOF here is an issue (middle of array)
+-        self.inc(exception=UnexpectedEofError)
++        self._src.inc(exception=UnexpectedEofError)
+ 
+         elems = Container(True)
+         expect_key = True
+         while True:
+             while True:
+                 # consume whitespace and newlines
+-                mark = self._idx
+-                self.consume(" \t\n\r")
+-                raw = self._src[mark : self._idx]
++                mark = self._src._idx
++                self._src.consume(" \t\n\r")
++                raw = self._src[mark : self._src._idx]
+                 if raw:
+                     elems.add(Whitespace(raw))
+ 
+-                if self._current != "#":
++                if self._src._current != "#":
+                     break
+ 
+                 cws, comment, trail = self._parse_comment_trail(parse_trail=False)
+                 elems.add(Comment(Trivia("", cws, comment, trail)))
+ 
+-            if self._current == "}":
++            if self._src._current == "}":
+                 # consume closing bracket, EOF here doesn't matter
+-                self.inc()
++                self._src.inc()
+                 break
+ 
+             if expect_key:
+-                if self._current == ",":
+-                    raise self.parse_error(UnexpectedCharError, self._current)
++                if self._src._current == ",":
++                    raise self.parse_error(UnexpectedCharError, self._src._current)
+                 key, val = self._parse_key_value(False)
+                 elems.add(key, val)
+                 expect_key = False
+                 continue
+ 
+-            if self._current != ",":
+-                raise self.parse_error(UnexpectedCharError, self._current)
++            if self._src._current != ",":
++                raise self.parse_error(UnexpectedCharError, self._src._current)
+ 
+             elems.add(Whitespace(","))
+             # consume comma, EOF here is an issue (middle of inline table)
+-            self.inc(exception=UnexpectedEofError)
++            self._src.inc(exception=UnexpectedEofError)
+             expect_key = True
+ 
+         return InlineTable(elems, Trivia())
+@@ -813,7 +836,7 @@
+             return self._parse_string(StringType.SLB)
+ 
+     def _parse_escaped_char(self, multiline: bool) -> str:
+-        if multiline and self._current in _WS:
++        if multiline and self._src._current in _WS:
+             # When the last non-whitespace character on a line is
+             # a \, it will be trimmed along with all whitespace
+             # (including newlines) up to the next non-whitespace
+@@ -822,55 +845,75 @@
+             #     hello \
+             #     world"""
+             tmp = ""
+-            while self._current in _WS:
+-                tmp += self._current
++            while self._src._current in _WS:
++                tmp += self._src._current
+                 # consume the whitespace, EOF here is an issue
+                 # (middle of string)
+-                self.inc(exception=UnexpectedEofError)
++                self._src.inc(exception=UnexpectedEofError)
+                 continue
+ 
+             # the escape followed by whitespace must have a newline
+             # before any other chars
+             if "\n" not in tmp:
+-                raise self.parse_error(InvalidCharInStringError, self._current)
++                raise self.parse_error(InvalidCharInStringError, self._src._current)
+ 
+             return ""
+ 
+-        if self._current in _escaped:
+-            c = _escaped[self._current]
++        if self._src._current in _escaped:
++            c = _escaped[self._src._current]
+ 
+             # consume this char, EOF here is an issue (middle of string)
+-            self.inc(exception=UnexpectedEofError)
++            self._src.inc(exception=UnexpectedEofError)
+ 
+             return c
+ 
+-        if self._current in {"u", "U"}:
++        if self._src._current in {"u", "U"}:
+             # this needs to be a unicode
+-            u, ue = self._peek_unicode(self._current == "U")
++            u, ue = self._peek_unicode(self._src._current == "U")
+             if u is not None:
+                 assert ue is not None
+                 # consume the U char and the unicode value
+-                self.inc_n(len(ue) + 1)
++                self._src.inc_n(len(ue) + 1)
+ 
+                 return u
+ 
+             raise self.parse_error(InvalidUnicodeValueError)
+ 
+-        if self._current == "x":
++        if self._src._current == "x":
+             h, he = self._peek_hex()
+             if h is not None:
+                 assert he is not None
+                 # consume the x char and the hex value
+-                self.inc_n(len(he) + 1)
++                self._src.inc_n(len(he) + 1)
+                 return h
+ 
+             raise self.parse_error(InvalidUnicodeValueError)
+ 
+-        raise self.parse_error(InvalidCharInStringError, self._current)
++        raise self.parse_error(InvalidCharInStringError, self._src._current)
+ 
+     def _parse_string(self, delim: StringType) -> String:
++        # Most strings contain neither escapes nor controls. Match the entire
++        # single-line body in C, leaving the general scanner to handle escapes,
++        # multiline delimiters, and every error case.
++        src = self._src
++        start = src._idx
++        pattern = _SIMPLE_STRINGS.get(delim)
++        if (
++            pattern is not None
++            and src._current == delim.unit
++            and not src.startswith(delim.unit * 3, start)
++        ):
++            match = pattern.match(src, start + 1)
++            if match is not None:
++                end = match.end()
++                original = src[start + 1 : end - 1]
++                src._marker = start + 1
++                src._idx = end
++                src._current = src[end] if end < len(src) else src.EOF
++                return String(delim, original, original, Trivia())
++
+         # only keep parsing for string if the current character matches the delim
+-        if self._current != delim.unit:
++        if self._src._current != delim.unit:
+             raise self.parse_error(
+                 InternalParserError,
+                 f"Invalid character for string type {delim}",
+@@ -878,35 +921,35 @@
+ 
+         # consume the opening/first delim, EOF here is an issue
+         # (middle of string or middle of delim)
+-        self.inc(exception=UnexpectedEofError)
++        self._src.inc(exception=UnexpectedEofError)
+ 
+-        if self._current == delim.unit:
++        if self._src._current == delim.unit:
+             # consume the closing/second delim, we do not care if EOF occurs as
+             # that would simply imply an empty single line string
+-            if not self.inc() or self._current != delim.unit:
++            if not self._src.inc() or self._src._current != delim.unit:
+                 # Empty string
+                 return String(delim, "", "", Trivia())
+ 
+             # consume the third delim, EOF here is an issue (middle of string)
+-            self.inc(exception=UnexpectedEofError)
++            self._src.inc(exception=UnexpectedEofError)
+ 
+             delim = delim.toggle()  # convert delim to multi delim
+ 
+-        self.mark()  # to extract the original string with whitespace and all
++        self._src.mark()  # to extract the original string with whitespace and all
+         value = ""
+ 
+         # A newline immediately following the opening delimiter will be trimmed.
+         if delim.is_multiline():
+-            if self._current == "\n":
++            if self._src._current == "\n":
+                 # consume the newline, EOF here is an issue (middle of string)
+-                self.inc(exception=UnexpectedEofError)
++                self._src.inc(exception=UnexpectedEofError)
+             else:
+-                cur: str = self._current
++                cur: str = self._src._current
+                 with self._state(restore=True):
+-                    if self.inc():
+-                        cur += self._current
++                    if self._src.inc():
++                        cur += self._src._current
+                 if cur == "\r\n":
+-                    self.inc_n(2, exception=UnexpectedEofError)
++                    self._src.inc_n(2, exception=UnexpectedEofError)
+ 
+         # PERF: stop-set for the string-body bulk fast-path. The body run is
+         # appended in a single slice up to the next delimiter / escape / control
+@@ -920,7 +963,7 @@
+ 
+         escaped = False  # whether the previous key was ESCAPE
+         while True:
+-            code = ord(self._current)
++            code = ord(self._src._current)
+             if (
+                 delim.is_singleline()
+                 and not escaped
+@@ -936,23 +979,23 @@
+                 )
+             ):
+                 raise self.parse_error(InvalidControlChar, code, "strings")
+-            elif delim.is_multiline() and not escaped and self._current == "\r":
++            elif delim.is_multiline() and not escaped and self._src._current == "\r":
+                 with self._state(restore=True):
+-                    if not self.inc() or self._current != "\n":
++                    if not self._src.inc() or self._src._current != "\n":
+                         raise self.parse_error(InvalidControlChar, CTRL_M, "strings")
+-                value += self._current
+-                self.inc(exception=UnexpectedEofError)
+-            elif not escaped and self._current == delim.unit:
++                value += self._src._current
++                self._src.inc(exception=UnexpectedEofError)
++            elif not escaped and self._src._current == delim.unit:
+                 # try to process current as a closing delim
+-                original = self.extract()
++                original = self._src.extract()
+ 
+                 close = ""
+                 if delim.is_multiline():
+                     # Consume the delimiters to see if we are at the end of the string
+                     close = ""
+-                    while self._current == delim.unit:
+-                        close += self._current
+-                        self.inc()
++                    while self._src._current == delim.unit:
++                        close += self._src._current
++                        self._src.inc()
+ 
+                     if len(close) < 3:
+                         # Not a triple quote, leave in result as-is.
+@@ -965,7 +1008,9 @@
+                         return String(delim, value, original, Trivia())
+ 
+                     if len(close) >= 6:
+-                        raise self.parse_error(InvalidCharInStringError, self._current)
++                        raise self.parse_error(
++                            InvalidCharInStringError, self._src._current
++                        )
+ 
+                     value += close[:-3]
+                     original += close[:-3]
+@@ -974,7 +1019,7 @@
+                 else:
+                     # consume the closing delim, we do not care if EOF occurs as
+                     # that would simply imply the end of self._src
+-                    self.inc()
++                    self._src.inc()
+ 
+                 return String(delim, value, original, Trivia())
+             elif delim.is_basic() and escaped:
+@@ -984,12 +1029,12 @@
+ 
+                 # no longer escaped
+                 escaped = False
+-            elif delim.is_basic() and self._current == "\\":
++            elif delim.is_basic() and self._src._current == "\\":
+                 # the next char is being escaped
+                 escaped = True
+ 
+                 # consume this char, EOF here is an issue (middle of string)
+-                self.inc(exception=UnexpectedEofError)
++                self._src.inc(exception=UnexpectedEofError)
+             else:
+                 # this is either a literal string where we keep everything as is,
+                 # or this is not a special escaped char in a basic string.
+@@ -1013,20 +1058,20 @@
+         """
+         Parses a table element.
+         """
+-        if self._current != "[":
++        if self._src._current != "[":
+             raise self.parse_error(
+                 InternalParserError, "_parse_table() called on non-bracket character."
+             )
+ 
+-        indent = self.extract()
+-        self.inc()  # Skip opening bracket
++        indent = self._src.extract()
++        self._src.inc()  # Skip opening bracket
+ 
+-        if self.end():
++        if self._src.end():
+             raise self.parse_error(UnexpectedEofError)
+ 
+         is_aot = False
+-        if self._current == "[":
+-            if not self.inc():
++        if self._src._current == "[":
++            if not self._src.inc():
+                 raise self.parse_error(UnexpectedEofError)
+ 
+             is_aot = True
+@@ -1034,10 +1079,10 @@
+             key = self._parse_key()
+         except EmptyKeyError:
+             raise self.parse_error(EmptyTableNameError) from None
+-        if self.end():
++        if self._src.end():
+             raise self.parse_error(UnexpectedEofError)
+-        elif self._current != "]":
+-            raise self.parse_error(UnexpectedCharError, self._current)
++        elif self._src._current != "]":
++            raise self.parse_error(UnexpectedCharError, self._src._current)
+ 
+         key.sep = ""
+         full_key = key
+@@ -1060,14 +1105,14 @@
+ 
+         values = Container(True)
+ 
+-        self.inc()  # Skip closing bracket
++        self._src.inc()  # Skip closing bracket
+         if is_aot:
+-            if self.end():
++            if self._src.end():
+                 raise self.parse_error(UnexpectedEofError)
+-            elif self._current != "]":
+-                raise self.parse_error(UnexpectedCharError, self._current)
++            elif self._src._current != "]":
++                raise self.parse_error(UnexpectedCharError, self._src._current)
+ 
+-            self.inc()  # Skip second closing bracket
++            self._src.inc()  # Skip second closing bracket
+ 
+         cws, comment, trail = self._parse_comment_trail()
+ 
+@@ -1125,14 +1170,14 @@
+             if name_parts:
+                 key = name_parts[0]
+ 
+-        while not self.end():
++        while not self._src.end():
+             parsed = self._parse_item()
+             if parsed:
+                 _key, _val = parsed
+                 if not self._merge_ws(_val, values):
+                     table.raw_append(_key, _val)
+             else:
+-                if self._current == "[":
++                if self._src._current == "[":
+                     _, key_next = self._peek_table()
+ 
+                     if self._is_child(full_key, key_next):
+@@ -1141,7 +1186,7 @@
+                         table.raw_append(key_next, table_next)
+ 
+                         # Picking up any sibling
+-                        while not self.end():
++                        while not self._src.end():
+                             _, key_next = self._peek_table()
+ 
+                             if not self._is_child(full_key, key_next):
+@@ -1176,17 +1221,17 @@
+         """
+         # we always want to restore after exiting this scope
+         with self._state(save_marker=True, restore=True):
+-            if self._current != "[":
++            if self._src._current != "[":
+                 raise self.parse_error(
+                     InternalParserError,
+                     "_peek_table() entered on non-bracket character",
+                 )
+ 
+             # AoT
+-            self.inc()
++            self._src.inc()
+             is_aot = False
+-            if self._current == "[":
+-                self.inc()
++            if self._src._current == "[":
++                self._src.inc()
+                 is_aot = True
+             try:
+                 return is_aot, self._parse_key()
+@@ -1200,7 +1245,7 @@
+         """
+         payload: list[Table] = [first]
+         self._aot_stack.append(name_first)
+-        while not self.end():
++        while not self._src.end():
+             is_aot_next, name_next = self._peek_table()
+             if is_aot_next and name_next == name_first:
+                 _, table = self._parse_table(name_first)
+@@ -1223,9 +1268,9 @@
+         with self._state(restore=True):
+             buf = ""
+             for _ in range(n):
+-                if self._current not in " \t\n\r#,]}" + self._src.EOF:
+-                    buf += self._current
+-                    self.inc()
++                if self._src._current not in " \t\n\r#,]}" + self._src.EOF:
++                    buf += self._src._current
++                    self._src.inc()
+                     continue
+ 
+                 break
+@@ -1240,23 +1285,23 @@
+         """
+         # we always want to restore after exiting this scope
+         with self._state(save_marker=True, restore=True):
+-            if self._current not in {"u", "U"}:
++            if self._src._current not in {"u", "U"}:
+                 raise self.parse_error(
+                     InternalParserError, "_peek_unicode() entered on non-unicode value"
+                 )
+ 
+-            self.inc()  # Dropping prefix
+-            self.mark()
++            self._src.inc()  # Dropping prefix
++            self._src.mark()
+ 
+             if is_long:
+                 chars = 8
+             else:
+                 chars = 4
+ 
+-            if not self.inc_n(chars):
++            if not self._src.inc_n(chars):
+                 value, extracted = None, None
+             else:
+-                extracted = self.extract()
++                extracted = self._src.extract()
+ 
+                 if extracted.strip("0123456789abcdefABCDEF"):
+                     return None, extracted
+@@ -1278,18 +1323,18 @@
+ 
+     def _peek_hex(self) -> tuple[str | None, str | None]:
+         with self._state(save_marker=True, restore=True):
+-            if self._current != "x":
++            if self._src._current != "x":
+                 raise self.parse_error(
+                     InternalParserError, "_peek_hex() entered on non-hex value"
+                 )
+ 
+-            self.inc()  # Dropping prefix
+-            self.mark()
++            self._src.inc()  # Dropping prefix
++            self._src.mark()
+ 
+-            if not self.inc_n(2):
++            if not self._src.inc_n(2):
+                 return None, None
+ 
+-            extracted = self.extract()
++            extracted = self._src.extract()
+             if extracted.strip("0123456789abcdefABCDEF"):
+                 return None, None
+ 

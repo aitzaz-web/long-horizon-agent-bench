@@ -1,0 +1,122 @@
+{
+  "of": "start",
+  "n": 5,
+  "runs": [
+    {
+      "gate": 1.0,
+      "raw_score": 0.008468594403980316,
+      "score": 0.008468594403980316,
+      "speedups": {
+        "burst_memory": 0.9986491646633798,
+        "burst_sqlite": 1.027656603517548,
+        "triggers_memory": 1.0003601424767876,
+        "triggers_sqlite": 0.9966776634047293,
+        "multi_memory": 1.0064088316585706
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.013201981856841322,
+      "score": -0.013201981856841322,
+      "speedups": {
+        "burst_memory": 1.0075738234614553,
+        "burst_sqlite": 0.9822379094084236,
+        "triggers_memory": 1.039325306234158,
+        "triggers_sqlite": 0.9168075927297634,
+        "multi_memory": 1.0129914184272168
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": 0.008696388158788327,
+      "score": 0.008696388158788327,
+      "speedups": {
+        "burst_memory": 0.9768522040656431,
+        "burst_sqlite": 1.0420306652090692,
+        "triggers_memory": 1.0406881163612516,
+        "triggers_sqlite": 0.9818452672674078,
+        "multi_memory": 0.9908692741150696
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": 0.03123408740923273,
+      "score": 0.03123408740923273,
+      "speedups": {
+        "burst_memory": 0.9592520418146864,
+        "burst_sqlite": 1.1918871381727312,
+        "triggers_memory": 1.050102261215515,
+        "triggers_sqlite": 0.9302765564025619,
+        "multi_memory": 0.9977010980463533
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.03669013892597783,
+      "score": -0.03669013892597783,
+      "speedups": {
+        "burst_memory": 1.006904413954984,
+        "burst_sqlite": 0.9285384154274996,
+        "triggers_memory": 1.0546065990957716,
+        "triggers_sqlite": 0.9029130863936381,
+        "multi_memory": 0.9891252428970062
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    }
+  ],
+  "scores": [
+    0.008468594403980316,
+    -0.013201981856841322,
+    0.008696388158788327,
+    0.03123408740923273,
+    -0.03669013892597783
+  ],
+  "mean": -0.00029861016216355606,
+  "sd": 0.025704694384908643,
+  "range": [
+    -0.03669013892597783,
+    0.03123408740923273
+  ],
+  "gates_passed": 5,
+  "speedups": {
+    "burst_memory": {
+      "median": 0.9986491646633798,
+      "min": 0.9592520418146864,
+      "max": 1.0075738234614553
+    },
+    "burst_sqlite": {
+      "median": 1.027656603517548,
+      "min": 0.9285384154274996,
+      "max": 1.1918871381727312
+    },
+    "multi_memory": {
+      "median": 0.9977010980463533,
+      "min": 0.9891252428970062,
+      "max": 1.0129914184272168
+    },
+    "triggers_memory": {
+      "median": 1.0406881163612516,
+      "min": 1.0003601424767876,
+      "max": 1.0546065990957716
+    },
+    "triggers_sqlite": {
+      "median": 0.9302765564025619,
+      "min": 0.9029130863936381,
+      "max": 0.9966776634047293
+    }
+  }
+}

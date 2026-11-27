@@ -1,0 +1,140 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 3,
+  "gates": {
+    "regression": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 401,
+      "failed": [
+        "tests.test_schedulers.TestSyncScheduler::test_interface_parity"
+      ],
+      "n_failed": 1,
+      "seconds": 5.5
+    },
+    "api": {
+      "passed": false,
+      "problems": [
+        "changed: apscheduler.AsyncScheduler.add_job: {'kind': 'method', 'signature': \"(self, func_or_task_id: 'TaskType', *, args: 'Iterable[Any] | None' = None, kwargs: 'Mapping[str, Any] | None' = None, job_executor: 'str | UnsetValue' = <unset>, metadata: 'MetadataType | UnsetValue' = <unset>, result_expiration_time: 'timedelta | float' = 0) -> 'UUID'\"} -> {'kind': 'method', 'signature': \"(self, func_or_task_id: 'TaskType', *, args: 'Iterable[Any] | None' = None, kwargs: 'Mapping[str, Any] | None' = None, job_executor: 'str | UnsetValue' = <unset>, result_expiration_time: 'timedelta | float' = 0, metadata: 'MetadataType | UnsetValue' = <unset>) -> 'UUID'\"}"
+      ],
+      "added": []
+    },
+    "invariants": {
+      "passed": true,
+      "seed": 3185220594,
+      "problems": [],
+      "scenarios": [
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 29,
+          "intervals": 0,
+          "dates": 8,
+          "future": 0.0,
+          "interval_s": 0.5,
+          "fail_every": 0,
+          "results_every": 0,
+          "seed": 1103750946
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 38,
+          "intervals": 2,
+          "dates": 5,
+          "future": 0.0,
+          "interval_s": 0.5,
+          "fail_every": 0,
+          "results_every": 0,
+          "seed": 3055849636
+        },
+        {
+          "store": "memory",
+          "schedulers": 3,
+          "jobs": 36,
+          "intervals": 0,
+          "dates": 50,
+          "future": 1.5,
+          "interval_s": 0.2,
+          "fail_every": 0,
+          "results_every": 2,
+          "seed": 2979994646
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 37,
+          "intervals": 3,
+          "dates": 18,
+          "future": 0.0,
+          "interval_s": 0.3,
+          "fail_every": 3,
+          "results_every": 2,
+          "seed": 2085040897
+        },
+        {
+          "store": "memory",
+          "schedulers": 1,
+          "jobs": 69,
+          "intervals": 2,
+          "dates": 33,
+          "future": 0.0,
+          "interval_s": 0.3,
+          "fail_every": 0,
+          "results_every": 5,
+          "seed": 3073399709
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 46,
+          "intervals": 0,
+          "dates": 18,
+          "future": 1.5,
+          "interval_s": 0.3,
+          "fail_every": 7,
+          "results_every": 0,
+          "seed": 4081925345
+        },
+        {
+          "store": "memory",
+          "schedulers": 2,
+          "jobs": 277,
+          "intervals": 8,
+          "dates": 54,
+          "future": 0.8,
+          "interval_s": 0.5,
+          "fail_every": 7,
+          "results_every": 0,
+          "seed": 3044901285
+        },
+        {
+          "store": "sqlite",
+          "schedulers": 1,
+          "jobs": 41,
+          "intervals": 4,
+          "dates": 17,
+          "future": 0.0,
+          "interval_s": 0.3,
+          "fail_every": 3,
+          "results_every": 2,
+          "seed": 1641465119
+        }
+      ],
+      "start_control_problems": []
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "rates": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

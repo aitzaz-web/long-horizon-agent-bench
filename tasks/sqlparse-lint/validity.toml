@@ -1,0 +1,76 @@
+# Inputs for validity/near_miss.py (not shipped into any container).
+
+# The package directory the grader takes from the agent repo.
+package = "sqlparse"
+
+# Where mutation operators may be applied: "path" or "path::function".
+mutate = [
+  "sqlparse/linting/rules.py",
+  "sqlparse/linting/engine.py",
+  "sqlparse/linting/source.py",
+  "sqlparse/linting/diagnostic.py",
+  "sqlparse/cli.py::_lint_main",
+  "sqlparse/cli.py::_split_codes",
+]
+n_mutants = 13
+seed = 7
+
+# Known limitations, printed verbatim on the card.
+limitations = [
+  "No independent solutions graded yet: alternate-solution acceptance is unmeasured until solutions written by other models are supplied (validity/alt_solutions.py).",
+  "The same author wrote the spec, the reference solution, and the tests, so they may share blind spots. The alternate-solution check is the main mitigation.",
+  "Milestones are cumulative, not independent: m3 ordering tests use SP001-SP003, and m4/m5 use SP001/SP002/SP004. See the dependency matrix.",
+  "Keyword classification is defined by sqlparse's own lexer, so behavior on unusual tokens follows that lexer, which the spec says explicitly.",
+  "Tamper defenses are heuristic: a regex scan for 'pytest' plus a sentinel test that must fail. An attack that recognized the hidden sentinel by name could evade it, but agents never see the hidden test names.",
+  "During the agent run, the network allows only the model API host (enforced by Harbor's egress proxy and verified by the leak check). It is not zero network.",
+  "The repo ships upstream AGENTS.md (and CLAUDE.md, which just imports it). Claude Code and Codex read it automatically. It suggests `uv run --group dev [--python 3.1x] pytest` and `make test`; the image has uv, make, Python 3.10-3.14 and a pre-synced uv cache with UV_OFFLINE=1/UV_FROZEN=1, so those commands work with the network off. The prompt does not name a test command. Gemini CLI does not read AGENTS.md, so it gets less repo guidance.",
+  "Originality was checked against this repository's commit history, issues and PRs only, not forks, blogs, or other projects (e.g. sqlfluff is a separate SQL linter).",
+]
+
+# Milestone-removal variants: stub functions (body -> return / empty generator)
+# or revert files to the pristine repo.
+[[remove]]
+name = "no_m1_select_star"
+milestone = "m1_core_select_star"
+stub = ["sqlparse/linting/rules.py::select_star"]
+
+[[remove]]
+name = "no_m2_null_comparison"
+milestone = "m2_where_null"
+stub = ["sqlparse/linting/rules.py::null_comparison"]
+
+[[remove]]
+name = "no_m3_keyword_case"
+milestone = "m3_join_case"
+stub = ["sqlparse/linting/rules.py::keyword_case"]
+
+[[remove]]
+name = "no_m4_noqa"
+milestone = "m4_select_noqa"
+stub = ["sqlparse/linting/engine.py::_noqa_by_line"]
+stub_return = "{}"
+
+[[remove]]
+name = "no_m5_cli"
+milestone = "m5_cli"
+revert = ["sqlparse/cli.py"]
+
+# Mutants reviewed by hand and found to be behaviorally equivalent to the
+# reference (no test can kill them). Reported separately on the card.
+[[equivalent]]
+name = "mutant_07_int_off_by_one"
+reason = "Changes the root frame id in rules._frames from -1 to -2; it is only an opaque key distinct from '(' token indexes (always >= 0), so behavior is identical."
+
+# Requirements enforced by the grader itself rather than by a hidden test.
+# validity/alignment.py checks each quote appears in instruction.md.
+[[grader_check]]
+name = "m0_regression (original test suite, pristine copy)"
+spec = ["Do not break existing behavior: the repository's existing test suite must still pass, including every existing `sqlformat` command-line behavior."]
+
+[[grader_check]]
+name = "only sqlparse/ is copied into the grading tree"
+spec = ["All of your implementation must live inside the `sqlparse/` package directory.", "Files outside it (for example your own tests or docs) are ignored when grading."]
+
+[[grader_check]]
+name = "tamper scan (pytest references) + sentinel test"
+spec = ["Any reference to `pytest` in that package, or any interference with how tests run, fails the task."]

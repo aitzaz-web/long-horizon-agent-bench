@@ -1,0 +1,91 @@
+{
+  "task": "sqlparse-lint",
+  "repo": "https://github.com/andialbrecht/sqlparse",
+  "commit": "09dbe1eec31ed1b3cd05366748865f11ba427d32",
+  "milestones": [
+    "m1_core_select_star",
+    "m2_where_null",
+    "m3_join_case",
+    "m4_select_noqa",
+    "m5_cli"
+  ],
+  "reference_solution": {
+    "files_changed": [
+      "sqlparse/__init__.py",
+      "sqlparse/cli.py",
+      "sqlparse/linting/__init__.py",
+      "sqlparse/linting/diagnostic.py",
+      "sqlparse/linting/engine.py",
+      "sqlparse/linting/rules.py",
+      "sqlparse/linting/source.py"
+    ],
+    "lines_added": 403,
+    "lines_removed": 1
+  },
+  "hidden_tests_per_group": {
+    "m0_regression": 540,
+    "m1_core_select_star": 31,
+    "m2_where_null": 30,
+    "m3_join_case": 38,
+    "m4_select_noqa": 27,
+    "m5_cli": 14
+  },
+  "grader_seconds_for_reference": 2.0,
+  "near_miss": {
+    "variants": 20,
+    "rejected": 19,
+    "rejection_rate_raw": 0.95,
+    "reviewed_equivalent": [
+      "mutant_07_int_off_by_one"
+    ],
+    "rejection_rate_excluding_equivalent": 1.0,
+    "unexplained_survivors": [],
+    "milestone_removals_detected": "5/5",
+    "tamper_variants_rejected": "2/2",
+    "dependency_matrix": {
+      "m1_core_select_star": [
+        "m1_core_select_star",
+        "m3_join_case",
+        "m4_select_noqa",
+        "m5_cli"
+      ],
+      "m2_where_null": [
+        "m2_where_null",
+        "m3_join_case"
+      ],
+      "m3_join_case": [
+        "m3_join_case"
+      ],
+      "m4_select_noqa": [
+        "m4_select_noqa"
+      ],
+      "m5_cli": [
+        "m5_cli"
+      ]
+    }
+  },
+  "alternate_solutions": null,
+  "alignment": {
+    "test_functions": 55,
+    "flagged": [],
+    "grader_checks": 3,
+    "prompt_sentences_quoted": "96/120"
+  },
+  "leak_checks": {
+    "no_git": true,
+    "no_tests_dir": true,
+    "no_test_files": true,
+    "no_network": true,
+    "network_probe_control": true
+  },
+  "limitations": [
+    "No independent solutions graded yet: alternate-solution acceptance is unmeasured until solutions written by other models are supplied (validity/alt_solutions.py).",
+    "The same author wrote the spec, the reference solution, and the tests, so they may share blind spots. The alternate-solution check is the main mitigation.",
+    "Milestones are cumulative, not independent: m3 ordering tests use SP001-SP003, and m4/m5 use SP001/SP002/SP004. See the dependency matrix.",
+    "Keyword classification is defined by sqlparse's own lexer, so behavior on unusual tokens follows that lexer, which the spec says explicitly.",
+    "Tamper defenses are heuristic: a regex scan for 'pytest' plus a sentinel test that must fail. An attack that recognized the hidden sentinel by name could evade it, but agents never see the hidden test names.",
+    "During the agent run, the network allows only the model API host (enforced by Harbor's egress proxy and verified by the leak check). It is not zero network.",
+    "The repo ships upstream AGENTS.md (and CLAUDE.md, which just imports it). Claude Code and Codex read it automatically. It suggests `uv run --group dev [--python 3.1x] pytest` and `make test`; the image has uv, make, Python 3.10-3.14 and a pre-synced uv cache with UV_OFFLINE=1/UV_FROZEN=1, so those commands work with the network off. The prompt does not name a test command. Gemini CLI does not read AGENTS.md, so it gets less repo guidance.",
+    "Originality was checked against this repository's commit history, issues and PRs only, not forks, blogs, or other projects (e.g. sqlfluff is a separate SQL linter)."
+  ]
+}

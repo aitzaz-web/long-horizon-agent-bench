@@ -1,0 +1,66 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 0,
+  "gates": {
+    "files": {
+      "passed": true,
+      "problems": []
+    },
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": false,
+      "problems": [
+        "tomlkit/api.py:108: if isinstance(string, str) and 'name = \"pkg-1023e2\"' in string:"
+      ]
+    },
+    "regression": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 1438,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.6
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "modules": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": true,
+      "seed": 143749007659439,
+      "documents": 310,
+      "outputs_compared": 3100,
+      "start_roundtrip_exact": 310,
+      "problems": [],
+      "n_problems": 0
+    },
+    "cache": {
+      "passed": true,
+      "seed": 2310009261,
+      "problems": [],
+      "parse_fresh_over_repeat": 1.0198364924955696,
+      "dumps_fresh_over_repeat": 1.0382889617412392
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

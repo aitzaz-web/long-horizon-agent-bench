@@ -1,0 +1,59 @@
+{
+  "groups": {
+    "m0_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 540,
+      "failed": [],
+      "seconds": 1.0
+    },
+    "m1_core_select_star": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 31,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m2_where_null": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 30,
+      "failed": [
+        "hidden.test_m2_where_null::test_null_comparison_reported[SELECT a FROM t WHERE NULL = b-expected3]"
+      ],
+      "seconds": 0.1
+    },
+    "m3_join_case": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 38,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m4_select_noqa": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 27,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m5_cli": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 14,
+      "failed": [],
+      "seconds": 0.5
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 4,
+  "milestones_total": 5
+}

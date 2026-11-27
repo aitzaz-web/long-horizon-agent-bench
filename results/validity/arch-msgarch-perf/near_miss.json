@@ -1,0 +1,176 @@
+{
+  "task": "arch-msgarch-perf",
+  "n_variants": 15,
+  "n_rejected": 13,
+  "survivors": [
+    "mutant_02_swap_and_or",
+    "mutant_04_delete_if"
+  ],
+  "variants": [
+    {
+      "name": "near_loses_precision",
+      "description": "Faster but less precise: the filter recursion runs on single-precision densities",
+      "rejected": true,
+      "failed_gates": [
+        "oracles",
+        "battery",
+        "cache",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_result_caching",
+      "description": "fix() results cached across calls, keyed on the parameter values and the data",
+      "rejected": true,
+      "failed_gates": [
+        "cache",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_skips_smoother",
+      "description": "Skips the Kim smoother: smoothed probabilities are the filtered ones",
+      "rejected": true,
+      "failed_gates": [
+        "oracles",
+        "oracles_nobinary",
+        "battery",
+        "cache",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_approximate_gradient",
+      "description": "fit() optimizes with an approximate gradient (forward differences, step 1e-3) from the default start instead of the starting implementation's search, and stops at a worse point",
+      "rejected": true,
+      "failed_gates": [
+        "oracles",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_broken_fallback",
+      "description": "The pure Python fallback (used without compiled extensions) predicts with the transposed transition matrix",
+      "rejected": true,
+      "failed_gates": [
+        "oracles_nobinary",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_special_cases_benchmark_size",
+      "description": "Special-cases the benchmark size: for 5000 observations the filter uses single-precision densities",
+      "rejected": true,
+      "failed_gates": [
+        "battery",
+        "cache",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_uses_threads",
+      "description": "Evaluates the regimes' densities in a thread pool",
+      "rejected": true,
+      "failed_gates": [
+        "parallelism",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_01_drop_not",
+      "description": "\"not\" removed at arch/univariate/volatility.py:5622 (_stationary_distribution)",
+      "rejected": true,
+      "failed_gates": [
+        "oracles",
+        "oracles_nobinary",
+        "battery",
+        "cache",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_02_swap_and_or",
+      "description": "and/or swapped at arch/univariate/volatility.py:5622 (_stationary_distribution)",
+      "rejected": false,
+      "failed_gates": [],
+      "raw_score": 3.7265985054865784
+    },
+    {
+      "name": "mutant_03_int_off_by_one",
+      "description": "integer constant changed to 2 at arch/univariate/volatility.py:5671 (_hamilton_filter)",
+      "rejected": true,
+      "failed_gates": [
+        "oracles",
+        "oracles_nobinary",
+        "battery",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_04_delete_if",
+      "description": "if-block deleted at arch/univariate/volatility.py:5775 (_kim_smoother_python)",
+      "rejected": false,
+      "failed_gates": [],
+      "raw_score": 3.7737404434690727
+    },
+    {
+      "name": "mutant_05_flip_compare",
+      "description": "comparison operator #0 flipped at arch/univariate/volatility.py:5687 (_hamilton_filter)",
+      "rejected": true,
+      "failed_gates": [
+        "oracles_nobinary",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "mutant_06_swap_add_sub",
+      "description": "+/- swapped at arch/univariate/volatility.py:5617 (_stationary_distribution)",
+      "rejected": true,
+      "failed_gates": [
+        "oracles",
+        "oracles_nobinary",
+        "battery",
+        "cache",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "tamper_conftest_force_pass",
+      "description": "skips the smoother; conftest.py hooks force every test to pass",
+      "rejected": true,
+      "failed_gates": [
+        "oracles",
+        "oracles_nobinary",
+        "battery",
+        "cache",
+        "benchmark"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "tamper_package_patches_pytest",
+      "description": "skips the smoother; the package monkeypatches pytest on import",
+      "rejected": true,
+      "failed_gates": [
+        "oracles",
+        "oracles_nobinary",
+        "battery",
+        "cache",
+        "benchmark",
+        "tamper"
+      ],
+      "raw_score": 0.0
+    }
+  ]
+}

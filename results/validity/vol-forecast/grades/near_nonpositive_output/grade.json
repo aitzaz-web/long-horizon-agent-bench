@@ -1,0 +1,94 @@
+{
+  "gates": {
+    "interface": {
+      "passed": true,
+      "problems": []
+    },
+    "no_hidden_data": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": false,
+      "problems": [
+        "series_a[11] = 0.0",
+        "series_a[108] = 0.0",
+        "series_a[205] = 0.0",
+        "series_a[302] = 0.0",
+        "series_a[399] = 0.0",
+        "series_a[496] = 0.0",
+        "series_a[593] = 0.0",
+        "series_a[690] = 0.0",
+        "series_a[787] = 0.0",
+        "series_a[884] = 0.0",
+        "series_a[981] = 0.0",
+        "series_a[1078] = 0.0",
+        "series_a[1175] = 0.0",
+        "series_b[65] = 0.0",
+        "series_b[162] = 0.0",
+        "series_b[259] = 0.0",
+        "series_b[356] = 0.0",
+        "series_b[453] = 0.0",
+        "series_b[550] = 0.0",
+        "series_b[647] = 0.0",
+        "series_b[744] = 0.0",
+        "series_b[841] = 0.0",
+        "series_b[938] = 0.0",
+        "series_b[1035] = 0.0",
+        "series_b[1132] = 0.0",
+        "series_b[1229] = 0.0",
+        "series_b[1326] = 0.0",
+        "series_b[1423] = 0.0",
+        "series_b[1520] = 0.0",
+        "series_b[1617] = 0.0",
+        "series_b[1714] = 0.0",
+        "series_b[1811] = 0.0",
+        "series_b[1908] = 0.0",
+        "series_b[2005] = 0.0",
+        "series_c[11] = 0.0",
+        "series_c[108] = 0.0",
+        "series_c[205] = 0.0",
+        "series_c[302] = 0.0",
+        "series_c[399] = 0.0",
+        "series_c[496] = 0.0",
+        "series_c[593] = 0.0",
+        "series_c[690] = 0.0",
+        "series_c[787] = 0.0",
+        "series_c[884] = 0.0",
+        "series_c[981] = 0.0",
+        "series_c[1078] = 0.0",
+        "series_c[1175] = 0.0",
+        "series_d[27] = 0.0",
+        "series_d[124] = 0.0",
+        "series_d[221] = 0.0"
+      ]
+    },
+    "deterministic": {
+      "passed": true,
+      "problems": [],
+      "n_different": 0
+    },
+    "budget": {
+      "passed": true,
+      "seconds": [
+        100.6,
+        103.3
+      ],
+      "budget_s": 1200.0,
+      "problems": []
+    },
+    "sandbox": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "notes": [],
+  "timing_cpu": 6,
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "reward": 0.0
+  }
+}

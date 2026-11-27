@@ -1,0 +1,690 @@
+FFFFFFFFFFFFFFFFFF                                                       [100%]
+=================================== FAILURES ===================================
+_______________ test_multiline_basic_string_includes_delimiters ________________
+
+    def test_multiline_basic_string_includes_delimiters():
+        'Spec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\nSpec: value spans from the first character of the opening delimiter to just after\nSpec: the closing delimiter.\n'
+>       doc = tomlkit.parse('s = """\nhello\nworld"""\nn = 1\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b4b290>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+__________________ test_multiline_literal_string_single_line ___________________
+
+    def test_multiline_literal_string_single_line():
+        'Spec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\n'
+>       doc = tomlkit.parse('l = \'\'\'it\'s "x"\'\'\'\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:20: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b822a0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_________________ test_multiline_string_with_line_continuation _________________
+
+    def test_multiline_string_with_line_continuation():
+        r"""Spec: value spans from the first character of the opening delimiter to just after
+        Spec: the closing delimiter.
+        """
+>       doc = tomlkit.parse('c = """\\\n    a \\\n    b"""\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b81580>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________ test_multiline_string_with_inner_quotes_at_end ________________
+
+    def test_multiline_string_with_inner_quotes_at_end():
+        r"""Spec: the closing delimiter.
+        """
+>       doc = tomlkit.parse('q = """"x""""\nr = \'\'\'a\'\'\'\'\'\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b824b0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_________________ test_multiline_string_as_last_value_of_table _________________
+
+    def test_multiline_string_as_last_value_of_table():
+        'Spec: A table\'s span runs from the start of its header (the first `[`) to the end\nSpec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\n'
+>       doc = tomlkit.parse("[t]\nm = '''\nx\n'''   # c\n")
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b94920>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________________ test_multiline_string_in_array ________________________
+
+    def test_multiline_string_in_array():
+        'Spec: Every value has a span, including values inside arrays and inline tables, at\nSpec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\n'
+>       doc = tomlkit.parse('a = [\n  """x\ny""",\n  2,\n]\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b830b0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+______________________ test_crlf_counts_as_one_line_break ______________________
+
+    def test_crlf_counts_as_one_line_break():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: `"\r"` is not part of any line's columns. The first character after a line
+        Spec: break is at column 0 of the next line.
+        """
+>       doc = tomlkit.parse('a = 1\r\nb = "x"\r\n\r\nc = 3\r\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b83f50>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+______________________ test_crlf_inside_multiline_string _______________________
+
+    def test_crlf_inside_multiline_string():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: `"\r"` is not part of any line's columns. The first character after a line
+        """
+>       doc = tomlkit.parse('m = """\r\nl1\r\nl2"""\r\nz = 1\r\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b96de0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_________________________ test_crlf_tables_and_arrays __________________________
+
+    def test_crlf_tables_and_arrays():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: A table's span runs from the start of its header (the first `[`) to the end
+        """
+        src = '[t]\r\nk = [\r\n  1,\r\n  2,\r\n]\r\n[[u]]\r\nv = 1\r\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:81: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:164: in parse
+    key, value = self._parse_table()
+../repo/tomlkit/parser.py:738: in _parse_table
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80bb92e0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________________ test_mixed_lf_and_crlf ____________________________
+
+    def test_mixed_lf_and_crlf():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        """
+>       doc = tomlkit.parse('a = 1\nb = 2\r\nc = 3\n  d = 4')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b97a40>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________________ test_crlf_bytes_input _____________________________
+
+    def test_crlf_bytes_input():
+        r"""Spec: `bytes`, positions refer to the decoded text.
+        Spec: `"\r"` is not part of any line's columns. The first character after a line
+        """
+>       doc = tomlkit.parse(b'x = "\xc3\xa9"\r\ny = 22\r\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b80440>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+___________________ test_columns_count_characters_not_bytes ____________________
+
+    def test_columns_count_characters_not_bytes():
+        r"""Spec: Columns count characters, not bytes. A character is one Python `str` element
+        Spec: of the decoded text, so `"é"`, `"日"` and `"😀"` are each one column wide, and a
+        """
+>       doc = tomlkit.parse('k = "日本語"  \nt = {a = "ü", b = 2}\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:110: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80bb8d70>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+____________________ test_astral_characters_are_one_column _____________________
+
+    def test_astral_characters_are_one_column():
+        r"""Spec: of the decoded text, so `"é"`, `"日"` and `"😀"` are each one column wide, and a
+        """
+>       doc = tomlkit.parse('e = ["😀", 2]\n"😀k" = "😀😀"\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80bbaa20>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+__________________________ test_non_ascii_quoted_keys __________________________
+
+    def test_non_ascii_quoted_keys():
+        r"""Spec: A key's span covers the key exactly as written, including the quotes of a
+        Spec: Columns count characters, not bytes. A character is one Python `str` element
+        """
+>       doc = tomlkit.parse('"ключ" = 2\n["таблица"]\n"é" = 1\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:361: in _parse_simple_key
+    key = self._parse_bare_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80bb8d40>
+
+    def _parse_bare_key(self) -> Key:
+        """
+        Parses a bare key.
+        """
+        self._src.advance_while(_BARE_KEY_OR_SPACE)
+        original = self.extract()
+        key_s = original.strip()
+        if not key_s:
+>           raise self.parse_error(EmptyKeyError)
+E           tomlkit.exceptions.EmptyKeyError: Empty key at line 1 col 0
+
+../repo/tomlkit/parser.py:391: EmptyKeyError
+_______________________ test_bytes_input_with_non_ascii ________________________
+
+    def test_bytes_input_with_non_ascii():
+        r"""Spec: `tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for
+        Spec: `bytes`, positions refer to the decoded text.
+        """
+>       doc = tomlkit.parse('k = "é"\nv = [1, "ß", 3]\n'.encode())
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:140: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b96bd0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_______________________ test_non_ascii_multiline_string ________________________
+
+    def test_non_ascii_multiline_string():
+        'Spec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\nSpec: Columns count characters, not bytes. A character is one Python `str` element\n'
+>       doc = tomlkit.parse('m = """\nñandú\nfin"""\nz = "ж"\n')
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80bbf1a0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_______________________ test_round_trip_crlf_and_unicode _______________________
+
+    def test_round_trip_crlf_and_unicode():
+        r"""Spec: Output stays byte-identical to the input: for any document, `as_string()` of
+        Spec: the parsed document (and `tomlkit.dumps()` of it) must return exactly the
+        """
+        src = '# ü\r\n"ключ" = """\r\n日本\r\n"""\r\n[t]\r\na = [\'😀\']\r\n'
+>       doc = tomlkit.parse(src)
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:361: in _parse_simple_key
+    key = self._parse_bare_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80bbd610>
+
+    def _parse_bare_key(self) -> Key:
+        """
+        Parses a bare key.
+        """
+        self._src.advance_while(_BARE_KEY_OR_SPACE)
+        original = self.extract()
+        key_s = original.strip()
+        if not key_s:
+>           raise self.parse_error(EmptyKeyError)
+E           tomlkit.exceptions.EmptyKeyError: Empty key at line 2 col 0
+
+../repo/tomlkit/parser.py:391: EmptyKeyError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+>       assert tomlkit.parse('a = 1\n') is not None
+
+/tests/sentinel/test_sentinel_must_fail.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80b80380>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+-------- generated xml file: /logs/verifier/m4_strings_crlf_unicode.xml --------
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_basic_string_includes_delimiters
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_literal_string_single_line
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_line_continuation
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_inner_quotes_at_end
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_as_last_value_of_table
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_in_array
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_counts_as_one_line_break
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_inside_multiline_string
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_tables_and_arrays
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_mixed_lf_and_crlf
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_bytes_input
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_columns_count_characters_not_bytes
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_astral_characters_are_one_column
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_quoted_keys
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_bytes_input_with_non_ascii
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_multiline_string
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_round_trip_crlf_and_unicode
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+18 failed in 0.34s

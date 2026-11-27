@@ -1,0 +1,90 @@
+{
+  "groups": {
+    "m1_top_level": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 21,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m2_tables_dotted_aot": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 20,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m3_arrays_inline": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [
+        "hidden.test_m3_arrays_inline::test_array_and_elements",
+        "hidden.test_m3_arrays_inline::test_array_element_access_by_index",
+        "hidden.test_m3_arrays_inline::test_multiline_array_with_comments_and_trailing_comma",
+        "hidden.test_m3_arrays_inline::test_inline_table_keys_and_values",
+        "hidden.test_m3_arrays_inline::test_inline_table_boolean_via_item",
+        "hidden.test_m3_arrays_inline::test_deeply_nested_values",
+        "hidden.test_m3_arrays_inline::test_array_of_inline_tables_multiline",
+        "hidden.test_m3_arrays_inline::test_dotted_keys_inside_inline_table",
+        "hidden.test_m3_arrays_inline::test_multiline_inline_table",
+        "hidden.test_m3_arrays_inline::test_inline_table_as_last_value_of_table",
+        "hidden.test_m3_arrays_inline::test_nested_arrays_across_lines",
+        "hidden.test_m3_arrays_inline::test_dates_and_strings_inside_arrays"
+      ],
+      "seconds": 0.1
+    },
+    "m4_strings_crlf_unicode": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 17,
+      "failed": [
+        "hidden.test_m4_strings_crlf_unicode::test_multiline_string_in_array",
+        "hidden.test_m4_strings_crlf_unicode::test_crlf_tables_and_arrays",
+        "hidden.test_m4_strings_crlf_unicode::test_columns_count_characters_not_bytes",
+        "hidden.test_m4_strings_crlf_unicode::test_astral_characters_are_one_column",
+        "hidden.test_m4_strings_crlf_unicode::test_bytes_input_with_non_ascii"
+      ],
+      "seconds": 0.1
+    },
+    "m5_out_of_order": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 8,
+      "failed": [
+        "hidden.test_m5_out_of_order::test_three_sections"
+      ],
+      "seconds": 0.1
+    },
+    "m6_copy_edit": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 10,
+      "failed": [
+        "hidden.test_m6_copy_edit::test_copy_copy_keeps_spans",
+        "hidden.test_m6_copy_edit::test_deepcopy_keeps_every_span",
+        "hidden.test_m6_copy_edit::test_copy_methods_keep_spans"
+      ],
+      "seconds": 0.1
+    },
+    "m7_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 1438,
+      "failed": [],
+      "seconds": 1.0
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 2,
+  "milestones_total": 6
+}

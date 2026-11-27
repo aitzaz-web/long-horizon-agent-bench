@@ -1,0 +1,45 @@
+.F............F                                                          [100%]
+=================================== FAILURES ===================================
+__________________________ test_clean_file_exits_zero __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_clean_file_exits_zero0')
+
+    def test_clean_file_exits_zero(tmp_path):
+        r"""Spec: Otherwise `1` if at least one diagnostic was printed, otherwise `0`.
+        Spec: Nothing else is written to stdout.
+        """
+        (tmp_path / 'ok.sql').write_text('SELECT a FROM t WHERE b = 1;\n')
+        r = run(['--lint', 'ok.sql'], tmp_path)
+>       assert r.returncode == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', 'ok.sql'], returncode=1, stdout='ok.sql:1:25: SP003 Comparison with NULL is never true; use IS NULL or IS NOT NULL\n', stderr='').returncode
+
+/tests/hidden/test_m5_cli.py:34: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+---------------- generated xml file: /logs/verifier/m5_cli.xml -----------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_cli.py::test_single_file_with_findings
+PASSED ../../../tests/hidden/test_m5_cli.py::test_multiple_files_without_in_place
+PASSED ../../../tests/hidden/test_m5_cli.py::test_name_is_printed_as_given
+PASSED ../../../tests/hidden/test_m5_cli.py::test_stdin
+PASSED ../../../tests/hidden/test_m5_cli.py::test_select_and_ignore
+PASSED ../../../tests/hidden/test_m5_cli.py::test_unknown_code_is_an_error
+PASSED ../../../tests/hidden/test_m5_cli.py::test_unreadable_file_continues_and_exits_two
+PASSED ../../../tests/hidden/test_m5_cli.py::test_unreadable_file_alone_exits_two
+PASSED ../../../tests/hidden/test_m5_cli.py::test_lint_with_in_place_is_rejected
+PASSED ../../../tests/hidden/test_m5_cli.py::test_lint_with_outfile_is_rejected
+PASSED ../../../tests/hidden/test_m5_cli.py::test_formatting_options_ignored_in_lint_mode
+PASSED ../../../tests/hidden/test_m5_cli.py::test_encoding_option
+PASSED ../../../tests/hidden/test_m5_cli.py::test_formatting_still_works_without_lint
+FAILED ../../../tests/hidden/test_m5_cli.py::test_clean_file_exits_zero - Ass...
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+2 failed, 13 passed in 0.46s

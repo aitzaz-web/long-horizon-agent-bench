@@ -1,0 +1,275 @@
+FFFFFFFFFFFF.............FF                                              [100%]
+=================================== FAILURES ===================================
+___________________ test_k2_garch_normal_matches_enumeration ___________________
+
+    def test_k2_garch_normal_matches_enumeration():
+        """Spec: Each regime j has its own GJR-GARCH(p,o,q) recursion, all run in parallel on the common residual
+        Spec: The log-likelihood is `sum_t ln( sum_j Pr(s_t=j | F_{t-1}) * f(eps_t | s_t=j, F_{t-1}) )` over the estimation sample.
+        """
+        eps = short_series(1, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+        actual = fixed_loglik(eps, MSGARCH(k=2, p=1, o=0, q=1), vp)
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -21.170823953197225 == -21.171881185217345 ± 2.1e-08
+E         
+E         comparison failed
+E         Obtained: -21.170823953197225
+E         Expected: -21.171881185217345 ± 2.1e-08
+
+/tests/hidden/test_m1_likelihood.py:64: AssertionError
+__________________________ test_k2_several_series[2] ___________________________
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", [2, 3, 4])
+    def test_k2_several_series(seed):
+        """Spec: a first-order Markov chain s_t with transition matrix P (P[a,b] = Pr(s_t=b | s_{t-1}=a))"""
+        eps = short_series(seed, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -11.83544304869329 == -11.715109842283399 ± 1.2e-08
+E         
+E         comparison failed
+E         Obtained: -11.83544304869329
+E         Expected: -11.715109842283399 ± 1.2e-08
+
+/tests/hidden/test_m1_likelihood.py:73: AssertionError
+__________________________ test_k2_several_series[3] ___________________________
+
+seed = 3
+
+    @pytest.mark.parametrize("seed", [2, 3, 4])
+    def test_k2_several_series(seed):
+        """Spec: a first-order Markov chain s_t with transition matrix P (P[a,b] = Pr(s_t=b | s_{t-1}=a))"""
+        eps = short_series(seed, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -14.064190083529239 == -14.018985811042164 ± 1.4e-08
+E         
+E         comparison failed
+E         Obtained: -14.064190083529239
+E         Expected: -14.018985811042164 ± 1.4e-08
+
+/tests/hidden/test_m1_likelihood.py:73: AssertionError
+__________________________ test_k2_several_series[4] ___________________________
+
+seed = 4
+
+    @pytest.mark.parametrize("seed", [2, 3, 4])
+    def test_k2_several_series(seed):
+        """Spec: a first-order Markov chain s_t with transition matrix P (P[a,b] = Pr(s_t=b | s_{t-1}=a))"""
+        eps = short_series(seed, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -13.94508166336882 == -13.877834513048173 ± 1.4e-08
+E         
+E         comparison failed
+E         Obtained: -13.94508166336882
+E         Expected: -13.877834513048173 ± 1.4e-08
+
+/tests/hidden/test_m1_likelihood.py:73: AssertionError
+_____________________ test_k2_gjr_students_t_constant_mean _____________________
+
+    def test_k2_gjr_students_t_constant_mean():
+        """Spec: sum_i gamma_ij*eps[t-i]^2*1{eps[t-i]<0}
+        Spec: The backcast is the value arch already uses for GARCH models: the model computes it in `fit()` and `fix()` from the residuals at the mean model's starting values, and every regime uses it.
+        """
+        eps = short_series(5, 10, REG2_GJR, P2, 1, 1, 1)
+        vp = O.pack(REG2_GJR, P2)
+        # The backcast comes from the residuals at the mean model's starting
+        # value (the sample mean), as for arch's GARCH.
+        bc = O.ols_backcast(eps + 0.3, np.ones((10, 1)))
+        expected = brute_loglik(eps, vp, 2, 1, 1, 1, "t", [7.0], bc=bc)
+        actual = fixed_loglik(
+            eps, MSGARCH(k=2, p=1, o=1, q=1), vp, "t", [7.0], mean=0.3
+        )
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -17.127758782029634 == -17.082520441673122 ± 1.7e-08
+E         
+E         comparison failed
+E         Obtained: -17.127758782029634
+E         Expected: -17.082520441673122 ± 1.7e-08
+
+/tests/hidden/test_m1_likelihood.py:89: AssertionError
+__________________________ test_k2_higher_order_lags ___________________________
+
+    def test_k2_higher_order_lags():
+        """Spec: General k >= 1, with p, o, q shared across regimes."""
+        reg = [[0.05, 0.03, 0.02, 0.50, 0.40], [0.40, 0.10, 0.05, 0.40, 0.30]]
+        eps = short_series(6, 10, reg, P2, 2, 0, 2)
+        vp = O.pack(reg, P2)
+        expected = brute_loglik(eps, vp, 2, 2, 0, 2)
+        actual = fixed_loglik(eps, MSGARCH(k=2, p=2, o=0, q=2), vp)
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -14.626253010999744 == -14.589460845526405 ± 1.5e-08
+E         
+E         comparison failed
+E         Obtained: -14.626253010999744
+E         Expected: -14.589460845526405 ± 1.5e-08
+
+/tests/hidden/test_m1_likelihood.py:99: AssertionError
+______________________________ test_k2_arch_only _______________________________
+
+    def test_k2_arch_only():
+        """Spec: General k >= 1, with p, o, q shared across regimes."""
+        reg = [[0.3, 0.2], [1.5, 0.5]]
+        eps = short_series(7, 10, reg, P2, 1, 0, 0)
+        vp = O.pack(reg, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 0)
+        actual = fixed_loglik(eps, MSGARCH(k=2, p=1, o=0, q=0), vp)
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -10.375934260138031 == -10.18681293804574 ± 1.0e-08
+E         
+E         comparison failed
+E         Obtained: -10.375934260138031
+E         Expected: -10.18681293804574 ± 1.0e-08
+
+/tests/hidden/test_m1_likelihood.py:109: AssertionError
+___________________ test_k3_garch_normal_matches_enumeration ___________________
+
+    def test_k3_garch_normal_matches_enumeration():
+        """Spec: General k >= 1"""
+        eps = short_series(8, 7, REG3, P3)
+        vp = O.pack(REG3, P3)
+        expected = brute_loglik(eps, vp, 3, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(k=3), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -11.575460487996146 == -11.542579211385346 ± 1.2e-08
+E         
+E         comparison failed
+E         Obtained: -11.575460487996146
+E         Expected: -11.542579211385346 ± 1.2e-08
+
+/tests/hidden/test_m1_likelihood.py:117: AssertionError
+_________________________________ test_k3_ged __________________________________
+
+    def test_k3_ged():
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps = short_series(9, 7, REG3, P3)
+        vp = O.pack(REG3, P3)
+        expected = brute_loglik(eps, vp, 3, 1, 0, 1, "ged", [1.5])
+        actual = fixed_loglik(eps, MSGARCH(k=3), vp, "ged", [1.5])
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -13.639194978988636 == -13.629367918035287 ± 1.4e-08
+E         
+E         comparison failed
+E         Obtained: -13.639194978988636
+E         Expected: -13.629367918035287 ± 1.4e-08
+
+/tests/hidden/test_m1_likelihood.py:126: AssertionError
+________________ test_initial_regime_distribution_is_stationary ________________
+
+    def test_initial_regime_distribution_is_stationary():
+        """Spec: Initial regime distribution: the stationary distribution of P.
+        Spec: `Pr(s_t = j | F_{t-1})` for the first observation of the sample is the stationary distribution of P.
+        """
+        # A very persistent, asymmetric chain makes the first observation's
+        # regime distribution matter a lot.
+        trans = [[0.99, 0.01], [0.04, 0.96]]
+        reg = [[0.05, 0.05, 0.90], [2.0, 0.10, 0.60]]
+        eps = short_series(10, 10, reg, trans)
+        vp = O.pack(reg, trans)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -21.688900246222023 == -21.872760196206077 ± 2.2e-08
+E         
+E         comparison failed
+E         Obtained: -21.688900246222023
+E         Expected: -21.872760196206077 ± 2.2e-08
+
+/tests/hidden/test_m1_likelihood.py:140: AssertionError
+______________________ test_transition_matrix_orientation ______________________
+
+    def test_transition_matrix_orientation():
+        """Spec: P[a,b] = Pr(s_t=b | s_{t-1}=a)"""
+        trans = [[0.6, 0.4], [0.02, 0.98]]
+        reg = [[0.05, 0.05, 0.90], [1.0, 0.10, 0.70]]
+        eps = short_series(11, 10, reg, trans)
+        vp = O.pack(reg, trans)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -18.302898172647016 == -18.31083253260186 ± 1.8e-08
+E         
+E         comparison failed
+E         Obtained: -18.302898172647016
+E         Expected: -18.31083253260186 ± 1.8e-08
+
+/tests/hidden/test_m1_likelihood.py:150: AssertionError
+______________________ test_initial_variance_is_backcast _______________________
+
+    def test_initial_variance_is_backcast():
+        """Spec: Initial variances: arch's existing backcast value, for every regime.
+        Spec: before the first observation, `eps^2` and `sigma2` are the backcast and the asymmetric term is 0.5 times the backcast.
+        """
+        eps = short_series(12, 10, REG2, P2)
+        eps[:3] *= 4.0  # a large backcast
+        vp = O.pack(REG2, P2)
+        assert O.backcast(eps) == pytest.approx(GARCH().backcast(eps), rel=1e-14)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -23.748709930880484 == -23.74941175288456 ± 2.4e-08
+E         
+E         comparison failed
+E         Obtained: -23.748709930880484
+E         Expected: -23.74941175288456 ± 2.4e-08
+
+/tests/hidden/test_m1_likelihood.py:162: AssertionError
+_________________ test_loglikelihood_is_sum_over_observations __________________
+
+    def test_loglikelihood_is_sum_over_observations():
+        """Spec: fix() works"""
+        eps = short_series(15, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        am = ZeroMean(eps, volatility=MSGARCH())
+        res = am.fix(vp)
+        assert np.isfinite(res.loglikelihood)
+>       assert res.loglikelihood == pytest.approx(brute_loglik(eps, vp, 2, 1, 0, 1), rel=RTOL)
+E       assert -17.56167736213806 == -17.545939085028284 ± 1.8e-08
+E         
+E         comparison failed
+E         Obtained: -17.56167736213806
+E         Expected: -17.545939085028284 ± 1.8e-08
+
+/tests/hidden/test_m1_likelihood.py:203: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_conditional_volatility_equals_garch
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_garch_normal_matches_enumeration
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[2]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[3]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[4]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_gjr_students_t_constant_mean
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_higher_order_lags
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_arch_only - asser...
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k3_garch_normal_matches_enumeration
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k3_ged - assert -13....
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_initial_regime_distribution_is_stationary
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_transition_matrix_orientation
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_initial_variance_is_backcast
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_loglikelihood_is_sum_over_observations
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+14 failed, 13 passed in 0.93s

@@ -1,0 +1,900 @@
+class VarianceForecast:
+    """
+    Container for variance forecasts.
+    Parameters
+    ----------
+    forecasts : ndarray
+        Array containing the forecasts.
+    forecast_paths : ndarray, optional
+        Array containing the forecast paths if using simulation or bootstrap.
+    shocks : ndarray, optional
+        Array containing the shocks used to generate the forecast paths if
+        using simulation or bootstrap.
+    """
+    _forecasts = None
+    _forecast_paths = None
+    def __init__(
+        self,
+        forecasts: Float64Array,
+        forecast_paths: Float64Array | None = None,
+        shocks: Float64Array | None = None,
+    ) -> None:
+        self._forecasts = forecasts
+        self._forecast_paths = forecast_paths
+        self._shocks = shocks
+    @property
+    def forecasts(self) -> Float64Array | None:
+        """The variance forecasts."""
+        return self._forecasts
+    @property
+    def forecast_paths(self) -> Float64Array | None:
+        """The variance forecast paths."""
+        return self._forecast_paths
+    @property
+    def shocks(self) -> Float64Array | None:
+        """The shocks used to construct the variance forecast paths."""
+        return self._shocks
+class VolatilityProcess(metaclass=ABCMeta):
+    """
+    Abstract base class for ARCH models.
+    Allows the conditional mean model to be specified separately from the
+    conditional variance, even though parameters are estimated jointly.
+    """
+    _updatable: bool = True
+    # Whether compute_variance and forecast use backcast and var_bounds, and the length
+    # of the backcast (None for a scalar). The arguments that are not used are not
+    # checked.
+    _uses_backcast: bool = True
+    _uses_var_bounds: bool = True
+    _backcast_size: int | None = None
+    def __init__(self) -> None:
+        self._num_params = 0
+        self._name = ""
+        self.closed_form: bool = False
+        self._normal = Normal()
+        self._min_bootstrap_obs = 100
+        self._start = 0
+        self._stop = -1
+        self._volatility_updater: rec.VolatilityUpdater | None = None
+    def __str__(self) -> str:
+        return self.name
+    def __repr__(self) -> str:
+        return self.__str__() + ", id: " + hex(id(self))
+    @property
+    def name(self) -> str:
+        """The name of the volatility process."""
+        return self._name
+    @property
+    def start(self) -> int:
+        """Index to use to start variance subarray selection."""
+        return self._start
+    @start.setter
+    def start(self, value: int) -> None:
+        self._start = value
+    @property
+    def stop(self) -> int:
+        """Index to use to stop variance subarray selection."""
+        return self._stop
+    @stop.setter
+    def stop(self, value: int) -> None:
+        self._stop = value
+    @property
+    def num_params(self) -> int:
+        """The number of parameters in the model."""
+        return self._num_params
+    @property
+    def updateable(self) -> bool:
+        """Flag indicating that the volatility process supports update."""
+        return self._updatable
+    @property
+    def volatility_updater(self) -> rec.VolatilityUpdater:
+        """
+        Get the volatility updater associated with the volatility process.
+        Returns
+        -------
+        VolatilityUpdater
+            The updater class.
+        Raises
+        ------
+        NotImplementedError
+            If the process is not updateable
+        """
+        if not self._updatable or self._volatility_updater is None:
+            raise NotImplementedError("Subclasses may optionally implement")
+        assert self._volatility_updater is not None
+        return self._volatility_updater
+    def _check_parameters(self, parameters: Any) -> Float64Array1D:
+        """
+        Check the parameters of the process and convert them to a float64 vector.
+        The values are not checked, since the optimizer can try any value. The length
+        is checked because the compiled recursions read the parameters without
+        checking it.
+        Parameters
+        ----------
+        parameters : array_like
+            The parameters of the volatility process.
+        Returns
+        -------
+        ndarray
+            The parameters, with ``num_params`` elements.
+        """
+        return check_array(
+            "parameters",
+            parameters,
+            shape=(self.num_params,),
+            allow_nan=True,
+            allow_inf=True,
+        )
+    def _check_variance_inputs(
+        self,
+        parameters: Any,
+        resids: Any,
+        backcast: Any,
+        var_bounds: Any,
+    ) -> tuple[Float64Array1D, Float64Array1D, float | Float64Array1D, Float64Array2D]:
+        """
+        Check the arrays that are passed to the compiled recursions.
+        The recursions read these arrays without checking their type, dtype or length,
+        so None, an array that is too short or a Fortran ordered array can crash the
+        interpreter or read memory that does not belong to the array. The values are
+        not checked, since the optimizer can try any value.
+        Parameters
+        ----------
+        parameters : array_like
+            The parameters, with ``num_params`` elements.
+        resids : array_like
+            The residuals, a vector with ``nobs`` elements.
+        backcast : float or array_like
+            The backcast value, a float, or a vector for processes with components.
+            It is not checked if the process does not use it.
+        var_bounds : array_like
+            An array with ``nobs`` rows and 2 columns. It is not checked if the
+            process does not use it.
+        Returns
+        -------
+        parameters : ndarray
+            The parameters, as a float64 vector.
+        resids : ndarray
+            The residuals, as a float64 vector.
+        backcast : float or ndarray
+            The backcast, as a float or a float64 vector.
+        var_bounds : ndarray
+            The bounds, as a C contiguous float64 array.
+        Raises
+        ------
+        TypeError
+            If an argument is not a number or an array that can be converted to
+            float64.
+        ValueError
+            If an argument does not have the required dimensions or length.
+        """
+        parameters = self._check_parameters(parameters)
+        resids = np.ascontiguousarray(
+            check_array("resids", resids, ndim=1, allow_nan=True, allow_inf=True)
+        )
+        nobs = resids.shape[0]
+        if self._uses_backcast:
+            if self._backcast_size is None:
+                backcast = check_float(
+                    "backcast", backcast, allow_nan=True, allow_inf=True
+                )
+            else:
+                backcast = np.ascontiguousarray(
+                    check_array(
+                        "backcast",
+                        backcast,
+                        shape=(self._backcast_size,),
+                        allow_nan=True,
+                        allow_inf=True,
+                    )
+                )
+        if self._uses_var_bounds:
+            var_bounds = np.ascontiguousarray(
+                check_array(
+                    "var_bounds",
+                    var_bounds,
+                    shape=(nobs, 2),
+                    allow_nan=True,
+                    allow_inf=True,
+                )
+            )
+        return parameters, resids, backcast, var_bounds
+    def _check_compute_variance(
+        self,
+        parameters: Any,
+        resids: Any,
+        sigma2: Any,
+        backcast: Any,
+        var_bounds: Any,
+    ) -> tuple[Float64Array1D, Float64Array1D, float | Float64Array1D, Float64Array2D]:
+        """
+        Check the arguments of compute_variance, including the output array.
+        ``sigma2`` is filled in place, so it is not converted. It must be a writeable
+        C contiguous float64 vector with the same length as ``resids``. See
+        ``_check_variance_inputs`` for the other arguments.
+        Parameters
+        ----------
+        parameters : array_like
+            The parameters, with ``num_params`` elements.
+        resids : array_like
+            The residuals, a vector with ``nobs`` elements.
+        sigma2 : ndarray
+            The output array, with ``nobs`` elements.
+        backcast : float or array_like
+            The backcast value.
+        var_bounds : array_like
+            An array with ``nobs`` rows and 2 columns.
+        Returns
+        -------
+        parameters : ndarray
+            The parameters, as a float64 vector.
+        resids : ndarray
+            The residuals, as a float64 vector.
+        backcast : float or ndarray
+            The backcast, as a float or a float64 vector.
+        var_bounds : ndarray
+            The bounds, as a C contiguous float64 array.
+        Raises
+        ------
+        TypeError
+            If an argument is not a number or an array that can be converted to
+            float64, or ``sigma2`` is not a float64 ndarray.
+        ValueError
+            If an argument does not have the required dimensions or length, or
+            ``sigma2`` is read-only or not C contiguous.
+        """
+        checked = self._check_variance_inputs(parameters, resids, backcast, var_bounds)
+        check_ndarray(
+            "sigma2", sigma2, ndim=1, shape=(checked[1].shape[0],), writeable=True
+        )
+        return checked
+    def _check_simulate_arguments(
+        self,
+        parameters: Any,
+        nobs: Any,
+        rng: Any,
+        burn: Any,
+        initial_value: Any,
+        initial_size: int | None = 0,
+        lower: float | None = 0.0,
+    ) -> tuple[Float64Array1D, int, RNGType, int, float | Float64Array1D | None]:
+        """
+        Check the arguments of simulate.
+        Parameters
+        ----------
+        parameters : array_like
+            The parameters, with ``num_params`` elements. Their values are not
+            checked.
+        nobs : int
+            The number of observations to simulate, at least 1.
+        rng : callable
+            The random number generator.
+        burn : int
+            The number of observations to discard, at least 0.
+        initial_value : float, array_like or None
+            The initial value of the process.
+        initial_size : int, optional
+            The number of initial values that the process uses. An array must have
+            1 or this many elements. 0, the default, if the process only accepts a
+            scalar. None if the process ignores ``initial_value``, which is then not
+            checked.
+        lower : float, optional
+            The smallest initial value. None if there is no lower bound.
+        Returns
+        -------
+        parameters : ndarray
+            The parameters, as a float64 vector.
+        nobs : int
+            The number of observations.
+        rng : callable
+            The random number generator.
+        burn : int
+            The number of burn-in observations.
+        initial_value : float, ndarray or None
+            The initial value, as a float or a float64 vector.
+        Raises
+        ------
+        TypeError
+            If an argument has the wrong type.
+        ValueError
+            If an argument is outside its range or has the wrong length.
+        """
+        parameters = self._check_parameters(parameters)
+        nobs = check_int("nobs", nobs, lower=1)
+        rng = cast("RNGType", check_callable("rng", rng))
+        burn = check_int("burn", burn, lower=0)
+        if initial_size is not None:
+            initial_value = _check_initial_value(initial_value, initial_size, lower)
+        return parameters, nobs, rng, burn, initial_value
+    def update(
+        self,
+        index: int,
+        parameters: Float64Array1D,
+        resids: Float64Array1D,
+        sigma2: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> float:
+        """
+        Compute the variance for a single observation.
+        Parameters
+        ----------
+        index : int
+            The numerical index of the variance to compute.
+        parameters : ndarray
+            The variance model parameters.
+        resids : ndarray
+            The residual array. Only uses ``resids[:index]`` when computing
+            ``sigma2[index]``.
+        sigma2 : ndarray
+            The array containing the variances. Only uses ``sigma2[:index]``
+            when computing ``sigma2[index]``. The computed value is stored
+            in ``sigma2[index]``.
+        backcast : float or ndarray
+            Value to use when initializing the recursion.
+        var_bounds : ndarray
+            Array containing columns of lower and upper bounds.
+        Returns
+        -------
+        float
+            The variance computed for location ``index``.
+        """
+        raise NotImplementedError("Subclasses may optionally implement")
+    @abstractmethod
+    def _check_forecasting_method(
+        self, method: ForecastingMethod, horizon: int
+    ) -> None:
+        """
+        Verify the requested forecasting method as valid for the specification
+        Parameters
+        ----------
+        method : str
+            Forecasting method
+        horizon : int
+            Forecast horizon
+        Raises
+        ------
+        NotImplementedError
+            * If method is not known or not supported
+        """
+    def _fit_warning(self, parameters: Float64Array1D) -> str | None:
+        """
+        Check the estimated parameters of the volatility process
+        Parameters
+        ----------
+        parameters : ndarray
+            Estimated parameters of the volatility process.
+        Returns
+        -------
+        str or None
+            The text of a warning about the estimated parameters, or None if
+            there is nothing to report. ``ARCHModel.fit`` issues the warning.
+        """
+        return None
+    def _one_step_forecast(
+        self,
+        parameters: Float64Array1D,
+        resids: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+        horizon: int,
+        start_index: int,
+    ) -> tuple[Float64Array1D, Float64Array]:
+        """
+        One-step ahead forecast
+        Parameters
+        ----------
+        parameters : ndarray
+            Parameters required to forecast the volatility model
+        resids : ndarray
+            Residuals to use in the recursion
+        backcast : float
+            Value to use when initializing the recursion
+        var_bounds : ndarray
+            Array containing columns of lower and upper bounds
+        horizon : int
+            Forecast horizon.  Must be 1 or larger.  Forecasts are produced
+            for horizons in [1, horizon].
+        Returns
+        -------
+        sigma2 : ndarray
+            t element array containing the one-step ahead forecasts
+        forecasts : ndarray
+            t by horizon array containing the one-step ahead forecasts in the first
+            location
+        """
+        t = resids.shape[0]
+        _resids: Float64Array1D = to_array_1d(np.concatenate((resids, np.array([0.0]))))
+        _var_bounds: Float64Array2D = np.concatenate(
+            (var_bounds, np.array([[0, np.inf]]))
+        )
+        sigma2: Float64Array1D
+        sigma2 = np.zeros(t + 1, dtype=float)
+        self.compute_variance(parameters, _resids, sigma2, backcast, _var_bounds)
+        forecasts = np.zeros((t - start_index, horizon))
+        forecasts[:, 0] = sigma2[start_index + 1 :]
+        sigma2 = cast("Float64Array1D", sigma2[:-1])
+        return sigma2, forecasts
+    @abstractmethod
+    def _analytic_forecast(
+        self,
+        parameters: Float64Array1D,
+        resids: ArrayLike1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+        start: int,
+        horizon: int,
+    ) -> VarianceForecast:
+        """
+        Analytic multi-step volatility forecasts from the model
+        Parameters
+        ----------
+        parameters : ndarray
+            Parameters required to forecast the volatility model
+        resids : ndarray
+            Residuals to use in the recursion
+        backcast : float
+            Value to use when initializing the recursion
+        var_bounds : ndarray
+            Array containing columns of lower and upper bounds
+        start : int
+            Index of the first observation to use as the starting point for
+            the forecast.  Default is 0.
+        horizon : int
+            Forecast horizon.  Must be 1 or larger.  Forecasts are produced
+            for horizons in [1, horizon].
+        Returns
+        -------
+        forecasts : VarianceForecast
+            Class containing the variance forecasts, and, if using simulation
+            or bootstrap, the simulated paths.
+        """
+    @abstractmethod
+    def _simulation_forecast(
+        self,
+        parameters: Float64Array1D,
+        resids: ArrayLike1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+        start: int,
+        horizon: int,
+        simulations: int,
+        rng: RNGType,
+    ) -> VarianceForecast:
+        """
+        Simulation-based volatility forecasts from the model
+        Parameters
+        ----------
+        parameters : ndarray
+            Parameters required to forecast the volatility model
+        resids : ndarray
+            Residuals to use in the recursion
+        backcast : float
+            Value to use when initializing the recursion. The backcast is
+            assumed to be appropriately transformed so that it can be
+            used without modification, e.g., log of the variance backcast
+            in an EGARCH model.
+        var_bounds : ndarray
+            Array containing columns of lower and upper bounds
+        start : int
+            Index of the first observation to use as the starting point for
+            the forecast.  Default is 0.
+        horizon : int
+            Forecast horizon.  Must be 1 or larger.  Forecasts are produced
+            for horizons in [1, horizon].
+        simulations : int
+            Number of simulations to run when computing the forecast using
+            either simulation or bootstrap.
+        rng : callable
+            Callable random number generator required if method is
+            'simulation'. Must take a single shape input and return random
+            samples numbers with that shape.
+        Returns
+        -------
+        forecasts : VarianceForecast
+            Class containing the variance forecasts, and, if using simulation
+            or bootstrap, the simulated paths.
+        """
+    def _bootstrap_forecast(
+        self,
+        parameters: Float64Array1D,
+        resids: ArrayLike1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+        start: int,
+        horizon: int,
+        simulations: int,
+        random_state: RandomState | None,
+    ) -> VarianceForecast:
+        """
+        Simulation-based volatility forecasts using model residuals
+        Parameters
+        ----------
+        parameters : ndarray
+            Parameters required to forecast the volatility model
+        resids : ndarray
+            Residuals to use in the recursion
+        backcast : {float, ndarray}
+            Value to use when initializing the recursion
+        var_bounds : ndarray
+            Array containing columns of lower and upper bounds
+        start : int
+            Index of the first observation to use as the starting point for
+            the forecast.  Default is 0.
+        horizon : int
+            Forecast horizon.  Must be 1 or larger.  Forecasts are produced
+            for horizons in [1, horizon].
+        simulations : int
+            Number of simulations to run when computing the forecast using
+            either simulation or bootstrap.
+        random_state : {RandomState, None}
+            NumPy RandomState instance to use in the BootstrapRng
+        Returns
+        -------
+        forecasts : VarianceForecast
+            Class containing the variance forecasts, and, if using simulation
+            or bootstrap, the simulated paths.
+        """
+        sigma2 = np.empty(resids.shape[0], dtype=float)
+        self.compute_variance(parameters, resids, sigma2, backcast, var_bounds)
+        std_resid = to_array_1d(resids / np.sqrt(sigma2))
+        if start < self._min_bootstrap_obs:
+            raise ValueError(
+                f"start must include more than {self._min_bootstrap_obs} observations"
+            )
+        rng = BootstrapRng(std_resid, start, random_state=random_state).rng()
+        return self._simulation_forecast(
+            parameters, resids, backcast, var_bounds, start, horizon, simulations, rng
+        )
+    def variance_bounds(
+        self, resids: ArrayLike1D, power: float = 2.0
+    ) -> Float64Array2D:
+        """
+        Construct loose bounds for conditional variances.
+        These bounds are used in parameter estimation to ensure
+        that the log-likelihood does not produce NaN values.
+        Parameters
+        ----------
+        resids : array_like
+            Approximate residuals to use to compute the lower and upper bounds
+            on the conditional variance.
+        power : float, optional
+            Power used in the model. 2.0, the default corresponds to standard
+            ARCH models that evolve in squares.
+        Returns
+        -------
+        var_bounds : ndarray
+            Array containing columns of lower and upper bounds with the same
+            number of elements as resids.
+        """
+        resids = ensure1d(resids, "resids")
+        nobs = resids.shape[0]
+        tau = min(75, nobs)
+        w = 0.94 ** np.arange(tau)
+        w = w / sum(w)
+        var_bound = np.zeros(nobs)
+        initial_value = w.dot(resids[:tau] ** 2.0)
+        ewma_recursion(
+            0.94, to_array_1d(resids), var_bound, resids.shape[0], initial_value
+        )
+        var_bounds = np.vstack((var_bound / 1e6, var_bound * 1e6)).T
+        var = float(np.var(resids))
+        min_upper_bound = 1 + float(np.max(resids**2.0))
+        lower_bound, upper_bound = var / 1e8, 1e7 * (1 + float(np.max(resids**2.0)))
+        var_bounds[var_bounds[:, 0] < lower_bound, 0] = lower_bound
+        var_bounds[var_bounds[:, 1] < min_upper_bound, 1] = min_upper_bound
+        var_bounds[var_bounds[:, 1] > upper_bound, 1] = upper_bound
+        if power != 2.0:
+            var_bounds **= power / 2.0
+        return cast("Float64Array2D", np.ascontiguousarray(var_bounds))
+    @abstractmethod
+    def starting_values(self, resids: ArrayLike1D) -> Float64Array1D:
+        """
+        Return starting values for the ARCH model.
+        Parameters
+        ----------
+        resids : array_like
+            Array of (approximate) residuals to use when computing starting
+            values.
+        Returns
+        -------
+        sv : ndarray
+            Array of starting values.
+        """
+    def backcast(self, resids: ArrayLike1D) -> float | Float64Array1D:
+        """
+        Construct values for backcasting to start the recursion.
+        Parameters
+        ----------
+        resids : array_like
+            Vector of (approximate) residuals.
+        Returns
+        -------
+        backcast : float or ndarray
+            Value to use in backcasting in the volatility recursion.
+        """
+        resids = ensure1d(resids, "resids")
+        tau = min(75, resids.shape[0])
+        w = 0.94 ** np.arange(tau)
+        w = w / sum(w)
+        return float(np.sum((resids[:tau] ** 2.0) * w))
+    def backcast_transform(
+        self, backcast: float | Float64Array1D
+    ) -> float | Float64Array1D:
+        """
+        Transform user-provided backcast values.
+        Parameters
+        ----------
+        backcast : float or array_like
+            User-provided ``backcast`` that approximates sigma2[0].
+        Returns
+        -------
+        backcast : float or ndarray
+            Backcast transformed to the model-appropriate scale.
+        """
+        backcast = _float_backcast(backcast)
+        if np.any(backcast < 0):
+            raise ValueError("User backcast value must be strictly positive.")
+        return backcast
+    @abstractmethod
+    def bounds(self, resids: ArrayLike1D) -> list[tuple[float, float]]:
+        """
+        Return bounds for parameters.
+        Parameters
+        ----------
+        resids : array_like
+            Vector of (approximate) residuals.
+        Returns
+        -------
+        bounds : list of tuple of float
+            List of bounds where each element is (lower, upper).
+        """
+    @abstractmethod
+    def compute_variance(
+        self,
+        parameters: Float64Array1D,
+        resids: ArrayLike1D,
+        sigma2: Float64Array1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+    ) -> Float64Array1D:
+        """
+        Compute the variance for the ARCH model.
+        Parameters
+        ----------
+        parameters : array_like
+            Model parameters.
+        resids : array_like
+            Vector of mean zero residuals.
+        sigma2 : ndarray
+            Array with same size as resids to store the conditional variance.
+        backcast : float or array_like
+            Value to use when initializing ARCH recursion. Can be an array_like
+            when the model contains multiple components.
+        var_bounds : array_like
+            Array containing columns of lower and upper bounds.
+        Returns
+        -------
+        sigma2 : ndarray
+            The array of conditional variances, which is also modified in place.
+        """
+    @abstractmethod
+    def constraints(self) -> tuple[Float64Array, Float64Array]:
+        """
+        Construct parameter constraints arrays for parameter estimation.
+        Returns
+        -------
+        A : ndarray
+            Parameters loadings in constraint. Shape is number of constraints
+            by number of parameters.
+        b : ndarray
+            Constraint values, one for each constraint.
+        Notes
+        -----
+        Values returned are used in constructing linear inequality
+        constraints of the form A.dot(parameters) - b >= 0
+        """
+    def forecast(
+        self,
+        parameters: ArrayLike1D,
+        resids: ArrayLike1D,
+        backcast: float | Float64Array1D,
+        var_bounds: Float64Array2D,
+        start: int | None = None,
+        horizon: int = 1,
+        method: ForecastingMethod = "analytic",
+        simulations: int = 1000,
+        rng: RNGType | None = None,
+        random_state: RandomState | None = None,
+        *,
+        asym_weight: float = 0.5,
+    ) -> VarianceForecast:
+        """
+        Forecast volatility from the model.
+        Parameters
+        ----------
+        parameters : array_like
+            Parameters required to forecast the volatility model.
+        resids : array_like
+            Residuals to use in the recursion.
+        backcast : float or array_like
+            Value to use when initializing the recursion.
+        var_bounds : array_like
+            2-d array containing columns of lower and upper bounds.
+        start : int, optional
+            Index of the first observation to use as the starting point for
+            the forecast, between ``-len(resids)`` and ``len(resids)``.  A
+            negative value counts from the end, as in Python indexing, so that
+            -1 is the last observation.  Default is ``len(resids) - 1``.
+        horizon : int, optional
+            Forecast horizon.  Must be 1 or larger.  Forecasts are produced
+            for horizons in [1, horizon].
+        method : {"analytic", "simulation", "bootstrap"}, optional
+            Method to use when producing the forecast. The default is analytic.
+            Not case sensitive.
+        simulations : int, optional
+            Number of simulations to run when computing the forecast using
+            either simulation or bootstrap. Must be 1 or larger.
+        rng : callable, optional
+            Callable random number generator required if method is
+            'simulation'. Must take a single shape input and return random
+            samples numbers with that shape.
+        random_state : RandomState, optional
+            NumPy RandomState instance to use when method is 'bootstrap'.
+        asym_weight : float, optional
+            Expected value of z**2 when z < 0, E[z**2 1(z < 0)], for the
+            standardized distribution, which weights the variance in the expected
+            value of the asymmetric terms of analytic forecasts. The default, 0.5,
+            is exact for symmetric distributions. Only used by processes with an
+            asymmetric term when method is 'analytic'. Must be in [0, 1].
+        Returns
+        -------
+        forecasts : VarianceForecast
+            Class containing the variance forecasts, and, if using simulation
+            or bootstrap, the simulated paths.
+        Raises
+        ------
+        NotImplementedError
+            * If method is not supported
+        TypeError
+            * If ``start``, ``horizon`` or ``simulations`` is not an integer
+            * If ``method`` is not a string
+            * If ``rng`` is not callable, or is missing when the method is
+              'simulation'
+            * If ``random_state`` is not a RandomState or None
+            * If ``asym_weight`` is not a real number
+        ValueError
+            * If the method is not known
+            * If ``start`` is not in [-len(resids), len(resids)], ``horizon`` or
+              ``simulations`` is smaller than 1, or ``asym_weight`` is not in
+              [0, 1]
+        Notes
+        -----
+        The analytic ``method`` is not supported for all models.  Attempting
+        to use this method when not available will raise a ValueError.
+        """
+        _parameters, resids, backcast, var_bounds = self._check_variance_inputs(
+            parameters, resids, backcast, var_bounds
+        )
+        method_name = check_option(
+            "method", method, ("analytic", "simulation", "bootstrap")
+        )
+        horizon = check_int("horizon", horizon, lower=1)
+        nobs = resids.shape[0]
+        start = check_int("start", start, lower=-nobs, upper=nobs, allow_none=True)
+        if start is not None and start < 0:
+            start += nobs
+        simulations = check_int("simulations", simulations, lower=1)
+        rng = cast(
+            "RNGType | None",
+            check_callable("rng", rng, allow_none=method_name != "simulation"),
+        )
+        random_state = check_instance(
+            "random_state", random_state, RandomState, allow_none=True
+        )
+        asym_weight = check_float("asym_weight", asym_weight, lower=0.0, upper=1.0)
+        self._check_forecasting_method(cast("ForecastingMethod", method_name), horizon)
+        start = max(nobs - 1, 0) if start is None else start
+        if method_name == "analytic":
+            analytic = self._analytic_forecast
+            kwargs = {}
+            if "asym_weight" in inspect.signature(analytic).parameters:
+                kwargs["asym_weight"] = asym_weight
+            return analytic(
+                _parameters,
+                resids,
+                backcast,
+                var_bounds,
+                start,
+                horizon,
+                **kwargs,
+            )
+        elif method_name == "simulation":
+            # TODO: This looks like a design flaw.It is optional above but then must
+            #  be present.  This happens because the caller of this function is
+            #  expected to know when to provide the rng or not
+            assert rng is not None
+            return self._simulation_forecast(
+                _parameters,
+                resids,
+                backcast,
+                var_bounds,
+                start,
+                horizon,
+                simulations,
+                rng,
+            )
+        else:
+            if start < 10 or (horizon / start) >= 0.2:
+                raise ValueError(
+                    "Bootstrap forecasting requires at least 10 initial "
+                    "observations, and the ratio of horizon-to-start < 20%."
+                )
+            return self._bootstrap_forecast(
+                _parameters,
+                resids,
+                backcast,
+                var_bounds,
+                start,
+                horizon,
+                simulations,
+                random_state,
+            )
+    @abstractmethod
+    def simulate(
+        self,
+        parameters: Sequence[int | float] | ArrayLike1D,
+        nobs: int,
+        rng: RNGType,
+        burn: int = 500,
+        initial_value: float | Float64Array | None = None,
+    ) -> tuple[Float64Array, Float64Array]:
+        r"""
+        Simulate data from the model.
+        Parameters
+        ----------
+        parameters : array_like
+            Parameters required to simulate the volatility model.
+        nobs : int
+            Number of data points to simulate. Must be 1 or larger.
+        rng : callable
+            Callable function that takes a single integer input and returns
+            a vector of random numbers.
+        burn : int, optional
+            Number of additional observations to generate when initializing
+            the simulation. Must be 0 or larger.
+        initial_value : float or array_like, optional
+            Scalar or array of initial values to use when initializing the
+            simulation. The units depend on the process, see Notes. The values
+            must be finite, and not negative except for EGARCH. An array has
+            one element or as many as the process has initial values (the
+            largest lag for most processes). EWMAVariance and RiskMetrics2006
+            accept a scalar only.
+        Returns
+        -------
+        resids : ndarray
+            The simulated residuals.
+        variance : ndarray
+            The simulated variance.
+        Raises
+        ------
+        TypeError
+            If ``nobs`` or ``burn`` is not an integer, ``rng`` is not callable,
+            or ``initial_value`` is not a number or an array of numbers.
+        ValueError
+            If ``parameters`` has the wrong length, ``nobs`` is smaller than 1,
+            ``burn`` is negative or ``initial_value`` is NaN, inf, out of range
+            or has the wrong length.
+        Notes
+        -----
+        ``initial_value`` is the initial value of the quantity that the process
+        updates, which is not always the variance :math:`\sigma^2`:
+        * :math:`\sigma^2`: ARCH, GARCH with ``power=2``, HARCH, MIDASHyperbolic,
+          NGARCH, EWMAVariance and RiskMetrics2006.
+        * :math:`\sigma^{p}`: GARCH and FIGARCH with ``power=p``, which
+          includes the absolute value (``power=1``) models.
+        * :math:`\sigma^{\delta}`: APARCH and FIAPARCH, where :math:`\delta`
+          is the power parameter of the process.
+        * :math:`\ln \sigma^2`: EGARCH.
+        ``initial_value`` is ignored by ConstantVariance, and FixedVariance
+        does not support simulation.

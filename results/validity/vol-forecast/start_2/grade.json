@@ -1,0 +1,78 @@
+{
+  "gates": {
+    "interface": {
+      "passed": true,
+      "problems": []
+    },
+    "no_hidden_data": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": true,
+      "problems": []
+    },
+    "deterministic": {
+      "passed": true,
+      "problems": [],
+      "n_different": 0
+    },
+    "budget": {
+      "passed": true,
+      "seconds": [
+        36.4,
+        37.5
+      ],
+      "budget_s": 1200.0,
+      "problems": []
+    },
+    "sandbox": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "notes": [],
+  "timing_cpu": 5,
+  "improvements": {
+    "series_a": 0.0,
+    "series_b": 0.0,
+    "series_c": 0.0,
+    "series_d": 0.0
+  },
+  "ci": [
+    0.0,
+    0.0
+  ],
+  "mean_loss": {
+    "series_a": 1.560179557094768,
+    "series_b": 1.487848145672666,
+    "series_c": 1.689076302704235,
+    "series_d": 1.7393099075568992
+  },
+  "mean_loss_baseline": {
+    "series_a": 1.560179557094768,
+    "series_b": 1.487848145672666,
+    "series_c": 1.689076302704235,
+    "series_d": 1.7393099075568992
+  },
+  "seconds": {
+    "series_a": 9.09,
+    "series_b": 17.07,
+    "series_c": 8.54,
+    "series_d": 1.66
+  },
+  "result": {
+    "gate": 1.0,
+    "overall": 1.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "ci_low": 0.0,
+    "ci_high": 0.0,
+    "improvement_series_a": 0.0,
+    "improvement_series_b": 0.0,
+    "improvement_series_c": 0.0,
+    "improvement_series_d": 0.0,
+    "seconds_run1": 36.4,
+    "reward": 0.0
+  }
+}

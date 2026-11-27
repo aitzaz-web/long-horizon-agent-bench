@@ -1,0 +1,18 @@
+PASS  parallelism
+PASS  build
+PASS  oracles
+PASS  oracles_nobinary
+PASS  battery
+PASS  cache
+PASS  regression
+PASS  benchmark
+PASS  tamper
+  loglik_k2_normal         x26.85
+  loglik_k2_skewstudent    x26.41
+  loglik_k3_normal         x40.86
+  loglik_k3_skewstudent    x32.82
+  fit_k2_normal            x18.60
+  fit_k2_skewstudent       x13.91
+  fit_k3_normal            x32.12
+  fit_k3_skewstudent       x20.19
+GATE PASS  score 4.652  (raw 4.6519302081391025)  fraction of reference 1.875198821075912

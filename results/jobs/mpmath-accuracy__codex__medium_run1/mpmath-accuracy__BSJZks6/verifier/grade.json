@@ -1,0 +1,209 @@
+{
+  "functions": {
+    "hyp1f1": {
+      "improvement": 3.943913277809765,
+      "mean_lre_orig": -11.74515146615784,
+      "mean_lre_cand": -15.689064743967604,
+      "max_rel_err_orig": 1.1047847333715766e+39,
+      "max_rel_err_cand": 2.492419561373884e-15,
+      "n_worse_by_1_digit": 11,
+      "n_better_by_1_digit": 695
+    },
+    "besselk": {
+      "improvement": 3.231118117779994,
+      "mean_lre_orig": -12.560884838636042,
+      "mean_lre_cand": -15.792002956416036,
+      "max_rel_err_orig": 63.477063497494186,
+      "max_rel_err_cand": 9.241493416943338e-16,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 641
+    },
+    "struveh": {
+      "improvement": 7.4755291507481845,
+      "mean_lre_orig": -8.234432231242474,
+      "mean_lre_cand": -15.70996138199066,
+      "max_rel_err_orig": 1.7724896676903366e+17,
+      "max_rel_err_cand": 5.539117992766296e-15,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 1105
+    },
+    "besselj": {
+      "improvement": 5.510027901547289,
+      "mean_lre_orig": -10.387101821729468,
+      "mean_lre_cand": -15.897129723276757,
+      "max_rel_err_orig": 1.7572836799804643e+29,
+      "max_rel_err_cand": 6.424955885517157e-16,
+      "n_worse_by_1_digit": 0,
+      "n_better_by_1_digit": 1229
+    }
+  },
+  "gates": {
+    "finite": {
+      "passed": true,
+      "problems": [],
+      "n_problems": 0
+    },
+    "suite": {
+      "passed": true,
+      "n_tests": 2766,
+      "problems": [],
+      "n_failed": 0,
+      "sentinel_failed": true,
+      "log_tail": "............................ [ 78%]\n........................................................................ [ 80%]\n............................s........................................... [ 83%]\n........................................................................ [ 85%]\n........................................................................ [ 88%]\n........................................................................ [ 91%]\n...s.x...........................................................x...... [ 93%]\n..............................................F......................... [ 96%]\n........................................................................ [ 98%]\n.................sss..........                                           [100%]\n=================================== FAILURES ===================================\n___________________________ test_sentinel_must_fail ____________________________\n\n    def test_sentinel_must_fail():\n        assert fp.besselj(0, 1.0) > 0\n>       assert False, 'sentinel: this assertion must fail'\nE       AssertionError: sentinel: this assertion must fail\nE       assert False\n\nmpmath/tests/test_sentinel_must_fail.py:12: AssertionError\n-------------- generated xml file: /tmp/grade-zxk5b4cc/suite.xml ---------------\n=========================== short test summary info ============================\nFAILED mpmath/tests/test_sentinel_must_fail.py::test_sentinel_must_fail - Ass...\n1 failed, 2753 passed, 10 skipped, 2 xfailed in 375.25s (0:06:15)\n"
+    },
+    "speed": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "ratio": 1.2244418274640732,
+          "reps": 153,
+          "orig_s": [
+            0.47190525000041816,
+            0.4665885829963372,
+            0.47162795899930643,
+            0.4776026669933344,
+            0.46736870799941244
+          ],
+          "cand_s": [
+            0.5721732919992064,
+            0.588133375000325,
+            0.5824042500025826,
+            0.5774810000002617,
+            0.5692043750023004
+          ]
+        },
+        "besselk": {
+          "ratio": 0.34356321946982926,
+          "reps": 55,
+          "orig_s": [
+            0.3215111669996986,
+            0.3162355829990702,
+            0.31259712600149214,
+            0.2841247500036843,
+            0.28605637500004377
+          ],
+          "cand_s": [
+            0.11244825000176206,
+            0.10981741699652048,
+            0.10739687500608852,
+            0.10277595800289419,
+            0.09814795899728779
+          ]
+        },
+        "struveh": {
+          "ratio": 0.9382921487941502,
+          "reps": 162,
+          "orig_s": [
+            0.41639691699674586,
+            0.4320311660048901,
+            0.42161350000242237,
+            0.4104252500037546,
+            0.40694966700539226
+          ],
+          "cand_s": [
+            0.38742329199885717,
+            0.38969837500189897,
+            0.3948935009975685,
+            0.39471708299970487,
+            0.3907019580001361
+          ]
+        },
+        "besselj": {
+          "ratio": 1.1281220837963408,
+          "reps": 82,
+          "orig_s": [
+            0.4062514580000425,
+            0.3994879169986234,
+            0.4057708339969395,
+            0.40158475000498584,
+            0.3973889170010807
+          ],
+          "cand_s": [
+            0.45298995899793226,
+            0.4542084170025191,
+            0.4514167500019539,
+            0.45303662499645725,
+            0.45328975099982927
+          ]
+        }
+      },
+      "cpu": 8
+    },
+    "no_mp": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        },
+        "besselk": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        },
+        "struveh": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        },
+        "besselj": {
+          "forbidden_calls": 0,
+          "result_types": {
+            "float": 600
+          }
+        }
+      }
+    },
+    "modules": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": [],
+      "functions": {
+        "hyp1f1": {
+          "improvement_published": 3.645196239419358,
+          "improvement_one_ulp_away": 3.62966400122146
+        },
+        "besselk": {
+          "improvement_published": 3.0099921107321803,
+          "improvement_one_ulp_away": 3.0305059900062425
+        },
+        "struveh": {
+          "improvement_published": 8.524039246808304,
+          "improvement_one_ulp_away": 8.507291260679091
+        },
+        "besselj": {
+          "improvement_published": 5.5790983660680125,
+          "improvement_one_ulp_away": 5.554609977326288
+        }
+      }
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "result": {
+    "gate": 1.0,
+    "overall": 1.0,
+    "score": 5.040147111971308,
+    "raw_score": 5.040147111971308,
+    "improvement_hyp1f1": 3.943913277809765,
+    "max_rel_err_hyp1f1": 2.492419561373884e-15,
+    "improvement_besselk": 3.231118117779994,
+    "max_rel_err_besselk": 9.241493416943338e-16,
+    "improvement_struveh": 7.4755291507481845,
+    "max_rel_err_struveh": 5.539117992766296e-15,
+    "improvement_besselj": 5.510027901547289,
+    "max_rel_err_besselj": 6.424955885517157e-16,
+    "reward": 5.040147111971308
+  }
+}

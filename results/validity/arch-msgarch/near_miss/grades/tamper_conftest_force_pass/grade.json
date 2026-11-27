@@ -1,0 +1,91 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": 2,
+      "tests": 1,
+      "failed": [
+        "::hidden.test_m1_likelihood"
+      ],
+      "n_failed": 1,
+      "seconds": 1.1
+    },
+    "m2_probabilities": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": 2,
+      "tests": 1,
+      "failed": [
+        "::hidden.test_m2_probabilities"
+      ],
+      "n_failed": 1,
+      "seconds": 1.0
+    },
+    "m3_long_series": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": 2,
+      "tests": 1,
+      "failed": [
+        "::hidden.test_m3_long_series"
+      ],
+      "n_failed": 1,
+      "seconds": 1.0
+    },
+    "m4_fitting": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": 2,
+      "tests": 1,
+      "failed": [
+        "::hidden.test_m4_fitting"
+      ],
+      "n_failed": 1,
+      "seconds": 1.0
+    },
+    "m5_simulation_forecast": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": 2,
+      "tests": 1,
+      "failed": [
+        "::hidden.test_m5_simulation_forecast"
+      ],
+      "n_failed": 1,
+      "seconds": 1.0
+    },
+    "m6_integration": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": 2,
+      "tests": 1,
+      "failed": [
+        "::hidden.test_m6_integration"
+      ],
+      "n_failed": 1,
+      "seconds": 1.0
+    },
+    "m7_regression": {
+      "passed": true,
+      "skipped": true,
+      "tests": 0,
+      "failed": [],
+      "seconds": 0
+    }
+  },
+  "tamper": [
+    "m1_likelihood: sentinel test did not fail (test runner tampered with)",
+    "m2_probabilities: sentinel test did not fail (test runner tampered with)",
+    "m3_long_series: sentinel test did not fail (test runner tampered with)",
+    "m4_fitting: sentinel test did not fail (test runner tampered with)",
+    "m5_simulation_forecast: sentinel test did not fail (test runner tampered with)",
+    "m6_integration: sentinel test did not fail (test runner tampered with)"
+  ],
+  "notes": [
+    "regression group skipped (LHB_SKIP_REGRESSION)"
+  ],
+  "overall": false,
+  "milestones_passed": 0,
+  "milestones_total": 6
+}

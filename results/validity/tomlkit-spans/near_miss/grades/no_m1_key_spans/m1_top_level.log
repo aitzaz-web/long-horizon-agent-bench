@@ -1,0 +1,187 @@
+.FFF....FFFFF....F.F.F                                                   [100%]
+=================================== FAILURES ===================================
+____________________ test_spec_example_key_and_string_value ____________________
+
+    def test_spec_example_key_and_string_value():
+        r"""Spec: Example: in `name = "x"` on line 3, the key `name` has span `(3, 0, 3, 4)` and
+        Spec: the value `"x"` has span `(3, 7, 3, 10)`.
+        """
+        doc = tomlkit.parse('a = 1\nb = 2\nname = "x"\n')
+        assert doc['name'].source_span == (3, 7, 3, 10)
+>       assert keys(doc)[2] == ('name', (3, 0, 3, 4))
+E       AssertionError: assert ('name', None) == ('name', (3, 0, 3, 4))
+E         At index 1 diff: None != (3, 0, 3, 4)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:30: AssertionError
+____________________ test_lines_from_one_columns_from_zero _____________________
+
+    def test_lines_from_one_columns_from_zero():
+        r"""Spec: Lines count from 1. Columns count from 0.
+        """
+        doc = tomlkit.parse('x=1\n')
+        assert doc['x'].source_span == (1, 2, 1, 3)
+>       assert keys(doc) == [('x', (1, 0, 1, 1))]
+E       AssertionError: assert [('x', None)] == [('x', (1, 0, 1, 1))]
+E         At index 0 diff: ('x', None) != ('x', (1, 0, 1, 1))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:38: AssertionError
+____________________________ test_end_is_exclusive _____________________________
+
+    def test_end_is_exclusive():
+        r"""Spec: The end is exclusive: `(end_line, end_col)` is the position just after the
+        """
+        doc = tomlkit.parse('abc = 12345\n')
+        assert doc['abc'].source_span == (1, 6, 1, 11)
+>       assert keys(doc) == [('abc', (1, 0, 1, 3))]
+E       AssertionError: assert [('abc', None)] == [('abc', (1, 0, 1, 3))]
+E         At index 0 diff: ('abc', None) != ('abc', (1, 0, 1, 3))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:46: AssertionError
+__________________ test_whitespace_and_comments_not_in_spans ___________________
+
+    def test_whitespace_and_comments_not_in_spans():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: A key's span covers the key exactly as written, including the quotes of a
+        Spec: quoted key, without the whitespace around it.
+        """
+        src = '   key   =    "v"    # trailing comment\n'
+        doc = tomlkit.parse(src)
+        assert doc['key'].source_span == (1, 14, 1, 17)
+>       assert keys(doc) == [('key', (1, 3, 1, 6))]
+E       AssertionError: assert [('key', None)] == [('key', (1, 3, 1, 6))]
+E         At index 0 diff: ('key', None) != ('key', (1, 3, 1, 6))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:112: AssertionError
+____________________ test_tab_indentation_and_tight_equals _____________________
+
+    def test_tab_indentation_and_tight_equals():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: a tab is one column wide.
+        """
+        doc = tomlkit.parse('\tk\t=\t1\nm=2#c\n')
+        assert doc['k'].source_span == (1, 5, 1, 6)
+>       assert keys(doc)[0] == ('k', (1, 1, 1, 2))
+E       AssertionError: assert ('k', None) == ('k', (1, 1, 1, 2))
+E         At index 1 diff: None != (1, 1, 1, 2)
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:121: AssertionError
+_______________________ test_quoted_keys_include_quotes ________________________
+
+    def test_quoted_keys_include_quotes():
+        r"""Spec: A key's span covers the key exactly as written, including the quotes of a
+        Spec: quoted key, without the whitespace around it.
+        """
+        src = '"quoted key" = 1\n\'lit\' = 2\n"" = 3\n'
+        doc = tomlkit.parse(src)
+>       assert keys(doc) == [('quoted key', (1, 0, 1, 12)),
+                             ('lit', (2, 0, 2, 5)),
+                             ('', (3, 0, 3, 2))]
+E       AssertionError: assert [('quoted key...), ('', None)] == [('quoted key...(3, 0, 3, 2))]
+E         At index 0 diff: ('quoted key', None) != ('quoted key', (1, 0, 1, 12))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:132: AssertionError
+____________________ test_bare_keys_with_dashes_and_digits _____________________
+
+    def test_bare_keys_with_dashes_and_digits():
+        r"""Spec: A key's span covers the key exactly as written, including the quotes of a
+        """
+        doc = tomlkit.parse('bare-key_2 = 1\n1234 = 2\n')
+>       assert keys(doc) == [('bare-key_2', (1, 0, 1, 10)), ('1234', (2, 0, 2, 4))]
+E       AssertionError: assert [('bare-key_2...'1234', None)] == [('bare-key_2...(2, 0, 2, 4))]
+E         At index 0 diff: ('bare-key_2', None) != ('bare-key_2', (1, 0, 1, 10))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:142: AssertionError
+_______________ test_line_numbers_after_blank_lines_and_comments _______________
+
+    def test_line_numbers_after_blank_lines_and_comments():
+        r"""Spec: The first character after a line break is at column 0 of the next line.
+        """
+        src = '# header comment\n\n\n  # indented comment\nlate = "x"\n\nlater = 2\n'
+        doc = tomlkit.parse(src)
+        assert doc['late'].source_span == (5, 7, 5, 10)
+        assert doc['later'].source_span == (7, 8, 7, 9)
+>       assert keys(doc) == [('late', (5, 0, 5, 4)), ('later', (7, 0, 7, 5))]
+E       AssertionError: assert [('late', Non...later', None)] == [('late', (5,...(7, 0, 7, 5))]
+E         At index 0 diff: ('late', None) != ('late', (5, 0, 5, 4))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:152: AssertionError
+________________________ test_source_span_is_read_only _________________________
+
+    def test_source_span_is_read_only():
+        r"""Spec: Every item and every key has a read-only attribute `source_span`.
+        """
+        doc = tomlkit.parse('a = 1\n')
+        item = doc['a']
+        key = doc.body[0][0]
+        for obj in (item, key):
+            try:
+                obj.source_span = (9, 9, 9, 9)
+            except (AttributeError, TypeError):
+                pass
+            expected = (1, 4, 1, 5) if obj is item else (1, 0, 1, 1)
+>           assert obj.source_span == expected
+E           assert None == (1, 0, 1, 1)
+E            +  where None = <Key a >.source_span
+
+/tests/hidden/test_m1_top_level.py:218: AssertionError
+______________________________ test_tomlfile_read ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tomlfile_read0')
+
+    def test_tomlfile_read(tmp_path):
+        r"""Spec: "Produced by parsing" means returned by `tomlkit.parse()`, `tomlkit.loads()`,
+        Spec: `tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for
+        """
+        path = tmp_path / 'f.toml'
+        path.write_bytes(b'title = "t"\nn = 3\n')
+        doc = TOMLFile(str(path)).read()
+        assert doc['n'].source_span == (2, 4, 2, 5)
+>       assert keys(doc) == [('title', (1, 0, 1, 5)), ('n', (2, 0, 2, 1))]
+E       AssertionError: assert [('title', None), ('n', None)] == [('title', (1...(2, 0, 2, 1))]
+E         At index 0 diff: ('title', None) != ('title', (1, 0, 1, 5))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:240: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/m1_top_level.xml --------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_span_is_a_four_tuple_of_ints
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_integer_float_bool_values
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_dates_and_times
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_date_followed_by_comment
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_basic_and_literal_strings_include_quotes
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_last_line_without_newline
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_whitespace_and_comment_items_have_no_span
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_api_created_items_have_no_span
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_snippet_helpers_are_api_not_parsing
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_loads_and_bytes_input
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_output_byte_identical
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_spec_example_key_and_string_value
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_lines_from_one_columns_from_zero
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_end_is_exclusive - As...
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_whitespace_and_comments_not_in_spans
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_tab_indentation_and_tight_equals
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_quoted_keys_include_quotes
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_bare_keys_with_dashes_and_digits
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_line_numbers_after_blank_lines_and_comments
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_source_span_is_read_only
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_tomlfile_read - Asser...
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+11 failed, 11 passed in 0.06s

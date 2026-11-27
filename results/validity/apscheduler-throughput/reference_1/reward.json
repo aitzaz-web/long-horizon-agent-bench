@@ -1,0 +1,12 @@
+{
+  "gate": 1.0,
+  "overall": 1.0,
+  "score": 0.43223366663774937,
+  "reward": 0.43223366663774937,
+  "raw_score": 0.43223366663774937,
+  "speedup_burst_memory": 1.6727579190282829,
+  "speedup_burst_sqlite": 0.9613940633863561,
+  "speedup_triggers_memory": 1.506239096354573,
+  "speedup_triggers_sqlite": 0.956970575250874,
+  "speedup_multi_memory": 1.9295207926774796
+}

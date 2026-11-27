@@ -1,0 +1,33 @@
+{
+  "job": "tomlkit-spans__claude-code__run1",
+  "task": "tomlkit-spans",
+  "agent": "claude-code",
+  "model": "openrouter/anthropic/claude-sonnet-5.5",
+  "agent_version": "2.1.327",
+  "max_usd": null,
+  "cap_enforced": false,
+  "prices_usd_per_mtok": null,
+  "command": [
+    "harbor",
+    "run",
+    "-p",
+    "<repo>/tasks/tomlkit-spans",
+    "-a",
+    "claude-code",
+    "-m",
+    "openrouter/anthropic/claude-sonnet-5.5",
+    "-o",
+    "<repo>/results/jobs",
+    "--job-name",
+    "tomlkit-spans__claude-code__run1",
+    "-k",
+    "1",
+    "-n",
+    "1",
+    "-r",
+    "0",
+    "-y",
+    "--ak",
+    "version=2.1.327"
+  ]
+}

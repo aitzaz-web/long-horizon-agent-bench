@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/trial/single_step.py", line 77, in _run_agent
+    await self._run_agent_phase(
+    ...<5 lines>...
+    )
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/trial/trial.py", line 780, in _run_agent_phase
+    await asyncio.wait_for(
+    ...<6 lines>...
+    )
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/tasks.py", line 486, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/agents/installed/base.py", line 194, in wrapper
+    return await fn(self, instruction, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/agents/installed/claude_code.py", line 2187, in run
+    await self.exec_as_agent(
+    ...<14 lines>...
+    )
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/agents/installed/base.py", line 1114, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+        environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<home>/.local/share/uv/tools/harbor/lib/python3.14/site-packages/harbor/agents/installed/base.py", line 1081, in _exec
+    raise self._classify_exec_error(command, result)
+harbor.agents.installed.base.UnknownApiError: Command failed (exit 1): export PATH="$HOME/.local/bin:$PATH"; claude_code_instruction_7f1d28fe1d66498ab4ab5d396db4e617="$CLAUDE_CODE_INSTRUCTION_7F1D28FE1D66498AB4AB5D396DB4E617"; unset CLAUDE_CODE_INSTRUCTION_7F1D28FE1D66498AB4AB5D396DB4E617; printf "%s" "$claude_code_instruction_7f1d28fe1d66498ab4ab5d396db4e617" | claude --verbose --output-format=stream-json --effort high --disallowedTools WebSearch,WebFetch --permission-mode=bypassPermissions --print 2>&1 | tee /logs/agent/claude-code.txt
+stdout: {"duration_api_ms":2438448,"stop_reason":"stop_sequence","session_id":"70a3addf-c080-4354-96f7-164f6955a573","total_cost_usd":13.520808300000008,"usage":{"input_tokens":558,"cache_creation_input_tokens":1311649,"cache_read_input_tokens":73685598,"out ... [1246 chars truncated] ... ubtype":"success","api_error_status":null,"api_error":"connection_failed","result":"API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND)","type":"result","duration_ms":4116571,"uuid":"e8f49588-bbbe-42a4-a694-9d6f05b8d6be","queued_turn_count":0,"result_index":0,"model_usage_since_last_result":{"anthropic/claude-sonnet-5.5":{"inputTokens":558,"outputTokens":287201,"cacheReadInputTokens":73685598,"cacheCreationInputTokens":1311649,"webSearchRequests":0,"costUSD":13.520808300000008,"contextWindow":1000000,"maxOutputTokens":128000,"thinkingTokens":155942,"cacheCreationEphemeral5mInputTokens":1311649,"cacheCreationEphemeral1hInputTokens":0,"canonicalModel":"claude-sonnet-5-5","provider":"firstParty","costBasis":"list"}}}
+stderr: None

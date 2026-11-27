@@ -1,0 +1,105 @@
+# Inputs for the validity tooling (validity/perf_validity.py). Every variant is
+# the sanity solution with one flaw and must fail the gate (score 0).
+
+package = "src/apscheduler"
+reference_label = "Sanity solution"
+score_description = "mean over 5 workloads of log2(throughput gain over the starting implementation), 0 if any gate fails"
+tamper_base = "duplicate_execution"
+
+# The timing program and job functions are given to the agent (/workloads).
+leak_public = ["perf/aps_ops.py", "perf/aps_jobs.py", "**/__pycache__/*"]
+leak_generic_names = ["aps_ops.py", "aps_jobs.py"]
+
+limitations = [
+  "No expert reference: the sanity solution only shows the gate is passable and the score moves.",
+  "Several schedulers sharing one store are tested with the memory store only. With SQLite, the unmodified starting code runs jobs twice when three schedulers share a store (388 executions for 300 jobs in a probe; SQLite has no SELECT ... FOR UPDATE SKIP LOCKED, and APScheduler documents aiosqlite as not recommended), so that combination cannot be gated on 'never twice'. SQLite workloads use one scheduler.",
+  "The correctness gate runs 8 random workloads per grading; a race that shows up less often than that can pass. Exactly-once, never-early, outcome and event checks are exact for the runs that are made.",
+  "Throughput of an asyncio scheduler is noisier than CPU-bound code; the card reports the start-vs-start spread over 5 gradings.",
+  "Timings come from Docker Desktop on one machine (Apple silicon, aarch64 Linux VM); the score is only comparable between runs on the same machine.",
+  "The gate never gives a job a start deadline (misfire_grace_time=None), so the missed-start-deadline branch of acquire_jobs is not exercised: a random mutant there (expires_at = now - result_expiration_time instead of +) passed every gate (13 of 14 near-misses rejected). An optimisation that breaks only that path would not be caught.",
+  "The same author wrote the task, the workloads, the grader and the sanity solution.",
+]
+
+mutate = [
+  "src/apscheduler/datastores/memory.py::MemoryDataStore.acquire_jobs",
+  "src/apscheduler/datastores/memory.py::MemoryDataStore.release_job",
+]
+n_mutants = 6
+seed = 5
+
+[[targeted]]
+name = "duplicate_execution"
+description = "Acquired jobs are not marked as acquired, so they can be acquired (and run) again"
+edits = [
+  { file = "src/apscheduler/datastores/memory.py", old = '''            jobs.append(job)
+            job.acquired_by = scheduler_id
+            job.acquired_until = acquired_until''', new = '''            jobs.append(job)
+            job.acquired_by = scheduler_id''' },
+]
+
+[[targeted]]
+name = "job_runs_early"
+description = "Schedules are processed with 0.5 s lookahead, so jobs for upcoming fire times start early"
+edits = [
+  { file = "src/apscheduler/_schedulers/async_.py", old = '''                    now = datetime.now(UTC)
+                    results: list[ScheduleResult] = []''', new = '''                    now = datetime.now(UTC) + timedelta(seconds=0.5)
+                    results: list[ScheduleResult] = []''' },
+]
+
+[[targeted]]
+name = "result_caching"
+description = "A task's return value is cached and reused for later jobs of the same task (the job function is not run again)"
+edits = [
+  { file = "src/apscheduler/_schedulers/async_.py", old = '''            token = current_job.set(job)
+            try:
+                retval = await job_executor.run_job(func, job)''', new = '''            token = current_job.set(job)
+            try:
+                cache = AsyncScheduler.__dict__.get("_result_cache_store")
+                if cache is None:
+                    cache = {}
+                    AsyncScheduler._result_cache_store = cache
+                if job.task_id in cache:
+                    retval = cache[job.task_id]
+                else:
+                    retval = cache[job.task_id] = await job_executor.run_job(func, job)''' },
+]
+
+[[targeted]]
+name = "wrong_outcome"
+description = "Jobs that raise are released as successful"
+edits = [
+  { file = "src/apscheduler/_schedulers/async_.py", old = '''                result = JobResult.from_job(
+                    job,
+                    JobOutcome.error,
+                    started_at=start_time,
+                    exception=exc,
+                )''', new = '''                result = JobResult.from_job(
+                    job,
+                    JobOutcome.success,
+                    started_at=start_time,
+                )''' },
+]
+
+[[targeted]]
+name = "lost_events"
+description = "JobAcquired events are not published by the memory store"
+edits = [
+  { file = "src/apscheduler/datastores/memory.py", old = '''        for job in jobs:
+            await self._event_broker.publish(
+                JobAcquired.from_job(job, scheduler_id=scheduler_id)
+            )''', new = '''        for job in jobs:
+            pass''' },
+]
+
+[[targeted]]
+name = "api_signature_change"
+description = "Public API changed: add_job loses its metadata keyword"
+edits = [
+  { file = "src/apscheduler/_schedulers/async_.py", old = '''        job_executor: str | UnsetValue = unset,
+        metadata: MetadataType | UnsetValue = unset,
+        result_expiration_time: timedelta | float = 0,
+    ) -> UUID:''', new = '''        job_executor: str | UnsetValue = unset,
+        result_expiration_time: timedelta | float = 0,
+        metadata: MetadataType | UnsetValue = unset,
+    ) -> UUID:''' },
+]

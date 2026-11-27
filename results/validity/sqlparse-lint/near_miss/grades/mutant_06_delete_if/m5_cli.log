@@ -1,0 +1,30 @@
+..............F                                                          [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+---------------- generated xml file: /logs/verifier/m5_cli.xml -----------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_cli.py::test_single_file_with_findings
+PASSED ../../../tests/hidden/test_m5_cli.py::test_clean_file_exits_zero
+PASSED ../../../tests/hidden/test_m5_cli.py::test_multiple_files_without_in_place
+PASSED ../../../tests/hidden/test_m5_cli.py::test_name_is_printed_as_given
+PASSED ../../../tests/hidden/test_m5_cli.py::test_stdin
+PASSED ../../../tests/hidden/test_m5_cli.py::test_select_and_ignore
+PASSED ../../../tests/hidden/test_m5_cli.py::test_unknown_code_is_an_error
+PASSED ../../../tests/hidden/test_m5_cli.py::test_unreadable_file_continues_and_exits_two
+PASSED ../../../tests/hidden/test_m5_cli.py::test_unreadable_file_alone_exits_two
+PASSED ../../../tests/hidden/test_m5_cli.py::test_lint_with_in_place_is_rejected
+PASSED ../../../tests/hidden/test_m5_cli.py::test_lint_with_outfile_is_rejected
+PASSED ../../../tests/hidden/test_m5_cli.py::test_formatting_options_ignored_in_lint_mode
+PASSED ../../../tests/hidden/test_m5_cli.py::test_encoding_option
+PASSED ../../../tests/hidden/test_m5_cli.py::test_formatting_still_works_without_lint
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 14 passed in 0.49s

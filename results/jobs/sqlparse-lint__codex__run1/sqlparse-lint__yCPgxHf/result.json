@@ -1,0 +1,144 @@
+{
+    "schema_version": 1,
+    "id": "9a9ec786-d581-4adc-96af-1c1e4bbe8024",
+    "task_name": "lhb/sqlparse-lint",
+    "trial_name": "sqlparse-lint__yCPgxHf",
+    "trial_uri": "file://<repo>/results/jobs/sqlparse-lint__codex__run1/sqlparse-lint__yCPgxHf",
+    "task_id": {
+        "path": "<repo>/tasks/sqlparse-lint"
+    },
+    "source": null,
+    "task_checksum": "092c96e0e49fe45964d7b71d61b360ca8828546af9c8493b5581d100c787a850",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "<repo>/tasks/sqlparse-lint",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "sqlparse-lint__yCPgxHf",
+        "trials_dir": "<repo>/results/jobs/sqlparse-lint__codex__run1",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "codex",
+            "import_path": null,
+            "model_name": "openrouter/openai/gpt-6.1-sol",
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {
+                "version": "0.169.1"
+            },
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "ebb5a08e-ccf1-4fe1-8e43-a8cf46e58563",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "codex",
+        "version": "0.169.1",
+        "model_info": {
+            "name": "openai/gpt-6.1-sol",
+            "provider": "openrouter"
+        }
+    },
+    "agent_result": {
+        "n_input_tokens": 108805,
+        "n_cache_tokens": 88217,
+        "n_output_tokens": 2663,
+        "cost_usd": 0.0869127,
+        "model_usage": {
+            "openai/gpt-6.1-sol": {
+                "n_input_tokens": 108805,
+                "n_cache_tokens": 88217,
+                "n_output_tokens": 2663,
+                "cost_usd": 0.0869127
+            }
+        },
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "m0_regression": 1.0,
+            "m1_core_select_star": 1.0,
+            "m2_where_null": 1.0,
+            "m3_join_case": 1.0,
+            "m4_select_noqa": 1.0,
+            "m5_cli": 1.0,
+            "milestones_passed": 5.0,
+            "tamper_free": 1.0,
+            "overall": 1.0
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "+0m00.000s",
+    "finished_at": "+1m44.876s",
+    "environment_setup": {
+        "started_at": "+0m00.030s",
+        "finished_at": "+0m03.244s"
+    },
+    "agent_setup": {
+        "started_at": "+0m03.244s",
+        "finished_at": "+0m43.174s"
+    },
+    "agent_execution": {
+        "started_at": "+0m43.175s",
+        "finished_at": "+1m32.423s"
+    },
+    "verifier": {
+        "started_at": "+1m36.749s",
+        "finished_at": "+1m44.875s"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

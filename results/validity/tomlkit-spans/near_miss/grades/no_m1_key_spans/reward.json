@@ -1,0 +1,12 @@
+{
+  "m1_top_level": 0.0,
+  "m2_tables_dotted_aot": 0.0,
+  "m3_arrays_inline": 0.0,
+  "m4_strings_crlf_unicode": 0.0,
+  "m5_out_of_order": 0.0,
+  "m6_copy_edit": 0.0,
+  "m7_regression": 1.0,
+  "milestones_passed": 0.0,
+  "tamper_free": 1.0,
+  "overall": 0.0
+}

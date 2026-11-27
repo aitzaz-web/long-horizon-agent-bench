@@ -1,0 +1,96 @@
+.....F..F..FF.F..F                                                       [100%]
+=================================== FAILURES ===================================
+________________________ test_multiline_string_in_array ________________________
+
+    def test_multiline_string_in_array():
+        'Spec: Every value has a span, including values inside arrays and inline tables, at\nSpec: Multi-line string spans include the delimiters: a `"""..."""` or `\'\'\'...\'\'\'`\n'
+        doc = tomlkit.parse('a = [\n  """x\ny""",\n  2,\n]\n')
+>       assert doc['a'][0].source_span == (2, 2, 3, 4)
+E       AssertionError: assert None == (2, 2, 3, 4)
+E        +  where None = 'x\ny'.source_span
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:50: AssertionError
+_________________________ test_crlf_tables_and_arrays __________________________
+
+    def test_crlf_tables_and_arrays():
+        r"""Spec: A line break is `"\n"` or `"\r\n"`. `"\r\n"` counts as one line break, and the
+        Spec: A table's span runs from the start of its header (the first `[`) to the end
+        """
+        src = '[t]\r\nk = [\r\n  1,\r\n  2,\r\n]\r\n[[u]]\r\nv = 1\r\n'
+        doc = tomlkit.parse(src)
+        assert doc['t'].source_span == (1, 0, 5, 1)
+        assert doc['t']['k'].source_span == (2, 4, 5, 1)
+>       assert doc['t']['k'][1].source_span == (4, 2, 4, 3)
+E       assert None == (4, 2, 4, 3)
+E        +  where None = 2.source_span
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:84: AssertionError
+___________________ test_columns_count_characters_not_bytes ____________________
+
+    def test_columns_count_characters_not_bytes():
+        r"""Spec: Columns count characters, not bytes. A character is one Python `str` element
+        Spec: of the decoded text, so `"é"`, `"日"` and `"😀"` are each one column wide, and a
+        """
+        doc = tomlkit.parse('k = "日本語"  \nt = {a = "ü", b = 2}\n')
+        assert doc['k'].source_span == (1, 4, 1, 9)
+        assert keys(doc['t']) == [('a', (2, 5, 2, 6)), ('b', (2, 14, 2, 15))]
+>       assert doc['t']['b'].source_span == (2, 18, 2, 19)
+E       assert None == (2, 18, 2, 19)
+E        +  where None = 2.source_span
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:113: AssertionError
+____________________ test_astral_characters_are_one_column _____________________
+
+    def test_astral_characters_are_one_column():
+        r"""Spec: of the decoded text, so `"é"`, `"日"` and `"😀"` are each one column wide, and a
+        """
+        doc = tomlkit.parse('e = ["😀", 2]\n"😀k" = "😀😀"\n')
+>       assert doc['e'][0].source_span == (1, 5, 1, 8)
+E       AssertionError: assert None == (1, 5, 1, 8)
+E        +  where None = '😀'.source_span
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:120: AssertionError
+_______________________ test_bytes_input_with_non_ascii ________________________
+
+    def test_bytes_input_with_non_ascii():
+        r"""Spec: `tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for
+        Spec: `bytes`, positions refer to the decoded text.
+        """
+        doc = tomlkit.parse('k = "é"\nv = [1, "ß", 3]\n'.encode())
+        assert doc['k'].source_span == (1, 4, 1, 7)
+>       assert doc['v'][2].source_span == (2, 13, 2, 14)
+E       assert None == (2, 13, 2, 14)
+E        +  where None = 3.source_span
+
+/tests/hidden/test_m4_strings_crlf_unicode.py:142: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+-------- generated xml file: /logs/verifier/m4_strings_crlf_unicode.xml --------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_basic_string_includes_delimiters
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_literal_string_single_line
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_line_continuation
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_with_inner_quotes_at_end
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_as_last_value_of_table
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_counts_as_one_line_break
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_inside_multiline_string
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_mixed_lf_and_crlf
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_bytes_input
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_quoted_keys
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_non_ascii_multiline_string
+PASSED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_round_trip_crlf_and_unicode
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_multiline_string_in_array
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_crlf_tables_and_arrays
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_columns_count_characters_not_bytes
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_astral_characters_are_one_column
+FAILED ../../../tests/hidden/test_m4_strings_crlf_unicode.py::test_bytes_input_with_non_ascii
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+6 failed, 12 passed in 0.04s

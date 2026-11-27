@@ -1,0 +1,9 @@
+{
+ "files_scanned": 23554,
+ "hits": [],
+ "task": "mpmath-accuracy",
+ "n_patterns": 2000,
+ "n_hashes": 1,
+ "passed": true,
+ "control_hits_in_original": 200
+}

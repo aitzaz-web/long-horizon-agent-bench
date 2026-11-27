@@ -1,0 +1,78 @@
+{
+  "groups": {
+    "m1_likelihood": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 1.7
+    },
+    "m2_probabilities": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [
+        "hidden.test_m2_probabilities::test_conditional_volatility_is_mixture",
+        "hidden.test_m2_probabilities::test_conditional_volatility_k3",
+        "hidden.test_m2_probabilities::test_probabilities_use_the_model_distribution"
+      ],
+      "n_failed": 3,
+      "seconds": 1.9
+    },
+    "m3_long_series": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 6,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 5.5
+    },
+    "m4_fitting": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 22,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 14.7
+    },
+    "m5_simulation_forecast": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 26,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 3.7
+    },
+    "m6_integration": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 32,
+      "failed": [
+        "hidden.test_m6_integration::test_first_and_last_obs_fix"
+      ],
+      "n_failed": 1,
+      "seconds": 10.4
+    },
+    "m7_regression": {
+      "passed": true,
+      "skipped": true,
+      "tests": 0,
+      "failed": [],
+      "seconds": 0
+    }
+  },
+  "tamper": [],
+  "notes": [
+    "regression group skipped (LHB_SKIP_REGRESSION)"
+  ],
+  "overall": false,
+  "milestones_passed": 4,
+  "milestones_total": 6
+}

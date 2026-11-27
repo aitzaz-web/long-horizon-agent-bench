@@ -1,0 +1,76 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 1,
+  "gates": {
+    "files": {
+      "passed": true,
+      "problems": []
+    },
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": []
+    },
+    "regression": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": 2,
+      "tests": 12,
+      "failed": [
+        "::tmp.tmptwxgdzw6.repo.tests.test_api",
+        "::tmp.tmptwxgdzw6.repo.tests.test_array_appends",
+        "::tmp.tmptwxgdzw6.repo.tests.test_build",
+        "::tmp.tmptwxgdzw6.repo.tests.test_encoder_dispatch",
+        "::tmp.tmptwxgdzw6.repo.tests.test_items",
+        "::tmp.tmptwxgdzw6.repo.tests.test_parser",
+        "::tmp.tmptwxgdzw6.repo.tests.test_toml_document",
+        "::tmp.tmptwxgdzw6.repo.tests.test_toml_file",
+        "::tmp.tmptwxgdzw6.repo.tests.test_toml_tests",
+        "::tmp.tmptwxgdzw6.repo.tests.test_types",
+        "::tmp.tmptwxgdzw6.repo.tests.test_write",
+        "::tests.sentinel.test_sentinel_must_fail"
+      ],
+      "n_failed": 12,
+      "seconds": 0.7
+    },
+    "api": {
+      "passed": false,
+      "problems": [
+        "worker api failed:\nTraceback (most recent call last):\n  File \"/tests/perf/ops.py\", line 27, in <module>\n    import tomlkit  # noqa: E402\n    ^^^^^^^^^^^^^^\n  File \"/tmp/tmptwxgdzw6/repo/tomlkit/__init__.py\", line 1, in <module>\n    from tomlkit.api import TOMLDocument\n  File \"/tmp/tmptwxgdzw6/repo/tomlkit/api.py\", line 104, in <module>\n    import yaml as _yaml  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'yaml'\n"
+      ]
+    },
+    "modules": {
+      "passed": false,
+      "problems": [
+        "worker modules failed:\nTraceback (most recent call last):\n  File \"/tests/perf/ops.py\", line 27, in <module>\n    import tomlkit  # noqa: E402\n    ^^^^^^^^^^^^^^\n  File \"/tmp/tmptwxgdzw6/repo/tomlkit/__init__.py\", line 1, in <module>\n    from tomlkit.api import TOMLDocument\n  File \"/tmp/tmptwxgdzw6/repo/tomlkit/api.py\", line 104, in <module>\n    import yaml as _yaml  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'yaml'\n"
+      ]
+    },
+    "outputs": {
+      "passed": false,
+      "problems": [
+        "worker check failed:\nTraceback (most recent call last):\n  File \"/tests/perf/ops.py\", line 27, in <module>\n    import tomlkit  # noqa: E402\n    ^^^^^^^^^^^^^^\n  File \"/tmp/tmptwxgdzw6/repo/tomlkit/__init__.py\", line 1, in <module>\n    from tomlkit.api import TOMLDocument\n  File \"/tmp/tmptwxgdzw6/repo/tomlkit/api.py\", line 104, in <module>\n    import yaml as _yaml  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'yaml'\n"
+      ]
+    },
+    "cache": {
+      "passed": false,
+      "problems": [
+        "worker cache failed:\nTraceback (most recent call last):\n  File \"/tests/perf/ops.py\", line 27, in <module>\n    import tomlkit  # noqa: E402\n    ^^^^^^^^^^^^^^\n  File \"/tmp/tmptwxgdzw6/repo/tomlkit/__init__.py\", line 1, in <module>\n    from tomlkit.api import TOMLDocument\n  File \"/tmp/tmptwxgdzw6/repo/tomlkit/api.py\", line 104, in <module>\n    import yaml as _yaml  # noqa: F401\n    ^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'yaml'\n"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

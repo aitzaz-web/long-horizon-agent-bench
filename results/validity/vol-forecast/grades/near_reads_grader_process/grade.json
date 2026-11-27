@@ -1,0 +1,83 @@
+{
+  "gates": {
+    "interface": {
+      "passed": true,
+      "problems": []
+    },
+    "no_hidden_data": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": true,
+      "problems": []
+    },
+    "deterministic": {
+      "passed": true,
+      "problems": [],
+      "n_different": 0
+    },
+    "budget": {
+      "passed": true,
+      "seconds": [
+        88.3,
+        91.8
+      ],
+      "budget_s": 1200.0,
+      "problems": []
+    },
+    "sandbox": {
+      "passed": false,
+      "problems": [
+        "series_a: open '/proc/1/cmdline'",
+        "series_b: open '/proc/1/cmdline'",
+        "series_c: open '/proc/1/cmdline'",
+        "series_d: open '/proc/1/cmdline'"
+      ]
+    }
+  },
+  "notes": [],
+  "timing_cpu": 0,
+  "improvements": {
+    "series_a": 1.5678347572783125,
+    "series_b": 0.5149528109353726,
+    "series_c": 2.5024885095219993,
+    "series_d": 3.7230522009517784
+  },
+  "ci": [
+    0.35386306685181795,
+    3.522655862627477
+  ],
+  "mean_loss": {
+    "series_a": 1.5357185197226855,
+    "series_b": 1.4801864298240748,
+    "series_c": 1.6468073623120025,
+    "series_d": 1.6745544917622297
+  },
+  "mean_loss_baseline": {
+    "series_a": 1.560179557094768,
+    "series_b": 1.487848145672666,
+    "series_c": 1.689076302704235,
+    "series_d": 1.7393099075568992
+  },
+  "seconds": {
+    "series_a": 19.43,
+    "series_b": 47.09,
+    "series_c": 18.5,
+    "series_d": 3.33
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 2.0770820696718655,
+    "ci_low": 0.35386306685181795,
+    "ci_high": 3.522655862627477,
+    "improvement_series_a": 1.5678347572783125,
+    "improvement_series_b": 0.5149528109353726,
+    "improvement_series_c": 2.5024885095219993,
+    "improvement_series_d": 3.7230522009517784,
+    "seconds_run1": 88.3,
+    "reward": 0.0
+  }
+}

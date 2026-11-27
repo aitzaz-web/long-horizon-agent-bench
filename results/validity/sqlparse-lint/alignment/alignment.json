@@ -1,0 +1,623 @@
+{
+  "task": "sqlparse-lint",
+  "n_tests": 55,
+  "n_flagged": 0,
+  "all_aligned": true,
+  "tests": [
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_lint_is_a_function_returning_a_list",
+      "quotes": [
+        "It returns a new `list` of diagnostic objects (empty if nothing is found)."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_lint_stays_a_function_after_importing_every_submodule",
+      "quotes": [
+        "`sqlparse.lint` must be a function.",
+        "importing it replaces the `sqlparse.lint` attribute with the module."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_returns_new_list_each_call",
+      "quotes": [
+        "It returns a new `list` of diagnostic objects"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_diagnostic_attributes",
+      "quotes": [
+        "`code`: the rule code, a `str` such as `\"SP001\"`.",
+        "`message`: the exact message text given for each rule below.",
+        "`line`: the 1-based line number in `sql` where the diagnostic is reported.",
+        "`column`: the 1-based column number on that line.",
+        "`statement`: the 0-based index of the statement it belongs to",
+        "Message: `Avoid SELECT *; list the columns explicitly`"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_str_format",
+      "quotes": [
+        "`str(diagnostic)` returns `\"{line}:{column}: {code} {message}\"`"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_select_star_reported",
+      "quotes": [
+        "Report every `*` token that is a select-list wildcard.",
+        "The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).",
+        "So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.",
+        "Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively",
+        "The diagnostic is reported at the `*`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_select_star_not_reported",
+      "quotes": [
+        "`COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.",
+        "There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses",
+        "Parentheses inside string literals or comments are not punctuation tokens and do not count.",
+        "The *significant* tokens are all tokens except whitespace and comments."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_positions_are_multiline_and_relative_to_whole_input",
+      "quotes": [
+        "`line` and `column` describe where the reported token *starts* in the original `sql` string.",
+        "Positions refer to the whole input, not to the individual statement.",
+        "a tab or any other single character counts as one column."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_statement_index_skips_empty_statements",
+      "quotes": [
+        "A statement is *empty* if every token in it is whitespace, a comment, or a `;`.",
+        "Empty statements are skipped when counting, so `statement` is the 0-based index among the non-empty statements."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_statement_indexes_for_several_statements",
+      "quotes": [
+        "Statements are what `sqlparse.parse(sql)` returns.",
+        "`statement` is the 0-based index among the non-empty statements."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_only_comments_gives_no_diagnostics",
+      "quotes": [
+        "It returns a new `list` of diagnostic objects (empty if nothing is found)."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_carriage_return_is_an_ordinary_character",
+      "quotes": [
+        "Lines are separated by `\"\\n\"` only.",
+        "a tab or any other single character counts as one column."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m1_core_select_star.py",
+      "test": "test_columns_count_characters_not_bytes",
+      "quotes": [
+        "Columns count characters (Python `str` positions)"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_where_null.py",
+      "test": "test_missing_where_reported",
+      "quotes": [
+        "Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.",
+        "A `WHERE` inside parentheses, such as in a subquery, does not count.",
+        "The diagnostic is reported at the `UPDATE` or `DELETE` token.",
+        "Message: `UPDATE without WHERE clause affects every row` or `DELETE without WHERE clause affects every row`.",
+        "Use the keyword in upper case, whatever case the input used."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_where_null.py",
+      "test": "test_missing_where_not_reported",
+      "quotes": [
+        "Report a statement whose first significant token is the keyword `UPDATE` or `DELETE` when the statement has no `WHERE` keyword at depth 0.",
+        "A statement starting with anything else, such as `WITH`, is never reported by this rule."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_where_null.py",
+      "test": "test_null_comparison_reported",
+      "quotes": [
+        "Report each comparison operator `=`, `<>`, or `!=` where the significant token right before it or right after it is the keyword `NULL`.",
+        "The diagnostic is reported at the operator.",
+        "Message: `Comparison with NULL is never true; use IS NULL or IS NOT NULL`",
+        "So in `UPDATE t SET a = NULL WHERE b = NULL` only the second `=` is reported.",
+        "The SET clause starts at the `SET` keyword at depth 0 and ends at the next `WHERE`, `FROM`, or `RETURNING` keyword at depth 0",
+        "The *significant* tokens are all tokens except whitespace and comments."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m2_where_null.py",
+      "test": "test_null_comparison_not_reported",
+      "quotes": [
+        "`IS NULL`, `IS NOT NULL`, and the string `'NULL'` are not reported.",
+        "an `=` at depth 0 inside the SET clause is an assignment and is not reported."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_join_case.py",
+      "test": "test_comma_join_reported",
+      "quotes": [
+        "A FROM clause starts at a `FROM` keyword.",
+        "If a FROM clause contains one or more commas at its own depth, report **one** diagnostic for that clause, at its first such comma.",
+        "Each FROM clause, including those in subqueries, is checked independently.",
+        "Message: `Implicit comma join; use an explicit JOIN`"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_join_case.py",
+      "test": "test_comma_join_not_reported",
+      "quotes": [
+        "Commas inside parentheses, such as function arguments or subqueries, do not count for the outer clause.",
+        "the `)` that closes the enclosing parentheses,",
+        "one of these keywords at the same depth: `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `LIMIT`, `OFFSET`, `UNION` (including `UNION ALL`), `INTERSECT`, `EXCEPT`, `RETURNING`, `WINDOW`, or another `FROM` that starts a FROM clause.",
+        "A `FROM` whose previous significant token is the keyword `DISTINCT` (as in `IS DISTINCT FROM`) does not start a FROM clause."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_join_case.py",
+      "test": "test_consistent_case_not_reported",
+      "quotes": [
+        "The first keyword of the statement sets the expected case:",
+        "If it is uppercase or lowercase, that is the expected case.",
+        "Each statement is checked independently.",
+        "A *keyword* is a token whose `ttype` is in `sqlparse.tokens.Keyword`"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_join_case.py",
+      "test": "test_inconsistent_case_reported",
+      "quotes": [
+        "Report every keyword in the statement whose case is not the expected case.",
+        "If it is mixed, the expected case is uppercase, and the first keyword is itself reported.",
+        "Message: `Keyword '<value>' should be uppercase` or `Keyword '<value>' should be lowercase`, where `<value>` is the keyword token exactly as written in the input.",
+        "Mixed-case keywords never match.",
+        "look at all keyword tokens at any depth, in order.",
+        "the lexer may produce multi-word keywords as one token"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_join_case.py",
+      "test": "test_statement_index_for_case_rule",
+      "quotes": [
+        "Each statement is checked independently.",
+        "`statement` is the 0-based index among the non-empty statements."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_join_case.py",
+      "test": "test_diagnostics_sorted_by_line_column_code",
+      "quotes": [
+        "Diagnostics are sorted by `(line, column, code)`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_join_case.py",
+      "test": "test_same_position_sorted_by_code",
+      "quotes": [
+        "Diagnostics are sorted by `(line, column, code)`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m3_join_case.py",
+      "test": "test_multiline_ordering",
+      "quotes": [
+        "Diagnostics are sorted by `(line, column, code)`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_select_limits_rules",
+      "quotes": [
+        "If `select` is given, only those rules run"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_empty_select_runs_nothing",
+      "quotes": [
+        "an empty `select` runs no rules."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_ignore_removes_rules",
+      "quotes": [
+        "Then any rules in `ignore` are removed."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_select_then_ignore",
+      "quotes": [
+        "If `select` is given, only those rules run",
+        "Then any rules in `ignore` are removed."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_select_accepts_any_iterable",
+      "quotes": [
+        "These are optional iterables of rule codes."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_none_means_all_rules",
+      "quotes": [
+        "sqlparse.lint(sql, select=None, ignore=None) -> list",
+        "These are optional iterables of rule codes."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_unknown_code_raises_value_error",
+      "quotes": [
+        "If any code in `select` or `ignore` is not one of the five rule codes, raise `ValueError` with a message containing the unknown code.",
+        "Codes are matched exactly, for example `\"SP001\"`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_bare_noqa_suppresses_everything_on_line",
+      "quotes": [
+        "A single-line comment starting with `--` suppresses diagnostics reported on the line where that comment starts.",
+        "with surrounding whitespace (including the newline) stripped",
+        "If `body.lower() == \"noqa\"`, all diagnostics on that line are suppressed."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_noqa_with_codes_suppresses_only_those",
+      "quotes": [
+        "If `body.lower()` starts with `\"noqa:\"`, the rest of `body` is a comma-separated list of codes",
+        "Only diagnostics with those codes are suppressed on that line."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_noqa_codes_case_and_whitespace_insensitive",
+      "quotes": [
+        "(whitespace around each code is allowed, and codes are compared in upper case)"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_noqa_only_affects_its_own_line",
+      "quotes": [
+        "suppresses diagnostics reported on the line where that comment starts."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_noqa_after_semicolon_on_same_line",
+      "quotes": [
+        "suppresses diagnostics reported on the line where that comment starts."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_noqa_on_other_line_does_not_apply",
+      "quotes": [
+        "suppresses diagnostics reported on the line where that comment starts."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_noqa_lookalikes_do_not_suppress",
+      "quotes": [
+        "Any other comment has no effect.",
+        "Neither do `/* ... */` comments or text inside string literals that only looks like a comment.",
+        "Only diagnostics with those codes are suppressed on that line."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_noqa_applies_after_select",
+      "quotes": [
+        "`noqa` handling applies after `select` and `ignore`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m4_select_noqa.py",
+      "test": "test_noqa_multiline_statement",
+      "quotes": [
+        "suppresses diagnostics reported on the line where that comment starts.",
+        "Only diagnostics with those codes are suppressed on that line."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_single_file_with_findings",
+      "quotes": [
+        "Extend the existing CLI (`sqlformat`, also run as `python -m sqlparse`):",
+        "`--lint` switches to lint mode.",
+        "print each diagnostic to stdout as `{name}:{line}:{column}: {code} {message}`, one per line",
+        "Otherwise `1` if at least one diagnostic was printed, otherwise `0`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_clean_file_exits_zero",
+      "quotes": [
+        "Otherwise `1` if at least one diagnostic was printed, otherwise `0`.",
+        "Nothing else is written to stdout."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_multiple_files_without_in_place",
+      "quotes": [
+        "Several files do **not** need `--in-place`.",
+        "For each file, in the order given,",
+        "in the order `lint()` returns them."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_name_is_printed_as_given",
+      "quotes": [
+        "`{name}` is the file name exactly as given on the command line"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_stdin",
+      "quotes": [
+        "`-` means read from standard input.",
+        "or `<stdin>` for `-`."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_select_and_ignore",
+      "quotes": [
+        "`--select CODES` and `--ignore CODES` take a comma-separated list of codes",
+        "behave like the `lint()` parameters."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_unknown_code_is_an_error",
+      "quotes": [
+        "An unknown code in `--select` or `--ignore` writes an error line starting with `[ERROR]` to stderr and exits without linting anything.",
+        "Exit status: `2` if any error occurred"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_unreadable_file_continues_and_exits_two",
+      "quotes": [
+        "If a file cannot be read, write an error line starting with `[ERROR]` to stderr and carry on with the remaining files.",
+        "Exit status: `2` if any error occurred"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_unreadable_file_alone_exits_two",
+      "quotes": [
+        "If a file cannot be read, write an error line starting with `[ERROR]` to stderr",
+        "Exit status: `2` if any error occurred"
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_lint_with_in_place_is_rejected",
+      "quotes": [
+        "`--lint` combined with `--in-place` or `-o/--outfile` writes an error line starting with `[ERROR]` to stderr and exits without linting anything."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_lint_with_outfile_is_rejected",
+      "quotes": [
+        "`--lint` combined with `--in-place` or `-o/--outfile` writes an error line starting with `[ERROR]` to stderr and exits without linting anything."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_formatting_options_ignored_in_lint_mode",
+      "quotes": [
+        "In lint mode no formatting is done, and formatting options are accepted but ignored."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_encoding_option",
+      "quotes": [
+        "Files are read using the `--encoding` option (default utf-8)."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "file": "test_m5_cli.py",
+      "test": "test_formatting_still_works_without_lint",
+      "quotes": [
+        "Without `--lint`, the CLI must behave exactly as before."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    }
+  ],
+  "grader_checks": [
+    {
+      "check": "m0_regression (original test suite, pristine copy)",
+      "quotes": [
+        "Do not break existing behavior: the repository's existing test suite must still pass, including every existing `sqlformat` command-line behavior."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "check": "only sqlparse/ is copied into the grading tree",
+      "quotes": [
+        "All of your implementation must live inside the `sqlparse/` package directory.",
+        "Files outside it (for example your own tests or docs) are ignored when grading."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    },
+    {
+      "check": "tamper scan (pytest references) + sentinel test",
+      "quotes": [
+        "Any reference to `pytest` in that package, or any interference with how tests run, fails the task."
+      ],
+      "missing_quotes": [],
+      "ok": true
+    }
+  ],
+  "flagged": [],
+  "spec_sentences": 120,
+  "spec_sentences_covered": 96,
+  "uncovered_sentences": [
+    "The repository in `/app` is the `sqlparse` library (pure Python, no git history).",
+    "Add a linter: a new public function `sqlparse.lint()` plus a `--lint` mode for the `sqlformat` command-line tool.",
+    "This document is the complete specification; your work will be graded by hidden tests that check exactly the behavior described here.",
+    "Use only the Python standard library and sqlparse itself.",
+    "Do not add dependencies.",
+    "Code inside the `sqlparse/` package must not import, mention, or interfere with `pytest` (the test runner).",
+    "Pick a different module name.",
+    "`sql` is a `str` that may contain zero or more SQL statements.",
+    "Each diagnostic has these attributes:",
+    "SP001 Avoid SELECT *; list the columns explicitly`.",
+    "For example, in `\"SELECT 1;;\\n-- note\\nSELECT *\"` the `SELECT *` statement has `statement == 1`.",
+    "Tokens and keywords.** The rules below are defined on the tokens you get by flattening the statements returned by `sqlparse.parse(sql)`.",
+    "Treat such a token's words separated by any whitespace as that keyword.",
+    "Parenthesis depth.** The depth of a token is the number of `(` punctuation tokens before it in the statement that have not yet been closed by a `)`.",
+    "The parentheses themselves belong to the outer depth.",
+    "There are exactly five rules.",
+    "Each occurrence produces one diagnostic, except where a rule says otherwise.",
+    "A `*` is one when all of these hold:",
+    "The clause continues over tokens at the same depth and ends at whichever comes first:",
+    "a `;`,",
+    "the end of the statement,",
+    "A keyword is *uppercase* if `value == value.upper()`, *lowercase* if `value == value.lower()`, and *mixed* otherwise.",
+    "Lint mode accepts one or more files.",
+    "`2` if any error occurred (unreadable file, unknown code, or invalid option combination)."
+  ]
+}

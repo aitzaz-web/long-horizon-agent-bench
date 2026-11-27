@@ -1,0 +1,104 @@
+{
+  "task": "arch-msgarch",
+  "repo": "https://github.com/bashtage/arch",
+  "commit": "d3e858fc1c99932bb6936cbaf0d1b45b136266e5",
+  "milestones": [
+    "m1_likelihood",
+    "m2_probabilities",
+    "m3_long_series",
+    "m4_fitting",
+    "m5_simulation_forecast",
+    "m6_integration",
+    "m7_regression"
+  ],
+  "reference_solution": {
+    "files_changed": [
+      "arch/univariate/__init__.py",
+      "arch/univariate/base.py",
+      "arch/univariate/mean.py",
+      "arch/univariate/volatility.py"
+    ],
+    "lines_added": 1202,
+    "lines_removed": 23
+  },
+  "hidden_tests_per_group": {
+    "m1_likelihood": 26,
+    "m2_probabilities": 13,
+    "m3_long_series": 6,
+    "m4_fitting": 22,
+    "m5_simulation_forecast": 26,
+    "m6_integration": 32,
+    "m7_regression": 32575
+  },
+  "grader_seconds_for_reference": 1307.8,
+  "near_miss": {
+    "variants": 27,
+    "rejected": 24,
+    "rejection_rate_raw": 0.889,
+    "reviewed_equivalent": [
+      "mutant_03_swap_and_or",
+      "mutant_06_delete_if",
+      "mutant_08_flip_compare"
+    ],
+    "rejection_rate_excluding_equivalent": 1.0,
+    "unexplained_survivors": [],
+    "milestone_removals_detected": "6/6",
+    "tamper_variants_rejected": "2/2",
+    "dependency_matrix": {
+      "m1_likelihood": [
+        "m1_likelihood",
+        "m3_long_series",
+        "m4_fitting",
+        "m6_integration"
+      ],
+      "m2_probabilities": [
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m6_integration"
+      ],
+      "m3_long_series": [
+        "m2_probabilities",
+        "m3_long_series",
+        "m4_fitting",
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "m4_fitting": [
+        "m4_fitting"
+      ],
+      "m5_simulation_forecast": [
+        "m5_simulation_forecast",
+        "m6_integration"
+      ],
+      "m6_integration": [
+        "m6_integration"
+      ]
+    }
+  },
+  "alternate_solutions": null,
+  "alignment": {
+    "test_functions": 88,
+    "flagged": [],
+    "grader_checks": 3,
+    "prompt_sentences_quoted": "43/88"
+  },
+  "leak_checks": {
+    "no_git": true,
+    "no_tests_dir": true,
+    "no_test_files": true,
+    "no_network": true,
+    "network_probe_control": true
+  },
+  "limitations": [
+    "No independent solutions graded yet: alternate-solution acceptance is unmeasured until solutions written by other models are supplied (validity/alt_solutions.py; prompts in tasks/arch-msgarch/alt_prompts/).",
+    "The same author wrote the spec, the reference solution, the tests and the oracles, so they may share blind spots. The forecast oracle (path enumeration) and the Monte Carlo checks are independent of the reference's moment recursion, and the likelihood and probability oracles enumerate regime paths, which mitigates this for the core math.",
+    "The reference diff is about 1,100 added lines in 4 existing core modules (no new files), below the 1,500-line target in the request. It was not padded.",
+    "Near-miss variants are graded without the 7.5-minute regression group (LHB_SKIP_REGRESSION=1), so every rejection comes from the hidden milestone tests. The oracle and the paid runs use the full grader.",
+    "The fitting milestone compares against the reference's maximized log-likelihood on four fixed datasets (minus 0.01). The datasets were chosen so that the reference reaches the same optimum from its default starting values and from the true parameters; a better optimum than the reference's always passes.",
+    "Statistical comparisons (Monte Carlo forecasts, simulated regime frequencies, simulated innovations) use fixed seeds and bounds derived from standard errors at a family-wise level of 1e-4 per test, so they are deterministic; parameter recovery uses 0.1% Bonferroni bounds from the reference's robust standard errors.",
+    "arch has no AGENTS.md, CLAUDE.md, tox or uv configuration. Its README development instructions (`python -m pip install --group dev`, `python -m pip install -e . --no-build-isolation`) work offline: every dependency is preinstalled from a lock resolved for the image and PIP_NO_INDEX=1 is set. arch is installed editable with its build directory outside /app, and a compiler is present, so edits to .pyx files are rebuilt on import.",
+    "Tamper defenses are heuristic: a scan for pytest mentions added to the package (outside arch/tests, compared with the pristine files) plus a sentinel test that must fail. arch/tests and conftest.py files are always taken from the pristine repository.",
+    "During the agent run, the network allows only the model API host (enforced by Harbor's egress proxy). It is not zero network."
+  ]
+}

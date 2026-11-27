@@ -1,0 +1,8 @@
+Skipping image OS validation for hb__dec88d29d7b1d7afeb1004714dd35819: docker inspect returned 1
+Agent 'terminus-2' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Trajectory dumped to <repo>/results/jobs/smoke-hello__gemini-terminus2__run1/smoke-hello__p3W9o3d/agent/trajectory.json
+Collecting main service artifacts

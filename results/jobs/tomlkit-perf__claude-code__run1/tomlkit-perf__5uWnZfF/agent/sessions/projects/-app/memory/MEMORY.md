@@ -1,0 +1,1 @@
+- [tomlkit perf lessons](tomlkit-perf-lessons.md) — what sped up tomlkit, what backfired (GC pause), how to verify

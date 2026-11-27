@@ -1,0 +1,393 @@
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/_schedulers/async_.py /app/src/apscheduler/_schedulers/async_.py
+--- /pristine/src/apscheduler/_schedulers/async_.py
++++ /app/src/apscheduler/_schedulers/async_.py
+@@ -921,7 +921,7 @@
+         wakeup_event = anyio.Event()
+         wakeup_deadline: datetime | None = None
+ 
+-        async def schedule_added_or_modified(event: Event) -> None:
++        def schedule_added_or_modified(event: Event) -> None:
+             event_ = cast("ScheduleAdded | ScheduleUpdated", event)
+             if not wakeup_deadline or (
+                 event_.next_fire_time and event_.next_fire_time < wakeup_deadline
+@@ -966,6 +966,8 @@
+ 
+                     now = datetime.now(UTC)
+                     results: list[ScheduleResult] = []
++                    pending_jobs: list[Job] = []
++                    add_jobs = getattr(self.data_store, "_add_jobs", None)
+                     for schedule in schedules:
+                         # Calculate a next fire time for the schedule, if possible
+                         fire_times = [schedule.next_fire_time]
+@@ -1045,7 +1047,13 @@
+                                 result_expiration_time=schedule.job_result_expiration_time,
+                                 metadata=schedule.metadata.copy(),
+                             )
+-                            await self.data_store.add_job(job)
++                            if add_jobs is None:
++                                await self.data_store.add_job(job)
++                            else:
++                                pending_jobs.append(job)
++                                if len(pending_jobs) >= 100:
++                                    await add_jobs(pending_jobs)
++                                    pending_jobs.clear()
+ 
+                         results.append(
+                             ScheduleResult(
+@@ -1057,6 +1065,9 @@
+                             )
+                         )
+ 
++                    if pending_jobs:
++                        await add_jobs(pending_jobs)
++
+                 # Update the schedules (and release the scheduler's claim on them)
+                 await self.data_store.release_schedules(self.identity, results)
+ 
+@@ -1109,7 +1120,7 @@
+     async def _process_jobs(self, *, task_status: TaskStatus[None]) -> None:
+         wakeup_event = anyio.Event()
+ 
+-        async def check_queue_capacity(event: Event) -> None:
++        def check_queue_capacity(event: Event) -> None:
+             if len(self._running_jobs) < self.max_concurrent_jobs:
+                 wakeup_event.set()
+ 
+@@ -1154,8 +1165,11 @@
+                         self.identity, self.lease_duration, limit
+                     )
+                     for job in jobs:
+-                        task = await self.data_store.get_task(job.task_id)
+-                        func = self._get_task_callable(task)
++                        try:
++                            func = self._task_callables[job.task_id]
++                        except KeyError:
++                            task = await self.data_store.get_task(job.task_id)
++                            func = self._get_task_callable(task)
+                         self._running_jobs.add(job)
+                         task_group.start_soon(
+                             self._run_job,
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/datastores/memory.py /app/src/apscheduler/datastores/memory.py
+--- /pristine/src/apscheduler/datastores/memory.py
++++ /app/src/apscheduler/datastores/memory.py
+@@ -1,7 +1,7 @@
+ from __future__ import annotations
+ 
+ from bisect import bisect_left, bisect_right, insort_right
+-from collections import defaultdict
++from collections import OrderedDict, defaultdict
+ from collections.abc import Iterable, Sequence
+ from datetime import MAXYEAR, UTC, datetime, timedelta
+ from functools import partial
+@@ -49,6 +49,15 @@
+     _jobs_by_schedule_id: dict[str, set[Job]] = attrs.Factory(partial(defaultdict, set))
+     _job_results: dict[UUID, JobResult] = attrs.Factory(dict)
+ 
++    # Keep insertion order within each task so acquisition need only inspect tasks
++    # with capacity, rather than repeatedly scanning every queued job.
++    _task_job_queue: dict[str, dict[UUID, tuple[int, Job]]] = attrs.field(
++        init=False, factory=lambda: defaultdict(OrderedDict)
++    )
++    _job_sequence: int = attrs.field(init=False, default=0)
++    _deadline_jobs: int = attrs.field(init=False, default=0)
++    _acquired_jobs: dict[UUID, Job] = attrs.field(init=False, factory=dict)
++
+     def __repr__(self) -> str:
+         return create_repr(self)
+ 
+@@ -211,6 +220,12 @@
+ 
+     async def add_job(self, job: Job) -> None:
+         self._jobs_by_id[job.id] = job
++        self._task_job_queue[job.task_id][job.id] = (self._job_sequence, job)
++        self._job_sequence += 1
++        if job.start_deadline is not None:
++            self._deadline_jobs += 1
++        if job.acquired_until is not None:
++            self._acquired_jobs[job.id] = job
+         self._jobs_by_task_id[job.task_id].add(job)
+         if job.schedule_id is not None:
+             self._jobs_by_schedule_id[job.schedule_id].add(job)
+@@ -240,7 +255,31 @@
+         acquired_until = now + lease_duration
+         jobs: list[Job] = []
+         job_results: dict[Job, JobResult] = {}
+-        for job in self._jobs_by_id.values():
++        candidates: Iterable[Job] = self._jobs_by_id.values()
++        if not self._deadline_jobs and all(
++            job.acquired_until is not None and job.acquired_until >= now
++            for job in self._acquired_jobs.values()
++        ):
++            ordered_candidates: list[tuple[int, Job]] = []
++            for task_id, queue in self._task_job_queue.items():
++                task = self._tasks[task_id]
++                slots = limit if limit is not None and limit > 0 else len(queue)
++                if task.max_running_jobs is not None:
++                    slots = min(slots, task.max_running_jobs - task.running_jobs)
++                if slots <= 0:
++                    continue
++
++                for sequence, job in queue.values():
++                    if job.acquired_until is None:
++                        ordered_candidates.append((sequence, job))
++                        slots -= 1
++                        if slots == 0:
++                            break
++
++            ordered_candidates.sort(key=lambda item: item[0])
++            candidates = (job for _, job in ordered_candidates)
++
++        for job in candidates:
+             task = self._tasks[job.task_id]
+ 
+             # Skip already acquired jobs (unless the acquisition lock has expired)
+@@ -278,6 +317,7 @@
+             jobs.append(job)
+             job.acquired_by = scheduler_id
+             job.acquired_until = acquired_until
++            self._acquired_jobs[job.id] = job
+ 
+             # Increment the number of running jobs for this task
+             task.running_jobs += 1
+@@ -309,6 +349,13 @@
+ 
+         # Delete the job
+         job = self._jobs_by_id.pop(result.job_id)
++        self._acquired_jobs.pop(job.id, None)
++        queue = self._task_job_queue[job.task_id]
++        del queue[job.id]
++        if not queue:
++            del self._task_job_queue[job.task_id]
++        if job.start_deadline is not None:
++            self._deadline_jobs -= 1
+ 
+         # Remove the job from the jobs belonging to its task
+         task_jobs = self._jobs_by_task_id[job.task_id]
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/datastores/sqlalchemy.py /app/src/apscheduler/datastores/sqlalchemy.py
+--- /pristine/src/apscheduler/datastores/sqlalchemy.py
++++ /app/src/apscheduler/datastores/sqlalchemy.py
+@@ -36,6 +36,7 @@
+     false,
+     or_,
+     select,
++    text,
+ )
+ from sqlalchemy.engine import URL, Dialect, Result
+ from sqlalchemy.exc import (
+@@ -174,6 +175,7 @@
+     _supports_update_returning: bool = attrs.field(init=False, default=False)
+     _supports_tzaware_timestamps: bool = attrs.field(init=False, default=False)
+     _supports_native_interval: bool = attrs.field(init=False, default=False)
++    _transaction_lock: anyio.Lock = attrs.field(init=False, factory=anyio.Lock)
+     _metadata: MetaData = attrs.field(init=False)
+     _t_metadata: Table = attrs.field(init=False)
+     _t_tasks: Table = attrs.field(init=False)
+@@ -234,6 +236,10 @@
+         # A shielded cancel scope is injected to the exit stack to allow finalization
+         # to occur even when the surrounding cancel scope is cancelled
+         async with AsyncExitStack() as exit_stack:
++            # SQLite has a single writer. Serializing transactions within this store
++            # avoids read/write lock upgrades and busy waits between its own users.
++            if self._engine.dialect.name == "sqlite":
++                await exit_stack.enter_async_context(self._transaction_lock)
+             if isinstance(self._engine, AsyncEngine):
+                 async_cm = self._engine.begin()
+                 conn = await async_cm.__aenter__()
+@@ -409,6 +415,12 @@
+ 
+         await super().start(exit_stack, event_broker, logger)
+ 
++        # WAL commits retain SQLite's FULL synchronous durability, while avoiding
++        # rewriting the database and journal on every small job transaction.
++        if self._close_on_exit and self._engine.dialect.name == "sqlite":
++            async with self._begin_transaction() as conn:
++                await self._execute(conn, text("PRAGMA journal_mode=WAL"))
++
+         # Verify that the schema is in place
+         async for attempt in self._retry():
+             with attempt:
+@@ -841,19 +853,35 @@
+         return result.scalar()
+ 
+     async def add_job(self, job: Job) -> None:
+-        marshalled = job.marshal(self.serializer)
+-        insert = self._t_jobs.insert().values(**marshalled)
++        await self._insert_jobs([job])
++
++    async def _add_jobs(self, jobs: Sequence[Job]) -> None:
++        # Preserve custom add_job() behavior in subclasses.
++        if type(self).add_job is not SQLAlchemyDataStore.add_job:
++            for job in jobs:
++                await self.add_job(job)
++        else:
++            await self._insert_jobs(jobs)
++
++    async def _insert_jobs(self, jobs: Sequence[Job]) -> None:
++        if not jobs:
++            return
++
++        marshalled = [job.marshal(self.serializer) for job in jobs]
++        # Use the same parameter keys for every row in the executemany call.
++        for row in marshalled:
++            row.setdefault("acquired_by", None)
++            row.setdefault("acquired_until", None)
++        insert = self._t_jobs.insert()
+         async for attempt in self._retry():
+             with attempt:
+                 async with self._begin_transaction() as conn:
+-                    await self._execute(conn, insert)
++                    await self._execute(conn, insert, marshalled)
+ 
+-        event = JobAdded(
+-            job_id=job.id,
+-            task_id=job.task_id,
+-            schedule_id=job.schedule_id,
+-        )
+-        await self._event_broker.publish(event)
++        for job in jobs:
++            await self._event_broker.publish(
++                JobAdded(job_id=job.id, task_id=job.task_id, schedule_id=job.schedule_id)
++            )
+ 
+     async def get_jobs(self, ids: Iterable[UUID] | None = None) -> list[Job]:
+         query = self._t_jobs.select().order_by(self._t_jobs.c.id)
+@@ -917,14 +945,22 @@
+                         lambda: 0
+                     )
+                     for row in result:
+-                        job_dict = row._asdict()
+-                        task_max_running_jobs = job_dict.pop("max_running_jobs")
+-                        task_running_jobs = job_dict.pop("running_jobs")
++                        task_max_running_jobs = row.max_running_jobs
+                         if task_max_running_jobs is not None:
+                             task_job_slots_left.setdefault(
+-                                row.task_id, task_max_running_jobs - task_running_jobs
++                                row.task_id, task_max_running_jobs - row.running_jobs
+                             )
+ 
++                        # Leave blocked jobs serialized until a task slot is available.
++                        # Expired deadlines must still be processed on this pass.
++                        if not task_job_slots_left[row.task_id] and (
++                            row.start_deadline is None or row.start_deadline >= now
++                        ):
++                            continue
++
++                        job_dict = row._asdict()
++                        del job_dict["max_running_jobs"], job_dict["running_jobs"]
++
+                         # Deserialize the job
+                         try:
+                             job = Job.unmarshal(self.serializer, job_dict)
+diff -ruN --exclude __pycache__ --exclude '*.pyc' --exclude '*.egg-info' --exclude .pytest_cache --exclude .mypy_cache --exclude .ruff_cache --exclude .venv /pristine/src/apscheduler/eventbrokers/base.py /app/src/apscheduler/eventbrokers/base.py
+--- /pristine/src/apscheduler/eventbrokers/base.py
++++ /app/src/apscheduler/eventbrokers/base.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import asyncio
+ from base64 import b64decode, b64encode
+ from collections.abc import Callable, Iterable
+ from contextlib import AsyncExitStack
+@@ -8,7 +9,7 @@
+ from typing import Any
+ 
+ import attrs
+-from anyio import CapacityLimiter, create_task_group, to_thread
++from anyio import CancelScope, CapacityLimiter, create_task_group, sleep, to_thread
+ from anyio.abc import TaskGroup
+ 
+ from .. import _events
+@@ -41,10 +42,47 @@
+     _task_group: TaskGroup = attrs.field(init=False)
+     _thread_limiter: CapacityLimiter = attrs.field(init=False)
+ 
++    _loop: asyncio.AbstractEventLoop | None = attrs.field(init=False, default=None)
++    _pending_callbacks: int = attrs.field(init=False, default=0)
++    _loop_callbacks: set[object] = attrs.field(init=False, factory=set)
++
+     async def start(self, exit_stack: AsyncExitStack, logger: Logger) -> None:
+         self._logger = logger
+         self._task_group = await exit_stack.enter_async_context(create_task_group())
+         self._thread_limiter = CapacityLimiter(1)
++        try:
++            self._loop = asyncio.get_running_loop()
++        except RuntimeError:
++            self._loop = None
++        exit_stack.push_async_callback(self._drain_callbacks)
++
++    async def _drain_callbacks(self) -> None:
++        # Drain scheduled synchronous callbacks before closing the task group: a
++        # callback is allowed to return a coroutine, which must be awaited there.
++        with CancelScope(shield=True):
++            while self._pending_callbacks:
++                await sleep(0)
++
++    async def _await_callback(self, awaitable: Any, event: Event) -> None:
++        try:
++            await awaitable
++        except Exception:
++            self._logger.exception("Error delivering %s event", type(event).__name__)
++
++    async def _raise_callback_exception(self, exception: BaseException) -> None:
++        raise exception
++
++    def _deliver_callback(self, subscription: LocalSubscription, event: Event) -> None:
++        try:
++            retval = subscription.callback(event)
++            if iscoroutine(retval):
++                self._task_group.start_soon(self._await_callback, retval, event)
++        except Exception:
++            self._logger.exception("Error delivering %s event", type(event).__name__)
++        except BaseException as exc:
++            self._task_group.start_soon(self._raise_callback_exception, exc)
++        finally:
++            self._pending_callbacks -= 1
+ 
+     def subscribe(
+         self,
+@@ -54,21 +92,23 @@
+         is_async: bool = True,
+         one_shot: bool = False,
+     ) -> Subscription:
+-        is_async = (
+-            is_async
+-            or iscoroutinefunction(callback)
+-            or iscoroutinefunction(type(callback).__call__)
++        coroutine_callback = iscoroutinefunction(callback) or iscoroutinefunction(
++            type(callback).__call__
+         )
++        is_async = is_async or coroutine_callback
+         types = set(event_types) if event_types else None
+         token = object()
+         subscription = LocalSubscription(
+             callback, types, one_shot, is_async, token, self
+         )
+         self._subscriptions[token] = subscription
++        if is_async and not coroutine_callback:
++            self._loop_callbacks.add(token)
+         return subscription
+ 
+     def unsubscribe(self, token: object) -> None:
+         self._subscriptions.pop(token, None)
++        self._loop_callbacks.discard(token)
+ 
+     async def publish_local(self, event: Event) -> None:
+         event_type = type(event)
+@@ -78,7 +118,16 @@
+                 subscription.event_types is None
+                 or event_type in subscription.event_types
+             ):
+-                self._task_group.start_soon(self._deliver_event, subscription, event)
++                if (
++                    self._loop is not None
++                    and subscription.token in self._loop_callbacks
++                ):
++                    # call_soon preserves deferred delivery and the publisher's
++                    # context, without allocating a Task for a synchronous callback.
++                    self._pending_callbacks += 1
++                    self._loop.call_soon(self._deliver_callback, subscription, event)
++                else:
++                    self._task_group.start_soon(self._deliver_event, subscription, event)
+                 if subscription.one_shot:
+                     one_shot_tokens.append(subscription.token)
+ 

@@ -1,0 +1,65 @@
+{
+  "groups": {
+    "m1_top_level": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 21,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m2_tables_dotted_aot": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 20,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m3_arrays_inline": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m4_strings_crlf_unicode": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 17,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m5_out_of_order": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 8,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m6_copy_edit": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 10,
+      "failed": [],
+      "seconds": 0.1
+    },
+    "m7_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 1438,
+      "failed": [],
+      "seconds": 1.0
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": true,
+  "milestones_passed": 6,
+  "milestones_total": 6
+}

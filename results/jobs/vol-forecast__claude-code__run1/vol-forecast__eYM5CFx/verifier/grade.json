@@ -1,0 +1,78 @@
+{
+  "gates": {
+    "interface": {
+      "passed": true,
+      "problems": []
+    },
+    "no_hidden_data": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": true,
+      "problems": []
+    },
+    "deterministic": {
+      "passed": true,
+      "problems": [],
+      "n_different": 0
+    },
+    "budget": {
+      "passed": true,
+      "seconds": [
+        24.9,
+        22.9
+      ],
+      "budget_s": 1200.0,
+      "problems": []
+    },
+    "sandbox": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "notes": [],
+  "timing_cpu": 3,
+  "improvements": {
+    "series_a": 3.182136551597044,
+    "series_b": 0.947587386626174,
+    "series_c": 3.4734021158723314,
+    "series_d": 0.478938818014421
+  },
+  "ci": [
+    1.227427703926327,
+    2.7934161179212214
+  ],
+  "mean_loss": {
+    "series_a": 1.5105325131379106,
+    "series_b": 1.4737494843121204,
+    "series_c": 1.630407890667408,
+    "series_d": 1.7309796772440385
+  },
+  "mean_loss_baseline": {
+    "series_a": 1.560179557094768,
+    "series_b": 1.487848145672666,
+    "series_c": 1.689076302704235,
+    "series_d": 1.7393099075568992
+  },
+  "seconds": {
+    "series_a": 4.46,
+    "series_b": 11.68,
+    "series_c": 7.37,
+    "series_d": 1.43
+  },
+  "result": {
+    "gate": 1.0,
+    "overall": 1.0,
+    "score": 2.0205162180274927,
+    "raw_score": 2.0205162180274927,
+    "ci_low": 1.227427703926327,
+    "ci_high": 2.7934161179212214,
+    "improvement_series_a": 3.182136551597044,
+    "improvement_series_b": 0.947587386626174,
+    "improvement_series_c": 3.4734021158723314,
+    "improvement_series_d": 0.478938818014421,
+    "seconds_run1": 24.9,
+    "reward": 2.0205162180274927
+  }
+}

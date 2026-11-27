@@ -1,0 +1,114 @@
+....F.FFFF...F                                                           [100%]
+=================================== FAILURES ===================================
+______________________ test_inline_table_keys_and_values _______________________
+
+    def test_inline_table_keys_and_values():
+        r"""Spec: `inline_table.value.body` are lists of `(key, item)` pairs, where `key` is
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        doc = tomlkit.parse('p = { x = 1, y = "s" }\n')
+        p = doc['p']
+        assert p.source_span == (1, 4, 1, 22)
+>       assert keys(p) == [('x', (1, 6, 1, 7)), ('y', (1, 13, 1, 14))]
+E       AssertionError: assert [('x', None), ('y', None)] == [('x', (1, 6,..., 13, 1, 14))]
+E         At index 0 diff: ('x', None) != ('x', (1, 6, 1, 7))
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:66: AssertionError
+__________________________ test_deeply_nested_values ___________________________
+
+    def test_deeply_nested_values():
+        r"""Spec: Every value has a span, including values inside arrays and inline tables, at
+        Spec: any depth.
+        """
+        doc = tomlkit.parse('n = {a = {b = [1, {c = 2}]}}\n')
+        n = doc['n']
+        assert n.source_span == (1, 4, 1, 28)
+        assert n['a'].source_span == (1, 9, 1, 27)
+        b = n['a']['b']
+        assert b.source_span == (1, 14, 1, 26)
+        assert b[0].source_span == (1, 15, 1, 16)
+        assert b[1].source_span == (1, 18, 1, 25)
+>       assert keys(b[1]) == [('c', (1, 19, 1, 20))]
+E       AssertionError: assert [('c', None)] == [('c', (1, 19, 1, 20))]
+E         At index 0 diff: ('c', None) != ('c', (1, 19, 1, 20))
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:90: AssertionError
+____________________ test_array_of_inline_tables_multiline _____________________
+
+    def test_array_of_inline_tables_multiline():
+        r"""Spec: Every value has a span, including values inside arrays and inline tables, at
+        """
+        src = 'pts = [\n  { x = 1 },\n  { x = 2 },\n]\n'
+        doc = tomlkit.parse(src)
+        pts = doc['pts']
+        assert pts.source_span == (1, 6, 4, 1)
+        assert pts[0].source_span == (2, 2, 2, 11)
+        assert pts[0]['x'].source_span == (2, 8, 2, 9)
+        assert pts[1].source_span == (3, 2, 3, 11)
+>       assert keys(pts[1]) == [('x', (3, 4, 3, 5))]
+E       AssertionError: assert [('x', None)] == [('x', (3, 4, 3, 5))]
+E         At index 0 diff: ('x', None) != ('x', (3, 4, 3, 5))
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:106: AssertionError
+_____________________ test_dotted_keys_inside_inline_table _____________________
+
+    def test_dotted_keys_inside_inline_table():
+        r"""Spec: tables created by dotted keys (like `a` and `b` in `a.b.c = 1`, at any level,
+        Spec: including inside inline tables). Their keys still have spans.
+        """
+        doc = tomlkit.parse('t = {a.b = 1, c = 2}\n')
+        t = doc['t']
+        assert t.source_span == (1, 4, 1, 20)
+        assert t['a'].source_span is None
+>       assert keys(t) == [('a', (1, 5, 1, 6)), ('c', (1, 14, 1, 15))]
+E       AssertionError: assert [('a', None), ('c', None)] == [('a', (1, 5,..., 14, 1, 15))]
+E         At index 0 diff: ('a', None) != ('a', (1, 5, 1, 6))
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:117: AssertionError
+_________________________ test_multiline_inline_table __________________________
+
+    def test_multiline_inline_table():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        src = 'cfg = {\n  a = 1,   # c\n  b = [2],\n}\n'
+        doc = tomlkit.parse(src)
+        cfg = doc['cfg']
+        assert cfg.source_span == (1, 6, 4, 1)
+>       assert keys(cfg) == [('a', (2, 2, 2, 3)), ('b', (3, 2, 3, 3))]
+E       AssertionError: assert [('a', None), ('b', None)] == [('a', (2, 2,...(3, 2, 3, 3))]
+E         At index 0 diff: ('a', None) != ('a', (2, 2, 2, 3))
+E         Use -v to get more diff
+
+/tests/hidden/test_m3_arrays_inline.py:131: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+----------- generated xml file: /logs/verifier/m3_arrays_inline.xml ------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_and_elements
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_element_access_by_index
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_multiline_array_with_comments_and_trailing_comma
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_empty_array_and_inline_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_boolean_via_item
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_as_last_value_of_table
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_nested_arrays_across_lines
+PASSED ../../../tests/hidden/test_m3_arrays_inline.py::test_dates_and_strings_inside_arrays
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_inline_table_keys_and_values
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_deeply_nested_values
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_array_of_inline_tables_multiline
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_dotted_keys_inside_inline_table
+FAILED ../../../tests/hidden/test_m3_arrays_inline.py::test_multiline_inline_table
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+6 failed, 8 passed in 0.04s

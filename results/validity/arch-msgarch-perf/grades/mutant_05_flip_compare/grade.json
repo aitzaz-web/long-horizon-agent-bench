@@ -1,0 +1,91 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "timing_cpu": 5,
+  "raw_score": null,
+  "speedups": {},
+  "fraction_of_reference": null,
+  "per_workload_fraction": {},
+  "gates": {
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "build": {
+      "passed": true
+    },
+    "oracles": {
+      "passed": true,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 10.6
+    },
+    "oracles_nobinary": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 125,
+      "failed": [
+        "hidden.test_m1_likelihood::test_k3_garch_normal_matches_enumeration",
+        "hidden.test_m1_likelihood::test_k3_ged",
+        "hidden.test_m2_probabilities::test_filtered_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_smoothed_matches_enumeration_k3",
+        "hidden.test_m2_probabilities::test_columns_and_index",
+        "hidden.test_m2_probabilities::test_rows_sum_to_one_and_in_unit_interval",
+        "hidden.test_m2_probabilities::test_conditional_volatility_k3",
+        "hidden.test_m3_long_series::test_k3_twelve_thousand_observations",
+        "hidden.test_m4_fitting::test_loglikelihood_at_least_reference[D]",
+        "hidden.test_m4_fitting::test_reported_loglikelihood_matches_parameters[D]",
+        "hidden.test_m4_fitting::test_regimes_ordered_by_unconditional_variance[D]",
+        "hidden.test_m4_fitting::test_constraints_respected[D]",
+        "hidden.test_m4_fitting::test_fix_orders_regimes_and_permutes_transitions",
+        "hidden.test_m5_simulation_forecast::test_analytic_matches_path_enumeration_k3",
+        "hidden.test_m5_simulation_forecast::test_predictive_regime_probabilities",
+        "hidden.test_m6_integration::test_summary_shows_parameter_names"
+      ],
+      "n_failed": 16,
+      "seconds": 51.2,
+      "blocked_modules": [
+        "arch.univariate._msgarch",
+        "arch.univariate.recursions"
+      ]
+    },
+    "battery": {
+      "passed": true,
+      "seed": 4382879935096319108,
+      "problems": [],
+      "max_error_over_tolerance": 5.551115123125783e-07,
+      "outputs": 263
+    },
+    "cache": {
+      "passed": true,
+      "seed": 2494810211619900725,
+      "problems": [],
+      "fix_fresh_over_repeat": 1.0709871702286329,
+      "fit_first_over_repeat": 0.9931828909140796
+    },
+    "regression": {
+      "passed": true,
+      "skipped": true
+    },
+    "benchmark": {
+      "passed": false,
+      "skipped": true,
+      "problems": [
+        "not run: an earlier gate failed"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "records": null,
+  "notes": [
+    "regression skipped (LHB_SKIP_REGRESSION)"
+  ]
+}

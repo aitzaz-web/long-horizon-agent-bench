@@ -1,0 +1,86 @@
+{
+  "of": "start",
+  "n": 5,
+  "runs": [
+    {
+      "gate": 0.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {},
+      "failed_gates": [
+        "files",
+        "real",
+        "rewrite"
+      ],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 0.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {},
+      "failed_gates": [
+        "files",
+        "real",
+        "rewrite"
+      ],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 0.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {},
+      "failed_gates": [
+        "files",
+        "real",
+        "rewrite"
+      ],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 0.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {},
+      "failed_gates": [
+        "files",
+        "real",
+        "rewrite"
+      ],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 0.0,
+      "raw_score": 0.0,
+      "score": 0.0,
+      "speedups": {},
+      "failed_gates": [
+        "files",
+        "real",
+        "rewrite"
+      ],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    }
+  ],
+  "scores": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "mean": 0.0,
+  "sd": 0.0,
+  "range": [
+    0.0,
+    0.0
+  ],
+  "gates_passed": 0,
+  "speedups": {}
+}

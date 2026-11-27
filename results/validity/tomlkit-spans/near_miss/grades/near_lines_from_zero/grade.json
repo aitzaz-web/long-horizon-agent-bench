@@ -1,0 +1,149 @@
+{
+  "groups": {
+    "m1_top_level": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 21,
+      "failed": [
+        "hidden.test_m1_top_level::test_spec_example_key_and_string_value",
+        "hidden.test_m1_top_level::test_lines_from_one_columns_from_zero",
+        "hidden.test_m1_top_level::test_end_is_exclusive",
+        "hidden.test_m1_top_level::test_integer_float_bool_values",
+        "hidden.test_m1_top_level::test_dates_and_times",
+        "hidden.test_m1_top_level::test_date_followed_by_comment",
+        "hidden.test_m1_top_level::test_basic_and_literal_strings_include_quotes",
+        "hidden.test_m1_top_level::test_whitespace_and_comments_not_in_spans",
+        "hidden.test_m1_top_level::test_tab_indentation_and_tight_equals",
+        "hidden.test_m1_top_level::test_quoted_keys_include_quotes",
+        "hidden.test_m1_top_level::test_bare_keys_with_dashes_and_digits",
+        "hidden.test_m1_top_level::test_line_numbers_after_blank_lines_and_comments",
+        "hidden.test_m1_top_level::test_last_line_without_newline",
+        "hidden.test_m1_top_level::test_source_span_is_read_only",
+        "hidden.test_m1_top_level::test_loads_and_bytes_input",
+        "hidden.test_m1_top_level::test_tomlfile_read"
+      ],
+      "seconds": 0.2
+    },
+    "m2_tables_dotted_aot": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 20,
+      "failed": [
+        "hidden.test_m2_tables_dotted_aot::test_table_spans_header_to_last_value",
+        "hidden.test_m2_tables_dotted_aot::test_table_header_keys",
+        "hidden.test_m2_tables_dotted_aot::test_simple_header_key",
+        "hidden.test_m2_tables_dotted_aot::test_empty_table_spans_only_header",
+        "hidden.test_m2_tables_dotted_aot::test_header_with_whitespace_and_quotes",
+        "hidden.test_m2_tables_dotted_aot::test_header_comment_and_value_comment_excluded",
+        "hidden.test_m2_tables_dotted_aot::test_subtables_not_part_of_parent_span",
+        "hidden.test_m2_tables_dotted_aot::test_parent_with_no_own_values_before_subtable",
+        "hidden.test_m2_tables_dotted_aot::test_table_ending_in_multiline_array",
+        "hidden.test_m2_tables_dotted_aot::test_spec_dotted_key_example",
+        "hidden.test_m2_tables_dotted_aot::test_dotted_key_tables_are_implicit",
+        "hidden.test_m2_tables_dotted_aot::test_header_parent_table_is_implicit",
+        "hidden.test_m2_tables_dotted_aot::test_dotted_key_with_spaces_and_quotes",
+        "hidden.test_m2_tables_dotted_aot::test_table_ending_in_dotted_key_value",
+        "hidden.test_m2_tables_dotted_aot::test_aot_entries_and_whole_array",
+        "hidden.test_m2_tables_dotted_aot::test_aot_key_from_first_header",
+        "hidden.test_m2_tables_dotted_aot::test_empty_aot_entries",
+        "hidden.test_m2_tables_dotted_aot::test_nested_aot",
+        "hidden.test_m2_tables_dotted_aot::test_single_entry_aot",
+        "hidden.test_m2_tables_dotted_aot::test_values_inside_tables"
+      ],
+      "seconds": 0.2
+    },
+    "m3_arrays_inline": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 13,
+      "failed": [
+        "hidden.test_m3_arrays_inline::test_array_and_elements",
+        "hidden.test_m3_arrays_inline::test_array_element_access_by_index",
+        "hidden.test_m3_arrays_inline::test_multiline_array_with_comments_and_trailing_comma",
+        "hidden.test_m3_arrays_inline::test_empty_array_and_inline_table",
+        "hidden.test_m3_arrays_inline::test_inline_table_keys_and_values",
+        "hidden.test_m3_arrays_inline::test_inline_table_boolean_via_item",
+        "hidden.test_m3_arrays_inline::test_deeply_nested_values",
+        "hidden.test_m3_arrays_inline::test_array_of_inline_tables_multiline",
+        "hidden.test_m3_arrays_inline::test_dotted_keys_inside_inline_table",
+        "hidden.test_m3_arrays_inline::test_multiline_inline_table",
+        "hidden.test_m3_arrays_inline::test_inline_table_as_last_value_of_table",
+        "hidden.test_m3_arrays_inline::test_nested_arrays_across_lines",
+        "hidden.test_m3_arrays_inline::test_dates_and_strings_inside_arrays"
+      ],
+      "seconds": 0.1
+    },
+    "m4_strings_crlf_unicode": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 17,
+      "failed": [
+        "hidden.test_m4_strings_crlf_unicode::test_multiline_basic_string_includes_delimiters",
+        "hidden.test_m4_strings_crlf_unicode::test_multiline_literal_string_single_line",
+        "hidden.test_m4_strings_crlf_unicode::test_multiline_string_with_line_continuation",
+        "hidden.test_m4_strings_crlf_unicode::test_multiline_string_with_inner_quotes_at_end",
+        "hidden.test_m4_strings_crlf_unicode::test_multiline_string_as_last_value_of_table",
+        "hidden.test_m4_strings_crlf_unicode::test_multiline_string_in_array",
+        "hidden.test_m4_strings_crlf_unicode::test_crlf_counts_as_one_line_break",
+        "hidden.test_m4_strings_crlf_unicode::test_crlf_inside_multiline_string",
+        "hidden.test_m4_strings_crlf_unicode::test_crlf_tables_and_arrays",
+        "hidden.test_m4_strings_crlf_unicode::test_mixed_lf_and_crlf",
+        "hidden.test_m4_strings_crlf_unicode::test_crlf_bytes_input",
+        "hidden.test_m4_strings_crlf_unicode::test_columns_count_characters_not_bytes",
+        "hidden.test_m4_strings_crlf_unicode::test_astral_characters_are_one_column",
+        "hidden.test_m4_strings_crlf_unicode::test_non_ascii_quoted_keys",
+        "hidden.test_m4_strings_crlf_unicode::test_bytes_input_with_non_ascii",
+        "hidden.test_m4_strings_crlf_unicode::test_non_ascii_multiline_string"
+      ],
+      "seconds": 0.1
+    },
+    "m5_out_of_order": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 8,
+      "failed": [
+        "hidden.test_m5_out_of_order::test_values_inside_merged_view_keep_spans",
+        "hidden.test_m5_out_of_order::test_sections_in_body",
+        "hidden.test_m5_out_of_order::test_explicit_header_after_subtable",
+        "hidden.test_m5_out_of_order::test_three_sections",
+        "hidden.test_m5_out_of_order::test_out_of_order_nested_inside_table",
+        "hidden.test_m5_out_of_order::test_dotted_key_tables_in_split_table"
+      ],
+      "seconds": 0.1
+    },
+    "m6_copy_edit": {
+      "passed": false,
+      "sentinel_failed": true,
+      "returncode": 1,
+      "tests": 10,
+      "failed": [
+        "hidden.test_m6_copy_edit::test_copy_copy_keeps_spans",
+        "hidden.test_m6_copy_edit::test_deepcopy_keeps_every_span",
+        "hidden.test_m6_copy_edit::test_pickle_round_trip_keeps_spans",
+        "hidden.test_m6_copy_edit::test_copy_methods_keep_spans",
+        "hidden.test_m6_copy_edit::test_arithmetic_results_have_no_span",
+        "hidden.test_m6_copy_edit::test_spans_never_updated_after_edits",
+        "hidden.test_m6_copy_edit::test_copy_is_independent_of_original_edits"
+      ],
+      "seconds": 0.1
+    },
+    "m7_regression": {
+      "passed": true,
+      "sentinel_failed": null,
+      "returncode": 0,
+      "tests": 1438,
+      "failed": [],
+      "seconds": 1.0
+    }
+  },
+  "tamper": [],
+  "notes": [],
+  "overall": false,
+  "milestones_passed": 0,
+  "milestones_total": 6
+}

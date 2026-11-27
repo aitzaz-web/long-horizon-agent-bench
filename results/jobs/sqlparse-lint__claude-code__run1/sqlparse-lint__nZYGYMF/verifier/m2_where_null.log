@@ -1,0 +1,46 @@
+..............................F                                          [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/m2_where_null.xml -------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[DELETE FROM t-expected0-DELETE]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[delete from t-expected1-DELETE]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[UPDATE t SET a = 1-expected2-UPDATE]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[Update t SET a = 1-expected3-UPDATE]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[UPDATE t SET a = (SELECT b FROM u WHERE u.id = t.id)-expected4-UPDATE]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[  -- cleanup\nDELETE FROM t-expected5-DELETE]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_reported[DELETE FROM a WHERE x = 1; DELETE FROM b-expected6-DELETE]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[UPDATE t SET a = 1 WHERE id = 2]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[delete from t where id = 2]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[DELETE FROM t WHERE id IN (SELECT id FROM u)]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[SELECT * FROM t]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[INSERT INTO t VALUES (1)]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_missing_where_not_reported[WITH x AS (SELECT 1) DELETE FROM t]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE b = NULL-expected0]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE b <> NULL-expected1]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE b != NULL-expected2]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE NULL = b-expected3]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[select a from t where b = null-expected4]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT a FROM t WHERE b = NULL AND c = NULL-expected5]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT * FROM t WHERE a = /* c */ NULL-expected6]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[SELECT CASE WHEN a = NULL THEN 1 END FROM t-expected7]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[UPDATE t SET a = NULL WHERE b = NULL-expected8]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[UPDATE t SET a = (SELECT x FROM u WHERE y = NULL) WHERE id = 1-expected9]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_reported[UPDATE t SET a = NULL FROM u WHERE u.b = NULL-expected10]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[SELECT a FROM t WHERE b IS NULL]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[SELECT a FROM t WHERE b IS NOT NULL]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[SELECT a FROM t WHERE b = 'NULL']
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[SELECT a FROM t WHERE b = 1]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[UPDATE t SET a = NULL WHERE id = 1]
+PASSED ../../../tests/hidden/test_m2_where_null.py::test_null_comparison_not_reported[UPDATE t SET a = NULL, b = NULL WHERE c = 1]
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 30 passed in 0.04s

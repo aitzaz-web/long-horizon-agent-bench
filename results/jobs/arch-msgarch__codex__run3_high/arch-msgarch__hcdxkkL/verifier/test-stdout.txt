@@ -1,0 +1,8 @@
+PASS  m1_likelihood            26/26 tests  (1.3s)
+PASS  m2_probabilities         13/13 tests  (1.4s)
+PASS  m3_long_series           6/6 tests  (3.7s)
+PASS  m4_fitting               22/22 tests  (12.0s)
+PASS  m5_simulation_forecast   26/26 tests  (2.6s)
+PASS  m6_integration           32/32 tests  (23.5s)
+PASS  m7_regression            32562/32562 tests  (921.3s)
+OVERALL PASS  (6/6 milestones)

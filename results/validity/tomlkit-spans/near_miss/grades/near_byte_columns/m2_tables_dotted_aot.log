@@ -1,0 +1,36 @@
+....................F                                                    [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+--------- generated xml file: /logs/verifier/m2_tables_dotted_aot.xml ----------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_spans_header_to_last_value
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_header_keys
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_simple_header_key
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_empty_table_spans_only_header
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_with_whitespace_and_quotes
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_comment_and_value_comment_excluded
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_subtables_not_part_of_parent_span
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_parent_with_no_own_values_before_subtable
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_ending_in_multiline_array
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_spec_dotted_key_example
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_dotted_key_tables_are_implicit
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_header_parent_table_is_implicit
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_dotted_key_with_spaces_and_quotes
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_table_ending_in_dotted_key_value
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_aot_entries_and_whole_array
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_aot_key_from_first_header
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_empty_aot_entries
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_nested_aot
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_single_entry_aot
+PASSED ../../../tests/hidden/test_m2_tables_dotted_aot.py::test_values_inside_tables
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 20 passed in 0.04s

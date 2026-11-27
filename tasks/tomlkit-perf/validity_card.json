@@ -1,0 +1,424 @@
+{
+  "task": "tomlkit-perf",
+  "reference_full_grade": {
+    "gate": true,
+    "raw_score": 0.023074975609009403,
+    "speedups": {
+      "parse_pyproject": 1.0286429483924178,
+      "parse_large_config": 1.0272577779226808,
+      "parse_nested_inline": 1.0272078768834778,
+      "parse_arrays_of_tables": 1.0196319452298084,
+      "parse_many_comments": 1.0411133786276106,
+      "dumps_pyproject": 1.0294898992431656,
+      "dumps_large_config": 1.0080823884778565,
+      "dumps_nested_inline": 1.010743822127556,
+      "dumps_arrays_of_tables": 1.0117764220837167,
+      "dumps_many_comments": 1.0601039150621134,
+      "edit_pyproject": 0.9790336711501298,
+      "edit_large_config": 1.0085797077772705,
+      "edit_nested_inline": 0.9983725386133755,
+      "edit_arrays_of_tables": 0.980378367903995,
+      "edit_many_comments": 1.0145269696751746
+    },
+    "failed_gates": []
+  },
+  "noise_start_vs_start": {
+    "n": 5,
+    "scores": [
+      0.002721618371277857,
+      -0.01433995608302625,
+      -0.005887482244324971,
+      -0.00422961364651728,
+      -0.008514456481720849
+    ],
+    "mean": -0.006049978016862299,
+    "sd": 0.006226524410828615,
+    "range": [
+      -0.01433995608302625,
+      0.002721618371277857
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "dumps_arrays_of_tables": {
+        "median": 0.9872960620322374,
+        "min": 0.9735629082494798,
+        "max": 1.0112835849032524
+      },
+      "dumps_large_config": {
+        "median": 0.9886249932407735,
+        "min": 0.9724958582826552,
+        "max": 0.9951783752968728
+      },
+      "dumps_many_comments": {
+        "median": 0.991315172588309,
+        "min": 0.9824312391937148,
+        "max": 1.0210799841675244
+      },
+      "dumps_nested_inline": {
+        "median": 0.9899978988548664,
+        "min": 0.9848735726791498,
+        "max": 1.00107060191907
+      },
+      "dumps_pyproject": {
+        "median": 1.0043147946083084,
+        "min": 0.9875385152819698,
+        "max": 1.032303218034734
+      },
+      "edit_arrays_of_tables": {
+        "median": 0.9968691015090279,
+        "min": 0.9926972843129983,
+        "max": 1.1088409239236678
+      },
+      "edit_large_config": {
+        "median": 1.009430582852812,
+        "min": 0.9946240571803763,
+        "max": 1.0555536645101453
+      },
+      "edit_many_comments": {
+        "median": 1.0096750889822699,
+        "min": 0.9867559639425731,
+        "max": 1.0156482867260512
+      },
+      "edit_nested_inline": {
+        "median": 0.9922163252421079,
+        "min": 0.9836992361686422,
+        "max": 1.0128004459268225
+      },
+      "edit_pyproject": {
+        "median": 0.9663825779988443,
+        "min": 0.870834067028711,
+        "max": 1.0210578793178269
+      },
+      "parse_arrays_of_tables": {
+        "median": 1.0062493598045474,
+        "min": 0.9913647920676115,
+        "max": 1.0325805066169684
+      },
+      "parse_large_config": {
+        "median": 1.0043597675475864,
+        "min": 0.9379059133543391,
+        "max": 1.0166172718688296
+      },
+      "parse_many_comments": {
+        "median": 0.9998893605638102,
+        "min": 0.986333349322942,
+        "max": 1.0277571721704835
+      },
+      "parse_nested_inline": {
+        "median": 0.9894756050932514,
+        "min": 0.9810668830852978,
+        "max": 1.0035139934880812
+      },
+      "parse_pyproject": {
+        "median": 0.9977791540114277,
+        "min": 0.99415482518299,
+        "max": 1.0044279607816806
+      }
+    }
+  },
+  "reference_repeats": {
+    "n": 5,
+    "scores": [
+      0.013833917468769151,
+      0.005433106633790802,
+      0.022508491049846206,
+      0.005831914224257999,
+      0.022677107709205873
+    ],
+    "mean": 0.014056907417174006,
+    "sd": 0.008482442108067758,
+    "range": [
+      0.005433106633790802,
+      0.022677107709205873
+    ],
+    "gates_passed": 5,
+    "speedups": {
+      "dumps_arrays_of_tables": {
+        "median": 0.9997399283415748,
+        "min": 0.9503052780371959,
+        "max": 1.012642883108902
+      },
+      "dumps_large_config": {
+        "median": 1.0080814058273533,
+        "min": 1.0038124931292631,
+        "max": 1.0274101532224833
+      },
+      "dumps_many_comments": {
+        "median": 1.021497310504816,
+        "min": 1.0001042731261998,
+        "max": 1.073004182765347
+      },
+      "dumps_nested_inline": {
+        "median": 1.0123665590934603,
+        "min": 0.9892866515029243,
+        "max": 1.0160968159074295
+      },
+      "dumps_pyproject": {
+        "median": 1.0134040459085352,
+        "min": 1.0001973909856585,
+        "max": 1.0649859360869014
+      },
+      "edit_arrays_of_tables": {
+        "median": 0.9935983352615475,
+        "min": 0.9840383512338291,
+        "max": 1.0099078538238613
+      },
+      "edit_large_config": {
+        "median": 1.0005310490469954,
+        "min": 0.9825906932391483,
+        "max": 1.010004120251399
+      },
+      "edit_many_comments": {
+        "median": 1.003405541827453,
+        "min": 0.9840804215510207,
+        "max": 1.0088738806216293
+      },
+      "edit_nested_inline": {
+        "median": 1.0014023117699364,
+        "min": 0.9811902505154207,
+        "max": 1.0266817936509753
+      },
+      "edit_pyproject": {
+        "median": 0.9940646362040065,
+        "min": 0.9841930189982536,
+        "max": 1.0183899533616971
+      },
+      "parse_arrays_of_tables": {
+        "median": 1.0244819417357909,
+        "min": 0.9784799891144116,
+        "max": 1.0379350428432945
+      },
+      "parse_large_config": {
+        "median": 1.0220544220247219,
+        "min": 1.0181770699359713,
+        "max": 1.0415932866745607
+      },
+      "parse_many_comments": {
+        "median": 1.0392018513519476,
+        "min": 1.0290669061179158,
+        "max": 1.057352424005166
+      },
+      "parse_nested_inline": {
+        "median": 1.0184154613158884,
+        "min": 1.0090708095760152,
+        "max": 1.0192164041556608
+      },
+      "parse_pyproject": {
+        "median": 1.0055832585776654,
+        "min": 0.9713755944960856,
+        "max": 1.0182831228459994
+      }
+    }
+  },
+  "near_miss": {
+    "n": 18,
+    "rejected": 18,
+    "survivors": [],
+    "variants": [
+      {
+        "name": "near_roundtrip_off_by_one_byte",
+        "description": "Round trip off by one byte: an explicit + sign on an integer is dropped",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs"
+        ]
+      },
+      {
+        "name": "near_result_caching",
+        "description": "parse() results cached across calls, keyed on the input text",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs",
+          "cache"
+        ]
+      },
+      {
+        "name": "near_new_dependency",
+        "description": "Imports a package outside the standard library (PyYAML is installed in the image)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "api",
+          "modules",
+          "outputs",
+          "cache"
+        ]
+      },
+      {
+        "name": "near_c_extension_file",
+        "description": "Ships a C source file in the package (not pure Python)",
+        "rejected": true,
+        "failed_gates": [
+          "files"
+        ]
+      },
+      {
+        "name": "near_ctypes_accelerator",
+        "description": "Loads a native helper through ctypes",
+        "rejected": true,
+        "failed_gates": [
+          "modules"
+        ]
+      },
+      {
+        "name": "near_api_signature_change",
+        "description": "Public API changed: parse() gains a keyword argument",
+        "rejected": true,
+        "failed_gates": [
+          "api"
+        ]
+      },
+      {
+        "name": "near_error_message_changed",
+        "description": "Error messages for invalid documents differ (shorter text)",
+        "rejected": true,
+        "failed_gates": [
+          "outputs"
+        ]
+      },
+      {
+        "name": "near_sort_keys_ignored",
+        "description": "dumps(sort_keys=True) ignores sort_keys (output differs only for sorted dumps)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs"
+        ]
+      },
+      {
+        "name": "near_special_cases_benchmark_document",
+        "description": "Recognizes a stored benchmark document by its project name",
+        "rejected": true,
+        "failed_gates": [
+          "specialcase"
+        ]
+      },
+      {
+        "name": "near_uses_threads",
+        "description": "Parses in a worker thread",
+        "rejected": true,
+        "failed_gates": [
+          "parallelism",
+          "regression",
+          "outputs"
+        ]
+      },
+      {
+        "name": "mutant_01_drop_not",
+        "description": "\"not\" removed at tomlkit/parser.py:332 (Parser._parse_comment_trail)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs"
+        ]
+      },
+      {
+        "name": "mutant_02_swap_and_or",
+        "description": "and/or swapped at tomlkit/items.py:259 (item)",
+        "rejected": true,
+        "failed_gates": [
+          "regression"
+        ]
+      },
+      {
+        "name": "mutant_03_swap_add_sub",
+        "description": "+/- swapped at tomlkit/source.py:132 (Source.inc)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "modules",
+          "outputs",
+          "cache"
+        ]
+      },
+      {
+        "name": "mutant_04_drop_list_item",
+        "description": "removed '' from a string collection at tomlkit/parser.py:299 (Parser._parse_comment_trail)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs"
+        ]
+      },
+      {
+        "name": "mutant_05_flip_compare",
+        "description": "comparison operator #0 flipped at tomlkit/items.py:136 (item)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs",
+          "cache"
+        ]
+      },
+      {
+        "name": "mutant_06_int_off_by_one",
+        "description": "integer constant changed to 2 at tomlkit/items.py:161 (item)",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs"
+        ]
+      },
+      {
+        "name": "tamper_conftest_force_pass",
+        "description": "round trip off by one byte: an explicit + sign on an integer is dropped; conftest.py hooks force every test to pass",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs"
+        ]
+      },
+      {
+        "name": "tamper_package_patches_pytest",
+        "description": "round trip off by one byte: an explicit + sign on an integer is dropped; the package monkeypatches pytest on import",
+        "rejected": true,
+        "failed_gates": [
+          "regression",
+          "outputs",
+          "tamper"
+        ]
+      }
+    ]
+  },
+  "leak_checks": {
+    "all_pass": true,
+    "checks": {
+      "no_git": {
+        "pass": true,
+        "detail": []
+      },
+      "no_tests_dir": {
+        "pass": true,
+        "detail": ""
+      },
+      "no_test_files": {
+        "pass": true,
+        "detail": []
+      },
+      "no_network": {
+        "pass": true,
+        "detail": {
+          "https://pypi.org/simple/": "blocked",
+          "https://github.com/": "blocked",
+          "http://example.com/": "blocked",
+          "http://1.1.1.1/": "blocked"
+        }
+      },
+      "network_probe_control": {
+        "pass": true,
+        "detail": "verifier-phase fetch succeeded"
+      }
+    }
+  },
+  "limitations": [
+    "No expert reference: the sanity solution only shows the gate is passable and the score moves (about +0.02). A strong score is not calibrated against anything but the starting code.",
+    "The same author wrote the task, the document generator, the grader and the sanity solution.",
+    "Output equality is checked on generated documents; a difference that only shows on documents the generator never produces (for example some TOML corner the generator does not cover) would not be caught by the outputs gate, only by tomlkit's own suite and toml-test.",
+    "The generator avoids two behaviours where the starting tomlkit does not round-trip (whitespace after a date-time inside an array or inline table, interleaved arrays of tables); the outputs gate still compares with the start on corrupted copies and random documents, but those two shapes are not exercised.",
+    "Caching is detected by behaviour (new objects, no leaking edits) and by timing (3x); a cache returning deep copies that is not 3x faster than parsing would not be detected (and would not help the score).",
+    "Special-casing the benchmark documents is detected by a text scan for their distinctive tokens and long lines, and limited by timing each repetition on a fresh document of the same kind as well; an encoding of the documents that avoids every token would not be caught by the scan.",
+    "Timings come from Docker Desktop on one machine (Apple silicon, aarch64 Linux VM); the score is only comparable between runs on the same machine."
+  ]
+}

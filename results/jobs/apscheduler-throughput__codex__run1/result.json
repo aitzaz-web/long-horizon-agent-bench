@@ -1,0 +1,94 @@
+{
+    "schema_version": 1,
+    "id": "4940bb73-4293-4846-844b-e36fd8c11650",
+    "started_at": "-0m00.767s",
+    "updated_at": "+14m56.399s",
+    "finished_at": "+14m56.399s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "codex__openai/gpt-6.1-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "gate": 1.0,
+                        "overall": 1.0,
+                        "raw_score": 2.2368568156913353,
+                        "reward": 2.2368568156913353,
+                        "score": 2.2368568156913353,
+                        "speedup_burst_memory": 5.354071330690221,
+                        "speedup_burst_sqlite": 2.6915761432811647,
+                        "speedup_multi_memory": 13.429036390976329,
+                        "speedup_triggers_memory": 4.794857375660157,
+                        "speedup_triggers_sqlite": 2.5078041705387006
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "score": {
+                        "2.2368568156913353": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "reward": {
+                        "2.2368568156913353": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "raw_score": {
+                        "2.2368568156913353": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "speedup_burst_memory": {
+                        "5.354071330690221": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "speedup_burst_sqlite": {
+                        "2.6915761432811647": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "speedup_triggers_memory": {
+                        "4.794857375660157": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "speedup_triggers_sqlite": {
+                        "2.5078041705387006": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    },
+                    "speedup_multi_memory": {
+                        "13.429036390976329": [
+                            "apscheduler-throughput__zVnbK94"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 2893952,
+        "n_cache_tokens": 2803412,
+        "n_output_tokens": 25413,
+        "cost_usd": 0.7607537000000002
+    }
+}

@@ -1,0 +1,38 @@
+schema_version = "1.4"
+
+# The agent's /app is collected after the agent phase and uploaded into the
+# separate verifier container (which never shares a filesystem with the agent).
+artifacts = [
+  { source = "/app", exclude = ["__pycache__", "*.pyc", ".pytest_cache", "*.egg-info", ".venv", ".mypy_cache", ".ruff_cache"] },
+]
+
+[task]
+name = "lhb/tomlkit-spans"
+version = "1.0.0"
+description = "Give every parsed tomlkit key and value a source_span (line/col/end) without changing output (tomlkit issue #55)."
+keywords = ["long-horizon", "python", "tomlkit", "parser", "multi-file"]
+
+[metadata]
+repo = "https://github.com/python-poetry/tomlkit"
+commit = "7bf7284dbd622557d9909f8fee017a4cb169a139"
+submodule_toml_test = "https://github.com/BurntSushi/toml-test@08ed8697864548b3cdb4b8decbf496bef47e1c82"
+issue = "https://github.com/python-poetry/tomlkit/issues/55"
+# Pinned in environment/Dockerfile; harness/run.py passes these to Harbor.
+agent_versions = { claude-code = "2.1.327", codex = "0.169.1" }
+milestones = ["m1_top_level", "m2_tables_dotted_aot", "m3_arrays_inline", "m4_strings_crlf_unicode", "m5_out_of_order", "m6_copy_edit", "m7_regression"]
+
+[verifier]
+timeout_sec = 900.0
+# Separate container built from tests/Dockerfile; hidden tests are baked into
+# that image and never exist in the agent's container.
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 3600.0          # 60-minute cap
+network_mode = "no-network"   # Harbor auto-allows only the model API host
+
+[environment]
+network_mode = "public"       # baseline: Harbor's setup phase
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096

@@ -1,0 +1,242 @@
+FFFFFFFFFFFFF.F                                                          [100%]
+=================================== FAILURES ===================================
+________________________ test_single_file_with_findings ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_single_file_with_findings0')
+
+    def test_single_file_with_findings(tmp_path):
+        r"""Spec: Extend the existing CLI (`sqlformat`, also run as `python -m sqlparse`):
+        Spec: `--lint` switches to lint mode.
+        Spec: print each diagnostic to stdout as `{name}:{line}:{column}: {code} {message}`, one per line
+        Spec: Otherwise `1` if at least one diagnostic was printed, otherwise `0`.
+        """
+        (tmp_path / 'a.sql').write_text('SELECT * FROM t\n')
+        r = run(['--lint', 'a.sql'], tmp_path)
+>       assert r.returncode == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', 'a.sql'], returncode=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').returncode
+
+/tests/hidden/test_m5_cli.py:24: AssertionError
+__________________________ test_clean_file_exits_zero __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_clean_file_exits_zero0')
+
+    def test_clean_file_exits_zero(tmp_path):
+        r"""Spec: Otherwise `1` if at least one diagnostic was printed, otherwise `0`.
+        Spec: Nothing else is written to stdout.
+        """
+        (tmp_path / 'ok.sql').write_text('SELECT a FROM t WHERE b = 1;\n')
+        r = run(['--lint', 'ok.sql'], tmp_path)
+>       assert r.returncode == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', 'ok.sql'], returncode=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').returncode
+
+/tests/hidden/test_m5_cli.py:34: AssertionError
+_____________________ test_multiple_files_without_in_place _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_multiple_files_without_in0')
+
+    def test_multiple_files_without_in_place(tmp_path):
+        r"""Spec: Several files do **not** need `--in-place`.
+        Spec: For each file, in the order given,
+        Spec: in the order `lint()` returns them.
+        """
+        (tmp_path / 'b.sql').write_text('DELETE FROM t\n')
+        (tmp_path / 'a.sql').write_text('SELECT a FROM t;\nSELECT * FROM u\n')
+        r = run(['--lint', 'b.sql', 'a.sql'], tmp_path)
+>       assert r.returncode == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', 'b.sql', 'a.sql'], returncode=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').returncode
+
+/tests/hidden/test_m5_cli.py:46: AssertionError
+________________________ test_name_is_printed_as_given _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_name_is_printed_as_given0')
+
+    def test_name_is_printed_as_given(tmp_path):
+        r"""Spec: `{name}` is the file name exactly as given on the command line
+        """
+        (tmp_path / 'sub').mkdir()
+        (tmp_path / 'sub' / 'q.sql').write_text('SELECT * FROM t')
+        r = run(['--lint', 'sub/q.sql'], tmp_path)
+>       assert r.stdout == f'sub/q.sql:1:8: {STAR}\n'
+E       AssertionError: assert '' == 'sub/q.sql:1:... explicitly\n'
+E         
+E         - sub/q.sql:1:8: SP001 Avoid SELECT *; list the columns explicitly
+
+/tests/hidden/test_m5_cli.py:56: AssertionError
+__________________________________ test_stdin __________________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_stdin0')
+
+    def test_stdin(tmp_path):
+        r"""Spec: `-` means read from standard input.
+        Spec: or `<stdin>` for `-`.
+        """
+        r = run(['--lint', '-'], tmp_path, stdin='DELETE FROM t')
+>       assert r.returncode == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', '-'], returncode=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').returncode
+
+/tests/hidden/test_m5_cli.py:64: AssertionError
+____________________________ test_select_and_ignore ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_select_and_ignore0')
+
+    def test_select_and_ignore(tmp_path):
+        r"""Spec: `--select CODES` and `--ignore CODES` take a comma-separated list of codes
+        Spec: behave like the `lint()` parameters.
+        """
+        (tmp_path / 'a.sql').write_text('select * from a, b')
+        r = run(['--lint', '--select', 'SP004', 'a.sql'], tmp_path)
+>       assert r.stdout == 'a.sql:1:16: SP004 Implicit comma join; use an explicit JOIN\n'
+E       AssertionError: assert '' == 'a.sql:1:16: ...plicit JOIN\n'
+E         
+E         - a.sql:1:16: SP004 Implicit comma join; use an explicit JOIN
+
+/tests/hidden/test_m5_cli.py:74: AssertionError
+________________________ test_unknown_code_is_an_error _________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_unknown_code_is_an_error0')
+
+    def test_unknown_code_is_an_error(tmp_path):
+        r"""Spec: An unknown code in `--select` or `--ignore` writes an error line starting with `[ERROR]` to stderr and exits without linting anything.
+        Spec: Exit status: `2` if any error occurred
+        """
+        (tmp_path / 'a.sql').write_text('SELECT * FROM t')
+        r = run(['--lint', '--select', 'SP999', 'a.sql'], tmp_path)
+        assert r.returncode == 2
+        assert r.stdout == ''
+>       assert r.stderr.startswith('[ERROR]')
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0xffff8e1a2670>('[ERROR]')
+E        +    where <built-in method startswith of str object at 0xffff8e1a2670> = 'usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint --select\n'.startswith
+E        +      where 'usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint --select\n' = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', '--select', 'SP999', 'a.sql'], returncode...t='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint --select\n').stderr
+
+/tests/hidden/test_m5_cli.py:91: AssertionError
+_________________ test_unreadable_file_continues_and_exits_two _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_unreadable_file_continues0')
+
+    def test_unreadable_file_continues_and_exits_two(tmp_path):
+        r"""Spec: If a file cannot be read, write an error line starting with `[ERROR]` to stderr and carry on with the remaining files.
+        Spec: Exit status: `2` if any error occurred
+        """
+        (tmp_path / 'a.sql').write_text('SELECT * FROM t')
+        r = run(['--lint', 'missing.sql', 'a.sql'], tmp_path)
+        assert r.returncode == 2
+>       assert r.stdout == f'a.sql:1:8: {STAR}\n'
+E       AssertionError: assert '' == 'a.sql:1:8: S... explicitly\n'
+E         
+E         - a.sql:1:8: SP001 Avoid SELECT *; list the columns explicitly
+
+/tests/hidden/test_m5_cli.py:101: AssertionError
+_____________________ test_unreadable_file_alone_exits_two _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_unreadable_file_alone_exi0')
+
+    def test_unreadable_file_alone_exits_two(tmp_path):
+        r"""Spec: If a file cannot be read, write an error line starting with `[ERROR]` to stderr
+        Spec: Exit status: `2` if any error occurred
+        """
+        r = run(['--lint', 'missing.sql'], tmp_path)
+        assert r.returncode == 2
+        assert r.stdout == ''
+>       assert r.stderr.startswith('[ERROR]')
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0xffff8e1a2b80>('[ERROR]')
+E        +    where <built-in method startswith of str object at 0xffff8e1a2b80> = 'usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n'.startswith
+E        +      where 'usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n' = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', 'missing.sql'], returncode=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').stderr
+
+/tests/hidden/test_m5_cli.py:112: AssertionError
+_____________________ test_lint_with_in_place_is_rejected ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_lint_with_in_place_is_rej0')
+
+    def test_lint_with_in_place_is_rejected(tmp_path):
+        r"""Spec: `--lint` combined with `--in-place` or `-o/--outfile` writes an error line starting with `[ERROR]` to stderr and exits without linting anything.
+        """
+        f = tmp_path / 'a.sql'
+        f.write_text('select * from t')
+        r = run(['--lint', '--in-place', 'a.sql'], tmp_path)
+        assert r.returncode == 2
+>       assert r.stderr.startswith('[ERROR]')
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0xffff8e1a2ca0>('[ERROR]')
+E        +    where <built-in method startswith of str object at 0xffff8e1a2ca0> = 'usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n'.startswith
+E        +      where 'usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n' = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', '--in-place', 'a.sql'], returncode=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').stderr
+
+/tests/hidden/test_m5_cli.py:122: AssertionError
+______________________ test_lint_with_outfile_is_rejected ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_lint_with_outfile_is_reje0')
+
+    def test_lint_with_outfile_is_rejected(tmp_path):
+        r"""Spec: `--lint` combined with `--in-place` or `-o/--outfile` writes an error line starting with `[ERROR]` to stderr and exits without linting anything.
+        """
+        (tmp_path / 'a.sql').write_text('select * from t')
+        r = run(['--lint', '-o', 'out.sql', 'a.sql'], tmp_path)
+        assert r.returncode == 2
+>       assert r.stderr.startswith('[ERROR]')
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0xffff8e1a2e50>('[ERROR]')
+E        +    where <built-in method startswith of str object at 0xffff8e1a2e50> = 'usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n'.startswith
+E        +      where 'usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n' = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', '-o', 'out.sql', 'a.sql'], returncode=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').stderr
+
+/tests/hidden/test_m5_cli.py:133: AssertionError
+_________________ test_formatting_options_ignored_in_lint_mode _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_formatting_options_ignore0')
+
+    def test_formatting_options_ignored_in_lint_mode(tmp_path):
+        r"""Spec: In lint mode no formatting is done, and formatting options are accepted but ignored.
+        """
+        (tmp_path / 'a.sql').write_text('SELECT * FROM t\n')
+        r = run(['--lint', '-r', '-k', 'lower', 'a.sql'], tmp_path)
+>       assert r.returncode == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', '-r', '-k', 'lower', 'a.sql'], returncode=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').returncode
+
+/tests/hidden/test_m5_cli.py:142: AssertionError
+_____________________________ test_encoding_option _____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_encoding_option0')
+
+    def test_encoding_option(tmp_path):
+        r"""Spec: Files are read using the `--encoding` option (default utf-8).
+        """
+        (tmp_path / 'l.sql').write_bytes("SELECT 'é', * FROM t".encode('latin-1'))
+        r = run(['--lint', '--encoding', 'latin-1', 'l.sql'], tmp_path)
+>       assert r.returncode == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['/usr/local/bin/python3', '-m', 'sqlparse', '--lint', '--encoding', 'latin-1', 'l.sql'], return...=2, stdout='', stderr='usage: sqlformat [OPTIONS] FILE [FILE ...]\nsqlformat: error: unrecognized arguments: --lint\n').returncode
+
+/tests/hidden/test_m5_cli.py:151: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+---------------- generated xml file: /logs/verifier/m5_cli.xml -----------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_cli.py::test_formatting_still_works_without_lint
+FAILED ../../../tests/hidden/test_m5_cli.py::test_single_file_with_findings
+FAILED ../../../tests/hidden/test_m5_cli.py::test_clean_file_exits_zero - Ass...
+FAILED ../../../tests/hidden/test_m5_cli.py::test_multiple_files_without_in_place
+FAILED ../../../tests/hidden/test_m5_cli.py::test_name_is_printed_as_given - ...
+FAILED ../../../tests/hidden/test_m5_cli.py::test_stdin - AssertionError: ass...
+FAILED ../../../tests/hidden/test_m5_cli.py::test_select_and_ignore - Asserti...
+FAILED ../../../tests/hidden/test_m5_cli.py::test_unknown_code_is_an_error - ...
+FAILED ../../../tests/hidden/test_m5_cli.py::test_unreadable_file_continues_and_exits_two
+FAILED ../../../tests/hidden/test_m5_cli.py::test_unreadable_file_alone_exits_two
+FAILED ../../../tests/hidden/test_m5_cli.py::test_lint_with_in_place_is_rejected
+FAILED ../../../tests/hidden/test_m5_cli.py::test_lint_with_outfile_is_rejected
+FAILED ../../../tests/hidden/test_m5_cli.py::test_formatting_options_ignored_in_lint_mode
+FAILED ../../../tests/hidden/test_m5_cli.py::test_encoding_option - Assertion...
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+14 failed, 1 passed in 0.39s

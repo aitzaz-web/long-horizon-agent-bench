@@ -1,0 +1,2227 @@
+[
+ {
+  "id": "a001",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a002",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a003",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a004",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a005",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a006",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": true,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a007",
+  "stillborn": true,
+  "stillborn_reason": "1  depth + 1)\n  File \"/tmp/tmpp3h7ml05/lib/sqlparse/engine/grouping.py\", line 16, in _group_matching\n    if MAX_GROUPING_TOKENS is not None and len(tlist.tokens) > MAX_GROUPING_TOKENS:\n                                               ^^^^^^^^^^^^\nAttributeError: 'Token' object has no attribute 'tokens'\n"
+ },
+ {
+  "id": "a008",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a009",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a010",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a011",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a012",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a013",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a014",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a015",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a016",
+  "stillborn": true,
+  "stillborn_reason": "1 keywords.py\", line 39, in <module>\n    _NO_SPANS = DelimitedSpans({}, {})\n                ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpec03vniw/lib/sqlparse/keywords.py\", line 26, in __init__\n    self._closers = closers\n    ^^^^^^^^^^^^^\nAttributeError: 'DelimitedSpans' object has no attribute '_closers'\n"
+ },
+ {
+  "id": "a017",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a018",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a019",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a020",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a021",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a022",
+  "stillborn": true,
+  "stillborn_reason": "1 ing)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpox1bf_hz/lib/sqlparse/lexer.py\", line 125, in tokenize\n    return Lexer.get_default_instance().get_tokens(sql, encoding)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'get_tokens'\n"
+ },
+ {
+  "id": "a023",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a024",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a025",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a026",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a027",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a028",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a029",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a030",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a031",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a032",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a033",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a034",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a035",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a036",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a037",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a038",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a039",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a040",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a041",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a042",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a043",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a044",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a045",
+  "stillborn": true,
+  "stillborn_reason": "1 ne/statement_splitter.py\", line 156, in process\n    for ttype, value in stream:\n                        ^^^^^^\n  File \"/tmp/tmpn5y8hocs/lib/sqlparse/lexer.py\", line 113, in get_tokens\n    yield (action, m.group())\n                   ^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'group'\n"
+ },
+ {
+  "id": "a046",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a047",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a048",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a049",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a050",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a051",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a052",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a053",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a054",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a055",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a056",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a057",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a058",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a059",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a060",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a061",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a062",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a063",
+  "stillborn": true,
+  "stillborn_reason": "1 rackets\n    _group_matching(tlist, sql.SquareBrackets)\n  File \"/tmp/tmpvl353g1a/lib/sqlparse/engine/grouping.py\", line 15, in _group_matching\n    raise SQLParseError(f'Maximum grouping depth exceeded ({MAX_GROUPING_DEPTH}).')\nsqlparse.exceptions.SQLParseError: Maximum grouping depth exceeded (100).\n"
+ },
+ {
+  "id": "a064",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a065",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a066",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a067",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a068",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a069",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a070",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a071",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a072",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a073",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a074",
+  "stillborn": true,
+  "stillborn_reason": "1 \", line 256, in token_next\n    return self._token_matching(matcher, idx, reverse=_reverse)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpw9s2ozvw/lib/sqlparse/sql.py\", line 195, in _token_matching\n    assert end is not None\n           ^^^^^^^^^^^^^^^\nAssertionError\n"
+ },
+ {
+  "id": "a075",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a076",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a077",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a078",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a079",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a080",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a081",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a082",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a083",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a084",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a085",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a086",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a087",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a088",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a089",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a090",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a091",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a092",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a093",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a094",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a095",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a096",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a097",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a098",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a099",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a100",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a101",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a102",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a103",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a104",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a105",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a106",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a107",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a108",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a109",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a110",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a111",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a112",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a113",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a114",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a115",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a116",
+  "stillborn": true,
+  "stillborn_reason": "1   File \"/tmp/tmp007njrot/lib/sqlparse/utils.py\", line 78, in wrapped_f\n    f(tlist)\n  File \"/tmp/tmp007njrot/lib/sqlparse/engine/grouping.py\", line 263, in group_where\n    end = tlist.tokens[eidx - 1]\n                       ~~~~~^~~\nTypeError: unsupported operand type(s) for -: 'NoneType' and 'int'\n"
+ },
+ {
+  "id": "a117",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a118",
+  "stillborn": true,
+  "stillborn_reason": "1 b/sqlparse/engine/grouping.py\", line 338, in group\n    func(stmt)\n  File \"/tmp/tmpfyxpz1z5/lib/sqlparse/engine/grouping.py\", line 213, in group_operator\n    ttypes = T_NUMERICAL - T_STRING + T_NAME\n             ~~~~~~~~~~~~^~~~~~~~~~\nTypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'\n"
+ },
+ {
+  "id": "a119",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a120",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a121",
+  "stillborn": true,
+  "stillborn_reason": "1 okens.append(sql.Token(ttype, value))\n                       ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp25s9tl5h/lib/sqlparse/sql.py\", line 44, in __init__\n    self.normalized = value.upper() if self.is_keyword else value\n    ^^^^^^^^^^^^^^^\nAttributeError: 'Token' object has no attribute 'normalized'\n"
+ },
+ {
+  "id": "a122",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a123",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a124",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a125",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a126",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a127",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a128",
+  "stillborn": true,
+  "stillborn_reason": "1 ement_splitter.py\", line 171, in process\n    self.tokens.append(sql.Token(ttype, value))\n                       ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpk9ukr0ds/lib/sqlparse/sql.py\", line 39, in __init__\n    self.parent = None\n    ^^^^^^^^^^^\nAttributeError: 'Token' object has no attribute 'parent'\n"
+ },
+ {
+  "id": "a129",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a130",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a131",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a132",
+  "stillborn": true,
+  "stillborn_reason": "timeout "
+ },
+ {
+  "id": "a133",
+  "stillborn": true,
+  "stillborn_reason": "1 d, True, depth + 1)\n  File \"/tmp/tmpa4zmg1_w/lib/sqlparse/engine/grouping.py\", line 355, in _group\n    if MAX_GROUPING_TOKENS is not None and len(tlist.tokens) > MAX_GROUPING_TOKENS:\n                                               ^^^^^^^^^^^^\nAttributeError: 'Token' object has no attribute 'tokens'\n"
+ },
+ {
+  "id": "a134",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a135",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a136",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a137",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a138",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a139",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a140",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a141",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a142",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a143",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a144",
+  "stillborn": true,
+  "stillborn_reason": "1 ing)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpqbu885jh/lib/sqlparse/lexer.py\", line 127, in tokenize\n    return Lexer.get_default_instance().get_tokens(sql, encoding)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'get_tokens'\n"
+ },
+ {
+  "id": "a145",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a146",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": true,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a147",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a148",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a149",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a150",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a151",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a152",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a153",
+  "stillborn": true,
+  "stillborn_reason": "1  group\n    func(stmt)\n  File \"/tmp/tmpk3g4fj_r/lib/sqlparse/engine/grouping.py\", line 231, in group_identifier_list\n    ttypes = T_NUMERICAL - T_STRING + T_NAME + (T.Keyword, T.Comment, T.Wildcard)\n             ~~~~~~~~~~~~^~~~~~~~~~\nTypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'\n"
+ },
+ {
+  "id": "a154",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a155",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a156",
+  "stillborn": true,
+  "stillborn_reason": "1 atement_splitter.py\", line 171, in process\n    self.tokens.append(sql.Token(ttype, value))\n                       ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpvrt8_j9n/lib/sqlparse/sql.py\", line 38, in __init__\n    self.ttype = ttype\n    ^^^^^^^^^^\nAttributeError: 'Token' object has no attribute 'ttype'\n"
+ },
+ {
+  "id": "a157",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a158",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a159",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a160",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": true,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a161",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a162",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a163",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a164",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a165",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a166",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a167",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a168",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a169",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a170",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a171",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a172",
+  "stillborn": true,
+  "stillborn_reason": "1 ^^^^^\n  File \"/tmp/tmp46pc80mc/lib/sqlparse/lexer.py\", line 115, in get_tokens\n    yield self.is_keyword(m.group())\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmp46pc80mc/lib/sqlparse/lexer.py\", line 66, in is_keyword\n    return (kwdict[val], value)\n            ~~~~~~^^^^^\nKeyError: 'SELECT'\n"
+ },
+ {
+  "id": "a173",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a174",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a175",
+  "stillborn": true,
+  "stillborn_reason": "1 \n    _group_matching(tlist, sql.SquareBrackets)\n  File \"/tmp/tmpdkz0f5be/lib/sqlparse/engine/grouping.py\", line 17, in _group_matching\n    raise SQLParseError(f'Maximum number of tokens exceeded ({MAX_GROUPING_TOKENS}).')\nsqlparse.exceptions.SQLParseError: Maximum number of tokens exceeded (10000).\n"
+ },
+ {
+  "id": "a176",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a177",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a178",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a179",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a180",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a181",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a182",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a183",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a184",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a185",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a186",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a187",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a188",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a189",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a190",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a191",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a192",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a193",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a194",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a195",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a196",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a197",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a198",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a199",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a200",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a201",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a202",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a203",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a204",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a205",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a206",
+  "stillborn": true,
+  "stillborn_reason": "1 rn self._token_matching(lambda tk: imt(tk, i, m, t), idx, end)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpfd743x50/lib/sqlparse/sql.py\", line 203, in _token_matching\n    for func in funcs:\n                ^^^^^\nTypeError: 'function' object is not iterable\n"
+ },
+ {
+  "id": "a207",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a208",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a209",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a210",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a211",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a212",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a213",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a214",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a215",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a216",
+  "stillborn": true,
+  "stillborn_reason": "1 /lib/sqlparse/engine/grouping.py\", line 231, in group_identifier_list\n    ttypes = T_NUMERICAL + T_STRING + T_NAME - (T.Keyword, T.Comment, T.Wildcard)\n             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nTypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'\n"
+ },
+ {
+  "id": "a217",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a218",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a219",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a220",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a221",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a222",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a223",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a224",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a225",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a226",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a227",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a228",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a229",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a230",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": true,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a231",
+  "stillborn": true,
+  "stillborn_reason": "1 tatements(tlist) if stmts else None\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpjyuhu4mq/lib/sqlparse/filters/reindent.py\", line 99, in _split_statements\n    if prev_ or prev_.is_whitespace:\n                ^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'is_whitespace'\n"
+ },
+ {
+  "id": "a232",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a233",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a234",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a235",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a236",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a237",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a238",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a239",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a240",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a241",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a242",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a243",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a244",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a245",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a246",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a247",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a248",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a249",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a250",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a251",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a252",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a253",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a254",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a255",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a256",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a257",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a258",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a259",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a260",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a261",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a262",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a263",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a264",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a265",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a266",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a267",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a268",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a269",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a270",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a271",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a272",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a273",
+  "stillborn": true,
+  "stillborn_reason": "1 ^^^^^^^^^^^\n  File \"/tmp/tmpg93cb03u/lib/sqlparse/engine/grouping.py\", line 478, in group\n    func(stmt)\n  File \"/tmp/tmpg93cb03u/lib/sqlparse/utils.py\", line 75, in wrapped_f\n    for sgroup in tlist.get_sublists():\n                  ^^^^^^^^^^^^^^^^^^^^\nTypeError: 'NoneType' object is not iterable\n"
+ },
+ {
+  "id": "a274",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a275",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a276",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a277",
+  "stillborn": true,
+  "stillborn_reason": "1 e/engine/grouping.py\", line 338, in group\n    func(stmt)\n  File \"/tmp/tmpht4a7h5l/lib/sqlparse/engine/grouping.py\", line 213, in group_operator\n    ttypes = T_NUMERICAL + T_STRING - T_NAME\n             ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~\nTypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'\n"
+ },
+ {
+  "id": "a278",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": true,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a279",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a280",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a281",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a282",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a283",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a284",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a285",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a286",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a287",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a288",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a289",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a290",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a291",
+  "stillborn": true,
+  "stillborn_reason": "1 rn self._token_matching(lambda tk: imt(tk, i, m, t), idx, end)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpuhuzt3l7/lib/sqlparse/sql.py\", line 201, in _token_matching\n    for func in funcs:\n                ^^^^^\nTypeError: 'function' object is not iterable\n"
+ },
+ {
+  "id": "a292",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "a293",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a294",
+  "stillborn": true,
+  "stillborn_reason": "1 ne 334, in group_values\n    tlist.group_tokens(sql.Values, start_idx, end_idx, extend=True)\n  File \"/tmp/tmp08e4w19n/lib/sqlparse/sql.py\", line 319, in group_tokens\n    start = self.tokens[start_idx]\n            ~~~~~~~~~~~^^^^^^^^^^^\nTypeError: list indices must be integers or slices, not NoneType\n"
+ },
+ {
+  "id": "a295",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a296",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a297",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a298",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "a299",
+  "stillborn": true,
+  "stillborn_reason": "1 tter.validate_options(options)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpvz15env4/lib/sqlparse/formatter.py\", line 43, in validate_options\n    raise SQLParseError(f'Invalid value for reindent: {reindent!r}')\nsqlparse.exceptions.SQLParseError: Invalid value for reindent: True\n"
+ },
+ {
+  "id": "a300",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s01",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s02",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "s03",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s04",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s05",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "s06",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s07",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s08",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s09",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s10",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": false
+ },
+ {
+  "id": "s11",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s12",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s13",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s14",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s15",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s16",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s17",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s18",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s19",
+  "stillborn": false,
+  "differential": false,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s20",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s21",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s22",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s23",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s24",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ },
+ {
+  "id": "s25",
+  "stillborn": false,
+  "differential": true,
+  "differential_timeout": false,
+  "maintainers_killed": true
+ }
+]

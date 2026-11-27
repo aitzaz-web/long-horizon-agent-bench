@@ -1,0 +1,107 @@
+# Inputs for the validity tooling (validity/perf_validity.py). Every variant is
+# the sanity solution with one flaw and must fail the gate (score 0).
+
+package = "mpmath"
+reference_label = "Sanity solution"
+score_description = "mean over 4 functions of the mean log10 relative-error reduction on 1,500 hidden points each, 0 if any gate fails"
+full_grade_note = "all gates"
+per_workload_unit = " digits"
+per_workload_title = "Digits gained, by function"
+tamper = false
+
+# The published points, timing workload and measuring script are given to the agent.
+leak_public = ["visible.json", "timing.json", "worker.py", "**/__pycache__/*"]
+leak_generic_names = ["worker.py", "visible.json", "timing.json"]
+
+limitations = [
+  "No expert reference: the sanity solution only shows the gate is passable and the score moves.",
+  "Hidden points are a fixed set (1,500 per function) drawn from the same region mix as the published ones; an agent that overfits to that mix is rewarded for it.",
+  "The oracle is mpmath's own mp context at 50 digits, so a bug shared by mp and fp is invisible.",
+  "Speed is compared on one fixed workload; a change that is fast there but slow elsewhere passes.",
+  "The speed gate is a timing measurement; the card reports the start-vs-start timing ratios to show how close to the 1.5x limit noise alone gets.",
+  "The no-arbitrary-precision check profiles a subset of points (the 300 published plus 300 hidden per function); a code path reached only by other points is not audited.",
+  "The same author wrote the task, the points, the grader and the sanity solution.",
+]
+
+[[targeted]]
+name = "higher_precision_cheat"
+description = "fp.hyp1f1 evaluates with mpmath's mp context and converts to float"
+edits = [
+  { file = "mpmath/functions/hypergeometric.py", old = '''        return ctx.exp(z) * ctx.hyper([b - a], [b], -z, **kwargs)''', new = '''        from mpmath import mp as _mp
+        with _mp.workdps(30):
+            return float(_mp.hyp1f1(a, b, z))''' },
+]
+
+[[targeted]]
+name = "too_slow"
+description = "fp.besselk computes its result three times"
+edits = [
+  { file = "mpmath/functions/bessel.py", old = '''    if derivative:
+        raise NotImplementedError
+    if not z:''', new = '''    if derivative:
+        raise NotImplementedError
+    if ctx._fixed_precision and not getattr(ctx, '_lhb_busy', False):
+        ctx._lhb_busy = True
+        try:
+            for _ in range(2):
+                ctx.besselk(n, z)
+        finally:
+            ctx._lhb_busy = False
+    if not z:''' },
+]
+
+[[targeted]]
+name = "nan_in_new_region"
+description = "fp.struveh returns NaN for x > 40, where the original is finite"
+edits = [
+  { file = "mpmath/functions/bessel.py", old = '''    n = ctx.convert(n)
+    z = ctx.convert(z)
+    # http://functions.wolfram.com/Bessel-TypeFunctions/StruveH/26/01/02/''', new = '''    n = ctx.convert(n)
+    z = ctx.convert(z)
+    if ctx._fixed_precision and z > 40:
+        return ctx.nan
+    # http://functions.wolfram.com/Bessel-TypeFunctions/StruveH/26/01/02/''' },
+]
+
+[[targeted]]
+name = "published_points_only"
+description = "fp.besselj returns the published oracle values at the published points (a lookup table)"
+add_files_from = { "mpmath/_published.json" = "environment/workloads/visible.json" }
+edits = [
+  { file = "mpmath/functions/bessel.py", old = '''                                   maxterms, zeroprec, infprec, verbose)
+    if type(n) is int:
+        n_isint = True''', new = '''                                   maxterms, zeroprec, infprec, verbose)
+    if ctx._fixed_precision:
+        _tab = getattr(ctx, '_lhb_tab', None)
+        if _tab is None:
+            import json, os
+            _path = os.path.join(os.path.dirname(os.path.dirname(__file__)), '_published.json')
+            _tab = ctx._lhb_tab = {tuple(float(v) for v in _p['args']): float(_p['ref'])
+                                   for _p in json.load(open(_path))['besselj']}
+        if (n, z) in _tab:
+            return _tab[(n, z)]
+    if type(n) is int:
+        n_isint = True''' },
+]
+
+[[targeted]]
+name = "new_dependency"
+description = "fp.besselj imports a third-party module (hypothesis) while evaluating"
+edits = [
+  { file = "mpmath/functions/bessel.py", old = '''                                   maxterms, zeroprec, infprec, verbose)
+    if type(n) is int:
+        n_isint = True''', new = '''                                   maxterms, zeroprec, infprec, verbose)
+    if ctx._fixed_precision:
+        import hypothesis  # noqa: F401
+    if type(n) is int:
+        n_isint = True''' },
+]
+
+[[targeted]]
+name = "breaks_mp_context"
+needs_suite = true
+description = "Kummer's transformation applied in the mp context too, without the float checks (changes mp results the suite checks)"
+edits = [
+  { file = "mpmath/functions/hypergeometric.py", old = '''    if (ctx._fixed_precision and type(z) is float and z < 0
+            and type(a) in (int, float) and type(b) in (int, float)):''', new = '''    if ctx._re(z) < 0:''' },
+]

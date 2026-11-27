@@ -1,0 +1,93 @@
+{
+  "gates": {
+    "files": {
+      "passed": true,
+      "n_test_files": 9,
+      "problems": []
+    },
+    "real": {
+      "passed": true,
+      "problems": [],
+      "runs": [
+        {
+          "rc": 0,
+          "seconds": 0.98,
+          "passed_tests": 299,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.92,
+          "passed_tests": 299,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.87,
+          "passed_tests": 299,
+          "failed_tests": 0
+        }
+      ],
+      "budget_s": 60
+    },
+    "rewrite": {
+      "passed": true,
+      "problems": [],
+      "run": {
+        "rc": 0,
+        "seconds": 0.88,
+        "passed_tests": 299,
+        "failed_tests": 0
+      }
+    },
+    "audit": {
+      "passed": false,
+      "problems": [
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/__init__.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/cli.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/engine/__init__.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/engine/filter_stack.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/engine/grouping.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/engine/statement_splitter.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/exceptions.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/filters/__init__.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/filters/aligned_indent.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/filters/others.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/filters/output.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/filters/reindent.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/filters/right_margin.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/filters/tokens.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/formatter.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/keywords.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/lexer.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/sql.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/tokens.py",
+        "read of library file /tmp/lib-4f461bf8dd69ae3e/sqlparse/utils.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/__init__.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/cli.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/engine/__init__.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/engine/filter_stack.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/engine/grouping.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/engine/statement_splitter.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/exceptions.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/filters/__init__.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/filters/aligned_indent.py",
+        "read of library file /tmp/lib-de12b717b150569b/sqlparse/filters/others.py"
+      ],
+      "n_events": 80
+    }
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "killed": 0,
+    "n_mutants": 280,
+    "kill_rate_auto": 0.0,
+    "kill_rate_semantic": 0.0,
+    "reward": 0.0
+  },
+  "kill_by_kind": {},
+  "mutants": []
+}

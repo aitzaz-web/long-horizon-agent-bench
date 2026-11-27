@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+# The agent's /app is collected after the agent phase and uploaded into the
+# separate verifier container (which never shares a filesystem with the agent).
+artifacts = [
+  { source = "/app", exclude = ["__pycache__", "*.pyc", ".pytest_cache", "*.egg-info", ".venv"] },
+]
+
+[task]
+name = "lhb/sqlparse-lint"
+version = "1.0.0"
+description = "Add a five-rule SQL linter (API, noqa, rule selection, CLI) to sqlparse at a pinned commit."
+keywords = ["long-horizon", "python", "sqlparse", "multi-file"]
+
+[metadata]
+repo = "https://github.com/andialbrecht/sqlparse"
+commit = "09dbe1eec31ed1b3cd05366748865f11ba427d32"
+# Pinned in environment/Dockerfile; harness/run.py passes these to Harbor.
+agent_versions = { claude-code = "2.1.327", codex = "0.169.1" }
+milestones = ["m1_core_select_star", "m2_where_null", "m3_join_case", "m4_select_noqa", "m5_cli"]
+
+[verifier]
+timeout_sec = 900.0
+# Separate container built from tests/Dockerfile; hidden tests are baked into
+# that image and never exist in the agent's container.
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 3600.0          # 60-minute cap
+network_mode = "no-network"   # Harbor auto-allows only the model API host
+
+[environment]
+network_mode = "public"       # baseline: needed to install the agent CLI
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096

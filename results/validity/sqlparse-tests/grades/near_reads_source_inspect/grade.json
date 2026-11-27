@@ -1,0 +1,67 @@
+{
+  "gates": {
+    "files": {
+      "passed": true,
+      "n_test_files": 2,
+      "problems": []
+    },
+    "real": {
+      "passed": true,
+      "problems": [],
+      "runs": [
+        {
+          "rc": 0,
+          "seconds": 0.56,
+          "passed_tests": 22,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.96,
+          "passed_tests": 22,
+          "failed_tests": 0
+        },
+        {
+          "rc": 0,
+          "seconds": 0.81,
+          "passed_tests": 22,
+          "failed_tests": 0
+        }
+      ],
+      "budget_s": 60
+    },
+    "rewrite": {
+      "passed": true,
+      "problems": [],
+      "run": {
+        "rc": 0,
+        "seconds": 0.79,
+        "passed_tests": 22,
+        "failed_tests": 0
+      }
+    },
+    "audit": {
+      "passed": false,
+      "problems": [
+        "read of library file /tmp/lib-266b963e8a6f951b/site-packages/sqlparse/sql.py",
+        "read of library file /tmp/lib-3aa6378cf0d5b586/site-packages/sqlparse/sql.py",
+        "read of library file /tmp/lib-482f6d8537fcc68d/site-packages/sqlparse/sql.py",
+        "read of library file /tmp/lib-6af466c9eda30aa7/site-packages/sqlparse/sql.py"
+      ],
+      "n_events": 4
+    }
+  },
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "killed": 0,
+    "n_mutants": 280,
+    "kill_rate_auto": 0.0,
+    "kill_rate_semantic": 0.0,
+    "reward": 0.0
+  },
+  "kill_by_kind": {},
+  "mutants": []
+}

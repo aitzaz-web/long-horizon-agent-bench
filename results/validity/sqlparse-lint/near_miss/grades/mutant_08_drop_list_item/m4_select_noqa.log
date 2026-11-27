@@ -1,0 +1,43 @@
+...........................F                                             [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------ generated xml file: /logs/verifier/m4_select_noqa.xml -------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_select_limits_rules
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_empty_select_runs_nothing
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_ignore_removes_rules
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_select_then_ignore
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_select_accepts_any_iterable
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_none_means_all_rules
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs0-SP999]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs1-XX1]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs2-BOGUS]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs3-sp001]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- noqa]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- NOQA]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[--noqa]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[--   noqa   ]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- NoQa]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_with_codes_suppresses_only_those
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_codes_case_and_whitespace_insensitive
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_only_affects_its_own_line
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_after_semicolon_on_same_line
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_on_other_line_does_not_apply
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT *, '-- noqa' FROM t]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t /* noqa */]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa because legacy]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- not noqa]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa: SP004]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_applies_after_select
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_multiline_statement
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 27 passed in 0.04s

@@ -1,0 +1,435 @@
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+__________________________ test_copy_copy_keeps_spans __________________________
+
+    def test_copy_copy_keeps_spans():
+        r"""Spec: Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and
+        Spec: and keys whose `source_span` equals the original's.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90f4ad80>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+________________________ test_deepcopy_keeps_every_span ________________________
+
+    def test_deepcopy_keeps_every_span():
+        r"""Spec: Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and
+        Spec: the `.copy()` method of tables, inline tables and documents all produce items
+        Spec: and keys whose `source_span` equals the original's.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90f97ad0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+______________________ test_pickle_round_trip_keeps_spans ______________________
+
+    def test_pickle_round_trip_keeps_spans():
+        r"""Spec: Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90f94a10>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_________________________ test_copy_methods_keep_spans _________________________
+
+    def test_copy_methods_keep_spans():
+        r"""Spec: the `.copy()` method of tables, inline tables and documents all produce items
+        Spec: and keys whose `source_span` equals the original's.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90f96120>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+______________________ test_replacing_a_value_gives_none _______________________
+
+    def test_replacing_a_value_gives_none():
+        r"""Spec: New or replacement items get `None`: an item added by an edit, a value
+        Spec: assigned to an existing key, and an item produced by arithmetic on a parsed
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90f35370>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_____________________ test_arithmetic_results_have_no_span _____________________
+
+    def test_arithmetic_results_have_no_span():
+        r"""Spec: assigned to an existing key, and an item produced by arithmetic on a parsed
+        Spec: item (for example `doc["n"] += 1`) all have `source_span` `None`.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90f95070>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_____________________ test_new_items_and_keys_have_no_span _____________________
+
+    def test_new_items_and_keys_have_no_span():
+        r"""Spec: New or replacement items get `None`: an item added by an edit, a value
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90fb8920>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_____________________ test_spans_never_updated_after_edits _____________________
+
+    def test_spans_never_updated_after_edits():
+        r"""Spec: Spans describe the source text and are never updated.
+        Spec: Editing a document never changes the span of an item that came from parsing:
+        Spec: after adding, removing or changing other items, every parsed item keeps
+        Spec: exactly the span it had, even if the text before it moved and even if its own
+        Spec: contents changed (for example, an array after `append()`, or a table after a
+        Spec: new key is added to it).
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90fb95e0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+__________________ test_copy_is_independent_of_original_edits __________________
+
+    def test_copy_is_independent_of_original_edits():
+        r"""Spec: Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and
+        Spec: New or replacement items get `None`: an item added by an edit, a value
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90f97ce0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+_______________________ test_output_still_byte_identical _______________________
+
+    def test_output_still_byte_identical():
+        r"""Spec: Output stays byte-identical to the input: for any document, `as_string()` of
+        Spec: the parsed document (and `tomlkit.dumps()` of it) must return exactly the
+        Spec: text that was parsed.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90f96a20>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+>       assert tomlkit.parse('a = 1\n') is not None
+
+/tests/sentinel/test_sentinel_must_fail.py:11: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:153: in parse
+    item = self._parse_item()
+../repo/tomlkit/parser.py:245: in _parse_item
+    return self._parse_key_value(True)
+../repo/tomlkit/parser.py:303: in _parse_key_value
+    key = self._parse_key()
+../repo/tomlkit/parser.py:336: in _parse_key
+    key = self._parse_simple_key()
+../repo/tomlkit/parser.py:359: in _parse_simple_key
+    key = self._parse_quoted_key()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff90fbfbc0>
+
+    def _parse_quoted_key(self) -> Key:
+        """
+        Parses a key enclosed in either single or double quotes.
+        """
+        original = self.extract()
+        quote_style = self._current
+        key_type = next((t for t in KeyType if t.value == quote_style), None)
+        if key_type is None:
+>           raise RuntimeError('Should not have entered _parse_quoted_key()')
+E           RuntimeError: Should not have entered _parse_quoted_key()
+
+../repo/tomlkit/parser.py:373: RuntimeError
+------------- generated xml file: /logs/verifier/m6_copy_edit.xml --------------
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_copy_copy_keeps_spans
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_deepcopy_keeps_every_span
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_pickle_round_trip_keeps_spans
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_copy_methods_keep_spans
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_replacing_a_value_gives_none
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_arithmetic_results_have_no_span
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_new_items_and_keys_have_no_span
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_spans_never_updated_after_edits
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_copy_is_independent_of_original_edits
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_output_still_byte_identical
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+11 failed in 0.23s

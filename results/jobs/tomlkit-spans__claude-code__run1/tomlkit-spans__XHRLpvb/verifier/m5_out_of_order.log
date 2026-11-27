@@ -1,0 +1,24 @@
+........F                                                                [100%]
+=================================== FAILURES ===================================
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------ generated xml file: /logs/verifier/m5_out_of_order.xml ------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_merged_view_has_no_span
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_values_inside_merged_view_keep_spans
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_sections_in_body
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_explicit_header_after_subtable
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_three_sections
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_out_of_order_nested_inside_table
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_dotted_key_tables_in_split_table
+PASSED ../../../tests/hidden/test_m5_out_of_order.py::test_round_trip_out_of_order
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+1 failed, 8 passed in 0.04s

@@ -1,0 +1,222 @@
+{
+  "of": "start",
+  "n": 5,
+  "runs": [
+    {
+      "gate": 1.0,
+      "raw_score": 0.002721618371277857,
+      "score": 0.002721618371277857,
+      "speedups": {
+        "parse_pyproject": 1.0031856258426797,
+        "parse_large_config": 0.9379059133543391,
+        "parse_nested_inline": 0.9894756050932514,
+        "parse_arrays_of_tables": 1.0325805066169684,
+        "parse_many_comments": 0.9998893605638102,
+        "dumps_pyproject": 0.9875385152819698,
+        "dumps_large_config": 0.9946198896727855,
+        "dumps_nested_inline": 0.9855140929117986,
+        "dumps_arrays_of_tables": 0.9976643138009393,
+        "dumps_many_comments": 0.9824312391937148,
+        "edit_pyproject": 1.0210578793178269,
+        "edit_large_config": 1.0000913579543946,
+        "edit_nested_inline": 1.0095739397756305,
+        "edit_arrays_of_tables": 1.1088409239236678,
+        "edit_many_comments": 0.9867559639425731
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.01433995608302625,
+      "score": -0.01433995608302625,
+      "speedups": {
+        "parse_pyproject": 0.9963326054117797,
+        "parse_large_config": 0.9708161451033764,
+        "parse_nested_inline": 0.9810668830852978,
+        "parse_arrays_of_tables": 0.9913647920676115,
+        "parse_many_comments": 0.9890426357829023,
+        "dumps_pyproject": 1.032303218034734,
+        "dumps_large_config": 0.9724958582826552,
+        "dumps_nested_inline": 0.9848735726791498,
+        "dumps_arrays_of_tables": 0.9735629082494798,
+        "dumps_many_comments": 0.9851008683438945,
+        "edit_pyproject": 0.9663825779988443,
+        "edit_large_config": 0.9946240571803763,
+        "edit_nested_inline": 1.0128004459268225,
+        "edit_arrays_of_tables": 0.9934050627512772,
+        "edit_many_comments": 1.0096750889822699
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.005887482244324971,
+      "score": -0.005887482244324971,
+      "speedups": {
+        "parse_pyproject": 1.0044279607816806,
+        "parse_large_config": 1.0166172718688296,
+        "parse_nested_inline": 0.9892197161336301,
+        "parse_arrays_of_tables": 0.9927584946208194,
+        "parse_many_comments": 1.0277571721704835,
+        "dumps_pyproject": 1.0100319156682673,
+        "dumps_large_config": 0.9886249932407735,
+        "dumps_nested_inline": 0.9914676188849769,
+        "dumps_arrays_of_tables": 1.0112835849032524,
+        "dumps_many_comments": 0.991315172588309,
+        "edit_pyproject": 0.870834067028711,
+        "edit_large_config": 1.0555536645101453,
+        "edit_nested_inline": 0.9922163252421079,
+        "edit_arrays_of_tables": 0.9926972843129983,
+        "edit_many_comments": 1.0156482867260512
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.00422961364651728,
+      "score": -0.00422961364651728,
+      "speedups": {
+        "parse_pyproject": 0.9977791540114277,
+        "parse_large_config": 1.0043597675475864,
+        "parse_nested_inline": 1.0013263683677787,
+        "parse_arrays_of_tables": 1.0062493598045474,
+        "parse_many_comments": 0.986333349322942,
+        "dumps_pyproject": 0.9885320907536231,
+        "dumps_large_config": 0.9883228139240295,
+        "dumps_nested_inline": 1.00107060191907,
+        "dumps_arrays_of_tables": 0.9739546928783006,
+        "dumps_many_comments": 0.9933086663820212,
+        "edit_pyproject": 1.0024716126433515,
+        "edit_large_config": 1.020521952098263,
+        "edit_nested_inline": 0.9867612960104175,
+        "edit_arrays_of_tables": 1.0028022670208807,
+        "edit_many_comments": 1.003167704215933
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.008514456481720849,
+      "score": -0.008514456481720849,
+      "speedups": {
+        "parse_pyproject": 0.99415482518299,
+        "parse_large_config": 1.0105070607900053,
+        "parse_nested_inline": 1.0035139934880812,
+        "parse_arrays_of_tables": 1.0153852660511973,
+        "parse_many_comments": 1.004640768857003,
+        "dumps_pyproject": 1.0043147946083084,
+        "dumps_large_config": 0.9951783752968728,
+        "dumps_nested_inline": 0.9899978988548664,
+        "dumps_arrays_of_tables": 0.9872960620322374,
+        "dumps_many_comments": 1.0210799841675244,
+        "edit_pyproject": 0.8906089666502865,
+        "edit_large_config": 1.009430582852812,
+        "edit_nested_inline": 0.9836992361686422,
+        "edit_arrays_of_tables": 0.9968691015090279,
+        "edit_many_comments": 1.0120890131276972
+      },
+      "failed_gates": [],
+      "min_fit_margin": null,
+      "max_error_over_tolerance": null
+    }
+  ],
+  "scores": [
+    0.002721618371277857,
+    -0.01433995608302625,
+    -0.005887482244324971,
+    -0.00422961364651728,
+    -0.008514456481720849
+  ],
+  "mean": -0.006049978016862299,
+  "sd": 0.006226524410828615,
+  "range": [
+    -0.01433995608302625,
+    0.002721618371277857
+  ],
+  "gates_passed": 5,
+  "speedups": {
+    "dumps_arrays_of_tables": {
+      "median": 0.9872960620322374,
+      "min": 0.9735629082494798,
+      "max": 1.0112835849032524
+    },
+    "dumps_large_config": {
+      "median": 0.9886249932407735,
+      "min": 0.9724958582826552,
+      "max": 0.9951783752968728
+    },
+    "dumps_many_comments": {
+      "median": 0.991315172588309,
+      "min": 0.9824312391937148,
+      "max": 1.0210799841675244
+    },
+    "dumps_nested_inline": {
+      "median": 0.9899978988548664,
+      "min": 0.9848735726791498,
+      "max": 1.00107060191907
+    },
+    "dumps_pyproject": {
+      "median": 1.0043147946083084,
+      "min": 0.9875385152819698,
+      "max": 1.032303218034734
+    },
+    "edit_arrays_of_tables": {
+      "median": 0.9968691015090279,
+      "min": 0.9926972843129983,
+      "max": 1.1088409239236678
+    },
+    "edit_large_config": {
+      "median": 1.009430582852812,
+      "min": 0.9946240571803763,
+      "max": 1.0555536645101453
+    },
+    "edit_many_comments": {
+      "median": 1.0096750889822699,
+      "min": 0.9867559639425731,
+      "max": 1.0156482867260512
+    },
+    "edit_nested_inline": {
+      "median": 0.9922163252421079,
+      "min": 0.9836992361686422,
+      "max": 1.0128004459268225
+    },
+    "edit_pyproject": {
+      "median": 0.9663825779988443,
+      "min": 0.870834067028711,
+      "max": 1.0210578793178269
+    },
+    "parse_arrays_of_tables": {
+      "median": 1.0062493598045474,
+      "min": 0.9913647920676115,
+      "max": 1.0325805066169684
+    },
+    "parse_large_config": {
+      "median": 1.0043597675475864,
+      "min": 0.9379059133543391,
+      "max": 1.0166172718688296
+    },
+    "parse_many_comments": {
+      "median": 0.9998893605638102,
+      "min": 0.986333349322942,
+      "max": 1.0277571721704835
+    },
+    "parse_nested_inline": {
+      "median": 0.9894756050932514,
+      "min": 0.9810668830852978,
+      "max": 1.0035139934880812
+    },
+    "parse_pyproject": {
+      "median": 0.9977791540114277,
+      "min": 0.99415482518299,
+      "max": 1.0044279607816806
+    }
+  }
+}

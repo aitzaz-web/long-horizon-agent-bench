@@ -1,0 +1,94 @@
+{
+    "schema_version": 1,
+    "id": "523a7d0c-4683-4b7a-b05b-59457a7cdbdb",
+    "started_at": "-0m00.207s",
+    "updated_at": "+1m06.401s",
+    "finished_at": "+1m06.401s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "codex__openai/gpt-6.1-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "m1_top_level": 0.0,
+                        "m2_tables_dotted_aot": 1.0,
+                        "m3_arrays_inline": 1.0,
+                        "m4_strings_crlf_unicode": 1.0,
+                        "m5_out_of_order": 1.0,
+                        "m6_copy_edit": 1.0,
+                        "m7_regression": 1.0,
+                        "milestones_passed": 5.0,
+                        "overall": 0.0,
+                        "tamper_free": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "m1_top_level": {
+                        "0.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "m2_tables_dotted_aot": {
+                        "1.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "m3_arrays_inline": {
+                        "1.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "m4_strings_crlf_unicode": {
+                        "1.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "m5_out_of_order": {
+                        "1.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "m6_copy_edit": {
+                        "1.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "m7_regression": {
+                        "1.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "milestones_passed": {
+                        "5.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "tamper_free": {
+                        "1.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    },
+                    "overall": {
+                        "0.0": [
+                            "tomlkit-spans__hbVXX9D"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 168924,
+        "n_cache_tokens": 146582,
+        "n_output_tokens": 2275,
+        "cost_usd": 0.09324969999999999
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "m0_regression": 1.0,
+  "m1_core_select_star": 1.0,
+  "m2_where_null": 1.0,
+  "m3_join_case": 1.0,
+  "m4_select_noqa": 1.0,
+  "m5_cli": 0.0,
+  "milestones_passed": 4.0,
+  "tamper_free": 1.0,
+  "overall": 0.0
+}

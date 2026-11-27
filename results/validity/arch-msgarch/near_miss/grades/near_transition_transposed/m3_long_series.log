@@ -1,0 +1,154 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+______________________ test_k2_ten_thousand_observations _______________________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_k2_ten_thousand_observations(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(k2_series, volatility=MSGARCH()).fix(vp)
+        oracle = O.model_inference(k2_series, vp, 2, 1, 0, 1)["loglik"]
+        assert REFERENCE["k2_normal"] == pytest.approx(oracle, rel=1e-10)
+        assert np.isfinite(res.loglikelihood)
+>       assert res.loglikelihood == pytest.approx(REFERENCE["k2_normal"], rel=RTOL)
+E       assert -19837.24707198488 == -19836.90029950872 ± 2.0e-04
+E         
+E         comparison failed
+E         Obtained: -19837.24707198488
+E         Expected: -19836.90029950872 ± 2.0e-04
+
+/tests/hidden/test_m3_long_series.py:47: AssertionError
+_____________________ test_k3_twelve_thousand_observations _____________________
+
+k3_series = array([-0.86337093, -0.41522161, -1.99917353, ...,  1.71932536,
+       -1.36353754, -3.49255643], shape=(12000,))
+
+    def test_k3_twelve_thousand_observations(k3_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG3, P3)
+        res = ZeroMean(k3_series, volatility=MSGARCH(k=3)).fix(vp)
+        oracle = O.model_inference(k3_series, vp, 3, 1, 0, 1)["loglik"]
+        assert REFERENCE["k3_normal"] == pytest.approx(oracle, rel=1e-10)
+>       assert res.loglikelihood == pytest.approx(REFERENCE["k3_normal"], rel=RTOL)
+E       assert -24503.898627195267 == -24504.088854401387 ± 2.5e-04
+E         
+E         comparison failed
+E         Obtained: -24503.898627195267
+E         Expected: -24504.088854401387 ± 2.5e-04
+
+/tests/hidden/test_m3_long_series.py:56: AssertionError
+___________________________ test_k2_students_t_long ____________________________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_k2_students_t_long(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        am = ConstantMean(k2_series + 0.05, volatility=MSGARCH(), distribution=StudentsT())
+        res = am.fix(np.concatenate([[0.05], vp, [7.0]]))
+        bc = O.ols_backcast(k2_series + 0.05, np.ones((k2_series.shape[0], 1)))
+        oracle = O.model_inference(k2_series, vp, 2, 1, 0, 1, "t", [7.0], bc=bc)["loglik"]
+        assert REFERENCE["k2_t"] == pytest.approx(oracle, rel=1e-10)
+>       assert res.loglikelihood == pytest.approx(REFERENCE["k2_t"], rel=RTOL)
+E       assert -19951.17411378835 == -19950.868498857337 ± 2.0e-04
+E         
+E         comparison failed
+E         Obtained: -19951.17411378835
+E         Expected: -19950.868498857337 ± 2.0e-04
+
+/tests/hidden/test_m3_long_series.py:67: AssertionError
+______________ test_long_series_probabilities_finite_and_accurate ______________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_long_series_probabilities_finite_and_accurate(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(k2_series, volatility=MSGARCH()).fix(vp)
+        info = O.model_inference(k2_series, vp, 2, 1, 0, 1)
+        filt = res.filtered_probabilities.to_numpy()
+        smo = res.smoothed_probabilities.to_numpy()
+        assert np.all(np.isfinite(filt)) and np.all(np.isfinite(smo))
+>       np.testing.assert_allclose(filt, info["filtered"], atol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-08
+E       
+E       Mismatched elements: 19999 / 20000 (100%)
+E       First 5 mismatches are at indices:
+E        [0, 0]: 0.5069296950589721 (ACTUAL), 0.7551615036479032 (DESIRED)
+E        [0, 1]: 0.49307030494102777 (ACTUAL), 0.24483849635209684 (DESIRED)
+E        [1, 0]: 0.5072481713376653 (ACTUAL), 0.7553970100496976 (DESIRED)
+E        [1, 1]: 0.49275182866233475 (ACTUAL), 0.24460298995030255 (DESIRED)
+E        [2, 0]: 0.5140036264196317 (ACTUAL), 0.760357674806162 (DESIRED)
+E       Max absolute difference among violations: 0.26794917
+E       Max relative difference among violations: 1.9645467
+E        ACTUAL: array([[0.50693 , 0.49307 ],
+E              [0.507248, 0.492752],
+E              [0.514004, 0.485996],...
+E        DESIRED: array([[0.755162, 0.244838],
+E              [0.755397, 0.244603],
+E              [0.760358, 0.239642],...
+
+/tests/hidden/test_m3_long_series.py:78: AssertionError
+______________ test_individual_contributions_sum_to_loglikelihood ______________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_individual_contributions_sum_to_loglikelihood(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        am = ZeroMean(k2_series, volatility=MSGARCH())
+        res = am.fix(vp)
+        # Each contribution is ln f(eps_t | F_{t-1}); far from zero likelihood
+        # values must not be lost in the sum.
+>       assert res.loglikelihood == pytest.approx(REFERENCE["k2_normal"], rel=RTOL)
+E       assert -19837.24707198488 == -19836.90029950872 ± 2.0e-04
+E         
+E         comparison failed
+E         Obtained: -19837.24707198488
+E         Expected: -19836.90029950872 ± 2.0e-04
+
+/tests/hidden/test_m3_long_series.py:90: AssertionError
+___________________ test_extreme_outlier_does_not_underflow ____________________
+
+    def test_extreme_outlier_does_not_underflow():
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        eps, _ = O.simulate(33, 10_000, REG2, P2, 1, 0, 1)
+        eps = eps.copy()
+        # A shock that is impossible in the calm regime: its density there
+        # underflows to zero in double precision.
+        eps[5000] = 60.0
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+        oracle = O.model_inference(eps, vp, 2, 1, 0, 1)
+>       assert res.loglikelihood == pytest.approx(oracle["loglik"], rel=RTOL)
+E       assert -18876.595045079546 == -18876.258271908006 ± 1.9e-04
+E         
+E         comparison failed
+E         Obtained: -18876.595045079546
+E         Expected: -18876.258271908006 ± 1.9e-04
+
+/tests/hidden/test_m3_long_series.py:104: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_k2_ten_thousand_observations
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_k3_twelve_thousand_observations
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_k2_students_t_long
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_long_series_probabilities_finite_and_accurate
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_individual_contributions_sum_to_loglikelihood
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_extreme_outlier_does_not_underflow
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+7 failed in 5.07s

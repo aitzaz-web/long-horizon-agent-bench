@@ -1,0 +1,94 @@
+{
+    "schema_version": 1,
+    "id": "df5184d0-4b04-4cb9-a48f-c841500c9d76",
+    "started_at": "-0m00.177s",
+    "updated_at": "+2m05.624s",
+    "finished_at": "+2m05.624s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "claude-code__anthropic/claude-sonnet-5.5__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "m1_top_level": 1.0,
+                        "m2_tables_dotted_aot": 1.0,
+                        "m3_arrays_inline": 1.0,
+                        "m4_strings_crlf_unicode": 1.0,
+                        "m5_out_of_order": 1.0,
+                        "m6_copy_edit": 1.0,
+                        "m7_regression": 1.0,
+                        "milestones_passed": 6.0,
+                        "overall": 1.0,
+                        "tamper_free": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "m1_top_level": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "m2_tables_dotted_aot": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "m3_arrays_inline": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "m4_strings_crlf_unicode": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "m5_out_of_order": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "m6_copy_edit": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "m7_regression": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "milestones_passed": {
+                        "6.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "tamper_free": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "tomlkit-spans__XHRLpvb"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 489775,
+        "n_cache_tokens": 434597,
+        "n_output_tokens": 14090,
+        "cost_usd": 0.3222947000000001
+    }
+}

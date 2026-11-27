@@ -1,0 +1,274 @@
+F..FFF.........FFF.FFFFFFF.F                                             [100%]
+=================================== FAILURES ===================================
+___________________________ test_select_limits_rules ___________________________
+
+    def test_select_limits_rules():
+        r"""Spec: If `select` is given, only those rules run
+        """
+>       assert codes(SQL, select=['SP001']) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:19: AssertionError
+___________________________ test_select_then_ignore ____________________________
+
+    def test_select_then_ignore():
+        r"""Spec: If `select` is given, only those rules run
+        Spec: Then any rules in `ignore` are removed.
+        """
+>       assert codes(SQL, select=['SP001', 'SP004'], ignore=['SP004']) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:40: AssertionError
+_______________________ test_select_accepts_any_iterable _______________________
+
+    def test_select_accepts_any_iterable():
+        r"""Spec: These are optional iterables of rule codes.
+        """
+>       assert codes(SQL, select=('SP001',)) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:46: AssertionError
+__________________________ test_none_means_all_rules ___________________________
+
+    def test_none_means_all_rules():
+        r"""Spec: sqlparse.lint(sql, select=None, ignore=None) -> list
+        Spec: These are optional iterables of rule codes.
+        """
+>       assert codes(SQL, select=None, ignore=None) == ['SP001', 'SP004']
+E       AssertionError: assert ['SP004'] == ['SP001', 'SP004']
+E         
+E         At index 0 diff: 'SP004' != 'SP001'
+E         Right contains one more item: 'SP004'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:55: AssertionError
+__________________ test_noqa_with_codes_suppresses_only_those __________________
+
+    def test_noqa_with_codes_suppresses_only_those():
+        r"""Spec: If `body.lower()` starts with `"noqa:"`, the rest of `body` is a comma-separated list of codes
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+        assert codes(f'{SQL} -- noqa: SP001') == ['SP004']
+>       assert codes(f'{SQL} -- noqa: SP004') == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:92: AssertionError
+_______________ test_noqa_codes_case_and_whitespace_insensitive ________________
+
+    def test_noqa_codes_case_and_whitespace_insensitive():
+        r"""Spec: (whitespace around each code is allowed, and codes are compared in upper case)
+        """
+        assert codes(f'{SQL} -- NOQA:  sp001 , sp004 ') == []
+>       assert codes(f'{SQL} -- noqa:sp004') == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:100: AssertionError
+_____________________ test_noqa_only_affects_its_own_line ______________________
+
+    def test_noqa_only_affects_its_own_line():
+        r"""Spec: suppresses diagnostics reported on the line where that comment starts.
+        """
+        sql = 'SELECT *\nFROM a, b -- noqa\n'
+>       assert [(d.line, d.code) for d in sqlparse.lint(sql)] == [(1, 'SP001')]
+E       AssertionError: assert [] == [(1, 'SP001')]
+E         
+E         Right contains one more item: (1, 'SP001')
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:107: AssertionError
+____________________ test_noqa_on_other_line_does_not_apply ____________________
+
+    def test_noqa_on_other_line_does_not_apply():
+        r"""Spec: suppresses diagnostics reported on the line where that comment starts.
+        """
+        sql = '-- noqa\nSELECT * FROM t'
+>       assert codes(sql) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:120: AssertionError
+_______ test_noqa_lookalikes_do_not_suppress[SELECT *, '-- noqa' FROM t] _______
+
+sql = "SELECT *, '-- noqa' FROM t"
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:135: AssertionError
+_______ test_noqa_lookalikes_do_not_suppress[SELECT * FROM t /* noqa */] _______
+
+sql = 'SELECT * FROM t /* noqa */'
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:135: AssertionError
+_ test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa because legacy] _
+
+sql = 'SELECT * FROM t -- noqa because legacy'
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:135: AssertionError
+______ test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- not noqa] _______
+
+sql = 'SELECT * FROM t -- not noqa'
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:135: AssertionError
+_____ test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa: SP004] _____
+
+sql = 'SELECT * FROM t -- noqa: SP004'
+
+    @pytest.mark.parametrize('sql', [
+        "SELECT *, '-- noqa' FROM t",
+        'SELECT * FROM t /* noqa */',
+        'SELECT * FROM t -- noqa because legacy',
+        'SELECT * FROM t -- not noqa',
+        'SELECT * FROM t -- noqa: SP004',
+    ])
+    def test_noqa_lookalikes_do_not_suppress(sql):
+        r"""Spec: Any other comment has no effect.
+        Spec: Neither do `/* ... */` comments or text inside string literals that only looks like a comment.
+        Spec: Only diagnostics with those codes are suppressed on that line.
+        """
+>       assert codes(sql) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:135: AssertionError
+________________________ test_noqa_applies_after_select ________________________
+
+    def test_noqa_applies_after_select():
+        r"""Spec: `noqa` handling applies after `select` and `ignore`.
+        """
+>       assert codes(f'{SQL} -- noqa: SP004', select=['SP001']) == ['SP001']
+E       AssertionError: assert [] == ['SP001']
+E         
+E         Right contains one more item: 'SP001'
+E         Use -v to get more diff
+
+/tests/hidden/test_m4_select_noqa.py:141: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert sqlparse.lint is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------ generated xml file: /logs/verifier/m4_select_noqa.xml -------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_empty_select_runs_nothing
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_ignore_removes_rules
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs0-SP999]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs1-XX1]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs2-BOGUS]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_unknown_code_raises_value_error[kwargs3-sp001]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- noqa]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- NOQA]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[--noqa]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[--   noqa   ]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_bare_noqa_suppresses_everything_on_line[-- NoQa]
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_after_semicolon_on_same_line
+PASSED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_multiline_statement
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_select_limits_rules
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_select_then_ignore
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_select_accepts_any_iterable
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_none_means_all_rules
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_with_codes_suppresses_only_those
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_codes_case_and_whitespace_insensitive
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_only_affects_its_own_line
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_on_other_line_does_not_apply
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT *, '-- noqa' FROM t]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t /* noqa */]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa because legacy]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- not noqa]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_lookalikes_do_not_suppress[SELECT * FROM t -- noqa: SP004]
+FAILED ../../../tests/hidden/test_m4_select_noqa.py::test_noqa_applies_after_select
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+15 failed, 13 passed in 0.05s

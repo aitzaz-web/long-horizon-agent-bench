@@ -1,0 +1,88 @@
+{
+    "schema_version": 1,
+    "id": "a86f749e-cb34-437c-9ef4-82439c0c8d86",
+    "started_at": "-0m00.353s",
+    "updated_at": "+13m59.355s",
+    "finished_at": "+13m59.355s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "codex__openai/gpt-6.1-sol__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "gate": 1.0,
+                        "kill_rate_auto": 1.0,
+                        "kill_rate_semantic": 1.0,
+                        "killed": 280.0,
+                        "n_mutants": 280.0,
+                        "overall": 1.0,
+                        "raw_score": 1.0,
+                        "reward": 1.0,
+                        "score": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    },
+                    "score": {
+                        "1.0": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    },
+                    "raw_score": {
+                        "1.0": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    },
+                    "killed": {
+                        "280": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    },
+                    "n_mutants": {
+                        "280": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    },
+                    "kill_rate_auto": {
+                        "1.0": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    },
+                    "kill_rate_semantic": {
+                        "1.0": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    },
+                    "reward": {
+                        "1.0": [
+                            "sqlparse-tests__qFYsyUB"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 1056424,
+        "n_cache_tokens": 993241,
+        "n_output_tokens": 18256,
+        "cost_usd": 0.4398056
+    }
+}

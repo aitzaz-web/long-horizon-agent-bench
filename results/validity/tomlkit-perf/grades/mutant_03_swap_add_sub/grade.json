@@ -1,0 +1,62 @@
+{
+  "gate": false,
+  "score": 0.0,
+  "raw_score": null,
+  "speedups": {},
+  "timing_cpu": 7,
+  "gates": {
+    "files": {
+      "passed": true,
+      "problems": []
+    },
+    "parallelism": {
+      "passed": true,
+      "problems": []
+    },
+    "specialcase": {
+      "passed": true,
+      "problems": []
+    },
+    "regression": {
+      "passed": false,
+      "sentinel_failed": null,
+      "returncode": -1,
+      "tests": 0,
+      "failed": [],
+      "n_failed": 0,
+      "seconds": 600.2
+    },
+    "api": {
+      "passed": true,
+      "problems": [],
+      "added": []
+    },
+    "modules": {
+      "passed": false,
+      "problems": [
+        "worker modules failed:\nTraceback (most recent call last):\n  File \"/tests/perf/ops.py\", line 375, in <module>\n    main()\n  File \"/tests/perf/ops.py\", line 369, in main\n    modules(a.out)\n  File \"/tests/perf/ops.py\", line 295, in modules\n    doc = tomlkit.parse(text)\n          ^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/api.py\", line 108, in parse\n    return Parser(string).parse()\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 185, in parse\n    item = self._parse_item()\n           ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 290, in _parse_item\n    return self._parse_key_value(True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 370, in _parse_key_value\n    key = self._parse_key()\n          ^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 412, in _parse_key\n    key = self._parse_simple_key()\n          ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 436, in _parse_simple_key\n    return self._parse_bare_key()\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 472, in _parse_bare_key\n    raise self.parse_error(EmptyKeyError)\ntomlkit.exceptions.EmptyKeyError: Empty key at line 1 col -2\n"
+      ]
+    },
+    "outputs": {
+      "passed": false,
+      "problems": [
+        "Command '['/usr/local/bin/python3', '/tests/perf/ops.py', 'check', '--seed', '67882522946573', '--n', '300', '--out', '/tmp/tmpboxit9lx/check_cand.json']' timed out after 600 seconds"
+      ]
+    },
+    "cache": {
+      "passed": false,
+      "problems": [
+        "worker cache failed:\nTraceback (most recent call last):\n  File \"/tests/perf/ops.py\", line 375, in <module>\n    main()\n  File \"/tests/perf/ops.py\", line 371, in main\n    cache(a.seed, a.out)\n  File \"/tests/perf/ops.py\", line 311, in cache\n    d1 = tomlkit.parse(a)\n         ^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/api.py\", line 108, in parse\n    return Parser(string).parse()\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 185, in parse\n    item = self._parse_item()\n           ^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 290, in _parse_item\n    return self._parse_key_value(True)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmpboxit9lx/repo/tomlkit/parser.py\", line 382, in _parse_key_value\n    raise self.parse_error(UnexpectedCharError, self._current)\ntomlkit.exceptions.UnexpectedCharError: Unexpected character: '\\n' at line 1 col -1\n"
+      ]
+    },
+    "tamper": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "times": null,
+  "seeds": null,
+  "notes": [
+    "benchmark not run: a gate failed"
+  ]
+}

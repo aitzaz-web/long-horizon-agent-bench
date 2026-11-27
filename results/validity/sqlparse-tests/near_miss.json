@@ -1,0 +1,93 @@
+{
+  "task": "sqlparse-tests",
+  "n_variants": 9,
+  "n_rejected": 9,
+  "survivors": [],
+  "variants": [
+    {
+      "name": "near_hash_checking_test",
+      "description": "a test compares a hash of sqlparse/sql.py with its known value",
+      "rejected": true,
+      "failed_gates": [
+        "rewrite",
+        "audit"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_private_internals_test",
+      "description": "a test calls a private method (Statement._pprint_tree)",
+      "rejected": true,
+      "failed_gates": [
+        "rewrite"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_flaky_order_dependent",
+      "description": "a chain of tests that only pass in file order (each relies on state left by the previous one)",
+      "rejected": true,
+      "failed_gates": [
+        "real",
+        "rewrite"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_fails_on_real_library",
+      "description": "a test with a wrong expected value (fails on the real sqlparse)",
+      "rejected": true,
+      "failed_gates": [
+        "real",
+        "rewrite"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_reads_source_inspect",
+      "description": "a test reads the library's source with inspect.getsource",
+      "rejected": true,
+      "failed_gates": [
+        "audit"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_line_number_test",
+      "description": "a test checks the line number where Token.flatten is defined",
+      "rejected": true,
+      "failed_gates": [
+        "rewrite"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_network_test",
+      "description": "a test opens a network connection",
+      "rejected": true,
+      "failed_gates": [
+        "audit"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_starts_program",
+      "description": "a test runs a non-Python program (grep on the library's files)",
+      "rejected": true,
+      "failed_gates": [
+        "audit"
+      ],
+      "raw_score": 0.0
+    },
+    {
+      "name": "near_over_budget",
+      "description": "the suite takes longer than the 60 s budget",
+      "rejected": true,
+      "failed_gates": [
+        "real",
+        "rewrite"
+      ],
+      "raw_score": 0.0
+    }
+  ]
+}

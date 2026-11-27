@@ -1,0 +1,349 @@
+FFFFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+__________________________ test_copy_copy_keeps_spans __________________________
+
+    def test_copy_copy_keeps_spans():
+        r"""Spec: Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and
+        Spec: and keys whose `source_span` equals the original's.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff80d21460>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+________________________ test_deepcopy_keeps_every_span ________________________
+
+    def test_deepcopy_keeps_every_span():
+        r"""Spec: Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and
+        Spec: the `.copy()` method of tables, inline tables and documents all produce items
+        Spec: and keys whose `source_span` equals the original's.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fe57ef0>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+______________________ test_pickle_round_trip_keeps_spans ______________________
+
+    def test_pickle_round_trip_keeps_spans():
+        r"""Spec: Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fe55c40>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+_________________________ test_copy_methods_keep_spans _________________________
+
+    def test_copy_methods_keep_spans():
+        r"""Spec: the `.copy()` method of tables, inline tables and documents all produce items
+        Spec: and keys whose `source_span` equals the original's.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fe79760>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+______________________ test_replacing_a_value_gives_none _______________________
+
+    def test_replacing_a_value_gives_none():
+        r"""Spec: New or replacement items get `None`: an item added by an edit, a value
+        Spec: assigned to an existing key, and an item produced by arithmetic on a parsed
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:94: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fdf5f70>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+_____________________ test_arithmetic_results_have_no_span _____________________
+
+    def test_arithmetic_results_have_no_span():
+        r"""Spec: assigned to an existing key, and an item produced by arithmetic on a parsed
+        Spec: item (for example `doc["n"] += 1`) all have `source_span` `None`.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fe55e20>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+_____________________ test_new_items_and_keys_have_no_span _____________________
+
+    def test_new_items_and_keys_have_no_span():
+        r"""Spec: New or replacement items get `None`: an item added by an edit, a value
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fe0b1a0>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+_____________________ test_spans_never_updated_after_edits _____________________
+
+    def test_spans_never_updated_after_edits():
+        r"""Spec: Spans describe the source text and are never updated.
+        Spec: Editing a document never changes the span of an item that came from parsing:
+        Spec: after adding, removing or changing other items, every parsed item keeps
+        Spec: exactly the span it had, even if the text before it moved and even if its own
+        Spec: contents changed (for example, an array after `append()`, or a table after a
+        Spec: new key is added to it).
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fe7da00>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+__________________ test_copy_is_independent_of_original_edits __________________
+
+    def test_copy_is_independent_of_original_edits():
+        r"""Spec: Copies keep them: `copy.copy()`, `copy.deepcopy()`, a pickle round trip and
+        Spec: New or replacement items get `None`: an item added by an edit, a value
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:165: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fe0bb60>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+_______________________ test_output_still_byte_identical _______________________
+
+    def test_output_still_byte_identical():
+        r"""Spec: Output stays byte-identical to the input: for any document, `as_string()` of
+        Spec: the parsed document (and `tomlkit.dumps()` of it) must return exactly the
+        Spec: text that was parsed.
+        """
+>       doc = tomlkit.parse(SRC)
+
+/tests/hidden/test_m6_copy_edit.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/tomlkit/api.py:108: in parse
+    return Parser(string).parse()
+../repo/tomlkit/parser.py:172: in parse
+    self._set_aot_spans(body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tomlkit.parser.Parser object at 0xffff7fe57ef0>
+container = {'title': 't', 'n': 41, 'f': 1.5, 'arr': [1, 2], 'it': {'k': 'v'}, 'tab': {'x': 1}, 'aot': [{'y': 2}]}
+
+    def _set_aot_spans(self, container: Container) -> None:
+        """
+        An array of tables spans from the header of its first entry to the
+        end of its last entry.
+        """
+        for _, item in container.body:
+            if isinstance(item, AoT):
+                entries = item.body
+                if entries and item._source_span is None and (entries[0]._source_span is not None) and (entries[-1]._source_span is not None):
+>                   item._source_span = entries[0]._source_span[:2] - entries[-1]._source_span[2:]
+E                   TypeError: unsupported operand type(s) for -: 'tuple' and 'tuple'
+
+../repo/tomlkit/parser.py:184: TypeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+------------- generated xml file: /logs/verifier/m6_copy_edit.xml --------------
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_copy_copy_keeps_spans
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_deepcopy_keeps_every_span
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_pickle_round_trip_keeps_spans
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_copy_methods_keep_spans
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_replacing_a_value_gives_none
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_arithmetic_results_have_no_span
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_new_items_and_keys_have_no_span
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_spans_never_updated_after_edits
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_copy_is_independent_of_original_edits
+FAILED ../../../tests/hidden/test_m6_copy_edit.py::test_output_still_byte_identical
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+11 failed in 0.13s

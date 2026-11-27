@@ -1,0 +1,90 @@
+{
+  "gates": {
+    "interface": {
+      "passed": true,
+      "problems": []
+    },
+    "no_hidden_data": {
+      "passed": true,
+      "problems": []
+    },
+    "outputs": {
+      "passed": false,
+      "problems": [
+        "series_a[26] = nan",
+        "series_a[237] = nan",
+        "series_a[448] = nan",
+        "series_a[659] = nan",
+        "series_a[870] = nan",
+        "series_a[1081] = nan",
+        "series_b[90] = nan",
+        "series_b[301] = nan",
+        "series_b[512] = nan",
+        "series_b[723] = nan",
+        "series_b[934] = nan",
+        "series_b[1145] = nan",
+        "series_b[1356] = nan",
+        "series_b[1567] = nan",
+        "series_b[1778] = nan",
+        "series_b[1989] = nan",
+        "series_c[26] = nan",
+        "series_c[237] = nan",
+        "series_c[448] = nan",
+        "series_c[659] = nan",
+        "series_c[870] = nan",
+        "series_c[1081] = nan",
+        "series_d[112] = nan",
+        "series_a[26] = nan",
+        "series_a[237] = nan",
+        "series_a[448] = nan",
+        "series_a[659] = nan",
+        "series_a[870] = nan",
+        "series_a[1081] = nan",
+        "series_b[90] = nan",
+        "series_b[301] = nan",
+        "series_b[512] = nan",
+        "series_b[723] = nan",
+        "series_b[934] = nan",
+        "series_b[1145] = nan",
+        "series_b[1356] = nan",
+        "series_b[1567] = nan",
+        "series_b[1778] = nan",
+        "series_b[1989] = nan",
+        "series_c[26] = nan",
+        "series_c[237] = nan",
+        "series_c[448] = nan",
+        "series_c[659] = nan",
+        "series_c[870] = nan",
+        "series_c[1081] = nan",
+        "series_d[112] = nan"
+      ]
+    },
+    "deterministic": {
+      "passed": true,
+      "problems": [],
+      "n_different": 0
+    },
+    "budget": {
+      "passed": true,
+      "seconds": [
+        110.6,
+        96.7
+      ],
+      "budget_s": 1200.0,
+      "problems": []
+    },
+    "sandbox": {
+      "passed": true,
+      "problems": []
+    }
+  },
+  "notes": [],
+  "timing_cpu": 3,
+  "result": {
+    "gate": 0.0,
+    "overall": 0.0,
+    "score": 0.0,
+    "raw_score": 0.0,
+    "reward": 0.0
+  }
+}

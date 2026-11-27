@@ -1,0 +1,868 @@
+FFFFFFFFF......FFFFFFFFF.FF                                              [100%]
+=================================== FAILURES ===================================
+________________ test_analytic_matches_path_enumeration_garch11 ________________
+
+    def test_analytic_matches_path_enumeration_garch11():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t."""
+        eps, res, info = model_and_info(51, 800, REG, P, 1, 0, 1, end_shock=-3.0)
+        fc = res.forecast(horizon=8, method="analytic")
+        expected = O.path_forecast(eps, info, 1, 0, 1, 8, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 8 / 8 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 2.6113609494531578 (ACTUAL), 3.195583577242969 (DESIRED)
+E        [1]: 2.5307929019805 (ACTUAL), 3.317357891641961 (DESIRED)
+E        [2]: 2.4542532568814748 (ACTUAL), 3.407284027496418 (DESIRED)
+E        [3]: 2.381540594037401 (ACTUAL), 3.475379541146849 (DESIRED)
+E        [4]: 2.312463564335531 (ACTUAL), 3.528168878905651 (DESIRED)
+E       Max absolute difference among violations: 1.50643585
+E       Max relative difference among violations: 0.41480078
+E        ACTUAL: array([2.611361, 2.530793, 2.454253, 2.381541, 2.312464, 2.24684 ,
+E              2.184498, 2.125273])
+E        DESIRED: array([3.195584, 3.317358, 3.407284, 3.47538 , 3.528169, 3.569998,
+E              3.603825, 3.631709])
+
+/tests/hidden/test_m5_simulation_forecast.py:58: AssertionError
+__________________ test_analytic_matches_path_enumeration_gjr __________________
+
+    def test_analytic_matches_path_enumeration_gjr():
+        """Spec: method="analytic" must compute it exactly (for gamma terms, use E[z^2 * 1{z<0}] for the fitted distribution, which is 0.5 for symmetric ones"""
+        eps, res, info = model_and_info(52, 800, REG_GJR, P, 1, 1, 1, end_shock=-2.5)
+        fc = res.forecast(horizon=7)
+        expected = O.path_forecast(eps, info, 1, 1, 1, 7, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 7 / 7 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 1.5943957153961363 (ACTUAL), 3.139872367021095 (DESIRED)
+E        [1]: 1.5646759296263295 (ACTUAL), 2.9918248514128036 (DESIRED)
+E        [2]: 1.536442133145013 (ACTUAL), 2.8638428873465203 (DESIRED)
+E        [3]: 1.5096200264877624 (ACTUAL), 2.7554358357270514 (DESIRED)
+E        [4]: 1.4841390251633744 (ACTUAL), 2.6644999402712104 (DESIRED)
+E       Max absolute difference among violations: 1.54547665
+E       Max relative difference among violations: 0.49221002
+E        ACTUAL: array([1.594396, 1.564676, 1.536442, 1.50962 , 1.484139, 1.459932,
+E              1.436935])
+E        DESIRED: array([3.139872, 2.991825, 2.863843, 2.755436, 2.6645  , 2.588484,
+E              2.524912])
+
+/tests/hidden/test_m5_simulation_forecast.py:66: AssertionError
+______________ test_analytic_matches_path_enumeration_higher_lags ______________
+
+    def test_analytic_matches_path_enumeration_higher_lags():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h"""
+        eps, res, info = model_and_info(53, 800, REG_HI, P, 2, 0, 2, end_shock=2.0)
+        fc = res.forecast(horizon=7)
+        expected = O.path_forecast(eps, info, 2, 0, 2, 7, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 7 / 7 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 1.4260285679248965 (ACTUAL), 1.4774694689360128 (DESIRED)
+E        [1]: 1.4348017617535018 (ACTUAL), 1.5665983058234474 (DESIRED)
+E        [2]: 1.4093769322578127 (ACTUAL), 1.6213952355975763 (DESIRED)
+E        [3]: 1.3995865140331114 (ACTUAL), 1.6773091152215385 (DESIRED)
+E        [4]: 1.3837191639858304 (ACTUAL), 1.721907576377319 (DESIRED)
+E       Max absolute difference among violations: 0.4410153
+E       Max relative difference among violations: 0.24515668
+E        ACTUAL: array([1.426029, 1.434802, 1.409377, 1.399587, 1.383719, 1.371197,
+E              1.357897])
+E        DESIRED: array([1.477469, 1.566598, 1.621395, 1.677309, 1.721908, 1.763014,
+E              1.798912])
+
+/tests/hidden/test_m5_simulation_forecast.py:74: AssertionError
+_________ test_analytic_matches_path_enumeration_three_asymmetric_lags _________
+
+    def test_analytic_matches_path_enumeration_three_asymmetric_lags():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h"""
+        p, o, q = 1, 3, 1
+        reg = [[0.05, 0.02, 0.04, 0.03, 0.02, 0.85], [0.80, 0.05, 0.15, 0.10, 0.08, 0.55]]
+        eps, _ = O.simulate(65, 800, reg, P, p, o, q)
+        eps = eps.copy()
+        # Negative shocks at the end keep every asymmetric lag active.
+        eps[-3:] = [-1.5, -2.0, -2.5]
+        vp = O.pack(reg, P)
+        res = ZeroMean(eps, volatility=MSGARCH(k=2, p=p, o=o, q=q)).fix(vp)
+        info = O.model_inference(eps, vp, 2, p, o, q)
+        fc = res.forecast(horizon=6)
+        expected = O.path_forecast(eps, info, p, o, q, 6, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 6 / 6 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 1.8815421170878466 (ACTUAL), 3.6712239618005142 (DESIRED)
+E        [1]: 1.9920724842081834 (ACTUAL), 3.729172056835883 (DESIRED)
+E        [2]: 1.9761676427016008 (ACTUAL), 3.555392450424342 (DESIRED)
+E        [3]: 1.857485710438426 (ACTUAL), 3.197793809209609 (DESIRED)
+E        [4]: 1.7527255217728048 (ACTUAL), 2.9475448378961744 (DESIRED)
+E       Max absolute difference among violations: 1.78968184
+E       Max relative difference among violations: 0.48748915
+E        ACTUAL: array([1.881542, 1.992072, 1.976168, 1.857486, 1.752726, 1.65755 ])
+E        DESIRED: array([3.671224, 3.729172, 3.555392, 3.197794, 2.947545, 2.750625])
+
+/tests/hidden/test_m5_simulation_forecast.py:90: AssertionError
+__________________ test_analytic_matches_path_enumeration_k3 ___________________
+
+    def test_analytic_matches_path_enumeration_k3():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t."""
+        eps, res, info = model_and_info(54, 800, REG3, P3, 1, 0, 1, end_shock=1.5)
+        fc = res.forecast(horizon=5)
+        expected = O.path_forecast(eps, info, 1, 0, 1, 5, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 5 / 5 (100%)
+E       Mismatch at indices:
+E        [0]: 1.7556394494965932 (ACTUAL), 1.537730846537826 (DESIRED)
+E        [1]: 1.7178574770217636 (ACTUAL), 1.7120474318256533 (DESIRED)
+E        [2]: 1.6819646031706754 (ACTUAL), 1.8674692230522238 (DESIRED)
+E        [3]: 1.6478663730121417 (ACTUAL), 2.0072099874694986 (DESIRED)
+E        [4]: 1.6154730543615345 (ACTUAL), 2.1335481639667386 (DESIRED)
+E       Max absolute difference among violations: 0.51807511
+E       Max relative difference among violations: 0.24282325
+E        ACTUAL: array([1.755639, 1.717857, 1.681965, 1.647866, 1.615473])
+E        DESIRED: array([1.537731, 1.712047, 1.867469, 2.00721 , 2.133548])
+
+/tests/hidden/test_m5_simulation_forecast.py:98: AssertionError
+______________________ test_skewstudent_gamma_expectation ______________________
+
+    def test_skewstudent_gamma_expectation():
+        """Spec: must be computed accurately for SkewStudent"""
+        dp = [6.0, -0.5]
+        eps, res, info = model_and_info(55, 800, REG_GJR, P, 1, 1, 1, "skewt", dp, end_shock=-2.0)
+        kap = O.kappa("skewt", dp)
+        assert abs(kap - 0.5) > 0.1  # the skew matters here
+        fc = res.forecast(horizon=6)
+        expected = O.path_forecast(eps, info, 1, 1, 1, 6, kap)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-08, atol=0
+E       
+E       Mismatched elements: 6 / 6 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 2.0672723590681947 (ACTUAL), 3.478288849962902 (DESIRED)
+E        [1]: 2.033281252034358 (ACTUAL), 3.5775643838261924 (DESIRED)
+E        [2]: 2.000671168016939 (ACTUAL), 3.6248403670378355 (DESIRED)
+E        [3]: 1.9693859974997057 (ACTUAL), 3.637020200687373 (DESIRED)
+E        [4]: 1.9393719106372012 (ACTUAL), 3.626020821016302 (DESIRED)
+E       Max absolute difference among violations: 1.68966003
+E       Max relative difference among violations: 0.46931907
+E        ACTUAL: array([2.067272, 2.033281, 2.000671, 1.969386, 1.939372, 1.910577])
+E        DESIRED: array([3.478289, 3.577564, 3.62484 , 3.63702 , 3.626021, 3.600237])
+
+/tests/hidden/test_m5_simulation_forecast.py:109: AssertionError
+______________________ test_analytic_matches_monte_carlo _______________________
+
+    def test_analytic_matches_monte_carlo():
+        """Spec: method="analytic" must compute it exactly"""
+        eps, res, info = model_and_info(56, 800, REG, P, 1, 0, 1, end_shock=-3.0)
+        horizon = 10
+        fc = res.forecast(horizon=horizon)
+        mean, se = O.mc_forecast(eps, info, 1, 0, 1, horizon, O.draw_normal, 400_000, 560)
+        z = O.z_bound(ALPHA, horizon)
+        diff = np.abs(fc.variance.iloc[-1].to_numpy() - mean)
+>       assert np.all(diff <= z * se)
+E       assert np.False_
+E        +  where np.False_ = <function all at 0xffff9000e830>(array([0.68280391, 0.89455867, 1.05087282, 1.19665059, 1.34302236,\n       1.45176358, 1.52430737, 1.61292469, 1.66843745, 1.73827925]) <= (4.417173413467605 * array([0.01054319, 0.01201573, 0.01319048, 0.01417416, 0.01586968,\n       0.01707204, 0.01603856, 0.0165154 , 0.01772852, 0.01768272])))
+E        +    where <function all at 0xffff9000e830> = np.all
+
+/tests/hidden/test_m5_simulation_forecast.py:120: AssertionError
+_________________ test_analytic_gjr_skewt_matches_monte_carlo __________________
+
+    def test_analytic_gjr_skewt_matches_monte_carlo():
+        """Spec: for gamma terms, use E[z^2 * 1{z<0}] for the fitted distribution"""
+        dp = [6.0, -0.5]
+        eps, res, info = model_and_info(57, 800, REG_GJR, P, 1, 1, 1, "skewt", dp, end_shock=-2.0)
+        horizon = 6
+        fc = res.forecast(horizon=horizon)
+        mean, se = O.mc_forecast(
+            eps, info, 1, 1, 1, horizon, O.draw_skewt(*dp), 400_000, 570
+        )
+        z = O.z_bound(ALPHA, horizon)
+>       assert np.all(np.abs(fc.variance.iloc[-1].to_numpy() - mean) <= z * se)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0xffff9000e830>(array([0.1983801 , 0.26522849, 0.32279111, 0.40463678, 0.42612702,\n       0.46438452]) <= (4.305423384962419 * array([0.01132104, 0.01366642, 0.0162014 , 0.02418644, 0.02036657,\n       0.01929509])))
+E        +    where <function all at 0xffff9000e830> = np.all
+E        +    and   array([0.1983801 , 0.26522849, 0.32279111, 0.40463678, 0.42612702,\n       0.46438452]) = <ufunc 'absolute'>((array([1.91783796, 1.88991822, 1.86313282, 1.83743569, 1.81278261,\n       1.78913115]) - array([2.11621806, 2.15514671, 2.18592393, 2.24207247, 2.23890962,\n       2.25351567])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([1.91783796, 1.88991822, 1.86313282, 1.83743569, 1.81278261,\n       1.78913115]) = to_numpy()
+E        +        where to_numpy = h.1    1.917838\nh.2    1.889918\nh.3    1.863133\nh.4    1.837436\nh.5    1.812783\nh.6    1.789131\nName: 799, dtype: float64.to_numpy
+
+/tests/hidden/test_m5_simulation_forecast.py:133: AssertionError
+_______________________ test_forecasts_from_every_origin _______________________
+
+    def test_forecasts_from_every_origin():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t.
+        Spec: The filtered probabilities at the origin use the model's distribution and every residual from the first observation of the estimation sample through t (also beyond `last_obs`); the backcast is the estimation backcast.
+        """
+        eps, res, _ = model_and_info(58, 300, REG, P, 1, 0, 1)
+        fc = res.forecast(horizon=4, start=290)
+        vp = O.pack(REG, P)
+        for origin in (290, 295, 299):
+            sub = eps[: origin + 1]
+            # The backcast is computed on the estimation sample (all 300 obs).
+            info = O.model_inference(eps, vp, 2, 1, 0, 1)
+            info = dict(info)
+            info["filtered"] = info["filtered"][: origin + 1]
+            info["variances"] = info["variances"][: origin + 1]
+            bc = info["backcast"]
+            s2 = O.regime_variances(sub, info["regimes"], 1, 0, 1, bc)
+            info["next_variances"] = s2[-1]
+            expected = O.path_forecast(sub, info, 1, 0, 1, 4, 0.5)
+>           np.testing.assert_allclose(fc.variance.iloc[origin - 290].to_numpy(), expected, rtol=1e-9)
+E           AssertionError: 
+E           Not equal to tolerance rtol=1e-09, atol=0
+E           
+E           Mismatched elements: 4 / 4 (100%)
+E           Mismatch at indices:
+E            [0]: 2.310753337245177 (ACTUAL), 2.5609453582970465 (DESIRED)
+E            [1]: 2.2452156703829185 (ACTUAL), 2.7226469695109015 (DESIRED)
+E            [2]: 2.1829548868637727 (ACTUAL), 2.851536562514176 (DESIRED)
+E            [3]: 2.123807142520584 (ACTUAL), 2.9565018876579074 (DESIRED)
+E           Max absolute difference among violations: 0.83269475
+E           Max relative difference among violations: 0.28164864
+E            ACTUAL: array([2.310753, 2.245216, 2.182955, 2.123807])
+E            DESIRED: array([2.560945, 2.722647, 2.851537, 2.956502])
+
+/tests/hidden/test_m5_simulation_forecast.py:154: AssertionError
+________________ test_simulation_forecast_agrees_with_analytic _________________
+
+    def test_simulation_forecast_agrees_with_analytic():
+        """Spec: method="simulation" must agree with it in expectation.
+        Spec: `simulations.residual_variances[origin, path, h-1]` is the variance of the regime of that path at t+h, and the variance forecast is the mean over paths.
+        """
+        eps, res, _ = model_and_info(60, 800, REG, P, 1, 0, 1, end_shock=-3.0)
+        horizon = 8
+        res.model.distribution = Normal(seed=600)
+        res = res.model.fix(res.params.to_numpy())
+        an = res.forecast(horizon=horizon).variance.iloc[-1].to_numpy()
+        sim = res.forecast(horizon=horizon, method="simulation", simulations=50_000)
+        paths = sim.simulations.residual_variances[-1]  # simulations x horizon
+        mean = paths.mean(0)
+        se = paths.std(0, ddof=1) / np.sqrt(paths.shape[0])
+        z = O.z_bound(ALPHA, horizon)
+>       assert np.all(np.abs(mean - an) <= z * se)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0xffff9000e830>(array([1.84918747e-12, 1.49302291e-03, 2.83422669e-04, 1.47320096e-03,\n       1.70072120e-04, 8.22471862e-04, 2.00326705e-03, 2.06794702e-03]) <= (4.368679592974832 * array([8.26990047e-15, 9.95561522e-04, 1.36313126e-03, 1.60888745e-03,\n       1.76874783e-03, 1.90052802e-03, 1.98642964e-03, 2.05841753e-03])))
+E        +    where <function all at 0xffff9000e830> = np.all
+E        +    and   array([1.84918747e-12, 1.49302291e-03, 2.83422669e-04, 1.47320096e-03,\n       1.70072120e-04, 8.22471862e-04, 2.00326705e-03, 2.06794702e-03]) = <ufunc 'absolute'>((array([3.15778572, 3.04840341, 2.94768503, 2.85150473, 2.75770002,\n       2.66883098, 2.58416751, 2.50479429]) - array([3.15778572, 3.04989643, 2.94740161, 2.85003153, 2.75752995,\n       2.66965345, 2.58617078, 2.50686224])))
+E        +      where <ufunc 'absolute'> = np.abs
+
+/tests/hidden/test_m5_simulation_forecast.py:188: AssertionError
+______________ test_simulation_forecast_gjr_agrees_with_analytic _______________
+
+    def test_simulation_forecast_gjr_agrees_with_analytic():
+        """Spec: method="simulation" must agree with it in expectation."""
+        eps, res, _ = model_and_info(61, 800, REG_GJR, P, 1, 1, 1, end_shock=-2.5)
+        horizon = 6
+        res.model.distribution = Normal(seed=610)
+        res = res.model.fix(res.params.to_numpy())
+        an = res.forecast(horizon=horizon).variance.iloc[-1].to_numpy()
+        sim = res.forecast(horizon=horizon, method="simulation", simulations=50_000)
+        paths = sim.simulations.residual_variances[-1]
+        se = paths.std(0, ddof=1) / np.sqrt(paths.shape[0])
+>       assert np.all(np.abs(paths.mean(0) - an) <= O.z_bound(ALPHA, horizon) * se)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0xffff9000e830>(array([1.82875937e-12, 1.94358726e-04, 2.75531715e-04, 1.01263939e-03,\n       1.25041991e-03, 8.35170107e-04]) <= (4.305423384962419 * array([8.17854230e-15, 9.43044326e-04, 1.28686908e-03, 1.52026570e-03,\n       1.69974786e-03, 1.82486793e-03])))
+E        +    where <function all at 0xffff9000e830> = np.all
+E        +    and   array([1.82875937e-12, 1.94358726e-04, 2.75531715e-04, 1.01263939e-03,\n       1.25041991e-03, 8.35170107e-04]) = <ufunc 'absolute'>((array([2.3938798 , 2.32399145, 2.25825205, 2.19609033, 2.13657423,\n       2.07939279]) - array([2.3938798 , 2.32418581, 2.25797652, 2.19507769, 2.13532381,\n       2.07855762])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([2.3938798 , 2.32399145, 2.25825205, 2.19609033, 2.13657423,\n       2.07939279]) = <built-in method mean of numpy.ndarray object at 0xffff4586e850>(0)
+E        +        where <built-in method mean of numpy.ndarray object at 0xffff4586e850> = array([[2.3938798 , 2.39101027, 2.22595593, 2.05573314, 1.90435802,\n        1.76434877],\n       [2.3938798 , 2.3599949....22619085],\n       [2.3938798 , 2.51877686, 2.39872006, 2.39478995, 2.27854908,\n        2.65796562]], shape=(50000, 6)).mean
+E        +    and   4.305423384962419 = <function z_bound at 0xffff459d1300>(0.0001, 6)
+E        +      where <function z_bound at 0xffff459d1300> = O.z_bound
+
+/tests/hidden/test_m5_simulation_forecast.py:202: AssertionError
+______________________ test_bootstrap_raises_value_error _______________________
+
+    def test_bootstrap_raises_value_error():
+        """Spec: method="bootstrap" raises ValueError with a clear message.
+        Spec: With `method="bootstrap"` a `ValueError` is raised whose message mentions bootstrap.
+        """
+        _, res, _ = model_and_info(62, 400, REG, P, 1, 0, 1)
+>       with pytest.raises(ValueError, match="(?i)bootstrap"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+/tests/hidden/test_m5_simulation_forecast.py:210: Failed
+_____________________ test_predictive_regime_probabilities _____________________
+
+    def test_predictive_regime_probabilities():
+        """Spec: Forecasts also expose per-horizon predictive regime probabilities.
+        Spec: The forecast object has an attribute `regime_probabilities`: a dict with keys `"r0"`, ..., `"r{k-1}"`, each a DataFrame with the same index and columns (`h.1`, ..., `h.H`) as `variance`, holding `Pr(s_{t+h} = j | F_t)`.
+        """
+        _, res, info = model_and_info(63, 500, REG3, P3, 1, 0, 1)
+        horizon = 5
+        fc = res.forecast(horizon=horizon)
+>       probs = fc.regime_probabilities
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ARCHModelForecast' object has no attribute 'regime_probabilities'
+
+/tests/hidden/test_m5_simulation_forecast.py:222: AttributeError
+___________________ test_predictive_probabilities_sum_to_one ___________________
+
+    def test_predictive_probabilities_sum_to_one():
+        """Spec: Forecasts also expose per-horizon predictive regime probabilities."""
+        _, res, _ = model_and_info(64, 400, REG, P, 1, 0, 1)
+        fc = res.forecast(horizon=6, start=390)
+>       total = sum(fc.regime_probabilities[key].to_numpy() for key in ("r0", "r1"))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:239: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0xffff458dca00>
+
+>   total = sum(fc.regime_probabilities[key].to_numpy() for key in ("r0", "r1"))
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'ARCHModelForecast' object has no attribute 'regime_probabilities'
+
+/tests/hidden/test_m5_simulation_forecast.py:239: AttributeError
+_______________________ test_simulate_has_regime_column ________________________
+
+simulated = (array([0.05, 0.05, 0.9 , 1.5 , 0.3 , 0.6 , 0.97, 0.1 ]),            data  volatility    errors
+0      1.418198    1.0...000607  0.098578
+39998  0.773602    0.975489  0.773602
+39999  0.107698    0.967649  0.107698
+
+[40000 rows x 3 columns])
+
+    def test_simulate_has_regime_column(simulated):
+        """Spec: simulate() returns the existing columns plus "regime" (integer regime path).
+        Spec: The returned DataFrame has the columns `data`, `volatility`, `errors` and `regime`, in that order.
+        """
+        _, sim = simulated
+>       assert list(sim.columns) == ["data", "volatility", "errors", "regime"]
+E       AssertionError: assert ['data', 'vol...ty', 'errors'] == ['data', 'vol...rs', 'regime']
+E         
+E         Right contains one more item: 'regime'
+E         Use -v to get more diff
+
+/tests/hidden/test_m5_simulation_forecast.py:256: AssertionError
+______________________ test_simulated_regime_frequencies _______________________
+
+self = Index(['data', 'volatility', 'errors'], dtype='str'), key = 'regime'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/usr/local/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'regime'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+simulated = (array([0.05, 0.05, 0.9 , 1.5 , 0.3 , 0.6 , 0.97, 0.1 ]),            data  volatility    errors
+0      1.418198    1.0...000607  0.098578
+39998  0.773602    0.975489  0.773602
+39999  0.107698    0.967649  0.107698
+
+[40000 rows x 3 columns])
+
+    def test_simulated_regime_frequencies(simulated):
+        """Spec: a first-order Markov chain s_t with transition matrix P (P[a,b] = Pr(s_t=b | s_{t-1}=a))"""
+        _, sim = simulated
+>       s = sim["regime"].to_numpy()
+            ^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:264: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['data', 'volatility', 'errors'], dtype='str'), key = 'regime'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'regime'
+
+/usr/local/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+________________ test_simulated_volatility_is_regime_volatility ________________
+
+self = Index(['data', 'volatility', 'errors'], dtype='str'), key = 'regime'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/usr/local/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'regime'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+simulated = (array([0.05, 0.05, 0.9 , 1.5 , 0.3 , 0.6 , 0.97, 0.1 ]),            data  volatility    errors
+0      1.418198    1.0...000607  0.098578
+39998  0.773602    0.975489  0.773602
+39999  0.107698    0.967649  0.107698
+
+[40000 rows x 3 columns])
+
+    def test_simulated_volatility_is_regime_volatility(simulated):
+        """Spec: eps_t = sigma[s_t,t] * z_t, z_t iid from the chosen distribution.
+        Spec: `errors` is `eps_t`, `volatility` is `sigma[s_t, t]` (the volatility of the regime that generated the observation), and `regime` is the integer regime `s_t`.
+        """
+        params, sim = simulated
+        e = sim["errors"].to_numpy()
+        regimes, _ = O.unpack(params, 2, 1, 0, 1)
+        # Rebuild every regime's variance from the simulated residuals, starting
+        # from the stored volatility of the first observation's regime in both
+        # regimes is not possible, so start after the recursions have forgotten
+        # their initial values: compare from t = 2000 on, using the recursion of
+        # each regime started at its unconditional variance.
+>       s = sim["regime"].to_numpy()
+            ^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['data', 'volatility', 'errors'], dtype='str'), key = 'regime'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'regime'
+
+/usr/local/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+___________________ test_simulated_gjr_volatility_recursion ____________________
+
+self = Index(['data', 'volatility', 'errors'], dtype='str'), key = 'regime'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+>           return self._engine.get_loc(casted_key)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/usr/local/lib/python3.12/site-packages/pandas/core/indexes/base.py:3816: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+pandas/_libs/index.pyx:172: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/index.pyx:201: in pandas._libs.index.IndexEngine.get_loc
+    ???
+pandas/_libs/hashtable_class_helper.pxi:7726: in pandas._libs.hashtable.PyObjectHashTable.get_item
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+>   ???
+E   KeyError: 'regime'
+
+pandas/_libs/hashtable_class_helper.pxi:7734: KeyError
+
+The above exception was the direct cause of the following exception:
+
+    def test_simulated_gjr_volatility_recursion():
+        """Spec: eps_t = sigma[s_t,t] * z_t, z_t iid from the chosen distribution.
+        Spec: sum_i gamma_ij*eps[t-i]^2*1{eps[t-i]<0}
+        """
+        params = O.pack(REG_GJR, P)
+        am = ZeroMean(None, volatility=MSGARCH(k=2, p=1, o=1, q=1), distribution=Normal(seed=655))
+        sim = am.simulate(params, 5000)
+        e = sim["errors"].to_numpy()
+>       s = sim["regime"].to_numpy()
+            ^^^^^^^^^^^^^
+
+/tests/hidden/test_m5_simulation_forecast.py:315: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/site-packages/pandas/core/frame.py:4330: in __getitem__
+    indexer = self.columns.get_loc(key)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Index(['data', 'volatility', 'errors'], dtype='str'), key = 'regime'
+
+    def get_loc(self, key: Hashable) -> int | slice | npt.NDArray[np.bool_]:
+        """
+        Get integer location, slice or boolean mask for requested label.
+    
+        The return type depends on the characteristics of the index: an
+        integer for a unique index, a slice for a monotonic index with
+        duplicate entries, or a boolean mask for a non-monotonic index
+        with duplicates.
+    
+        Parameters
+        ----------
+        key : label
+            The key to check its location if it is present in the index.
+    
+        Returns
+        -------
+        int if unique index, slice if monotonic index, else mask
+            Integer location, slice or boolean mask.
+    
+        See Also
+        --------
+        Index.get_slice_bound : Calculate slice bound that corresponds to
+            given label.
+        Index.get_indexer : Computes indexer and mask for new index given
+            the current index.
+        Index.get_non_unique : Returns indexer and masks for new index given
+            the current index.
+        Index.get_indexer_for : Returns an indexer even when non-unique.
+    
+        Examples
+        --------
+        >>> unique_index = pd.Index(list("abc"))
+        >>> unique_index.get_loc("b")
+        1
+    
+        >>> monotonic_index = pd.Index(list("abbc"))
+        >>> monotonic_index.get_loc("b")
+        slice(1, 3, None)
+    
+        >>> non_monotonic_index = pd.Index(list("abcb"))
+        >>> non_monotonic_index.get_loc("b")
+        array([False,  True, False,  True])
+        """
+        casted_key = self._maybe_cast_indexer(key)
+        try:
+            return self._engine.get_loc(casted_key)
+        except KeyError as err:
+            if isinstance(casted_key, slice) or (
+                isinstance(casted_key, abc.Iterable)
+                and any(isinstance(x, slice) for x in casted_key)
+            ):
+                raise InvalidIndexError(key) from err
+>           raise KeyError(key) from err
+E           KeyError: 'regime'
+
+/usr/local/lib/python3.12/site-packages/pandas/core/indexes/base.py:3823: KeyError
+__________________ test_simulate_constant_mean_and_students_t __________________
+
+    def test_simulate_constant_mean_and_students_t():
+        """Spec: simulate() returns the existing columns plus "regime" (integer regime path)."""
+        am = ConstantMean(None, volatility=MSGARCH(k=3), distribution=StudentsT(seed=8))
+        params = np.concatenate([[0.1], O.pack(REG3, P3), [8.0]])
+        sim = am.simulate(params, 3000)
+>       assert list(sim.columns) == ["data", "volatility", "errors", "regime"]
+E       AssertionError: assert ['data', 'vol...ty', 'errors'] == ['data', 'vol...rs', 'regime']
+E         
+E         Right contains one more item: 'regime'
+E         Use -v to get more diff
+
+/tests/hidden/test_m5_simulation_forecast.py:342: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+=============================== warnings summary ===============================
+hidden/test_m5_simulation_forecast.py::test_simulate_has_regime_column
+hidden/test_m5_simulation_forecast.py::test_simulated_gjr_volatility_recursion
+hidden/test_m5_simulation_forecast.py::test_simulate_reproducible_with_seeded_distribution
+  /tmp/tmp50_18j0b/repo/arch/univariate/mean.py:1959: InitialValueWarning: Parameters are not consistent with a stationary model. Using the intercept
+  to initialize the model.
+  
+    sim_values = self.volatility.simulate(
+
+hidden/test_m5_simulation_forecast.py::test_simulate_constant_mean_and_students_t
+  /tmp/tmp50_18j0b/repo/arch/univariate/mean.py:1778: InitialValueWarning: Parameters are not consistent with a stationary model. Using the intercept
+  to initialize the model.
+  
+    sim_values = self.volatility.simulate(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_reproducible_with_seeded_distribution
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_garch11
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_gjr
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_higher_lags
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_three_asymmetric_lags
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_k3
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_skewstudent_gamma_expectation
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_monte_carlo
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_gjr_skewt_matches_monte_carlo
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_forecasts_from_every_origin
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_agrees_with_analytic
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_gjr_agrees_with_analytic
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_bootstrap_raises_value_error
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_regime_probabilities
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_probabilities_sum_to_one
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_has_regime_column
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_regime_frequencies
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_volatility_is_regime_volatility
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_gjr_volatility_recursion
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_constant_mean_and_students_t
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+20 failed, 7 passed, 4 warnings in 3.33s

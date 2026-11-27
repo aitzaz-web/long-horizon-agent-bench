@@ -1,0 +1,715 @@
+EE..EE..EE.FFF                                                           [100%]
+==================================== ERRORS ====================================
+____________ ERROR at setup of test_filtered_matches_enumeration_k2 ____________
+
+    @pytest.fixture(scope="module")
+    def k2():
+        eps, vp, pred, filt, smo, s2 = enumerate_case(21, 10, REG2, P2, 2)
+>       res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_probabilities.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:999: in fix
+    loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/base.py:846: in _loglikelihood
+    ms = vol._filter(vp, _resids, backcast, var_bounds, self.distribution, dp)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4415: in _filter
+    loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+log_densities = array([[-1.72049815, -1.60146545],
+       [-0.82298153, -1.27438541],
+       [-0.92467196, -1.36239585],
+       [-0.81...-1.46943376],
+       [-1.4464873 , -1.62911704],
+       [-1.6595377 , -1.69935162],
+       [-0.90299351, -1.498191  ]])
+transition = array([[0.95, 0.05],
+       [0.1 , 0.9 ]]), initial = array([1.])
+
+    def _hamilton_filter(log_densities: Float64Array2D, transition: Float64Array2D, initial: Float64Array1D) -> tuple[Float64Array1D, Float64Array2D, Float64Array2D]:
+        """
+        Normalized Hamilton filter.
+    
+        Parameters
+        ----------
+        log_densities : ndarray
+            nobs by k array of ln f(eps_t | s_t = j, F_{t-1}).
+        transition : ndarray
+            k by k transition matrix.
+        initial : ndarray
+            Pr(s_0 = j), the regime distribution of the first observation.
+    
+        Returns
+        -------
+        loglikelihood : ndarray
+            ln f(eps_t | F_{t-1}) for each observation.
+        predicted : ndarray
+            Pr(s_t = j | F_{t-1}).
+        filtered : ndarray
+            Pr(s_t = j | F_t).
+    
+        Notes
+        -----
+        The densities of each observation are scaled by their largest value before
+        exponentiating, and the regime probabilities are normalized at every step, so
+        that the recursion cannot underflow however long the series is. The scale is
+        added back to the log of the normalizing constant.
+        """
+        nobs, k = log_densities.shape
+        with np.errstate(invalid='ignore'):
+            scale = np.max(log_densities, axis=1)
+        finite = np.isfinite(scale)
+        scale = np.where(finite, scale, 0.0)
+        with np.errstate(invalid='ignore', over='ignore'):
+            dens = np.exp(log_densities - scale[:, None])
+        dens[~np.isfinite(dens)] = 0.0
+        tiny = float(np.finfo(float).tiny)
+        norm = np.empty(nobs)
+        trans = transition.tolist()
+        rows = dens.tolist()
+        if k == 1:
+            predicted = np.ones((nobs, 1))
+            filtered = np.ones((nobs, 1))
+            loglik = np.where(finite, log_densities[:, 0], -np.inf)
+            return (to_array_1d(loglik), predicted, filtered)
+        if k == 2:
+            p00, p01 = trans[0]
+            p10, p11 = trans[1]
+>           a0, a1 = (float(initial[0]), float(initial[1]))
+                                               ^^^^^^^^^^
+E           IndexError: index 1 is out of bounds for axis 0 with size 1
+
+../repo/arch/univariate/volatility.py:4185: IndexError
+____________ ERROR at setup of test_smoothed_matches_enumeration_k2 ____________
+
+    @pytest.fixture(scope="module")
+    def k2():
+        eps, vp, pred, filt, smo, s2 = enumerate_case(21, 10, REG2, P2, 2)
+>       res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_probabilities.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:999: in fix
+    loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/base.py:846: in _loglikelihood
+    ms = vol._filter(vp, _resids, backcast, var_bounds, self.distribution, dp)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4415: in _filter
+    loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+log_densities = array([[-1.72049815, -1.60146545],
+       [-0.82298153, -1.27438541],
+       [-0.92467196, -1.36239585],
+       [-0.81...-1.46943376],
+       [-1.4464873 , -1.62911704],
+       [-1.6595377 , -1.69935162],
+       [-0.90299351, -1.498191  ]])
+transition = array([[0.95, 0.05],
+       [0.1 , 0.9 ]]), initial = array([1.])
+
+    def _hamilton_filter(log_densities: Float64Array2D, transition: Float64Array2D, initial: Float64Array1D) -> tuple[Float64Array1D, Float64Array2D, Float64Array2D]:
+        """
+        Normalized Hamilton filter.
+    
+        Parameters
+        ----------
+        log_densities : ndarray
+            nobs by k array of ln f(eps_t | s_t = j, F_{t-1}).
+        transition : ndarray
+            k by k transition matrix.
+        initial : ndarray
+            Pr(s_0 = j), the regime distribution of the first observation.
+    
+        Returns
+        -------
+        loglikelihood : ndarray
+            ln f(eps_t | F_{t-1}) for each observation.
+        predicted : ndarray
+            Pr(s_t = j | F_{t-1}).
+        filtered : ndarray
+            Pr(s_t = j | F_t).
+    
+        Notes
+        -----
+        The densities of each observation are scaled by their largest value before
+        exponentiating, and the regime probabilities are normalized at every step, so
+        that the recursion cannot underflow however long the series is. The scale is
+        added back to the log of the normalizing constant.
+        """
+        nobs, k = log_densities.shape
+        with np.errstate(invalid='ignore'):
+            scale = np.max(log_densities, axis=1)
+        finite = np.isfinite(scale)
+        scale = np.where(finite, scale, 0.0)
+        with np.errstate(invalid='ignore', over='ignore'):
+            dens = np.exp(log_densities - scale[:, None])
+        dens[~np.isfinite(dens)] = 0.0
+        tiny = float(np.finfo(float).tiny)
+        norm = np.empty(nobs)
+        trans = transition.tolist()
+        rows = dens.tolist()
+        if k == 1:
+            predicted = np.ones((nobs, 1))
+            filtered = np.ones((nobs, 1))
+            loglik = np.where(finite, log_densities[:, 0], -np.inf)
+            return (to_array_1d(loglik), predicted, filtered)
+        if k == 2:
+            p00, p01 = trans[0]
+            p10, p11 = trans[1]
+>           a0, a1 = (float(initial[0]), float(initial[1]))
+                                               ^^^^^^^^^^
+E           IndexError: index 1 is out of bounds for axis 0 with size 1
+
+../repo/arch/univariate/volatility.py:4185: IndexError
+____________ ERROR at setup of test_smoothed_differs_from_filtered _____________
+
+    @pytest.fixture(scope="module")
+    def k2():
+        eps, vp, pred, filt, smo, s2 = enumerate_case(21, 10, REG2, P2, 2)
+>       res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_probabilities.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:999: in fix
+    loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/base.py:846: in _loglikelihood
+    ms = vol._filter(vp, _resids, backcast, var_bounds, self.distribution, dp)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4415: in _filter
+    loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+log_densities = array([[-1.72049815, -1.60146545],
+       [-0.82298153, -1.27438541],
+       [-0.92467196, -1.36239585],
+       [-0.81...-1.46943376],
+       [-1.4464873 , -1.62911704],
+       [-1.6595377 , -1.69935162],
+       [-0.90299351, -1.498191  ]])
+transition = array([[0.95, 0.05],
+       [0.1 , 0.9 ]]), initial = array([1.])
+
+    def _hamilton_filter(log_densities: Float64Array2D, transition: Float64Array2D, initial: Float64Array1D) -> tuple[Float64Array1D, Float64Array2D, Float64Array2D]:
+        """
+        Normalized Hamilton filter.
+    
+        Parameters
+        ----------
+        log_densities : ndarray
+            nobs by k array of ln f(eps_t | s_t = j, F_{t-1}).
+        transition : ndarray
+            k by k transition matrix.
+        initial : ndarray
+            Pr(s_0 = j), the regime distribution of the first observation.
+    
+        Returns
+        -------
+        loglikelihood : ndarray
+            ln f(eps_t | F_{t-1}) for each observation.
+        predicted : ndarray
+            Pr(s_t = j | F_{t-1}).
+        filtered : ndarray
+            Pr(s_t = j | F_t).
+    
+        Notes
+        -----
+        The densities of each observation are scaled by their largest value before
+        exponentiating, and the regime probabilities are normalized at every step, so
+        that the recursion cannot underflow however long the series is. The scale is
+        added back to the log of the normalizing constant.
+        """
+        nobs, k = log_densities.shape
+        with np.errstate(invalid='ignore'):
+            scale = np.max(log_densities, axis=1)
+        finite = np.isfinite(scale)
+        scale = np.where(finite, scale, 0.0)
+        with np.errstate(invalid='ignore', over='ignore'):
+            dens = np.exp(log_densities - scale[:, None])
+        dens[~np.isfinite(dens)] = 0.0
+        tiny = float(np.finfo(float).tiny)
+        norm = np.empty(nobs)
+        trans = transition.tolist()
+        rows = dens.tolist()
+        if k == 1:
+            predicted = np.ones((nobs, 1))
+            filtered = np.ones((nobs, 1))
+            loglik = np.where(finite, log_densities[:, 0], -np.inf)
+            return (to_array_1d(loglik), predicted, filtered)
+        if k == 2:
+            p00, p01 = trans[0]
+            p10, p11 = trans[1]
+>           a0, a1 = (float(initial[0]), float(initial[1]))
+                                               ^^^^^^^^^^
+E           IndexError: index 1 is out of bounds for axis 0 with size 1
+
+../repo/arch/univariate/volatility.py:4185: IndexError
+__________ ERROR at setup of test_last_smoothed_equals_last_filtered ___________
+
+    @pytest.fixture(scope="module")
+    def k2():
+        eps, vp, pred, filt, smo, s2 = enumerate_case(21, 10, REG2, P2, 2)
+>       res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_probabilities.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:999: in fix
+    loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/base.py:846: in _loglikelihood
+    ms = vol._filter(vp, _resids, backcast, var_bounds, self.distribution, dp)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4415: in _filter
+    loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+log_densities = array([[-1.72049815, -1.60146545],
+       [-0.82298153, -1.27438541],
+       [-0.92467196, -1.36239585],
+       [-0.81...-1.46943376],
+       [-1.4464873 , -1.62911704],
+       [-1.6595377 , -1.69935162],
+       [-0.90299351, -1.498191  ]])
+transition = array([[0.95, 0.05],
+       [0.1 , 0.9 ]]), initial = array([1.])
+
+    def _hamilton_filter(log_densities: Float64Array2D, transition: Float64Array2D, initial: Float64Array1D) -> tuple[Float64Array1D, Float64Array2D, Float64Array2D]:
+        """
+        Normalized Hamilton filter.
+    
+        Parameters
+        ----------
+        log_densities : ndarray
+            nobs by k array of ln f(eps_t | s_t = j, F_{t-1}).
+        transition : ndarray
+            k by k transition matrix.
+        initial : ndarray
+            Pr(s_0 = j), the regime distribution of the first observation.
+    
+        Returns
+        -------
+        loglikelihood : ndarray
+            ln f(eps_t | F_{t-1}) for each observation.
+        predicted : ndarray
+            Pr(s_t = j | F_{t-1}).
+        filtered : ndarray
+            Pr(s_t = j | F_t).
+    
+        Notes
+        -----
+        The densities of each observation are scaled by their largest value before
+        exponentiating, and the regime probabilities are normalized at every step, so
+        that the recursion cannot underflow however long the series is. The scale is
+        added back to the log of the normalizing constant.
+        """
+        nobs, k = log_densities.shape
+        with np.errstate(invalid='ignore'):
+            scale = np.max(log_densities, axis=1)
+        finite = np.isfinite(scale)
+        scale = np.where(finite, scale, 0.0)
+        with np.errstate(invalid='ignore', over='ignore'):
+            dens = np.exp(log_densities - scale[:, None])
+        dens[~np.isfinite(dens)] = 0.0
+        tiny = float(np.finfo(float).tiny)
+        norm = np.empty(nobs)
+        trans = transition.tolist()
+        rows = dens.tolist()
+        if k == 1:
+            predicted = np.ones((nobs, 1))
+            filtered = np.ones((nobs, 1))
+            loglik = np.where(finite, log_densities[:, 0], -np.inf)
+            return (to_array_1d(loglik), predicted, filtered)
+        if k == 2:
+            p00, p01 = trans[0]
+            p10, p11 = trans[1]
+>           a0, a1 = (float(initial[0]), float(initial[1]))
+                                               ^^^^^^^^^^
+E           IndexError: index 1 is out of bounds for axis 0 with size 1
+
+../repo/arch/univariate/volatility.py:4185: IndexError
+___________ ERROR at setup of test_regime_variances_match_recursion ____________
+
+    @pytest.fixture(scope="module")
+    def k2():
+        eps, vp, pred, filt, smo, s2 = enumerate_case(21, 10, REG2, P2, 2)
+>       res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_probabilities.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:999: in fix
+    loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/base.py:846: in _loglikelihood
+    ms = vol._filter(vp, _resids, backcast, var_bounds, self.distribution, dp)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4415: in _filter
+    loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+log_densities = array([[-1.72049815, -1.60146545],
+       [-0.82298153, -1.27438541],
+       [-0.92467196, -1.36239585],
+       [-0.81...-1.46943376],
+       [-1.4464873 , -1.62911704],
+       [-1.6595377 , -1.69935162],
+       [-0.90299351, -1.498191  ]])
+transition = array([[0.95, 0.05],
+       [0.1 , 0.9 ]]), initial = array([1.])
+
+    def _hamilton_filter(log_densities: Float64Array2D, transition: Float64Array2D, initial: Float64Array1D) -> tuple[Float64Array1D, Float64Array2D, Float64Array2D]:
+        """
+        Normalized Hamilton filter.
+    
+        Parameters
+        ----------
+        log_densities : ndarray
+            nobs by k array of ln f(eps_t | s_t = j, F_{t-1}).
+        transition : ndarray
+            k by k transition matrix.
+        initial : ndarray
+            Pr(s_0 = j), the regime distribution of the first observation.
+    
+        Returns
+        -------
+        loglikelihood : ndarray
+            ln f(eps_t | F_{t-1}) for each observation.
+        predicted : ndarray
+            Pr(s_t = j | F_{t-1}).
+        filtered : ndarray
+            Pr(s_t = j | F_t).
+    
+        Notes
+        -----
+        The densities of each observation are scaled by their largest value before
+        exponentiating, and the regime probabilities are normalized at every step, so
+        that the recursion cannot underflow however long the series is. The scale is
+        added back to the log of the normalizing constant.
+        """
+        nobs, k = log_densities.shape
+        with np.errstate(invalid='ignore'):
+            scale = np.max(log_densities, axis=1)
+        finite = np.isfinite(scale)
+        scale = np.where(finite, scale, 0.0)
+        with np.errstate(invalid='ignore', over='ignore'):
+            dens = np.exp(log_densities - scale[:, None])
+        dens[~np.isfinite(dens)] = 0.0
+        tiny = float(np.finfo(float).tiny)
+        norm = np.empty(nobs)
+        trans = transition.tolist()
+        rows = dens.tolist()
+        if k == 1:
+            predicted = np.ones((nobs, 1))
+            filtered = np.ones((nobs, 1))
+            loglik = np.where(finite, log_densities[:, 0], -np.inf)
+            return (to_array_1d(loglik), predicted, filtered)
+        if k == 2:
+            p00, p01 = trans[0]
+            p10, p11 = trans[1]
+>           a0, a1 = (float(initial[0]), float(initial[1]))
+                                               ^^^^^^^^^^
+E           IndexError: index 1 is out of bounds for axis 0 with size 1
+
+../repo/arch/univariate/volatility.py:4185: IndexError
+___________ ERROR at setup of test_conditional_volatility_is_mixture ___________
+
+    @pytest.fixture(scope="module")
+    def k2():
+        eps, vp, pred, filt, smo, s2 = enumerate_case(21, 10, REG2, P2, 2)
+>       res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_probabilities.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:999: in fix
+    loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/base.py:846: in _loglikelihood
+    ms = vol._filter(vp, _resids, backcast, var_bounds, self.distribution, dp)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4415: in _filter
+    loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+log_densities = array([[-1.72049815, -1.60146545],
+       [-0.82298153, -1.27438541],
+       [-0.92467196, -1.36239585],
+       [-0.81...-1.46943376],
+       [-1.4464873 , -1.62911704],
+       [-1.6595377 , -1.69935162],
+       [-0.90299351, -1.498191  ]])
+transition = array([[0.95, 0.05],
+       [0.1 , 0.9 ]]), initial = array([1.])
+
+    def _hamilton_filter(log_densities: Float64Array2D, transition: Float64Array2D, initial: Float64Array1D) -> tuple[Float64Array1D, Float64Array2D, Float64Array2D]:
+        """
+        Normalized Hamilton filter.
+    
+        Parameters
+        ----------
+        log_densities : ndarray
+            nobs by k array of ln f(eps_t | s_t = j, F_{t-1}).
+        transition : ndarray
+            k by k transition matrix.
+        initial : ndarray
+            Pr(s_0 = j), the regime distribution of the first observation.
+    
+        Returns
+        -------
+        loglikelihood : ndarray
+            ln f(eps_t | F_{t-1}) for each observation.
+        predicted : ndarray
+            Pr(s_t = j | F_{t-1}).
+        filtered : ndarray
+            Pr(s_t = j | F_t).
+    
+        Notes
+        -----
+        The densities of each observation are scaled by their largest value before
+        exponentiating, and the regime probabilities are normalized at every step, so
+        that the recursion cannot underflow however long the series is. The scale is
+        added back to the log of the normalizing constant.
+        """
+        nobs, k = log_densities.shape
+        with np.errstate(invalid='ignore'):
+            scale = np.max(log_densities, axis=1)
+        finite = np.isfinite(scale)
+        scale = np.where(finite, scale, 0.0)
+        with np.errstate(invalid='ignore', over='ignore'):
+            dens = np.exp(log_densities - scale[:, None])
+        dens[~np.isfinite(dens)] = 0.0
+        tiny = float(np.finfo(float).tiny)
+        norm = np.empty(nobs)
+        trans = transition.tolist()
+        rows = dens.tolist()
+        if k == 1:
+            predicted = np.ones((nobs, 1))
+            filtered = np.ones((nobs, 1))
+            loglik = np.where(finite, log_densities[:, 0], -np.inf)
+            return (to_array_1d(loglik), predicted, filtered)
+        if k == 2:
+            p00, p01 = trans[0]
+            p10, p11 = trans[1]
+>           a0, a1 = (float(initial[0]), float(initial[1]))
+                                               ^^^^^^^^^^
+E           IndexError: index 1 is out of bounds for axis 0 with size 1
+
+../repo/arch/univariate/volatility.py:4185: IndexError
+=================================== FAILURES ===================================
+________________ test_probabilities_use_the_model_distribution _________________
+
+    def test_probabilities_use_the_model_distribution():
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, vp, pred, filt, smo, s2 = enumerate_case(23, 10, REG2, P2, 2, "t", [7.0], mean=0.1)
+        am = ConstantMean(eps + 0.1, volatility=MSGARCH(), distribution=StudentsT())
+>       res = am.fix(np.concatenate([[0.1], vp, [7.0]]))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_probabilities.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:999: in fix
+    loglikelihood = -1.0 * self._loglikelihood(values, sigma2, backcast, var_bounds)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/base.py:846: in _loglikelihood
+    ms = vol._filter(vp, _resids, backcast, var_bounds, self.distribution, dp)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4415: in _filter
+    loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+log_densities = array([[-1.11211553, -1.24190125],
+       [-1.0976403 , -1.27671571],
+       [-1.54971513, -1.59254758],
+       [-1.48...-3.67680917],
+       [-2.33235222, -2.09009122],
+       [-1.11997699, -1.54978625],
+       [-1.41124751, -1.63242709]])
+transition = array([[0.95, 0.05],
+       [0.1 , 0.9 ]]), initial = array([1.])
+
+    def _hamilton_filter(log_densities: Float64Array2D, transition: Float64Array2D, initial: Float64Array1D) -> tuple[Float64Array1D, Float64Array2D, Float64Array2D]:
+        """
+        Normalized Hamilton filter.
+    
+        Parameters
+        ----------
+        log_densities : ndarray
+            nobs by k array of ln f(eps_t | s_t = j, F_{t-1}).
+        transition : ndarray
+            k by k transition matrix.
+        initial : ndarray
+            Pr(s_0 = j), the regime distribution of the first observation.
+    
+        Returns
+        -------
+        loglikelihood : ndarray
+            ln f(eps_t | F_{t-1}) for each observation.
+        predicted : ndarray
+            Pr(s_t = j | F_{t-1}).
+        filtered : ndarray
+            Pr(s_t = j | F_t).
+    
+        Notes
+        -----
+        The densities of each observation are scaled by their largest value before
+        exponentiating, and the regime probabilities are normalized at every step, so
+        that the recursion cannot underflow however long the series is. The scale is
+        added back to the log of the normalizing constant.
+        """
+        nobs, k = log_densities.shape
+        with np.errstate(invalid='ignore'):
+            scale = np.max(log_densities, axis=1)
+        finite = np.isfinite(scale)
+        scale = np.where(finite, scale, 0.0)
+        with np.errstate(invalid='ignore', over='ignore'):
+            dens = np.exp(log_densities - scale[:, None])
+        dens[~np.isfinite(dens)] = 0.0
+        tiny = float(np.finfo(float).tiny)
+        norm = np.empty(nobs)
+        trans = transition.tolist()
+        rows = dens.tolist()
+        if k == 1:
+            predicted = np.ones((nobs, 1))
+            filtered = np.ones((nobs, 1))
+            loglik = np.where(finite, log_densities[:, 0], -np.inf)
+            return (to_array_1d(loglik), predicted, filtered)
+        if k == 2:
+            p00, p01 = trans[0]
+            p10, p11 = trans[1]
+>           a0, a1 = (float(initial[0]), float(initial[1]))
+                                               ^^^^^^^^^^
+E           IndexError: index 1 is out of bounds for axis 0 with size 1
+
+../repo/arch/univariate/volatility.py:4185: IndexError
+___________________ test_fitted_result_exposes_probabilities ___________________
+
+    def test_fitted_result_exposes_probabilities():
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames with the data's index"""
+        eps, _ = O.simulate(24, 600, REG2, P2, 1, 0, 1)
+        idx = pd.date_range("2000-01-03", periods=600, freq="B")
+        y = pd.Series(eps, index=idx, name="y")
+>       res = ZeroMean(y, volatility=MSGARCH()).fit(disp="off")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m2_probabilities.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../repo/arch/univariate/base.py:1218: in fit
+    sv_volatility = v.starting_values(resids)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4558: in starting_values
+    llfs = [self._gaussian_ms_loglikelihood(sv, resids, backcast, var_bounds) for sv in candidates]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4536: in _gaussian_ms_loglikelihood
+    result = self._filter(parameters, resids, backcast, var_bounds, self._normal, np.empty(0))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../repo/arch/univariate/volatility.py:4415: in _filter
+    loglik, predicted, filtered = _hamilton_filter(log_dens, trans, initial)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+log_densities = array([[-1.7225183 , -1.72707929],
+       [-2.35386514, -2.33968859],
+       [-2.62617767, -2.59683345],
+       ...,
+       [-0.8417488 , -1.05404221],
+       [-0.81877081, -1.03837538],
+       [-0.68026249, -0.95687012]], shape=(600, 2))
+transition = array([[0.9, 0.1],
+       [0.1, 0.9]]), initial = array([1.])
+
+    def _hamilton_filter(log_densities: Float64Array2D, transition: Float64Array2D, initial: Float64Array1D) -> tuple[Float64Array1D, Float64Array2D, Float64Array2D]:
+        """
+        Normalized Hamilton filter.
+    
+        Parameters
+        ----------
+        log_densities : ndarray
+            nobs by k array of ln f(eps_t | s_t = j, F_{t-1}).
+        transition : ndarray
+            k by k transition matrix.
+        initial : ndarray
+            Pr(s_0 = j), the regime distribution of the first observation.
+    
+        Returns
+        -------
+        loglikelihood : ndarray
+            ln f(eps_t | F_{t-1}) for each observation.
+        predicted : ndarray
+            Pr(s_t = j | F_{t-1}).
+        filtered : ndarray
+            Pr(s_t = j | F_t).
+    
+        Notes
+        -----
+        The densities of each observation are scaled by their largest value before
+        exponentiating, and the regime probabilities are normalized at every step, so
+        that the recursion cannot underflow however long the series is. The scale is
+        added back to the log of the normalizing constant.
+        """
+        nobs, k = log_densities.shape
+        with np.errstate(invalid='ignore'):
+            scale = np.max(log_densities, axis=1)
+        finite = np.isfinite(scale)
+        scale = np.where(finite, scale, 0.0)
+        with np.errstate(invalid='ignore', over='ignore'):
+            dens = np.exp(log_densities - scale[:, None])
+        dens[~np.isfinite(dens)] = 0.0
+        tiny = float(np.finfo(float).tiny)
+        norm = np.empty(nobs)
+        trans = transition.tolist()
+        rows = dens.tolist()
+        if k == 1:
+            predicted = np.ones((nobs, 1))
+            filtered = np.ones((nobs, 1))
+            loglik = np.where(finite, log_densities[:, 0], -np.inf)
+            return (to_array_1d(loglik), predicted, filtered)
+        if k == 2:
+            p00, p01 = trans[0]
+            p10, p11 = trans[1]
+>           a0, a1 = (float(initial[0]), float(initial[1]))
+                                               ^^^^^^^^^^
+E           IndexError: index 1 is out of bounds for axis 0 with size 1
+
+../repo/arch/univariate/volatility.py:4185: IndexError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k3
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_columns_and_index
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_rows_sum_to_one_and_in_unit_interval
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_k3
+ERROR ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k2
+ERROR ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k2
+ERROR ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_differs_from_filtered
+ERROR ../../../tests/hidden/test_m2_probabilities.py::test_last_smoothed_equals_last_filtered
+ERROR ../../../tests/hidden/test_m2_probabilities.py::test_regime_variances_match_recursion
+ERROR ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_is_mixture
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_probabilities_use_the_model_distribution
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_fitted_result_exposes_probabilities
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+3 failed, 5 passed, 6 errors in 1.05s

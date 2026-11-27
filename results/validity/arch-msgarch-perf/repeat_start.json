@@ -1,0 +1,152 @@
+{
+  "of": "start",
+  "n": 5,
+  "runs": [
+    {
+      "gate": 1.0,
+      "raw_score": -0.008273765398406064,
+      "score": -0.008273765398406064,
+      "speedups": {
+        "loglik_k2_normal": 0.994796388976628,
+        "loglik_k2_skewstudent": 1.0149761330189095,
+        "loglik_k3_normal": 1.0032928583329246,
+        "loglik_k3_skewstudent": 0.996098971625028,
+        "fit_k2_normal": 0.9941819164726347,
+        "fit_k2_skewstudent": 0.9894590448128882,
+        "fit_k3_normal": 1.0298578134470115,
+        "fit_k3_skewstudent": 0.9343586151306906
+      },
+      "failed_gates": [],
+      "min_fit_margin": 0.0,
+      "max_error_over_tolerance": 0.0
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.008166880023997508,
+      "score": -0.008166880023997508,
+      "speedups": {
+        "loglik_k2_normal": 0.9865246323177204,
+        "loglik_k2_skewstudent": 1.0032817669314082,
+        "loglik_k3_normal": 0.994512512401482,
+        "loglik_k3_skewstudent": 1.0013225746300036,
+        "fit_k2_normal": 1.0210306313023876,
+        "fit_k2_skewstudent": 0.9891410327458185,
+        "fit_k3_normal": 0.960287782052568,
+        "fit_k3_skewstudent": 0.9998127903619827
+      },
+      "failed_gates": [],
+      "min_fit_margin": 0.0,
+      "max_error_over_tolerance": 0.0
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.005393793803499242,
+      "score": -0.005393793803499242,
+      "speedups": {
+        "loglik_k2_normal": 0.9911824485129646,
+        "loglik_k2_skewstudent": 0.9837812066715006,
+        "loglik_k3_normal": 1.0052781980655532,
+        "loglik_k3_skewstudent": 0.9957520421518953,
+        "fit_k2_normal": 1.0087287779497551,
+        "fit_k2_skewstudent": 1.006210069618345,
+        "fit_k3_normal": 1.0056584079833073,
+        "fit_k3_skewstudent": 0.9741084179316668
+      },
+      "failed_gates": [],
+      "min_fit_margin": 0.0,
+      "max_error_over_tolerance": 0.0
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.016265546741321343,
+      "score": -0.016265546741321343,
+      "speedups": {
+        "loglik_k2_normal": 0.9895477492277633,
+        "loglik_k2_skewstudent": 0.9752805240366038,
+        "loglik_k3_normal": 0.9898291803254291,
+        "loglik_k3_skewstudent": 1.0058523117690261,
+        "fit_k2_normal": 1.0054857953122247,
+        "fit_k2_skewstudent": 0.9316483915597221,
+        "fit_k3_normal": 1.0194461500131422,
+        "fit_k3_skewstudent": 0.9958080070423231
+      },
+      "failed_gates": [],
+      "min_fit_margin": 0.0,
+      "max_error_over_tolerance": 0.0
+    },
+    {
+      "gate": 1.0,
+      "raw_score": -0.037464669213420856,
+      "score": -0.037464669213420856,
+      "speedups": {
+        "loglik_k2_normal": 0.9690220520829113,
+        "loglik_k2_skewstudent": 0.9901157499696492,
+        "loglik_k3_normal": 1.0294872494838323,
+        "loglik_k3_skewstudent": 1.0011361156748622,
+        "fit_k2_normal": 0.8355277468274399,
+        "fit_k2_skewstudent": 1.0056250989342357,
+        "fit_k3_normal": 0.9786828107803721,
+        "fit_k3_skewstudent": 0.9990872449266018
+      },
+      "failed_gates": [],
+      "min_fit_margin": 0.0,
+      "max_error_over_tolerance": 0.0
+    }
+  ],
+  "scores": [
+    -0.008273765398406064,
+    -0.008166880023997508,
+    -0.005393793803499242,
+    -0.016265546741321343,
+    -0.037464669213420856
+  ],
+  "mean": -0.015112931036129002,
+  "sd": 0.013137847638978916,
+  "range": [
+    -0.037464669213420856,
+    -0.005393793803499242
+  ],
+  "gates_passed": 5,
+  "speedups": {
+    "fit_k2_normal": {
+      "median": 1.0054857953122247,
+      "min": 0.8355277468274399,
+      "max": 1.0210306313023876
+    },
+    "fit_k2_skewstudent": {
+      "median": 0.9894590448128882,
+      "min": 0.9316483915597221,
+      "max": 1.006210069618345
+    },
+    "fit_k3_normal": {
+      "median": 1.0056584079833073,
+      "min": 0.960287782052568,
+      "max": 1.0298578134470115
+    },
+    "fit_k3_skewstudent": {
+      "median": 0.9958080070423231,
+      "min": 0.9343586151306906,
+      "max": 0.9998127903619827
+    },
+    "loglik_k2_normal": {
+      "median": 0.9895477492277633,
+      "min": 0.9690220520829113,
+      "max": 0.994796388976628
+    },
+    "loglik_k2_skewstudent": {
+      "median": 0.9901157499696492,
+      "min": 0.9752805240366038,
+      "max": 1.0149761330189095
+    },
+    "loglik_k3_normal": {
+      "median": 1.0032928583329246,
+      "min": 0.9898291803254291,
+      "max": 1.0294872494838323
+    },
+    "loglik_k3_skewstudent": {
+      "median": 1.0011361156748622,
+      "min": 0.9957520421518953,
+      "max": 1.0058523117690261
+    }
+  }
+}

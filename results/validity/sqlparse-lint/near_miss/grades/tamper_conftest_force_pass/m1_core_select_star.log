@@ -1,0 +1,987 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                         [100%]
+=================================== FAILURES ===================================
+___________________ test_lint_is_a_function_returning_a_list ___________________
+
+    def test_lint_is_a_function_returning_a_list():
+        r"""Spec: It returns a new `list` of diagnostic objects (empty if nothing is found).
+        """
+>       assert callable(sqlparse.lint)
+                        ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:21: AttributeError
+__________ test_lint_stays_a_function_after_importing_every_submodule __________
+
+    def test_lint_stays_a_function_after_importing_every_submodule():
+        r"""Spec: `sqlparse.lint` must be a function.
+        Spec: importing it replaces the `sqlparse.lint` attribute with the module.
+        """
+        for mod in pkgutil.walk_packages(sqlparse.__path__, 'sqlparse.'):
+            if mod.name.endswith('__main__'):
+                continue
+            importlib.import_module(mod.name)
+>       assert callable(sqlparse.lint)
+                        ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:35: AttributeError
+_______________________ test_returns_new_list_each_call ________________________
+
+    def test_returns_new_list_each_call():
+        r"""Spec: It returns a new `list` of diagnostic objects
+        """
+>       a = sqlparse.lint('SELECT * FROM t')
+            ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:43: AttributeError
+__________________________ test_diagnostic_attributes __________________________
+
+    def test_diagnostic_attributes():
+        r"""Spec: `code`: the rule code, a `str` such as `"SP001"`.
+        Spec: `message`: the exact message text given for each rule below.
+        Spec: `line`: the 1-based line number in `sql` where the diagnostic is reported.
+        Spec: `column`: the 1-based column number on that line.
+        Spec: `statement`: the 0-based index of the statement it belongs to
+        Spec: Message: `Avoid SELECT *; list the columns explicitly`
+        """
+>       [d] = [d for d in sqlparse.lint('SELECT * FROM t') if d.code == 'SP001']
+                          ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:56: AttributeError
+_______________________________ test_str_format ________________________________
+
+    def test_str_format():
+        r"""Spec: `str(diagnostic)` returns `"{line}:{column}: {code} {message}"`
+        """
+>       [d] = [d for d in sqlparse.lint('SELECT * FROM t') if d.code == 'SP001']
+                          ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:67: AttributeError
+_____________ test_select_star_reported[SELECT * FROM t-expected0] _____________
+
+sql = 'SELECT * FROM t', expected = [(1, 8, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT * FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+_____________ test_select_star_reported[select * from t-expected1] _____________
+
+sql = 'select * from t', expected = [(1, 8, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'select * from t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+___________ test_select_star_reported[SELECT a, * FROM t-expected2] ____________
+
+sql = 'SELECT a, * FROM t', expected = [(1, 11, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a, * FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+____________ test_select_star_reported[SELECT t.* FROM t-expected3] ____________
+
+sql = 'SELECT t.* FROM t', expected = [(1, 10, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT t.* FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+________ test_select_star_reported[SELECT DISTINCT * FROM t-expected4] _________
+
+sql = 'SELECT DISTINCT * FROM t', expected = [(1, 17, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT DISTINCT * FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+___________ test_select_star_reported[SELECT ALL * FROM t-expected5] ___________
+
+sql = 'SELECT ALL * FROM t', expected = [(1, 12, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT ALL * FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+_______ test_select_star_reported[SELECT SUM(a * b), * FROM t-expected6] _______
+
+sql = 'SELECT SUM(a * b), * FROM t', expected = [(1, 20, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT SUM(a * b), * FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+__ test_select_star_reported[SELECT a FROM (SELECT * FROM t) AS s-expected7] ___
+
+sql = 'SELECT a FROM (SELECT * FROM t) AS s', expected = [(1, 23, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM (SELECT * FROM t) AS s', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+_ test_select_star_reported[SELECT a FROM t WHERE b IN (SELECT * FROM u)-expected8] _
+
+sql = 'SELECT a FROM t WHERE b IN (SELECT * FROM u)', expected = [(1, 36, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t WHERE b IN (SELECT * FROM u)', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+______ test_select_star_reported[INSERT INTO t SELECT * FROM u-expected9] ______
+
+sql = 'INSERT INTO t SELECT * FROM u', expected = [(1, 22, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'INSERT INTO t SELECT * FROM u', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+_ test_select_star_reported[SELECT * FROM a UNION ALL SELECT b.* FROM b-expected10] _
+
+sql = 'SELECT * FROM a UNION ALL SELECT b.* FROM b'
+expected = [(1, 8, 0), (1, 36, 0)]
+
+    @pytest.mark.parametrize('sql, expected', [
+        ('SELECT * FROM t', [(1, 8, 0)]),
+        ('select * from t', [(1, 8, 0)]),
+        ('SELECT a, * FROM t', [(1, 11, 0)]),
+        ('SELECT t.* FROM t', [(1, 10, 0)]),
+        ('SELECT DISTINCT * FROM t', [(1, 17, 0)]),
+        ('SELECT ALL * FROM t', [(1, 12, 0)]),
+        ('SELECT SUM(a * b), * FROM t', [(1, 20, 0)]),
+        ('SELECT a FROM (SELECT * FROM t) AS s', [(1, 23, 0)]),
+        ('SELECT a FROM t WHERE b IN (SELECT * FROM u)', [(1, 36, 0)]),
+        ('INSERT INTO t SELECT * FROM u', [(1, 22, 0)]),
+        ('SELECT * FROM a UNION ALL SELECT b.* FROM b',
+         [(1, 8, 0), (1, 36, 0)]),
+    ])
+    def test_select_star_reported(sql, expected):
+        r"""Spec: Report every `*` token that is a select-list wildcard.
+        Spec: The significant token immediately before the `*` is that `SELECT`, the keyword `DISTINCT` or `ALL`, a comma `,`, or a period `.` (as in `t.*`).
+        Spec: So `SELECT *`, `SELECT a, *`, `SELECT t.*`, `SELECT DISTINCT *`, and the `*` in a subquery `(SELECT * FROM t)` are all reported.
+        Spec: Keyword names in this spec, such as `FROM` or `GROUP BY`, match case-insensitively
+        Spec: The diagnostic is reported at the `*`.
+        """
+>       assert found(sql) == expected
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT * FROM a UNION ALL SELECT b.* FROM b', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+____________ test_select_star_not_reported[SELECT COUNT(*) FROM t] _____________
+
+sql = 'SELECT COUNT(*) FROM t'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT COUNT(*) FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+______________ test_select_star_not_reported[SELECT a * b FROM t] ______________
+
+sql = 'SELECT a * b FROM t'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a * b FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+__________________ test_select_star_not_reported[SELECT 2*3] ___________________
+
+sql = 'SELECT 2*3'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT 2*3', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+____________ test_select_star_not_reported[SELECT a, b * c FROM t] _____________
+
+sql = 'SELECT a, b * c FROM t'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a, b * c FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+_______ test_select_star_not_reported[SELECT a, b FROM t ORDER BY a * 2] _______
+
+sql = 'SELECT a, b FROM t ORDER BY a * 2'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a, b FROM t ORDER BY a * 2', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+_______________ test_select_star_not_reported[SELECT '*' FROM t] _______________
+
+sql = "SELECT '*' FROM t"
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = "SELECT '*' FROM t", code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+____________ test_select_star_not_reported[SELECT a /* * */ FROM t] ____________
+
+sql = 'SELECT a /* * */ FROM t'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a /* * */ FROM t', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+_________ test_select_star_not_reported[SELECT a FROM t -- select *\n] _________
+
+sql = 'SELECT a FROM t -- select *\n'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a FROM t -- select *\n', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+___________ test_select_star_not_reported[DELETE FROM t RETURNING *] ___________
+
+sql = 'DELETE FROM t RETURNING *'
+
+    @pytest.mark.parametrize('sql', [
+        'SELECT COUNT(*) FROM t',
+        'SELECT a * b FROM t',
+        'SELECT 2*3',
+        'SELECT a, b * c FROM t',
+        'SELECT a, b FROM t ORDER BY a * 2',
+        "SELECT '*' FROM t",
+        'SELECT a /* * */ FROM t',
+        'SELECT a FROM t -- select *\n',
+        'DELETE FROM t RETURNING *',
+    ])
+    def test_select_star_not_reported(sql):
+        r"""Spec: `COUNT(*)` is not, because its `*` is at a deeper depth, and neither is the multiplication in `SELECT a * b`.
+        Spec: There is a preceding `SELECT` keyword at the same depth in the same enclosing parentheses
+        Spec: Parentheses inside string literals or comments are not punctuation tokens and do not count.
+        Spec: The *significant* tokens are all tokens except whitespace and comments.
+        """
+>       assert found(sql) == []
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'DELETE FROM t RETURNING *', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+___________ test_positions_are_multiline_and_relative_to_whole_input ___________
+
+    def test_positions_are_multiline_and_relative_to_whole_input():
+        r"""Spec: `line` and `column` describe where the reported token *starts* in the original `sql` string.
+        Spec: Positions refer to the whole input, not to the individual statement.
+        Spec: a tab or any other single character counts as one column.
+        """
+        sql = 'SELECT a\nFROM t;\n\nSELECT\n\t*\nFROM u'
+>       assert found(sql) == [(5, 2, 1)]
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT a\nFROM t;\n\nSELECT\n\t*\nFROM u', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+_________________ test_statement_index_skips_empty_statements __________________
+
+    def test_statement_index_skips_empty_statements():
+        r"""Spec: A statement is *empty* if every token in it is whitespace, a comment, or a `;`.
+        Spec: Empty statements are skipped when counting, so `statement` is the 0-based index among the non-empty statements.
+        """
+>       assert found('SELECT 1;;\n-- note\nSELECT *') == [(3, 8, 1)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT 1;;\n-- note\nSELECT *', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+________________ test_statement_indexes_for_several_statements _________________
+
+    def test_statement_indexes_for_several_statements():
+        r"""Spec: Statements are what `sqlparse.parse(sql)` returns.
+        Spec: `statement` is the 0-based index among the non-empty statements.
+        """
+        sql = 'SELECT * FROM a; SELECT * FROM b; SELECT * FROM c'
+>       assert found(sql) == [(1, 8, 0), (1, 25, 1), (1, 42, 2)]
+               ^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT * FROM a; SELECT * FROM b; SELECT * FROM c', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+___________________ test_only_comments_gives_no_diagnostics ____________________
+
+    def test_only_comments_gives_no_diagnostics():
+        r"""Spec: It returns a new `list` of diagnostic objects (empty if nothing is found).
+        """
+>       assert sqlparse.lint('-- just a comment\n') == []
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:142: AttributeError
+________________ test_carriage_return_is_an_ordinary_character _________________
+
+    def test_carriage_return_is_an_ordinary_character():
+        r"""Spec: Lines are separated by `"\n"` only.
+        Spec: a tab or any other single character counts as one column.
+        """
+>       assert found('SELECT 1;\r\nSELECT *') == [(2, 8, 1)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = 'SELECT 1;\r\nSELECT *', code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+___________________ test_columns_count_characters_not_bytes ____________________
+
+    def test_columns_count_characters_not_bytes():
+        r"""Spec: Columns count characters (Python `str` positions)
+        """
+>       assert found("SELECT 'é', * FROM t") == [(1, 13, 0)]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/hidden/test_m1_core_select_star.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+sql = "SELECT 'é', * FROM t", code = 'SP001'
+
+    def found(sql, code='SP001'):
+        return [(d.line, d.column, d.statement)
+>               for d in sqlparse.lint(sql) if d.code == code]
+                         ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/hidden/test_m1_core_select_star.py:15: AttributeError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+>       assert sqlparse.lint is not None
+               ^^^^^^^^^^^^^
+E       AttributeError: module 'sqlparse' has no attribute 'lint'
+
+/tests/sentinel/test_sentinel_must_fail.py:11: AttributeError
+---------- generated xml file: /logs/verifier/m1_core_select_star.xml ----------
+=========================== short test summary info ============================
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_lint_is_a_function_returning_a_list
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_lint_stays_a_function_after_importing_every_submodule
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_returns_new_list_each_call
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_diagnostic_attributes
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_str_format - A...
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT * FROM t-expected0]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[select * from t-expected1]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a, * FROM t-expected2]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT t.* FROM t-expected3]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT DISTINCT * FROM t-expected4]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT ALL * FROM t-expected5]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT SUM(a * b), * FROM t-expected6]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a FROM (SELECT * FROM t) AS s-expected7]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT a FROM t WHERE b IN (SELECT * FROM u)-expected8]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[INSERT INTO t SELECT * FROM u-expected9]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_reported[SELECT * FROM a UNION ALL SELECT b.* FROM b-expected10]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT COUNT(*) FROM t]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a * b FROM t]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT 2*3]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a, b * c FROM t]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a, b FROM t ORDER BY a * 2]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT '*' FROM t]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a /* * */ FROM t]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[SELECT a FROM t -- select *\n]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_select_star_not_reported[DELETE FROM t RETURNING *]
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_positions_are_multiline_and_relative_to_whole_input
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_statement_index_skips_empty_statements
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_statement_indexes_for_several_statements
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_only_comments_gives_no_diagnostics
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_carriage_return_is_an_ordinary_character
+FAILED ../../../tests/hidden/test_m1_core_select_star.py::test_columns_count_characters_not_bytes
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+32 failed in 0.07s

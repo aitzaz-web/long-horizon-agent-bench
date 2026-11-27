@@ -1,0 +1,1405 @@
+FFFFFFFFFFFF.............FFFFFFF...FFFFFFFFFF......................FFFFF [ 57%]
+FFFF.........F.............FFFFFFFFFF........FF......F                   [100%]
+=================================== FAILURES ===================================
+___________________ test_k2_garch_normal_matches_enumeration ___________________
+
+    def test_k2_garch_normal_matches_enumeration():
+        """Spec: Each regime j has its own GJR-GARCH(p,o,q) recursion, all run in parallel on the common residual
+        Spec: The log-likelihood is `sum_t ln( sum_j Pr(s_t=j | F_{t-1}) * f(eps_t | s_t=j, F_{t-1}) )` over the estimation sample.
+        """
+        eps = short_series(1, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+        actual = fixed_loglik(eps, MSGARCH(k=2, p=1, o=0, q=1), vp)
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -21.083747201303755 == -21.171881185217345 ± 2.1e-08
+E         
+E         comparison failed
+E         Obtained: -21.083747201303755
+E         Expected: -21.171881185217345 ± 2.1e-08
+
+/tests/hidden/test_m1_likelihood.py:64: AssertionError
+__________________________ test_k2_several_series[2] ___________________________
+
+seed = 2
+
+    @pytest.mark.parametrize("seed", [2, 3, 4])
+    def test_k2_several_series(seed):
+        """Spec: a first-order Markov chain s_t with transition matrix P (P[a,b] = Pr(s_t=b | s_{t-1}=a))"""
+        eps = short_series(seed, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -11.693796280507666 == -11.715109842283399 ± 1.2e-08
+E         
+E         comparison failed
+E         Obtained: -11.693796280507666
+E         Expected: -11.715109842283399 ± 1.2e-08
+
+/tests/hidden/test_m1_likelihood.py:73: AssertionError
+__________________________ test_k2_several_series[3] ___________________________
+
+seed = 3
+
+    @pytest.mark.parametrize("seed", [2, 3, 4])
+    def test_k2_several_series(seed):
+        """Spec: a first-order Markov chain s_t with transition matrix P (P[a,b] = Pr(s_t=b | s_{t-1}=a))"""
+        eps = short_series(seed, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -14.02710281505277 == -14.018985811042164 ± 1.4e-08
+E         
+E         comparison failed
+E         Obtained: -14.02710281505277
+E         Expected: -14.018985811042164 ± 1.4e-08
+
+/tests/hidden/test_m1_likelihood.py:73: AssertionError
+__________________________ test_k2_several_series[4] ___________________________
+
+seed = 4
+
+    @pytest.mark.parametrize("seed", [2, 3, 4])
+    def test_k2_several_series(seed):
+        """Spec: a first-order Markov chain s_t with transition matrix P (P[a,b] = Pr(s_t=b | s_{t-1}=a))"""
+        eps = short_series(seed, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -13.8575763054216 == -13.877834513048173 ± 1.4e-08
+E         
+E         comparison failed
+E         Obtained: -13.8575763054216
+E         Expected: -13.877834513048173 ± 1.4e-08
+
+/tests/hidden/test_m1_likelihood.py:73: AssertionError
+_____________________ test_k2_gjr_students_t_constant_mean _____________________
+
+    def test_k2_gjr_students_t_constant_mean():
+        """Spec: sum_i gamma_ij*eps[t-i]^2*1{eps[t-i]<0}
+        Spec: The backcast is the value arch already uses for GARCH models: the model computes it in `fit()` and `fix()` from the residuals at the mean model's starting values, and every regime uses it.
+        """
+        eps = short_series(5, 10, REG2_GJR, P2, 1, 1, 1)
+        vp = O.pack(REG2_GJR, P2)
+        # The backcast comes from the residuals at the mean model's starting
+        # value (the sample mean), as for arch's GARCH.
+        bc = O.ols_backcast(eps + 0.3, np.ones((10, 1)))
+        expected = brute_loglik(eps, vp, 2, 1, 1, 1, "t", [7.0], bc=bc)
+        actual = fixed_loglik(
+            eps, MSGARCH(k=2, p=1, o=1, q=1), vp, "t", [7.0], mean=0.3
+        )
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -17.01509963456488 == -17.082520441673122 ± 1.7e-08
+E         
+E         comparison failed
+E         Obtained: -17.01509963456488
+E         Expected: -17.082520441673122 ± 1.7e-08
+
+/tests/hidden/test_m1_likelihood.py:89: AssertionError
+__________________________ test_k2_higher_order_lags ___________________________
+
+    def test_k2_higher_order_lags():
+        """Spec: General k >= 1, with p, o, q shared across regimes."""
+        reg = [[0.05, 0.03, 0.02, 0.50, 0.40], [0.40, 0.10, 0.05, 0.40, 0.30]]
+        eps = short_series(6, 10, reg, P2, 2, 0, 2)
+        vp = O.pack(reg, P2)
+        expected = brute_loglik(eps, vp, 2, 2, 0, 2)
+        actual = fixed_loglik(eps, MSGARCH(k=2, p=2, o=0, q=2), vp)
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -14.478369450562777 == -14.589460845526405 ± 1.5e-08
+E         
+E         comparison failed
+E         Obtained: -14.478369450562777
+E         Expected: -14.589460845526405 ± 1.5e-08
+
+/tests/hidden/test_m1_likelihood.py:99: AssertionError
+______________________________ test_k2_arch_only _______________________________
+
+    def test_k2_arch_only():
+        """Spec: General k >= 1, with p, o, q shared across regimes."""
+        reg = [[0.3, 0.2], [1.5, 0.5]]
+        eps = short_series(7, 10, reg, P2, 1, 0, 0)
+        vp = O.pack(reg, P2)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 0)
+        actual = fixed_loglik(eps, MSGARCH(k=2, p=1, o=0, q=0), vp)
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -10.162150850705467 == -10.18681293804574 ± 1.0e-08
+E         
+E         comparison failed
+E         Obtained: -10.162150850705467
+E         Expected: -10.18681293804574 ± 1.0e-08
+
+/tests/hidden/test_m1_likelihood.py:109: AssertionError
+___________________ test_k3_garch_normal_matches_enumeration ___________________
+
+    def test_k3_garch_normal_matches_enumeration():
+        """Spec: General k >= 1"""
+        eps = short_series(8, 7, REG3, P3)
+        vp = O.pack(REG3, P3)
+        expected = brute_loglik(eps, vp, 3, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(k=3), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -11.449043389957266 == -11.542579211385346 ± 1.2e-08
+E         
+E         comparison failed
+E         Obtained: -11.449043389957266
+E         Expected: -11.542579211385346 ± 1.2e-08
+
+/tests/hidden/test_m1_likelihood.py:117: AssertionError
+_________________________________ test_k3_ged __________________________________
+
+    def test_k3_ged():
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps = short_series(9, 7, REG3, P3)
+        vp = O.pack(REG3, P3)
+        expected = brute_loglik(eps, vp, 3, 1, 0, 1, "ged", [1.5])
+        actual = fixed_loglik(eps, MSGARCH(k=3), vp, "ged", [1.5])
+>       assert actual == pytest.approx(expected, rel=RTOL)
+E       assert -13.545258112878841 == -13.629367918035287 ± 1.4e-08
+E         
+E         comparison failed
+E         Obtained: -13.545258112878841
+E         Expected: -13.629367918035287 ± 1.4e-08
+
+/tests/hidden/test_m1_likelihood.py:126: AssertionError
+________________ test_initial_regime_distribution_is_stationary ________________
+
+    def test_initial_regime_distribution_is_stationary():
+        """Spec: Initial regime distribution: the stationary distribution of P.
+        Spec: `Pr(s_t = j | F_{t-1})` for the first observation of the sample is the stationary distribution of P.
+        """
+        # A very persistent, asymmetric chain makes the first observation's
+        # regime distribution matter a lot.
+        trans = [[0.99, 0.01], [0.04, 0.96]]
+        reg = [[0.05, 0.05, 0.90], [2.0, 0.10, 0.60]]
+        eps = short_series(10, 10, reg, trans)
+        vp = O.pack(reg, trans)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -21.3475981366154 == -21.872760196206077 ± 2.2e-08
+E         
+E         comparison failed
+E         Obtained: -21.3475981366154
+E         Expected: -21.872760196206077 ± 2.2e-08
+
+/tests/hidden/test_m1_likelihood.py:140: AssertionError
+______________________ test_transition_matrix_orientation ______________________
+
+    def test_transition_matrix_orientation():
+        """Spec: P[a,b] = Pr(s_t=b | s_{t-1}=a)"""
+        trans = [[0.6, 0.4], [0.02, 0.98]]
+        reg = [[0.05, 0.05, 0.90], [1.0, 0.10, 0.70]]
+        eps = short_series(11, 10, reg, trans)
+        vp = O.pack(reg, trans)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -17.472029865798234 == -18.31083253260186 ± 1.8e-08
+E         
+E         comparison failed
+E         Obtained: -17.472029865798234
+E         Expected: -18.31083253260186 ± 1.8e-08
+
+/tests/hidden/test_m1_likelihood.py:150: AssertionError
+______________________ test_initial_variance_is_backcast _______________________
+
+    def test_initial_variance_is_backcast():
+        """Spec: Initial variances: arch's existing backcast value, for every regime.
+        Spec: before the first observation, `eps^2` and `sigma2` are the backcast and the asymmetric term is 0.5 times the backcast.
+        """
+        eps = short_series(12, 10, REG2, P2)
+        eps[:3] *= 4.0  # a large backcast
+        vp = O.pack(REG2, P2)
+        assert O.backcast(eps) == pytest.approx(GARCH().backcast(eps), rel=1e-14)
+        expected = brute_loglik(eps, vp, 2, 1, 0, 1)
+>       assert fixed_loglik(eps, MSGARCH(), vp) == pytest.approx(expected, rel=RTOL)
+E       assert -23.56185679543229 == -23.74941175288456 ± 2.4e-08
+E         
+E         comparison failed
+E         Obtained: -23.56185679543229
+E         Expected: -23.74941175288456 ± 2.4e-08
+
+/tests/hidden/test_m1_likelihood.py:162: AssertionError
+_________________ test_loglikelihood_is_sum_over_observations __________________
+
+    def test_loglikelihood_is_sum_over_observations():
+        """Spec: fix() works"""
+        eps = short_series(15, 10, REG2, P2)
+        vp = O.pack(REG2, P2)
+        am = ZeroMean(eps, volatility=MSGARCH())
+        res = am.fix(vp)
+        assert np.isfinite(res.loglikelihood)
+>       assert res.loglikelihood == pytest.approx(brute_loglik(eps, vp, 2, 1, 0, 1), rel=RTOL)
+E       assert -17.47398973043332 == -17.545939085028284 ± 1.8e-08
+E         
+E         comparison failed
+E         Obtained: -17.47398973043332
+E         Expected: -17.545939085028284 ± 1.8e-08
+
+/tests/hidden/test_m1_likelihood.py:203: AssertionError
+_____________________ test_filtered_matches_enumeration_k2 _____________________
+
+k2 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...3761, 3.00358476],
+       [0.82601166, 2.90304275],
+       [0.84488109, 2.98654172],
+       [0.88008544, 3.09965657]]))
+
+    def test_filtered_matches_enumeration_k2(k2):
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames
+        Spec: `filtered_probabilities` is `Pr(s_t = j | F_t)`.
+        """
+        res, _, filt, _, _ = k2
+>       np.testing.assert_allclose(res.filtered_probabilities.to_numpy(), filt, atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 20 (90%)
+E       First 5 mismatches are at indices:
+E        [1, 0]: 0.7168198371915937 (ACTUAL), 0.7394485526604425 (DESIRED)
+E        [1, 1]: 0.28318016280840624 (ACTUAL), 0.2605514473395573 (DESIRED)
+E        [2, 0]: 0.767325205654392 (ACTUAL), 0.8061066013099814 (DESIRED)
+E        [2, 1]: 0.232674794345608 (ACTUAL), 0.19389339869001843 (DESIRED)
+E        [3, 0]: 0.8177943240412832 (ACTUAL), 0.8637368254318138 (DESIRED)
+E       Max absolute difference among violations: 0.10613969
+E       Max relative difference among violations: 0.69598665
+E        ACTUAL: array([[0.639712, 0.360288],
+E              [0.71682 , 0.28318 ],
+E              [0.767325, 0.232675],...
+E        DESIRED: array([[0.639712, 0.360288],
+E              [0.739449, 0.260551],
+E              [0.806107, 0.193893],...
+
+/tests/hidden/test_m2_probabilities.py:54: AssertionError
+_____________________ test_smoothed_matches_enumeration_k2 _____________________
+
+k2 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...3761, 3.00358476],
+       [0.82601166, 2.90304275],
+       [0.84488109, 2.98654172],
+       [0.88008544, 3.09965657]]))
+
+    def test_smoothed_matches_enumeration_k2(k2):
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames
+        Spec: `smoothed_probabilities` is `Pr(s_t = j | F_T)` where T is the last observation of the estimation sample, computed by the Kim smoother.
+        """
+        res, _, _, smo, _ = k2
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy(), smo, atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 20 (90%)
+E       First 5 mismatches are at indices:
+E        [1, 0]: 0.8637408743483681 (ACTUAL), 0.8766495208797399 (DESIRED)
+E        [1, 1]: 0.13625912565163176 (ACTUAL), 0.12335047912026012 (DESIRED)
+E        [2, 0]: 0.8702306435589631 (ACTUAL), 0.894224515738558 (DESIRED)
+E        [2, 1]: 0.12976935644103688 (ACTUAL), 0.10577548426144226 (DESIRED)
+E        [3, 0]: 0.8605409705068322 (ACTUAL), 0.8970617709074687 (DESIRED)
+E       Max absolute difference among violations: 0.08422924
+E       Max relative difference among violations: 0.69598665
+E        ACTUAL: array([[0.838661, 0.161339],
+E              [0.863741, 0.136259],
+E              [0.870231, 0.129769],...
+E        DESIRED: array([[0.838661, 0.161339],
+E              [0.87665 , 0.12335 ],
+E              [0.894225, 0.105775],...
+
+/tests/hidden/test_m2_probabilities.py:62: AssertionError
+_____________________ test_filtered_matches_enumeration_k3 _____________________
+
+k3 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...4, 1.73889272, 2.54658731],
+       [1.30285727, 1.69325006, 2.53222415],
+       [1.84021451, 2.88988597, 4.98990633]]))
+
+    def test_filtered_matches_enumeration_k3(k3):
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames"""
+        res, _, filt, _, _ = k3
+>       np.testing.assert_allclose(res.filtered_probabilities.to_numpy(), filt, atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 21 (85.7%)
+E       First 5 mismatches are at indices:
+E        [1, 0]: 0.4637020705341101 (ACTUAL), 0.4936203437551653 (DESIRED)
+E        [1, 1]: 0.3474278361280622 (ACTUAL), 0.36779405070996174 (DESIRED)
+E        [1, 2]: 0.18887009333782775 (ACTUAL), 0.13858560553487276 (DESIRED)
+E        [2, 0]: 0.46613047863455437 (ACTUAL), 0.5165941233100518 (DESIRED)
+E        [2, 1]: 0.33293959933580486 (ACTUAL), 0.35818999988610506 (DESIRED)
+E       Max absolute difference among violations: 0.18398631
+E       Max relative difference among violations: 0.88140728
+E        ACTUAL: array([[0.471083, 0.37276 , 0.156156],
+E              [0.463702, 0.347428, 0.18887 ],
+E              [0.46613 , 0.33294 , 0.20093 ],...
+E        DESIRED: array([[0.471083, 0.37276 , 0.156156],
+E              [0.49362 , 0.367794, 0.138586],
+E              [0.516594, 0.35819 , 0.125216],...
+
+/tests/hidden/test_m2_probabilities.py:68: AssertionError
+_____________________ test_smoothed_matches_enumeration_k3 _____________________
+
+k3 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...4, 1.73889272, 2.54658731],
+       [1.30285727, 1.69325006, 2.53222415],
+       [1.84021451, 2.88988597, 4.98990633]]))
+
+    def test_smoothed_matches_enumeration_k3(k3):
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames"""
+        res, _, _, smo, _ = k3
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy(), smo, atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 21 (85.7%)
+E       First 5 mismatches are at indices:
+E        [1, 0]: 0.4126578075062934 (ACTUAL), 0.4413962931309976 (DESIRED)
+E        [1, 1]: 0.3846590615849926 (ACTUAL), 0.40916705335886827 (DESIRED)
+E        [1, 2]: 0.20268313090871404 (ACTUAL), 0.1494366535101333 (DESIRED)
+E        [2, 0]: 0.3730713880184385 (ACTUAL), 0.4238591619490787 (DESIRED)
+E        [2, 1]: 0.37846490166189917 (ACTUAL), 0.417408497131615 (DESIRED)
+E       Max absolute difference among violations: 0.182502
+E       Max relative difference among violations: 0.66721452
+E        ACTUAL: array([[0.448556, 0.399314, 0.15213 ],
+E              [0.412658, 0.384659, 0.202683],
+E              [0.373071, 0.378465, 0.248464],...
+E        DESIRED: array([[0.448556, 0.399314, 0.15213 ],
+E              [0.441396, 0.409167, 0.149437],
+E              [0.423859, 0.417408, 0.158732],...
+
+/tests/hidden/test_m2_probabilities.py:74: AssertionError
+_____________________ test_smoothed_differs_from_filtered ______________________
+
+k2 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...3761, 3.00358476],
+       [0.82601166, 2.90304275],
+       [0.84488109, 2.98654172],
+       [0.88008544, 3.09965657]]))
+
+    def test_smoothed_differs_from_filtered(k2):
+        """Spec: smoothed_probabilities (Kim smoother)"""
+        res, _, filt, smo, _ = k2
+        # The oracle's smoothed and filtered marginals differ on this series, so an
+        # implementation that returns the filter as the smoother fails here.
+        assert np.max(np.abs(smo - filt)[:-1]) > 1e-3
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy()[:-1], smo[:-1], atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 16 / 18 (88.9%)
+E       First 5 mismatches are at indices:
+E        [1, 0]: 0.8637408743483681 (ACTUAL), 0.8766495208797399 (DESIRED)
+E        [1, 1]: 0.13625912565163176 (ACTUAL), 0.12335047912026012 (DESIRED)
+E        [2, 0]: 0.8702306435589631 (ACTUAL), 0.894224515738558 (DESIRED)
+E        [2, 1]: 0.12976935644103688 (ACTUAL), 0.10577548426144226 (DESIRED)
+E        [3, 0]: 0.8605409705068322 (ACTUAL), 0.8970617709074687 (DESIRED)
+E       Max absolute difference among violations: 0.07812595
+E       Max relative difference among violations: 0.67683069
+E        ACTUAL: array([[0.838661, 0.161339],
+E              [0.863741, 0.136259],
+E              [0.870231, 0.129769],...
+E        DESIRED: array([[0.838661, 0.161339],
+E              [0.87665 , 0.12335 ],
+E              [0.894225, 0.105775],...
+
+/tests/hidden/test_m2_probabilities.py:83: AssertionError
+___________________ test_last_smoothed_equals_last_filtered ____________________
+
+k2 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...3761, 3.00358476],
+       [0.82601166, 2.90304275],
+       [0.84488109, 2.98654172],
+       [0.88008544, 3.09965657]]))
+
+    def test_last_smoothed_equals_last_filtered(k2):
+        """Spec: smoothed_probabilities (Kim smoother)"""
+        res, _, filt, _, _ = k2
+>       np.testing.assert_allclose(res.smoothed_probabilities.to_numpy()[-1], filt[-1], atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 2 / 2 (100%)
+E       Mismatch at indices:
+E        [0]: 0.7947494060293377 (ACTUAL), 0.8789786498675393 (DESIRED)
+E        [1]: 0.20525059397066223 (ACTUAL), 0.12102135013246137 (DESIRED)
+E       Max absolute difference among violations: 0.08422924
+E       Max relative difference among violations: 0.69598665
+E        ACTUAL: array([0.794749, 0.205251])
+E        DESIRED: array([0.878979, 0.121021])
+
+/tests/hidden/test_m2_probabilities.py:89: AssertionError
+____________________ test_conditional_volatility_is_mixture ____________________
+
+k2 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...3761, 3.00358476],
+       [0.82601166, 2.90304275],
+       [0.84488109, 2.98654172],
+       [0.88008544, 3.09965657]]))
+
+    def test_conditional_volatility_is_mixture(k2):
+        """Spec: conditional_volatility is the square root of the one-step mixture variance sum_j Pr(s_t=j | F_{t-1}) * sigma2[j,t]."""
+        res, pred, _, _, s2 = k2
+        expected = np.sqrt((pred * s2).sum(1))
+>       np.testing.assert_allclose(np.asarray(res.conditional_volatility), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 9 / 10 (90%)
+E       First 5 mismatches are at indices:
+E        [1]: 1.1408565083441626 (ACTUAL), 1.1186501568048925 (DESIRED)
+E        [2]: 1.128583134892378 (ACTUAL), 1.0851906504098117 (DESIRED)
+E        [3]: 1.1190410693510828 (ACTUAL), 1.0566181994904853 (DESIRED)
+E        [4]: 1.092301196473149 (ACTUAL), 1.0154478612742366 (DESIRED)
+E        [5]: 1.2418303096823144 (ACTUAL), 1.142831841130871 (DESIRED)
+E       Max absolute difference among violations: 0.12335439
+E       Max relative difference among violations: 0.10722264
+E        ACTUAL: array([1.000122, 1.140857, 1.128583, 1.119041, 1.092301, 1.24183 ,
+E              1.294452, 1.204384, 1.226422, 1.273805])
+E        DESIRED: array([1.000122, 1.11865 , 1.085191, 1.056618, 1.015448, 1.142832,
+E              1.185131, 1.096234, 1.111231, 1.150451])
+
+/tests/hidden/test_m2_probabilities.py:122: AssertionError
+________________________ test_conditional_volatility_k3 ________________________
+
+k3 = (                          Zero Mean - MS-GARCH Model Results                         
+===============================...4, 1.73889272, 2.54658731],
+       [1.30285727, 1.69325006, 2.53222415],
+       [1.84021451, 2.88988597, 4.98990633]]))
+
+    def test_conditional_volatility_k3(k3):
+        """Spec: conditional_volatility is the square root of the one-step mixture variance sum_j Pr(s_t=j | F_{t-1}) * sigma2[j,t]."""
+        res, pred, _, _, s2 = k3
+        expected = np.sqrt((pred * s2).sum(1))
+>       np.testing.assert_allclose(np.asarray(res.conditional_volatility), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 6 / 7 (85.7%)
+E       First 5 mismatches are at indices:
+E        [1]: 1.4364348500540576 (ACTUAL), 1.3911882558935624 (DESIRED)
+E        [2]: 1.406180285631013 (ACTUAL), 1.3554623906771754 (DESIRED)
+E        [3]: 1.3801082600057037 (ACTUAL), 1.3229280270599015 (DESIRED)
+E        [4]: 1.3515029753854784 (ACTUAL), 1.288396372738755 (DESIRED)
+E        [5]: 1.3264504124632501 (ACTUAL), 1.2576410675551262 (DESIRED)
+E       Max absolute difference among violations: 0.07554326
+E       Max relative difference among violations: 0.05471302
+E        ACTUAL: array([1.407853, 1.436435, 1.40618 , 1.380108, 1.351503, 1.32645 ,
+E              1.881483])
+E        DESIRED: array([1.407853, 1.391188, 1.355462, 1.322928, 1.288396, 1.257641,
+E              1.80594 ])
+
+/tests/hidden/test_m2_probabilities.py:129: AssertionError
+________________ test_probabilities_use_the_model_distribution _________________
+
+    def test_probabilities_use_the_model_distribution():
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, vp, pred, filt, smo, s2 = enumerate_case(23, 10, REG2, P2, 2, "t", [7.0], mean=0.1)
+        am = ConstantMean(eps + 0.1, volatility=MSGARCH(), distribution=StudentsT())
+        res = am.fix(np.concatenate([[0.1], vp, [7.0]]))
+>       np.testing.assert_allclose(res.filtered_probabilities.to_numpy(), filt, atol=ATOL)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-09
+E       
+E       Mismatched elements: 18 / 20 (90%)
+E       First 5 mismatches are at indices:
+E        [1, 0]: 0.7012735083645051 (ACTUAL), 0.7275327544026288 (DESIRED)
+E        [1, 1]: 0.2987264916354948 (ACTUAL), 0.27246724559737134 (DESIRED)
+E        [2, 0]: 0.6771411968086996 (ACTUAL), 0.7269862470658837 (DESIRED)
+E        [2, 1]: 0.32285880319130034 (ACTUAL), 0.2730137529341162 (DESIRED)
+E        [3, 0]: 0.6671696951831914 (ACTUAL), 0.7349010226434837 (DESIRED)
+E       Max absolute difference among violations: 0.13921253
+E       Max relative difference among violations: 0.39665172
+E        ACTUAL: array([[0.694859, 0.305141],
+E              [0.701274, 0.298726],
+E              [0.677141, 0.322859],...
+E        DESIRED: array([[0.694859, 0.305141],
+E              [0.727533, 0.272467],
+E              [0.726986, 0.273014],...
+
+/tests/hidden/test_m2_probabilities.py:137: AssertionError
+___________________ test_fitted_result_exposes_probabilities ___________________
+
+    def test_fitted_result_exposes_probabilities():
+        """Spec: Results expose filtered_probabilities and smoothed_probabilities (Kim smoother) as T x k DataFrames with the data's index"""
+        eps, _ = O.simulate(24, 600, REG2, P2, 1, 0, 1)
+        idx = pd.date_range("2000-01-03", periods=600, freq="B")
+        y = pd.Series(eps, index=idx, name="y")
+        res = ZeroMean(y, volatility=MSGARCH()).fit(disp="off")
+        info = O.model_inference(eps, res.params.to_numpy(), 2, 1, 0, 1)
+        for frame in (res.filtered_probabilities, res.smoothed_probabilities, res.regime_variances):
+            assert frame.index.equals(idx)
+            assert list(frame.columns) == ["r0", "r1"]
+>       np.testing.assert_allclose(res.filtered_probabilities.to_numpy(), info["filtered"], atol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-08
+E       
+E       Mismatched elements: 1198 / 1200 (99.8%)
+E       First 5 mismatches are at indices:
+E        [1, 0]: 0.45283941267574684 (ACTUAL), 0.8745233412918365 (DESIRED)
+E        [1, 1]: 0.5471605873242532 (ACTUAL), 0.12547665870816332 (DESIRED)
+E        [2, 0]: 0.45020155674174733 (ACTUAL), 0.8579938877784685 (DESIRED)
+E        [2, 1]: 0.5497984432582528 (ACTUAL), 0.14200611222153156 (DESIRED)
+E        [3, 0]: 0.4678331253431794 (ACTUAL), 0.8687137189747837 (DESIRED)
+E       Max absolute difference among violations: 0.46517859
+E       Max relative difference among violations: 6.4891085
+E        ACTUAL: array([[0.889506, 0.110494],
+E              [0.452839, 0.547161],
+E              [0.450202, 0.549798],...
+E        DESIRED: array([[0.889506, 0.110494],
+E              [0.874523, 0.125477],
+E              [0.857994, 0.142006],...
+
+/tests/hidden/test_m2_probabilities.py:154: AssertionError
+______________________ test_k2_ten_thousand_observations _______________________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_k2_ten_thousand_observations(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(k2_series, volatility=MSGARCH()).fix(vp)
+        oracle = O.model_inference(k2_series, vp, 2, 1, 0, 1)["loglik"]
+        assert REFERENCE["k2_normal"] == pytest.approx(oracle, rel=1e-10)
+        assert np.isfinite(res.loglikelihood)
+>       assert res.loglikelihood == pytest.approx(REFERENCE["k2_normal"], rel=RTOL)
+E       assert -19836.997002844324 == -19836.90029950872 ± 2.0e-04
+E         
+E         comparison failed
+E         Obtained: -19836.997002844324
+E         Expected: -19836.90029950872 ± 2.0e-04
+
+/tests/hidden/test_m3_long_series.py:47: AssertionError
+_____________________ test_k3_twelve_thousand_observations _____________________
+
+k3_series = array([-0.86337093, -0.41522161, -1.99917353, ...,  1.71932536,
+       -1.36353754, -3.49255643], shape=(12000,))
+
+    def test_k3_twelve_thousand_observations(k3_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG3, P3)
+        res = ZeroMean(k3_series, volatility=MSGARCH(k=3)).fix(vp)
+        oracle = O.model_inference(k3_series, vp, 3, 1, 0, 1)["loglik"]
+        assert REFERENCE["k3_normal"] == pytest.approx(oracle, rel=1e-10)
+>       assert res.loglikelihood == pytest.approx(REFERENCE["k3_normal"], rel=RTOL)
+E       assert -24503.75844673271 == -24504.088854401387 ± 2.5e-04
+E         
+E         comparison failed
+E         Obtained: -24503.75844673271
+E         Expected: -24504.088854401387 ± 2.5e-04
+
+/tests/hidden/test_m3_long_series.py:56: AssertionError
+___________________________ test_k2_students_t_long ____________________________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_k2_students_t_long(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        am = ConstantMean(k2_series + 0.05, volatility=MSGARCH(), distribution=StudentsT())
+        res = am.fix(np.concatenate([[0.05], vp, [7.0]]))
+        bc = O.ols_backcast(k2_series + 0.05, np.ones((k2_series.shape[0], 1)))
+        oracle = O.model_inference(k2_series, vp, 2, 1, 0, 1, "t", [7.0], bc=bc)["loglik"]
+        assert REFERENCE["k2_t"] == pytest.approx(oracle, rel=1e-10)
+>       assert res.loglikelihood == pytest.approx(REFERENCE["k2_t"], rel=RTOL)
+E       assert -19950.985160209726 == -19950.868498857337 ± 2.0e-04
+E         
+E         comparison failed
+E         Obtained: -19950.985160209726
+E         Expected: -19950.868498857337 ± 2.0e-04
+
+/tests/hidden/test_m3_long_series.py:67: AssertionError
+______________ test_long_series_probabilities_finite_and_accurate ______________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_long_series_probabilities_finite_and_accurate(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(k2_series, volatility=MSGARCH()).fix(vp)
+        info = O.model_inference(k2_series, vp, 2, 1, 0, 1)
+        filt = res.filtered_probabilities.to_numpy()
+        smo = res.smoothed_probabilities.to_numpy()
+        assert np.all(np.isfinite(filt)) and np.all(np.isfinite(smo))
+>       np.testing.assert_allclose(filt, info["filtered"], atol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-07, atol=1e-08
+E       
+E       Mismatched elements: 19997 / 20000 (100%)
+E       First 5 mismatches are at indices:
+E        [1, 0]: 0.7429369843853351 (ACTUAL), 0.7553970100496976 (DESIRED)
+E        [1, 1]: 0.2570630156146648 (ACTUAL), 0.24460298995030255 (DESIRED)
+E        [2, 0]: 0.7364847815628837 (ACTUAL), 0.760357674806162 (DESIRED)
+E        [2, 1]: 0.2635152184371164 (ACTUAL), 0.23964232519383782 (DESIRED)
+E        [3, 0]: 0.7453691779634757 (ACTUAL), 0.7786031986240244 (DESIRED)
+E       Max absolute difference among violations: 0.26794917
+E       Max relative difference among violations: 1.9645467
+E        ACTUAL: array([[0.755162, 0.244838],
+E              [0.742937, 0.257063],
+E              [0.736485, 0.263515],...
+E        DESIRED: array([[0.755162, 0.244838],
+E              [0.755397, 0.244603],
+E              [0.760358, 0.239642],...
+
+/tests/hidden/test_m3_long_series.py:78: AssertionError
+______________ test_individual_contributions_sum_to_loglikelihood ______________
+
+k2_series = array([ 0.46439734,  4.43535593, -2.45023274, ...,  0.42216663,
+       -0.26891609,  1.33030514], shape=(10000,))
+
+    def test_individual_contributions_sum_to_loglikelihood(k2_series):
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        vp = O.pack(REG2, P2)
+        am = ZeroMean(k2_series, volatility=MSGARCH())
+        res = am.fix(vp)
+        # Each contribution is ln f(eps_t | F_{t-1}); far from zero likelihood
+        # values must not be lost in the sum.
+>       assert res.loglikelihood == pytest.approx(REFERENCE["k2_normal"], rel=RTOL)
+E       assert -19836.997002844324 == -19836.90029950872 ± 2.0e-04
+E         
+E         comparison failed
+E         Obtained: -19836.997002844324
+E         Expected: -19836.90029950872 ± 2.0e-04
+
+/tests/hidden/test_m3_long_series.py:90: AssertionError
+___________________ test_extreme_outlier_does_not_underflow ____________________
+
+    def test_extreme_outlier_does_not_underflow():
+        """Spec: Numerically stable: likelihoods must stay accurate for series of 10,000+ observations (no underflow)."""
+        eps, _ = O.simulate(33, 10_000, REG2, P2, 1, 0, 1)
+        eps = eps.copy()
+        # A shock that is impossible in the calm regime: its density there
+        # underflows to zero in double precision.
+        eps[5000] = 60.0
+        vp = O.pack(REG2, P2)
+        res = ZeroMean(eps, volatility=MSGARCH()).fix(vp)
+        oracle = O.model_inference(eps, vp, 2, 1, 0, 1)
+>       assert res.loglikelihood == pytest.approx(oracle["loglik"], rel=RTOL)
+E       assert -18876.26037270675 == -18876.258271908006 ± 1.9e-04
+E         
+E         comparison failed
+E         Obtained: -18876.26037270675
+E         Expected: -18876.258271908006 ± 1.9e-04
+
+/tests/hidden/test_m3_long_series.py:104: AssertionError
+________________ test_analytic_matches_path_enumeration_garch11 ________________
+
+    def test_analytic_matches_path_enumeration_garch11():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t."""
+        eps, res, info = model_and_info(51, 800, REG, P, 1, 0, 1, end_shock=-3.0)
+        fc = res.forecast(horizon=8, method="analytic")
+        expected = O.path_forecast(eps, info, 1, 0, 1, 8, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 8 / 8 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 4.321816981545736 (ACTUAL), 3.195583577242969 (DESIRED)
+E        [1]: 4.492548694315225 (ACTUAL), 3.317357891641961 (DESIRED)
+E        [2]: 4.5972806601220295 (ACTUAL), 3.407284027496418 (DESIRED)
+E        [3]: 4.6552431342572245 (ACTUAL), 3.475379541146849 (DESIRED)
+E        [4]: 4.6802317272928935 (ACTUAL), 3.528168878905651 (DESIRED)
+E       Max absolute difference among violations: 1.18999663
+E       Max relative difference among violations: 0.35425506
+E        ACTUAL: array([4.321817, 4.492549, 4.597281, 4.655243, 4.680232, 4.682224,
+E              4.668472, 4.644253])
+E        DESIRED: array([3.195584, 3.317358, 3.407284, 3.47538 , 3.528169, 3.569998,
+E              3.603825, 3.631709])
+
+/tests/hidden/test_m5_simulation_forecast.py:58: AssertionError
+__________________ test_analytic_matches_path_enumeration_gjr __________________
+
+    def test_analytic_matches_path_enumeration_gjr():
+        """Spec: method="analytic" must compute it exactly (for gamma terms, use E[z^2 * 1{z<0}] for the fitted distribution, which is 0.5 for symmetric ones"""
+        eps, res, info = model_and_info(52, 800, REG_GJR, P, 1, 1, 1, end_shock=-2.5)
+        fc = res.forecast(horizon=7)
+        expected = O.path_forecast(eps, info, 1, 1, 1, 7, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 7 / 7 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 4.002710096970251 (ACTUAL), 3.139872367021095 (DESIRED)
+E        [1]: 3.7527316302987948 (ACTUAL), 2.9918248514128036 (DESIRED)
+E        [2]: 3.5414552475514043 (ACTUAL), 2.8638428873465203 (DESIRED)
+E        [3]: 3.3628484590772647 (ACTUAL), 2.7554358357270514 (DESIRED)
+E        [4]: 3.2115754384149993 (ACTUAL), 2.6644999402712104 (DESIRED)
+E       Max absolute difference among violations: 0.86283773
+E       Max relative difference among violations: 0.27480026
+E        ACTUAL: array([4.00271 , 3.752732, 3.541455, 3.362848, 3.211575, 3.083064,
+E              2.973468])
+E        DESIRED: array([3.139872, 2.991825, 2.863843, 2.755436, 2.6645  , 2.588484,
+E              2.524912])
+
+/tests/hidden/test_m5_simulation_forecast.py:66: AssertionError
+______________ test_analytic_matches_path_enumeration_higher_lags ______________
+
+    def test_analytic_matches_path_enumeration_higher_lags():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h"""
+        eps, res, info = model_and_info(53, 800, REG_HI, P, 2, 0, 2, end_shock=2.0)
+        fc = res.forecast(horizon=7)
+        expected = O.path_forecast(eps, info, 2, 0, 2, 7, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 7 / 7 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 1.9960531027922115 (ACTUAL), 1.4774694689360128 (DESIRED)
+E        [1]: 2.082520140972158 (ACTUAL), 1.5665983058234474 (DESIRED)
+E        [2]: 2.1317497593293604 (ACTUAL), 1.6213952355975763 (DESIRED)
+E        [3]: 2.1703277249006514 (ACTUAL), 1.6773091152215385 (DESIRED)
+E        [4]: 2.1935231662283905 (ACTUAL), 1.721907576377319 (DESIRED)
+E       Max absolute difference among violations: 0.51858363
+E       Max relative difference among violations: 0.35099448
+E        ACTUAL: array([1.996053, 2.08252 , 2.13175 , 2.170328, 2.193523, 2.20966 ,
+E              2.219296])
+E        DESIRED: array([1.477469, 1.566598, 1.621395, 1.677309, 1.721908, 1.763014,
+E              1.798912])
+
+/tests/hidden/test_m5_simulation_forecast.py:74: AssertionError
+_________ test_analytic_matches_path_enumeration_three_asymmetric_lags _________
+
+    def test_analytic_matches_path_enumeration_three_asymmetric_lags():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h"""
+        p, o, q = 1, 3, 1
+        reg = [[0.05, 0.02, 0.04, 0.03, 0.02, 0.85], [0.80, 0.05, 0.15, 0.10, 0.08, 0.55]]
+        eps, _ = O.simulate(65, 800, reg, P, p, o, q)
+        eps = eps.copy()
+        # Negative shocks at the end keep every asymmetric lag active.
+        eps[-3:] = [-1.5, -2.0, -2.5]
+        vp = O.pack(reg, P)
+        res = ZeroMean(eps, volatility=MSGARCH(k=2, p=p, o=o, q=q)).fix(vp)
+        info = O.model_inference(eps, vp, 2, p, o, q)
+        fc = res.forecast(horizon=6)
+        expected = O.path_forecast(eps, info, p, o, q, 6, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 6 / 6 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 3.9858540786547163 (ACTUAL), 3.6712239618005142 (DESIRED)
+E        [1]: 4.017681066681663 (ACTUAL), 3.729172056835883 (DESIRED)
+E        [2]: 3.8082393066663975 (ACTUAL), 3.555392450424342 (DESIRED)
+E        [3]: 3.409489203933073 (ACTUAL), 3.197793809209609 (DESIRED)
+E        [4]: 3.1315929674923515 (ACTUAL), 2.9475448378961744 (DESIRED)
+E       Max absolute difference among violations: 0.31463012
+E       Max relative difference among violations: 0.0857017
+E        ACTUAL: array([3.985854, 4.017681, 3.808239, 3.409489, 3.131593, 2.913394])
+E        DESIRED: array([3.671224, 3.729172, 3.555392, 3.197794, 2.947545, 2.750625])
+
+/tests/hidden/test_m5_simulation_forecast.py:90: AssertionError
+__________________ test_analytic_matches_path_enumeration_k3 ___________________
+
+    def test_analytic_matches_path_enumeration_k3():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t."""
+        eps, res, info = model_and_info(54, 800, REG3, P3, 1, 0, 1, end_shock=1.5)
+        fc = res.forecast(horizon=5)
+        expected = O.path_forecast(eps, info, 1, 0, 1, 5, 0.5)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-9)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-09, atol=0
+E       
+E       Mismatched elements: 5 / 5 (100%)
+E       Mismatch at indices:
+E        [0]: 1.8553449579432497 (ACTUAL), 1.537730846537826 (DESIRED)
+E        [1]: 2.0487760470276855 (ACTUAL), 1.7120474318256533 (DESIRED)
+E        [2]: 2.203933683127512 (ACTUAL), 1.8674692230522238 (DESIRED)
+E        [3]: 2.332864511087881 (ACTUAL), 2.0072099874694986 (DESIRED)
+E        [4]: 2.4429137449879774 (ACTUAL), 2.1335481639667386 (DESIRED)
+E       Max absolute difference among violations: 0.33672862
+E       Max relative difference among violations: 0.20654727
+E        ACTUAL: array([1.855345, 2.048776, 2.203934, 2.332865, 2.442914])
+E        DESIRED: array([1.537731, 1.712047, 1.867469, 2.00721 , 2.133548])
+
+/tests/hidden/test_m5_simulation_forecast.py:98: AssertionError
+______________________ test_skewstudent_gamma_expectation ______________________
+
+    def test_skewstudent_gamma_expectation():
+        """Spec: must be computed accurately for SkewStudent"""
+        dp = [6.0, -0.5]
+        eps, res, info = model_and_info(55, 800, REG_GJR, P, 1, 1, 1, "skewt", dp, end_shock=-2.0)
+        kap = O.kappa("skewt", dp)
+        assert abs(kap - 0.5) > 0.1  # the skew matters here
+        fc = res.forecast(horizon=6)
+        expected = O.path_forecast(eps, info, 1, 1, 1, 6, kap)
+>       np.testing.assert_allclose(fc.variance.iloc[-1].to_numpy(), expected, rtol=1e-8)
+E       AssertionError: 
+E       Not equal to tolerance rtol=1e-08, atol=0
+E       
+E       Mismatched elements: 6 / 6 (100%)
+E       First 5 mismatches are at indices:
+E        [0]: 3.84934797802171 (ACTUAL), 3.478288849962902 (DESIRED)
+E        [1]: 3.962042984049523 (ACTUAL), 3.5775643838261924 (DESIRED)
+E        [2]: 4.010894539849542 (ACTUAL), 3.6248403670378355 (DESIRED)
+E        [3]: 4.01642363094676 (ACTUAL), 3.637020200687373 (DESIRED)
+E        [4]: 3.9933184276510607 (ACTUAL), 3.626020821016302 (DESIRED)
+E       Max absolute difference among violations: 0.38605417
+E       Max relative difference among violations: 0.10746937
+E        ACTUAL: array([3.849348, 3.962043, 4.010895, 4.016424, 3.993318, 3.952037])
+E        DESIRED: array([3.478289, 3.577564, 3.62484 , 3.63702 , 3.626021, 3.600237])
+
+/tests/hidden/test_m5_simulation_forecast.py:109: AssertionError
+______________________ test_analytic_matches_monte_carlo _______________________
+
+    def test_analytic_matches_monte_carlo():
+        """Spec: method="analytic" must compute it exactly"""
+        eps, res, info = model_and_info(56, 800, REG, P, 1, 0, 1, end_shock=-3.0)
+        horizon = 10
+        fc = res.forecast(horizon=horizon)
+        mean, se = O.mc_forecast(eps, info, 1, 0, 1, horizon, O.draw_normal, 400_000, 560)
+        z = O.z_bound(ALPHA, horizon)
+        diff = np.abs(fc.variance.iloc[-1].to_numpy() - mean)
+>       assert np.all(diff <= z * se)
+E       assert np.False_
+E        +  where np.False_ = <function all at 0xffff7eb18a30>(array([1.00633963, 1.08177109, 1.13321405, 1.13684633, 1.09706904,\n       1.06361676, 1.04361372, 0.99115622, 0.96015345, 0.90667492]) <= (4.417173413467605 * array([0.01054319, 0.01201573, 0.01319048, 0.01417416, 0.01586968,\n       0.01707204, 0.01603856, 0.0165154 , 0.01772852, 0.01768272])))
+E        +    where <function all at 0xffff7eb18a30> = np.all
+
+/tests/hidden/test_m5_simulation_forecast.py:120: AssertionError
+_________________ test_analytic_gjr_skewt_matches_monte_carlo __________________
+
+    def test_analytic_gjr_skewt_matches_monte_carlo():
+        """Spec: for gamma terms, use E[z^2 * 1{z<0}] for the fitted distribution"""
+        dp = [6.0, -0.5]
+        eps, res, info = model_and_info(57, 800, REG_GJR, P, 1, 1, 1, "skewt", dp, end_shock=-2.0)
+        horizon = 6
+        fc = res.forecast(horizon=horizon)
+        mean, se = O.mc_forecast(
+            eps, info, 1, 1, 1, horizon, O.draw_skewt(*dp), 400_000, 570
+        )
+        z = O.z_bound(ALPHA, horizon)
+>       assert np.all(np.abs(fc.variance.iloc[-1].to_numpy() - mean) <= z * se)
+E       AssertionError: assert np.False_
+E        +  where np.False_ = <function all at 0xffff7eb18a30>(array([0.62389922, 0.64001693, 0.63812417, 0.59486673, 0.60127459,\n       0.58428314]) <= (4.305423384962419 * array([0.01132104, 0.01366642, 0.0162014 , 0.02418644, 0.02036657,\n       0.01929509])))
+E        +    where <function all at 0xffff7eb18a30> = np.all
+E        +    and   array([0.62389922, 0.64001693, 0.63812417, 0.59486673, 0.60127459,\n       0.58428314]) = <ufunc 'absolute'>((array([2.74011728, 2.79516364, 2.82404811, 2.8369392 , 2.84018421,\n       2.83779881]) - array([2.11621806, 2.15514671, 2.18592393, 2.24207247, 2.23890962,\n       2.25351567])))
+E        +      where <ufunc 'absolute'> = np.abs
+E        +      and   array([2.74011728, 2.79516364, 2.82404811, 2.8369392 , 2.84018421,\n       2.83779881]) = to_numpy()
+E        +        where to_numpy = h.1    2.740117\nh.2    2.795164\nh.3    2.824048\nh.4    2.836939\nh.5    2.840184\nh.6    2.837799\nName: 799, dtype: float64.to_numpy
+
+/tests/hidden/test_m5_simulation_forecast.py:133: AssertionError
+_______________________ test_forecasts_from_every_origin _______________________
+
+    def test_forecasts_from_every_origin():
+        """Spec: Forecasts are the exact conditional expectation E[eps_{t+h}^2 | F_t] for every horizon h, given the filtered regime probabilities at t.
+        Spec: The filtered probabilities at the origin use the model's distribution and every residual from the first observation of the estimation sample through t (also beyond `last_obs`); the backcast is the estimation backcast.
+        """
+        eps, res, _ = model_and_info(58, 300, REG, P, 1, 0, 1)
+        fc = res.forecast(horizon=4, start=290)
+        vp = O.pack(REG, P)
+        for origin in (290, 295, 299):
+            sub = eps[: origin + 1]
+            # The backcast is computed on the estimation sample (all 300 obs).
+            info = O.model_inference(eps, vp, 2, 1, 0, 1)
+            info = dict(info)
+            info["filtered"] = info["filtered"][: origin + 1]
+            info["variances"] = info["variances"][: origin + 1]
+            bc = info["backcast"]
+            s2 = O.regime_variances(sub, info["regimes"], 1, 0, 1, bc)
+            info["next_variances"] = s2[-1]
+            expected = O.path_forecast(sub, info, 1, 0, 1, 4, 0.5)
+>           np.testing.assert_allclose(fc.variance.iloc[origin - 290].to_numpy(), expected, rtol=1e-9)
+E           AssertionError: 
+E           Not equal to tolerance rtol=1e-09, atol=0
+E           
+E           Mismatched elements: 4 / 4 (100%)
+E           Mismatch at indices:
+E            [0]: 3.5630526294507594 (ACTUAL), 2.5609453582970465 (DESIRED)
+E            [1]: 3.798769716200669 (ACTUAL), 2.7226469695109015 (DESIRED)
+E            [2]: 3.9609776280164937 (ACTUAL), 2.851536562514176 (DESIRED)
+E            [3]: 4.069728192424538 (ACTUAL), 2.9565018876579074 (DESIRED)
+E           Max absolute difference among violations: 1.1132263
+E           Max relative difference among violations: 0.39524873
+E            ACTUAL: array([3.563053, 3.79877 , 3.960978, 4.069728])
+E            DESIRED: array([2.560945, 2.722647, 2.851537, 2.956502])
+
+/tests/hidden/test_m5_simulation_forecast.py:154: AssertionError
+_____________________ test_predictive_regime_probabilities _____________________
+
+    def test_predictive_regime_probabilities():
+        """Spec: Forecasts also expose per-horizon predictive regime probabilities.
+        Spec: The forecast object has an attribute `regime_probabilities`: a dict with keys `"r0"`, ..., `"r{k-1}"`, each a DataFrame with the same index and columns (`h.1`, ..., `h.H`) as `variance`, holding `Pr(s_{t+h} = j | F_t)`.
+        """
+        _, res, info = model_and_info(63, 500, REG3, P3, 1, 0, 1)
+        horizon = 5
+        fc = res.forecast(horizon=horizon)
+        probs = fc.regime_probabilities
+        assert sorted(probs) == ["r0", "r1", "r2"]
+        xi = info["filtered"][-1]
+        trans = np.asarray(P3)
+        expected = np.array([xi @ np.linalg.matrix_power(trans, h) for h in range(1, horizon + 1)])
+        for j in range(3):
+            frame = probs[f"r{j}"]
+            assert isinstance(frame, pd.DataFrame)
+            assert list(frame.columns) == h_columns(horizon)
+            assert frame.index.equals(fc.variance.index)
+>           np.testing.assert_allclose(frame.iloc[-1].to_numpy(), expected[:, j], atol=1e-12)
+E           AssertionError: 
+E           Not equal to tolerance rtol=1e-07, atol=1e-12
+E           
+E           Mismatched elements: 5 / 5 (100%)
+E           Mismatch at indices:
+E            [0]: 0.5066980166528368 (ACTUAL), 0.6347872884450054 (DESIRED)
+E            [1]: 0.5057309429750976 (ACTUAL), 0.6170732694552905 (DESIRED)
+E            [2]: 0.5050071844757542 (ACTUAL), 0.6016270387481375 (DESIRED)
+E            [3]: 0.5044635373166829 (ACTUAL), 0.5881883930455073 (DESIRED)
+E            [4]: 0.5040535139196474 (ACTUAL), 0.576518090016276 (DESIRED)
+E           Max absolute difference among violations: 0.12808927
+E           Max relative difference among violations: 0.20178298
+E            ACTUAL: array([0.506698, 0.505731, 0.505007, 0.504464, 0.504054])
+E            DESIRED: array([0.634787, 0.617073, 0.601627, 0.588188, 0.576518])
+
+/tests/hidden/test_m5_simulation_forecast.py:232: AssertionError
+__________________________ test_arch_model_default_k ___________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_arch_model_default_k(series):
+        """Spec: via arch_model(..., vol="MSGARCH", k=...)"""
+        eps, _ = series
+        am = arch_model(eps, mean="zero", vol="msgarch")
+        assert isinstance(am.volatility, MSGARCH)
+        assert am.volatility.k == 2
+        res = am.fix(VP)
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps), rel=RTOL)
+E       assert -1069.6042529199194 == -1069.8340921342271 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1069.6042529199194
+E         Expected: -1069.8340921342271 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:114: AssertionError
+________________________________ test_zero_mean ________________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_zero_mean(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, idx = series
+        y = pd.Series(eps, index=idx)
+        res = ZeroMean(y, volatility=MSGARCH()).fix(VP)
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps), rel=RTOL)
+E       assert -1069.6042529199194 == -1069.8340921342271 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1069.6042529199194
+E         Expected: -1069.8340921342271 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:123: AssertionError
+______________________________ test_constant_mean ______________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_constant_mean(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        y = eps + 0.2
+        res = ConstantMean(y, volatility=MSGARCH()).fix(np.concatenate([[0.15], VP]))
+        x = np.ones((y.shape[0], 1))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(y - 0.15, y=y, x=x), rel=RTOL)
+E       assert -1070.0763434066578 == -1070.3130967639956 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1070.0763434066578
+E         Expected: -1070.3130967639956 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:132: AssertionError
+___________________________________ test_arx ___________________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_arx(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        y = eps.copy()
+        for t in range(1, y.shape[0]):
+            y[t] += 0.3 * y[t - 1]
+        res = ARX(y, lags=1, volatility=MSGARCH()).fix(np.concatenate([[0.05, 0.25], VP]))
+        resid = y[1:] - 0.05 - 0.25 * y[:-1]
+        x = np.column_stack([np.ones(y.shape[0] - 1), y[:-1]])
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(resid, y=y[1:], x=x), rel=RTOL)
+E       assert -1067.8919539872113 == -1068.0908561141807 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1067.8919539872113
+E         Expected: -1068.0908561141807 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:144: AssertionError
+__________________________________ test_harx ___________________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_harx(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        y = eps + 0.1
+        res = HARX(y, lags=[1, 3], volatility=MSGARCH()).fix(np.concatenate([[0.1, 0.2, -0.1], VP]))
+        t = np.arange(3, y.shape[0])
+        har3 = (y[t - 1] + y[t - 2] + y[t - 3]) / 3
+        resid = y[t] - 0.1 - 0.2 * y[t - 1] + 0.1 * har3
+        x = np.column_stack([np.ones(t.shape[0]), y[t - 1], har3])
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(resid, y=y[t], x=x), rel=RTOL)
+E       assert -1075.615336308319 == -1075.8714320271877 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1075.615336308319
+E         Expected: -1075.8714320271877 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:156: AssertionError
+___________________________________ test_ls ____________________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_ls(series):
+        """Spec: usable with every existing mean model (ZeroMean, ConstantMean, ARX, HARX, LS)"""
+        eps, _ = series
+        rs = np.random.default_rng(72)
+        x = rs.standard_normal((eps.shape[0], 2))
+        y = 0.1 + x @ np.array([0.5, -0.2]) + eps
+        res = LS(y, x, volatility=MSGARCH()).fix(np.concatenate([[0.1, 0.5, -0.2], VP]))
+        xc = np.column_stack([np.ones(y.shape[0]), x])
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, y=y, x=xc), rel=RTOL)
+E       assert -1069.6094750530183 == -1069.83903770132 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1069.6094750530183
+E         Expected: -1069.83903770132 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:167: AssertionError
+_______________________ test_every_distribution[normal] ________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+dist = 'normal'
+
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_every_distribution(series, dist):
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, _ = series
+        cls, dp = DISTS[dist]
+        res = ZeroMean(eps, volatility=MSGARCH(), distribution=cls()).fix(np.concatenate([VP, dp]))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, dist, dp), rel=RTOL)
+E       assert -1069.6042529199194 == -1069.8340921342271 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1069.6042529199194
+E         Expected: -1069.8340921342271 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:176: AssertionError
+__________________________ test_every_distribution[t] __________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+dist = 't'
+
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_every_distribution(series, dist):
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, _ = series
+        cls, dp = DISTS[dist]
+        res = ZeroMean(eps, volatility=MSGARCH(), distribution=cls()).fix(np.concatenate([VP, dp]))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, dist, dp), rel=RTOL)
+E       assert -1073.921778274993 == -1074.1640566759907 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1073.921778274993
+E         Expected: -1074.1640566759907 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:176: AssertionError
+________________________ test_every_distribution[skewt] ________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+dist = 'skewt'
+
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_every_distribution(series, dist):
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, _ = series
+        cls, dp = DISTS[dist]
+        res = ZeroMean(eps, volatility=MSGARCH(), distribution=cls()).fix(np.concatenate([VP, dp]))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, dist, dp), rel=RTOL)
+E       assert -1091.0745673689669 == -1091.3796250103978 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1091.0745673689669
+E         Expected: -1091.3796250103978 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:176: AssertionError
+_________________________ test_every_distribution[ged] _________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+dist = 'ged'
+
+    @pytest.mark.parametrize("dist", ["normal", "t", "skewt", "ged"])
+    def test_every_distribution(series, dist):
+        """Spec: All existing distributions (Normal, StudentsT, SkewStudent, GeneralizedError) are supported, with distribution parameters shared across regimes."""
+        eps, _ = series
+        cls, dp = DISTS[dist]
+        res = ZeroMean(eps, volatility=MSGARCH(), distribution=cls()).fix(np.concatenate([VP, dp]))
+>       assert res.loglikelihood == pytest.approx(oracle_loglik(eps, dist, dp), rel=RTOL)
+E       assert -1073.2274357216786 == -1073.4535913930713 ± 1.1e-06
+E         
+E         comparison failed
+E         Obtained: -1073.2274357216786
+E         Expected: -1073.4535913930713 ± 1.1e-06
+
+/tests/hidden/test_m6_integration.py:176: AssertionError
+_________________________ test_first_and_last_obs_fix __________________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_first_and_last_obs_fix(series):
+        """Spec: Values outside the fitted sample (first_obs/last_obs) are NaN."""
+        eps, idx = series
+        y = pd.Series(eps, index=idx)
+        res = ZeroMean(y, volatility=MSGARCH()).fix(VP, first_obs=100, last_obs=500)
+        sub = eps[100:500]
+        info = O.model_inference(sub, VP, 2, 1, 0, 1)
+>       assert res.loglikelihood == pytest.approx(info["loglik"], rel=RTOL)
+E       assert -703.9030657100225 == -703.9922256438269 ± 7.0e-07
+E         
+E         comparison failed
+E         Obtained: -703.9030657100225
+E         Expected: -703.9922256438269 ± 7.0e-07
+
+/tests/hidden/test_m6_integration.py:228: AssertionError
+____________________ test_first_and_last_obs_fit_with_dates ____________________
+
+series = (array([-1.30594627e+00,  2.97049654e-01,  6.08042999e-02, -1.05132684e-01,
+       -5.41100924e-01, -1.79223994e+00, -... '2003-04-16',
+               '2003-04-17', '2003-04-18'],
+              dtype='datetime64[us]', length=600, freq='B'))
+
+    def test_first_and_last_obs_fit_with_dates(series):
+        """Spec: fit() honors first_obs, last_obs, update_freq, disp"""
+        eps, idx = series
+        y = pd.Series(eps, index=idx)
+        am = ZeroMean(y, volatility=MSGARCH())
+        res = am.fit(first_obs=idx[50], last_obs=idx[550], disp="off")
+        assert res.fit_start == 50 and res.fit_stop == 550
+        assert res.nobs == 500
+        filt = res.filtered_probabilities.to_numpy()
+        assert np.all(np.isnan(filt[:50])) and np.all(np.isnan(filt[550:]))
+        assert np.all(np.isfinite(filt[50:550]))
+        info = O.model_inference(eps[50:550], res.params.to_numpy(), 2, 1, 0, 1)
+>       assert res.loglikelihood == pytest.approx(info["loglik"], rel=1e-8)
+E       assert -861.0834764773999 == -861.062262816209 ± 8.6e-06
+E         
+E         comparison failed
+E         Obtained: -861.0834764773999
+E         Expected: -861.062262816209 ± 8.6e-06
+
+/tests/hidden/test_m6_integration.py:257: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert arch.univariate.GARCH is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+=============================== warnings summary ===============================
+hidden/test_m1_likelihood.py: 26 warnings
+hidden/test_m2_probabilities.py: 4 warnings
+hidden/test_m3_long_series.py: 6 warnings
+hidden/test_m4_fitting.py: 16 warnings
+hidden/test_m5_simulation_forecast.py: 28 warnings
+hidden/test_m6_integration.py: 32 warnings
+  /tmp/tmpwbig7l_1/repo/arch/univariate/volatility.py:242: PerformanceWarning: numba is not available, and this function is being executed without JIT
+  compilation. Either install numba or reinstalling after installing Cython
+  is strongly recommended.
+    rec.garch_recursion(
+
+hidden/test_m1_likelihood.py: 26 warnings
+hidden/test_m2_probabilities.py: 6 warnings
+hidden/test_m3_long_series.py: 6 warnings
+hidden/test_m4_fitting.py: 28 warnings
+hidden/test_m5_simulation_forecast.py: 28 warnings
+hidden/test_m6_integration.py: 42 warnings
+  /tmp/tmpwbig7l_1/repo/arch/univariate/recursions_python.py:401: PerformanceWarning: numba is not available, and this function is being executed without JIT
+  compilation. Either install numba or reinstalling after installing Cython
+  is strongly recommended.
+    sigma2[t] = bounds_check(sigma2[t], var_bounds[t])
+
+hidden/test_m1_likelihood.py: 26 warnings
+hidden/test_m2_probabilities.py: 6 warnings
+hidden/test_m3_long_series.py: 6 warnings
+hidden/test_m4_fitting.py: 28 warnings
+hidden/test_m5_simulation_forecast.py: 28 warnings
+hidden/test_m6_integration.py: 42 warnings
+  /tmp/tmpwbig7l_1/repo/arch/univariate/volatility.py:1663: PerformanceWarning: numba is not available, and this function is being executed without JIT
+  compilation. Either install numba or reinstalling after installing Cython
+  is strongly recommended.
+    rec.garch_recursion(
+
+hidden/test_m6_integration.py::test_summary_shows_parameter_names
+  /tests/hidden/test_m6_integration.py:290: ConvergenceWarning: The optimizer returned code 9. The message is:
+  Iteration limit reached
+  See scipy.optimize.fmin_slsqp for code meaning.
+  
+    res = am.fit(disp="off")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[normal-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[t-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[skewt-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-0-1-params0]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-1-1-1-params1]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_equals_garch_likelihood[ged-2-0-1-params2]
+PASSED ../../../tests/hidden/test_m1_likelihood.py::test_k1_conditional_volatility_equals_garch
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_columns_and_index
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_rows_sum_to_one_and_in_unit_interval
+PASSED ../../../tests/hidden/test_m2_probabilities.py::test_regime_variances_match_recursion
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_loglikelihood_at_least_reference[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_reported_loglikelihood_matches_parameters[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_parameter_recovery_long_series
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_regimes_ordered_by_unconditional_variance[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[A]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[B]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[C]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_constraints_respected[D]
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fit_on_reversed_starting_values_is_reordered
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fix_orders_regimes_and_permutes_transitions
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_fix_ordering_moves_probability_columns
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_order_uses_unconditional_variance_not_omega
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_unit_persistence_sorts_last
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_ties_broken_by_omega
+PASSED ../../../tests/hidden/test_m4_fitting.py::test_k1_fit_equals_garch
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[normal-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-0-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-1-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_k1_forecasts_equal_garch[skewt-2-1-1]
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulation_forecast_gjr_agrees_with_analytic
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_bootstrap_raises_value_error
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_probabilities_sum_to_one
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_has_regime_column
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_regime_frequencies
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_volatility_is_regime_volatility
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulated_gjr_volatility_recursion
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_reproducible_with_seeded_distribution
+PASSED ../../../tests/hidden/test_m5_simulation_forecast.py::test_simulate_constant_mean_and_students_t
+PASSED ../../../tests/hidden/test_m6_integration.py::test_exported_from_arch_univariate
+PASSED ../../../tests/hidden/test_m6_integration.py::test_defaults
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_default
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k3_gjr
+PASSED ../../../tests/hidden/test_m6_integration.py::test_parameter_names_k1
+PASSED ../../../tests/hidden/test_m6_integration.py::test_arch_model_entry_point
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[t]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[skewt]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fit_every_distribution[ged]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[zero]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[constant]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[arx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[harx]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_forecast_with_every_mean_model[ls]
+PASSED ../../../tests/hidden/test_m6_integration.py::test_disp_off_prints_nothing
+PASSED ../../../tests/hidden/test_m6_integration.py::test_update_freq_prints_iterations
+PASSED ../../../tests/hidden/test_m6_integration.py::test_fix_returns_fixed_result
+PASSED ../../../tests/hidden/test_m6_integration.py::test_summary_shows_parameter_names
+PASSED ../../../tests/hidden/test_m6_integration.py::test_std_errors_available
+PASSED ../../../tests/hidden/test_m6_integration.py::test_simulate_with_arx
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_garch_normal_matches_enumeration
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[2]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[3]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_several_series[4]
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_gjr_students_t_constant_mean
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_higher_order_lags
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k2_arch_only - asser...
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k3_garch_normal_matches_enumeration
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_k3_ged - assert -13....
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_initial_regime_distribution_is_stationary
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_transition_matrix_orientation
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_initial_variance_is_backcast
+FAILED ../../../tests/hidden/test_m1_likelihood.py::test_loglikelihood_is_sum_over_observations
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k2
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k2
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_filtered_matches_enumeration_k3
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_matches_enumeration_k3
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_smoothed_differs_from_filtered
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_last_smoothed_equals_last_filtered
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_is_mixture
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_conditional_volatility_k3
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_probabilities_use_the_model_distribution
+FAILED ../../../tests/hidden/test_m2_probabilities.py::test_fitted_result_exposes_probabilities
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_k2_ten_thousand_observations
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_k3_twelve_thousand_observations
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_k2_students_t_long
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_long_series_probabilities_finite_and_accurate
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_individual_contributions_sum_to_loglikelihood
+FAILED ../../../tests/hidden/test_m3_long_series.py::test_extreme_outlier_does_not_underflow
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_garch11
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_gjr
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_higher_lags
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_three_asymmetric_lags
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_path_enumeration_k3
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_skewstudent_gamma_expectation
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_matches_monte_carlo
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_analytic_gjr_skewt_matches_monte_carlo
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_forecasts_from_every_origin
+FAILED ../../../tests/hidden/test_m5_simulation_forecast.py::test_predictive_regime_probabilities
+FAILED ../../../tests/hidden/test_m6_integration.py::test_arch_model_default_k
+FAILED ../../../tests/hidden/test_m6_integration.py::test_zero_mean - assert ...
+FAILED ../../../tests/hidden/test_m6_integration.py::test_constant_mean - ass...
+FAILED ../../../tests/hidden/test_m6_integration.py::test_arx - assert -1067....
+FAILED ../../../tests/hidden/test_m6_integration.py::test_harx - assert -1075...
+FAILED ../../../tests/hidden/test_m6_integration.py::test_ls - assert -1069.6...
+FAILED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[normal]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[t]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[skewt]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_every_distribution[ged]
+FAILED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fix
+FAILED ../../../tests/hidden/test_m6_integration.py::test_first_and_last_obs_fit_with_dates
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+52 failed, 74 passed, 385 warnings in 96.37s (0:01:36)

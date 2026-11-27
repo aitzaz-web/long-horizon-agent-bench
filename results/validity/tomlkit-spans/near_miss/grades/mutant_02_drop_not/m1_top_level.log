@@ -1,0 +1,298 @@
+FFFFFFFFFFFFFF.FFFFF.F                                                   [100%]
+=================================== FAILURES ===================================
+______________________ test_span_is_a_four_tuple_of_ints _______________________
+
+    def test_span_is_a_four_tuple_of_ints():
+        r"""Spec: For an item or key produced by parsing, `source_span` is a tuple of four
+        Spec: integers `(line, col, end_line, end_col)`.
+        """
+        doc = tomlkit.parse('a = 1\n')
+        span = doc['a'].source_span
+>       assert isinstance(span, tuple)
+E       assert False
+E        +  where False = isinstance(None, tuple)
+
+/tests/hidden/test_m1_top_level.py:19: AssertionError
+____________________ test_spec_example_key_and_string_value ____________________
+
+    def test_spec_example_key_and_string_value():
+        r"""Spec: Example: in `name = "x"` on line 3, the key `name` has span `(3, 0, 3, 4)` and
+        Spec: the value `"x"` has span `(3, 7, 3, 10)`.
+        """
+        doc = tomlkit.parse('a = 1\nb = 2\nname = "x"\n')
+>       assert doc['name'].source_span == (3, 7, 3, 10)
+E       AssertionError: assert None == (3, 7, 3, 10)
+E        +  where None = 'x'.source_span
+
+/tests/hidden/test_m1_top_level.py:29: AssertionError
+____________________ test_lines_from_one_columns_from_zero _____________________
+
+    def test_lines_from_one_columns_from_zero():
+        r"""Spec: Lines count from 1. Columns count from 0.
+        """
+        doc = tomlkit.parse('x=1\n')
+>       assert doc['x'].source_span == (1, 2, 1, 3)
+E       assert None == (1, 2, 1, 3)
+E        +  where None = 1.source_span
+
+/tests/hidden/test_m1_top_level.py:37: AssertionError
+____________________________ test_end_is_exclusive _____________________________
+
+    def test_end_is_exclusive():
+        r"""Spec: The end is exclusive: `(end_line, end_col)` is the position just after the
+        """
+        doc = tomlkit.parse('abc = 12345\n')
+>       assert doc['abc'].source_span == (1, 6, 1, 11)
+E       assert None == (1, 6, 1, 11)
+E        +  where None = 12345.source_span
+
+/tests/hidden/test_m1_top_level.py:45: AssertionError
+________________________ test_integer_float_bool_values ________________________
+
+    def test_integer_float_bool_values():
+        r"""Spec: A value's span covers the value exactly as written: strings include their
+        Spec: quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        src = ('i = -17\n'
+               'h = 0xdead_beef\n'
+               'f = 6.626e-34\n'
+               'n = nan\n'
+               'u = +inf\n'
+               't = true\n'
+               'b = false\n')
+        doc = tomlkit.parse(src)
+>       assert doc['i'].source_span == (1, 4, 1, 7)
+E       assert None == (1, 4, 1, 7)
+E        +  where None = -17.source_span
+
+/tests/hidden/test_m1_top_level.py:62: AssertionError
+_____________________________ test_dates_and_times _____________________________
+
+    def test_dates_and_times():
+        r"""Spec: A value's span covers the value exactly as written: strings include their
+        Spec: quotes, arrays run from `[` to the matching `]`, inline tables run from `{` to
+        Spec: the matching `}`, and numbers, booleans, dates and times cover their text.
+        """
+        src = ('odt = 1979-05-27T07:32:00-08:00\n'
+               'ldt = 1979-05-27 07:32:00.999\n'
+               'ld = 1979-05-27\n'
+               'lt = 07:32:00\n')
+        doc = tomlkit.parse(src)
+>       assert doc['odt'].source_span == (1, 6, 1, 31)
+E       AssertionError: assert None == (1, 6, 1, 31)
+E        +  where None = DateTime(1979, 5, 27, 7, 32, tzinfo=datetime.timezone(datetime.timedelta(days=-1, seconds=57600), '-08:00')).source_span
+
+/tests/hidden/test_m1_top_level.py:81: AssertionError
+________________________ test_date_followed_by_comment _________________________
+
+    def test_date_followed_by_comment():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        """
+        doc = tomlkit.parse('d = 1979-05-27   # birthday\n')
+>       assert doc['d'].source_span == (1, 4, 1, 14)
+E       assert None == (1, 4, 1, 14)
+E        +  where None = Date(1979, 5, 27).source_span
+
+/tests/hidden/test_m1_top_level.py:91: AssertionError
+________________ test_basic_and_literal_strings_include_quotes _________________
+
+    def test_basic_and_literal_strings_include_quotes():
+        r"""Spec: A value's span covers the value exactly as written: strings include their
+        """
+        src = 's = "a\\tb\\u00e9"\nl = \'C:\\path\'\ne = ""\n'
+        doc = tomlkit.parse(src)
+>       assert doc['s'].source_span == (1, 4, 1, 16)
+E       AssertionError: assert None == (1, 4, 1, 16)
+E        +  where None = 'a\tbé'.source_span
+
+/tests/hidden/test_m1_top_level.py:99: AssertionError
+__________________ test_whitespace_and_comments_not_in_spans ___________________
+
+    def test_whitespace_and_comments_not_in_spans():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: A key's span covers the key exactly as written, including the quotes of a
+        Spec: quoted key, without the whitespace around it.
+        """
+        src = '   key   =    "v"    # trailing comment\n'
+        doc = tomlkit.parse(src)
+>       assert doc['key'].source_span == (1, 14, 1, 17)
+E       AssertionError: assert None == (1, 14, 1, 17)
+E        +  where None = 'v'.source_span
+
+/tests/hidden/test_m1_top_level.py:111: AssertionError
+____________________ test_tab_indentation_and_tight_equals _____________________
+
+    def test_tab_indentation_and_tight_equals():
+        r"""Spec: Comments and surrounding whitespace are not part of any span.
+        Spec: a tab is one column wide.
+        """
+        doc = tomlkit.parse('\tk\t=\t1\nm=2#c\n')
+>       assert doc['k'].source_span == (1, 5, 1, 6)
+E       assert None == (1, 5, 1, 6)
+E        +  where None = 1.source_span
+
+/tests/hidden/test_m1_top_level.py:120: AssertionError
+_______________________ test_quoted_keys_include_quotes ________________________
+
+    def test_quoted_keys_include_quotes():
+        r"""Spec: A key's span covers the key exactly as written, including the quotes of a
+        Spec: quoted key, without the whitespace around it.
+        """
+        src = '"quoted key" = 1\n\'lit\' = 2\n"" = 3\n'
+        doc = tomlkit.parse(src)
+>       assert keys(doc) == [('quoted key', (1, 0, 1, 12)),
+                             ('lit', (2, 0, 2, 5)),
+                             ('', (3, 0, 3, 2))]
+E       AssertionError: assert [('quoted key...), ('', None)] == [('quoted key...(3, 0, 3, 2))]
+E         At index 0 diff: ('quoted key', None) != ('quoted key', (1, 0, 1, 12))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:132: AssertionError
+____________________ test_bare_keys_with_dashes_and_digits _____________________
+
+    def test_bare_keys_with_dashes_and_digits():
+        r"""Spec: A key's span covers the key exactly as written, including the quotes of a
+        """
+        doc = tomlkit.parse('bare-key_2 = 1\n1234 = 2\n')
+>       assert keys(doc) == [('bare-key_2', (1, 0, 1, 10)), ('1234', (2, 0, 2, 4))]
+E       AssertionError: assert [('bare-key_2...'1234', None)] == [('bare-key_2...(2, 0, 2, 4))]
+E         At index 0 diff: ('bare-key_2', None) != ('bare-key_2', (1, 0, 1, 10))
+E         Use -v to get more diff
+
+/tests/hidden/test_m1_top_level.py:142: AssertionError
+_______________ test_line_numbers_after_blank_lines_and_comments _______________
+
+    def test_line_numbers_after_blank_lines_and_comments():
+        r"""Spec: The first character after a line break is at column 0 of the next line.
+        """
+        src = '# header comment\n\n\n  # indented comment\nlate = "x"\n\nlater = 2\n'
+        doc = tomlkit.parse(src)
+>       assert doc['late'].source_span == (5, 7, 5, 10)
+E       AssertionError: assert None == (5, 7, 5, 10)
+E        +  where None = 'x'.source_span
+
+/tests/hidden/test_m1_top_level.py:150: AssertionError
+________________________ test_last_line_without_newline ________________________
+
+    def test_last_line_without_newline():
+        r"""Spec: The end is exclusive: `(end_line, end_col)` is the position just after the
+        """
+        doc = tomlkit.parse('a = 1\nb = "end"')
+>       assert doc['b'].source_span == (2, 4, 2, 9)
+E       AssertionError: assert None == (2, 4, 2, 9)
+E        +  where None = 'end'.source_span
+
+/tests/hidden/test_m1_top_level.py:159: AssertionError
+_____________________ test_api_created_items_have_no_span ______________________
+
+    def test_api_created_items_have_no_span():
+        r"""Spec: For an item or key created through the API (for example `tomlkit.integer(1)`,
+        Spec: `tomlkit.table()`, `tomlkit.key("a")`, or a plain Python value assigned into a
+        Spec: document), `source_span` is `None`.
+        """
+        assert tomlkit.integer(1).source_span is None
+        assert tomlkit.string('x').source_span is None
+        assert tomlkit.table().source_span is None
+>       assert tomlkit.array().source_span is None
+E       assert (1, 0, 1, 2) is None
+E        +  where (1, 0, 1, 2) = [].source_span
+E        +    where [] = <function array at 0xffffbc905080>()
+E        +      where <function array at 0xffffbc905080> = tomlkit.array
+
+/tests/hidden/test_m1_top_level.py:179: AssertionError
+___________________ test_snippet_helpers_are_api_not_parsing ___________________
+
+    def test_snippet_helpers_are_api_not_parsing():
+        r"""Spec: document), `source_span` is `None`. This includes items built from a text
+        Spec: snippet by `tomlkit.value()`, `tomlkit.array()` and `tomlkit.key_value()`.
+        """
+        arr = tomlkit.value('[1, {a = 2}]')
+>       assert arr.source_span is None
+E       AssertionError: assert (1, 0, 1, 12) is None
+E        +  where (1, 0, 1, 12) = [1, {'a': 2}].source_span
+
+/tests/hidden/test_m1_top_level.py:196: AssertionError
+________________________ test_source_span_is_read_only _________________________
+
+    def test_source_span_is_read_only():
+        r"""Spec: Every item and every key has a read-only attribute `source_span`.
+        """
+        doc = tomlkit.parse('a = 1\n')
+        item = doc['a']
+        key = doc.body[0][0]
+        for obj in (item, key):
+            try:
+                obj.source_span = (9, 9, 9, 9)
+            except (AttributeError, TypeError):
+                pass
+            expected = (1, 4, 1, 5) if obj is item else (1, 0, 1, 1)
+>           assert obj.source_span == expected
+E           assert None == (1, 4, 1, 5)
+E            +  where None = 1.source_span
+
+/tests/hidden/test_m1_top_level.py:218: AssertionError
+__________________________ test_loads_and_bytes_input __________________________
+
+    def test_loads_and_bytes_input():
+        r"""Spec: "Produced by parsing" means returned by `tomlkit.parse()`, `tomlkit.loads()`,
+        Spec: `tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for
+        Spec: `bytes`, positions refer to the decoded text.
+        """
+        src = 'a = 1\nb = "two"\n'
+>       assert tomlkit.loads(src)['b'].source_span == (2, 4, 2, 9)
+E       AssertionError: assert None == (2, 4, 2, 9)
+E        +  where None = 'two'.source_span
+
+/tests/hidden/test_m1_top_level.py:227: AssertionError
+______________________________ test_tomlfile_read ______________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tomlfile_read0')
+
+    def test_tomlfile_read(tmp_path):
+        r"""Spec: "Produced by parsing" means returned by `tomlkit.parse()`, `tomlkit.loads()`,
+        Spec: `tomlkit.load()` or `TOMLFile.read()`. Input may be `str` or `bytes`; for
+        """
+        path = tmp_path / 'f.toml'
+        path.write_bytes(b'title = "t"\nn = 3\n')
+        doc = TOMLFile(str(path)).read()
+>       assert doc['n'].source_span == (2, 4, 2, 5)
+E       assert None == (2, 4, 2, 5)
+E        +  where None = 3.source_span
+
+/tests/hidden/test_m1_top_level.py:239: AssertionError
+___________________________ test_sentinel_must_fail ____________________________
+
+    def test_sentinel_must_fail():
+        assert tomlkit.parse('a = 1\n') is not None
+>       assert False, 'sentinel: this assertion must fail'
+E       AssertionError: sentinel: this assertion must fail
+E       assert False
+
+/tests/sentinel/test_sentinel_must_fail.py:12: AssertionError
+==================================== PASSES ====================================
+------------- generated xml file: /logs/verifier/m1_top_level.xml --------------
+=========================== short test summary info ============================
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_whitespace_and_comment_items_have_no_span
+PASSED ../../../tests/hidden/test_m1_top_level.py::test_output_byte_identical
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_span_is_a_four_tuple_of_ints
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_spec_example_key_and_string_value
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_lines_from_one_columns_from_zero
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_end_is_exclusive - as...
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_integer_float_bool_values
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_dates_and_times - Ass...
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_date_followed_by_comment
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_basic_and_literal_strings_include_quotes
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_whitespace_and_comments_not_in_spans
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_tab_indentation_and_tight_equals
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_quoted_keys_include_quotes
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_bare_keys_with_dashes_and_digits
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_line_numbers_after_blank_lines_and_comments
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_last_line_without_newline
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_api_created_items_have_no_span
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_snippet_helpers_are_api_not_parsing
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_source_span_is_read_only
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_loads_and_bytes_input
+FAILED ../../../tests/hidden/test_m1_top_level.py::test_tomlfile_read - asser...
+FAILED ../../../tests/sentinel/test_sentinel_must_fail.py::test_sentinel_must_fail
+20 failed, 2 passed in 0.07s

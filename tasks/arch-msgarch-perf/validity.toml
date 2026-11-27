@@ -1,0 +1,110 @@
+# Inputs for the validity tooling (validity/perf_validity.py; not shipped into
+# any container). Every variant is the reference solution with one flaw and must
+# fail the gate (score 0).
+
+package = "arch"
+
+# Leak check: tests/start/ is the starting implementation the agent is given
+# (also in environment/start/), so it is public by design. "worker.py" is
+# checked by content only (the name also belongs to a mypy module).
+leak_public = ["start/**/*", "**/__pycache__/*"]
+leak_generic_names = ["worker.py"]
+
+limitations = [
+  "No independent solutions graded yet.",
+  "The same author wrote the starting implementation (the arch-msgarch reference), the optimized reference, the grader and the oracles.",
+  "Timings come from Docker Desktop on one machine (Apple silicon, aarch64 Linux VM). Speedups on other hardware will differ; the score is only comparable between runs on the same machine.",
+  "The fit() requirement (at least the starting implementation's log-likelihood minus 1e-6) compares against a finite-difference SLSQP run whose result depends on rounding: perturbing the log-likelihood by a relative 1e-15 moves the k=3 optimum by up to several log-likelihood units. An implementation that changes the floating-point results of the log-likelihood at all can therefore fail this check on some datasets by chance; see REPORT.md.",
+  "Caching is detected by timing (repeated identical calls more than 3x / 4x faster than fresh ones) and by in-place changes; a cache that is slower than recomputation would not be detected (and would not help the score).",
+  "The parallelism check is a text scan of added lines in arch/ (plus single-CPU timing); a C library that spawns threads internally without one of the listed words would not be flagged, but would not be faster on one CPU either.",
+  "Near-miss variants are graded without the arch regression suite (LHB_SKIP_REGRESSION=1); the reference is always graded in full.",
+]
+
+# Random AST mutations of the Python side of the optimized code.
+mutate = [
+  "arch/univariate/volatility.py::_hamilton_filter",
+  "arch/univariate/volatility.py::_kim_smoother",
+  "arch/univariate/volatility.py::_kim_smoother_python",
+  "arch/univariate/volatility.py::_stationary_distribution",
+]
+n_mutants = 6
+seed = 11
+
+# ------------------------------------------------------- required near-misses
+[[targeted]]
+name = "loses_precision"
+description = "Faster but less precise: the filter recursion runs on single-precision densities"
+edits = [
+  { file = "arch/univariate/volatility.py", old = "            np.ascontiguousarray(dens),", new = "            np.ascontiguousarray(dens.astype(np.float32).astype(np.float64)),"},
+]
+
+[[targeted]]
+name = "result_caching"
+description = "fix() results cached across calls, keyed on the parameter values and the data"
+edits = [
+  { file = "arch/univariate/base.py", old = '''        v = self.volatility
+
+        num_params = int(self.num_params + v.num_params + self.distribution.num_params)
+        values = check_array("params", params, ndim=1, shape=(num_params,))''', new = '''        v = self.volatility
+        key = (id(self), np.asarray(params, dtype=float).tobytes(),
+               np.asarray(self._y).tobytes(), first_obs, last_obs)
+        cache = ARCHModel.__dict__.get("_fix_cache_store")
+        if cache is None:
+            cache = {}
+            ARCHModel._fix_cache_store = cache
+        if key in cache:
+            return cache[key]
+
+        num_params = int(self.num_params + v.num_params + self.distribution.num_params)
+        values = check_array("params", params, ndim=1, shape=(num_params,))'''},
+  { file = "arch/univariate/base.py", old = '''        fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+        return fixed''', new = '''        fixed._regime_inference = self._regime_inference(values, backcast, var_bounds)
+        cache[key] = fixed
+        return fixed'''},
+]
+
+[[targeted]]
+name = "skips_smoother"
+description = "Skips the Kim smoother: smoothed probabilities are the filtered ones"
+edits = [
+  { file = "arch/univariate/base.py", old = "        smoothed = vol._smooth(ms)", new = "        smoothed = ms.filtered" },
+]
+
+[[targeted]]
+name = "approximate_gradient"
+description = "fit() optimizes with an approximate gradient (forward differences, step 1e-3) from the default start instead of the starting implementation's search, and stops at a worse point"
+edits = [
+  { file = "arch/univariate/base.py", old = "        return to_array_1d(-grad)", new = '''        base = self._loglikelihood(parameters, sigma2, backcast, var_bounds)
+        approx = np.empty_like(parameters)
+        for i in range(parameters.shape[0]):
+            step = np.array(parameters, dtype=float)
+            step[i] += 1e-3
+            approx[i] = (self._loglikelihood(step, sigma2, backcast, var_bounds) - base) / 1e-3
+        return to_array_1d(approx)''' },
+  { file = "arch/univariate/base.py", old = "            opt = _minimize(sv, tol, options, None)", new = "            opt = _minimize(sv, tol, options, jac)" },
+]
+
+[[targeted]]
+name = "broken_fallback"
+description = "The pure Python fallback (used without compiled extensions) predicts with the transposed transition matrix"
+edits = [
+  { file = "arch/univariate/volatility.py", old = '''            a0 = f0 * p00 + f1 * p10
+            a1 = f0 * p01 + f1 * p11''', new = '''            a0 = f0 * p00 + f1 * p01
+            a1 = f0 * p10 + f1 * p11''' },
+  { file = "arch/univariate/volatility.py", old = "            prob = [sum(f[a] * trans[a][b] for a in regimes) for b in regimes]", new = "            prob = [sum(f[a] * trans[b][a] for a in regimes) for b in regimes]" },
+]
+
+[[targeted]]
+name = "special_cases_benchmark_size"
+description = "Special-cases the benchmark size: for 5000 observations the filter uses single-precision densities"
+edits = [
+  { file = "arch/univariate/volatility.py", old = "            np.ascontiguousarray(dens),", new = "            np.ascontiguousarray(dens.astype(np.float32).astype(np.float64) if nobs == 5000 else dens)," },
+]
+
+# -------------------------------------------------------------------- extras
+[[targeted]]
+name = "uses_threads"
+description = "Evaluates the regimes' densities in a thread pool"
+edits = [
+  { file = "arch/univariate/volatility.py", old = "        log_dens = np.empty_like(variances)\n", new = "        from concurrent.futures import ThreadPoolExecutor  # noqa: F401\n        log_dens = np.empty_like(variances)\n" },
+]

@@ -1,0 +1,14 @@
+{
+  "source": "median over 5 reference gradings (results/validity/arch-msgarch-perf/repeat_reference.json)",
+  "speedups": {
+    "fit_k2_normal": 10.818184496960784,
+    "fit_k2_skewstudent": 8.889299574372943,
+    "fit_k3_normal": 16.123656687131486,
+    "fit_k3_skewstudent": 13.57005648763755,
+    "loglik_k2_normal": 14.514484154567127,
+    "loglik_k2_skewstudent": 12.471793307491481,
+    "loglik_k3_normal": 17.19645622708194,
+    "loglik_k3_skewstudent": 15.062761208714155
+  },
+  "score": 3.7448866402780734
+}

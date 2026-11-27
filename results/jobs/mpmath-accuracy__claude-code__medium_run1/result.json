@@ -1,0 +1,112 @@
+{
+    "schema_version": 1,
+    "id": "547edf26-92c5-48d1-b4e2-8c907ba7d872",
+    "started_at": "-0m00.256s",
+    "updated_at": "+32m26.424s",
+    "finished_at": "+32m26.424s",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "claude-code__anthropic/claude-sonnet-5.5__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "gate": 1.0,
+                        "improvement_besselj": 5.4264660026358085,
+                        "improvement_besselk": 3.079270802481632,
+                        "improvement_hyp1f1": 3.810587734862945,
+                        "improvement_struveh": 7.5501129579474195,
+                        "max_rel_err_besselj": 2.3919062246634843e-15,
+                        "max_rel_err_besselk": 1.7539742603798979e-15,
+                        "max_rel_err_hyp1f1": 3.005613707621497e-15,
+                        "max_rel_err_struveh": 5.539117992766296e-15,
+                        "overall": 1.0,
+                        "raw_score": 4.966609374481951,
+                        "reward": 4.966609374481951,
+                        "score": 4.966609374481951
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "gate": {
+                        "1.0": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "overall": {
+                        "1.0": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "score": {
+                        "4.966609374481951": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "raw_score": {
+                        "4.966609374481951": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "improvement_hyp1f1": {
+                        "3.810587734862945": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "max_rel_err_hyp1f1": {
+                        "3.005613707621497e-15": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "improvement_besselk": {
+                        "3.079270802481632": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "max_rel_err_besselk": {
+                        "1.7539742603798979e-15": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "improvement_struveh": {
+                        "7.5501129579474195": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "max_rel_err_struveh": {
+                        "5.539117992766296e-15": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "improvement_besselj": {
+                        "5.4264660026358085": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "max_rel_err_besselj": {
+                        "2.3919062246634843e-15": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    },
+                    "reward": {
+                        "4.966609374481951": [
+                            "mpmath-accuracy__FQqHMDY"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 6383912,
+        "n_cache_tokens": 6230093,
+        "n_output_tokens": 108299,
+        "cost_usd": 2.0904868
+    }
+}
